@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finviz-map"
+version = "0.2.0"
+description = "Map of finviz.com (pages, sections, fields, screener filters, URL grammar) and the Finviz gateway (company.services.finviz)."
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "playwright",
+    "beautifulsoup4",
+    "lxml",
+    "pyyaml",
+    "httpx",
+    "pydantic>=2",
+    "mcp",
+    "filelock",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+finviz = "company.services.finviz.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: talks to finviz.com (opt-in: pytest -m live; at most 10 page loads)"]
+addopts = "-m 'not live'"

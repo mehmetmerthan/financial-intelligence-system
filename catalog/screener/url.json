@@ -1,0 +1,21 @@
+{
+  "capture_date": "2026-10-06",
+  "generator": "scripts/mapping/extract_screener_catalog.py",
+  "parameters": {
+    "v": "view code (see views.json)",
+    "f": "filters: <code_prefix>_<option value>, comma-separated",
+    "ft": "filter tab shown: none=Descriptive, 2 Fundamental, 3 Technical, 4 All, 5 ETF, 6 News",
+    "o": "sort code; '-' prefix = descending (see sort_options.json)",
+    "s": "signal code (signals.json)",
+    "t": "comma-separated tickers to restrict the result",
+    "r": "first row of the page: 1, 21, 41, ... (20 rows per page)",
+    "c": "Custom view (v=151) column ids, comma-separated, in display order (columns.json)"
+  },
+  "total_count": {
+    "selector": "#screener-total",
+    "format": "#<first row> / <total> Total",
+    "regex": "#(\\d+) / (\\d+) Total"
+  },
+  "status": "verified",
+  "see": "docs/finviz/url-grammar.md §4"
+}

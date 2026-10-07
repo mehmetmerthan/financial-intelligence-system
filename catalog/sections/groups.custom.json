@@ -1,0 +1,212 @@
+{
+  "section_id": "groups.custom",
+  "page": "groups",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/groups/sector_v150__2026-10-05.html"
+  ],
+  "field_count": 9,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "groups.custom",
+      "label": "No.",
+      "key": "row_number",
+      "example_large": null,
+      "example_small": null,
+      "example": "1",
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Row number in the table.",
+      "aciklama_tr": "Tablodaki satır numarası.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Name",
+      "key": "group_name",
+      "example_large": null,
+      "example_small": null,
+      "example": "Basic Materials",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.financial:group_name",
+        "groups.overview:group_name",
+        "groups.performance:group_name",
+        "groups.valuation:group_name"
+      ],
+      "description_en": "Group name (sector, industry, country or market-cap class).",
+      "aciklama_tr": "Grup adı (sektör, endüstri, ülke veya piyasa değeri sınıfı).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Grouping chosen with g= (sector, industry, country, capitalization ...)"
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Market Cap",
+      "key": "group_market_cap",
+      "example_large": null,
+      "example_small": null,
+      "example": "2771.37B",
+      "value_type": "number_with_suffix",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.financial:group_market_cap",
+        "groups.overview:group_market_cap",
+        "groups.valuation:group_market_cap"
+      ],
+      "description_en": "Total market capitalisation of the group.",
+      "aciklama_tr": "Grubun toplam piyasa değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "P/E",
+      "key": "group_pe",
+      "example_large": null,
+      "example_small": null,
+      "example": "19.81",
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.overview:group_pe",
+        "groups.valuation:group_pe"
+      ],
+      "description_en": "Aggregate price-to-earnings ratio of the group.",
+      "aciklama_tr": "Grubun toplu fiyat/kazanç oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Dividend",
+      "key": "group_dividend_yield",
+      "example_large": null,
+      "example_small": null,
+      "example": "1.99%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.overview:group_dividend_yield"
+      ],
+      "description_en": "Aggregate dividend yield of the group.",
+      "aciklama_tr": "Grubun toplu temettü verimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Avg Volume",
+      "key": "group_avg_volume",
+      "example_large": null,
+      "example_small": null,
+      "example": "647.11M",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.performance:group_avg_volume"
+      ],
+      "description_en": "Combined average daily volume of the group's stocks.",
+      "aciklama_tr": "Gruptaki hisselerin toplam ortalama günlük hacmi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Change %",
+      "key": "group_change_pct",
+      "example_large": null,
+      "example_small": null,
+      "example": "0.04%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.financial:group_change_pct",
+        "groups.overview:group_change_pct",
+        "groups.performance:group_change_pct",
+        "groups.valuation:group_change_pct"
+      ],
+      "description_en": "Group performance today.",
+      "aciklama_tr": "Grubun bugünkü performansı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Volume",
+      "key": "group_volume",
+      "example_large": null,
+      "example_small": null,
+      "example": "154.01M",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.financial:group_volume",
+        "groups.overview:group_volume",
+        "groups.performance:group_volume",
+        "groups.valuation:group_volume"
+      ],
+      "description_en": "Combined volume of the group's stocks today.",
+      "aciklama_tr": "Gruptaki hisselerin bugünkü toplam hacmi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "groups.custom",
+      "label": "Stocks",
+      "key": "group_stock_count",
+      "example_large": null,
+      "example_small": null,
+      "example": "293",
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "sector_group_performance",
+      "availability": "free",
+      "also_available_in": [
+        "groups.overview:group_stock_count"
+      ],
+      "description_en": "Number of stocks in the group.",
+      "aciklama_tr": "Gruptaki hisse sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

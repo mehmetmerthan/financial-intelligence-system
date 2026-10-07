@@ -1,0 +1,177 @@
+# Capture targets for scripts/mapping/capture_pages.py
+#
+# Derived from docs/finviz/site-inventory.md (Phase 1, 2026-10-05).
+# - One entry per URL (+ optional JS states captured in the same page session).
+# - Cache: a target whose (url, state) already has an entry in fixtures/finviz/manifest.json is
+#   skipped (pages saved during MCP exploration are imported there by import_mcp_capture.py).
+# - `states` are click sequences applied after the base page is saved; each state is saved as
+#   <name>__<state>__<date>.html|png. State actions are finalised in Phase 2 (network/interaction
+#   analysis); entries marked `pending: true` are not executed until then.
+# - Sample tickers: MSFT (large cap), TDUP (small cap), KOSS (nano cap: no options, no analyst
+#   ratings; added 2026-10-05 at the owner's request), SPY (ETF, P2).
+
+defaults:
+  wait_until: load
+  extra_wait_ms: 2500
+  screenshot: true
+  viewport: {width: 1440, height: 900}
+
+targets:
+  # ---------------------------------------------------------------- home (P1)
+  - {section_id: home, name: home, priority: P1, url: "https://finviz.com/"}              # captured (MCP)
+
+  # ---------------------------------------------------------------- screener (P1)
+  - {section_id: screener.views, name: v111_default, priority: P1, url: "https://finviz.com/screener"}   # captured (MCP)
+  - {section_id: screener.filters, name: all_ft4, priority: P1, url: "https://finviz.com/screener?v=111&ft=4"}  # captured (MCP)
+  - {section_id: screener.filters, name: fundamental_ft2, priority: P1, url: "https://finviz.com/screener?v=111&ft=2"}  # captured (MCP, verification)
+  - {section_id: screener.filters, name: technical_ft3, priority: P1, url: "https://finviz.com/screener?v=111&ft=3"}    # captured (MCP, verification)
+  - {section_id: screener.filters, name: etf_ft5, priority: P1, url: "https://finviz.com/screener?v=111&ft=5"}          # captured (MCP, verification)
+  - {section_id: screener.filters, name: news_ft6, priority: P1, url: "https://finviz.com/screener?v=111&ft=6"}         # captured (MCP, verification)
+  - {section_id: screener.views, name: v131_smallcap_selection, priority: P1,
+     url: "https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap"}  # captured (MCP)
+  - {section_id: screener.views, name: v111_nanocap_selection, priority: P1,
+     url: "https://finviz.com/screener?v=111&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1&o=-averagevolume"}  # captured (MCP, verification)
+  - {section_id: screener.views, name: v411_nanocap_base, priority: P1,
+     url: "https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1"}  # captured (MCP, verification; html only)
+  # every view with the four sample tickers (t= parameter observed in quote-page Peers links)
+  - {section_id: screener.views, name: v110_samples, priority: P1, url: "https://finviz.com/screener?v=110&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v111_samples, priority: P1, url: "https://finviz.com/screener?v=111&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v121_samples, priority: P1, url: "https://finviz.com/screener?v=121&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v161_samples, priority: P1, url: "https://finviz.com/screener?v=161&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v131_samples, priority: P1, url: "https://finviz.com/screener?v=131&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v141_samples, priority: P1, url: "https://finviz.com/screener?v=141&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v171_samples, priority: P1, url: "https://finviz.com/screener?v=171&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v181_samples, priority: P1, url: "https://finviz.com/screener?v=181&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v191_samples, priority: P1, url: "https://finviz.com/screener?v=191&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v151_samples, priority: P1, url: "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY"}  # captured (MCP, Phase 2) incl. state "column_picker (Customize dialog open)"
+  - section_id: screener.views
+    name: v151_column_picker
+    state_prefix: v151_samples
+    states_only: true            # base page already captured with PNG; only the dialog state is re-captured
+    priority: P1
+    url: "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY"
+    states:
+      - {name: column_picker, full_page: true, steps: [{click: {selector: "button[data-testid='customize-dialog-open']"}}]}
+  - {section_id: screener.views, name: v211_samples, priority: P1, url: "https://finviz.com/screener?v=211&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v411_samples, priority: P1, url: "https://finviz.com/screener?v=411&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v311_samples, priority: P1, url: "https://finviz.com/screener?v=311&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v351_samples, priority: P1, url: "https://finviz.com/screener?v=351&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v321_samples, priority: P1, url: "https://finviz.com/screener?v=321&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v341_samples, priority: P1, url: "https://finviz.com/screener?v=341&t=MSFT,TDUP,KOSS,SPY"}
+  - {section_id: screener.views, name: v711_samples, priority: P1, url: "https://finviz.com/screener?v=711&t=MSFT,TDUP,KOSS,SPY"}
+  # custom view with every column id (ids and c= syntax confirmed from the v151 capture first)
+  - {section_id: screener.custom_columns, name: all_columns_samples, priority: P1,
+     url: "https://finviz.com/screener?v=151&t=MSFT%2CTDUP%2CKOSS%2CSPY&c=0%2C1%2C2%2C151%2C79%2C3%2C4%2C5%2C129%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C73%2C74%2C75%2C14%2C130%2C131%2C147%2C148%2C149%2C15%2C16%2C77%2C17%2C18%2C142%2C19%2C20%2C143%2C21%2C23%2C22%2C132%2C133%2C82%2C78%2C127%2C128%2C144%2C145%2C146%2C24%2C25%2C85%2C26%2C27%2C28%2C29%2C30%2C31%2C84%2C32%2C33%2C34%2C35%2C36%2C37%2C38%2C39%2C40%2C41%2C42%2C43%2C44%2C45%2C47%2C46%2C138%2C139%2C140%2C48%2C49%2C50%2C51%2C52%2C53%2C54%2C55%2C56%2C57%2C58%2C134%2C125%2C126%2C59%2C153%2C68%2C70%2C80%2C83%2C76%2C60%2C61%2C62%2C63%2C64%2C67%2C69%2C81%2C86%2C87%2C88%2C65%2C66%2C135%2C136%2C137%2C150%2C152%2C103%2C100%2C107%2C108%2C109%2C112%2C113%2C114%2C115%2C116%2C117%2C120%2C121%2C122%2C105"}  # captured (MCP, Phase 2): Customize -> Select All -> Save
+
+  # ---------------------------------------------------------------- quote (P1)
+  - {section_id: quote.overview, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d"}          # captured (MCP)
+  # JS states of the MSFT Overview page (one page session; same click sequence as verified on TDUP via MCP)
+  - section_id: quote.overview
+    name: msft_states
+    state_prefix: msft
+    states_only: true            # base page already captured
+    priority: P1
+    url: "https://finviz.com/stock?t=MSFT&p=d"
+    states:
+      - {name: statements_income_quarterly, shot: "#statements", steps: [{click: {within: "#statements", role: button, name: Quarterly}}]}
+      - {name: statements_balance_quarterly, shot: "#statements", steps: [{click: {within: "#statements", role: link, name: Balance Sheet}}]}
+      - {name: statements_cashflow_quarterly, shot: "#statements", steps: [{click: {within: "#statements", role: link, name: Cash Flow}}]}
+      - {name: statements_cashflow_annual, shot: "#statements", steps: [{click: {within: "#statements", role: button, name: Annual}}]}
+      - {name: statements_balance_annual, shot: "#statements", steps: [{click: {within: "#statements", role: link, name: Balance Sheet}}]}
+      - {name: statements_income_annual_yoy_pct, shot: "#statements", steps: [{click: {within: "#statements", role: link, name: Income Statement}}, {click: {within: "#statements", role: button, name: "YoY Growth %"}}]}
+      - {name: fundamental_charts_quarterly, shot: ".quote_fundamental-charts", steps: [{click: {within: "#statements", role: button, name: "YoY Growth %"}}, {click: {within: ".quote_fundamental-charts >> xpath=..", role: button, name: Quarterly}}]}
+      - {name: analyst_ratings_show_previous, shot: "table.js-table-ratings", steps: [{click: {selector: "a.tab-link:has-text('Show Previous Ratings')"}}]}
+      - {name: institutional_funds, shot: "h4:has-text('Institutional Ownership') >> xpath=ancestor::div[2]", steps: [{click: {within: "h4:has-text('Institutional Ownership') >> xpath=ancestor::div[2]", role: button, name: Funds}}]}
+  - {section_id: quote.overview, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d"}   # captured (MCP, Phase 2) incl. 9 JS states
+  - {section_id: quote.overview, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d"}          # captured (MCP, verification)
+  - {section_id: quote.overview, name: clro, priority: P1, url: "https://finviz.com/stock?t=CLRO&p=d"}          # captured (MCP; rejected 3rd-sample candidate)
+  # KOSS (nano cap) — every tab, to document empty states
+  - {section_id: quote.short_interest, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=si"}
+  - {section_id: quote.financials, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=ea"}
+  - {section_id: quote.revenue, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=rv"}
+  - {section_id: quote.dividends, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=dv"}
+  - {section_id: quote.forecast, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=fc"}
+  - {section_id: quote.options, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=oc"}
+  - {section_id: quote.filings, name: koss, priority: P1, url: "https://finviz.com/stock?t=KOSS&p=d&ty=lf"}
+  - {section_id: quote.short_interest, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=si"}   # captured
+  - {section_id: quote.short_interest, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=si"}
+  - {section_id: quote.financials, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=ea"}      # captured
+  - {section_id: quote.financials, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=ea"}   # captured (MCP, Phase 2)
+  - {section_id: quote.revenue, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=rv"}         # captured
+  - {section_id: quote.revenue, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=rv"}
+  - {section_id: quote.dividends, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=dv"}       # captured
+  - {section_id: quote.dividends, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=dv"}
+  - {section_id: quote.forecast, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=fc"}        # captured
+  - {section_id: quote.forecast, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=fc"}
+  - {section_id: quote.options, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=oc"}         # captured
+  - {section_id: quote.options, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=oc"}   # captured (MCP, Phase 2) incl. state second_expiry
+  - {section_id: quote.options, name: msft_list, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=oc&e=2026-10-16&ov=list_date"}
+  - {section_id: quote.options, name: msft_by_strike, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=oc&ov=chain_strike&s=520"}
+  - {section_id: quote.options_volatility, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=ocv&e=2026-10-16"}   # captured (MCP, Phase 2)
+  - {section_id: quote.filings, name: msft, priority: P1, url: "https://finviz.com/stock?t=MSFT&p=d&ty=lf"}         # captured
+  - {section_id: quote.filings, name: tdup, priority: P1, url: "https://finviz.com/stock?t=TDUP&p=d&ty=lf"}
+  - {section_id: quote.chart_variant, name: msft_ty_c, priority: P2, url: "https://finviz.com/stock?t=MSFT&ty=c&p=d&b=1"}
+  - {section_id: quote.etf, name: spy, priority: P2, url: "https://finviz.com/stock?t=SPY&p=d"}
+  - {section_id: quote.etf, name: spy_dividends, priority: P2, url: "https://finviz.com/stock?t=SPY&p=d&ty=dv"}   # ETF "Financials" tab links to ty=dv
+
+  # ---------------------------------------------------------------- news (P1)
+  - {section_id: news.market, name: news, priority: P1, url: "https://finviz.com/news"}                 # captured
+  - {section_id: news.by_source, name: v2, priority: P1, url: "https://finviz.com/news?v=2"}
+  - {section_id: news.stocks, name: v3, priority: P1, url: "https://finviz.com/news?v=3"}
+  - {section_id: news.etf, name: v4, priority: P1, url: "https://finviz.com/news?v=4"}
+  - {section_id: news.crypto, name: v5, priority: P1, url: "https://finviz.com/news?v=5"}
+  - {section_id: news.market_pulse, name: v6, priority: P1, url: "https://finviz.com/news?v=6"}
+  - {section_id: news.article, name: sample, priority: P1, url: "https://finviz.com/news/398358/our-favorite-mag-7-stocks-to-buy-right-now"}
+
+  # ---------------------------------------------------------------- insider (P1)
+  - {section_id: insider.latest, name: insidertrading, priority: P1, url: "https://finviz.com/insidertrading"}   # captured
+  - {section_id: insider.latest, name: buys_tc1, priority: P1, url: "https://finviz.com/insidertrading?tc=1"}
+  - {section_id: insider.latest, name: top_insider_week, priority: P1, url: "https://finviz.com/insidertrading?or=-10&tv=100000&tc=7&o=-transactionValue"}
+  - {section_id: insider.person, name: sample, priority: P1, url: "https://finviz.com/insidertrading?oc=1711968&tc=7"}
+  - {section_id: insider.managers, name: managers, priority: P1, url: "https://finviz.com/insidertrading/managers"}   # captured
+  - {section_id: insider.manager_detail, name: blackrock, priority: P1, url: "https://finviz.com/insidertrading/managers/blackrock-inc-2012383"}
+  - {section_id: insider.funds, name: funds, priority: P1, url: "https://finviz.com/insidertrading/funds"}            # captured
+  - {section_id: insider.fund_detail, name: fidelity_blue_chip_growth, priority: P1, url: "https://finviz.com/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195"}
+
+  # ---------------------------------------------------------------- groups (P1)
+  - {section_id: groups, name: groups_default, priority: P1, url: "https://finviz.com/groups"}                # captured (v=210)
+  - {section_id: groups, name: sector_v110, priority: P1, url: "https://finviz.com/groups?g=sector&v=110&o=name&st=d1"}
+  - {section_id: groups, name: sector_v120, priority: P1, url: "https://finviz.com/groups?g=sector&v=120&o=name&st=d1"}
+  - {section_id: groups, name: sector_v160, priority: P1, url: "https://finviz.com/groups?g=sector&v=160&o=name&st=d1"}
+  - {section_id: groups, name: sector_v140, priority: P1, url: "https://finviz.com/groups?g=sector&v=140&o=name&st=d1"}
+  - {section_id: groups, name: sector_v150, priority: P1, url: "https://finviz.com/groups?g=sector&v=150&o=name&st=d1"}
+  - {section_id: groups, name: industry_v110, priority: P1, url: "https://finviz.com/groups?g=industry&v=110&o=name&st=d1"}
+  - {section_id: groups, name: country_v110, priority: P1, url: "https://finviz.com/groups?g=country&v=110&o=name&st=d1"}
+  - {section_id: groups, name: capitalization_v110, priority: P1, url: "https://finviz.com/groups?g=capitalization&v=110&o=name&st=d1"}
+  - {section_id: groups, name: sector_v310, priority: P1, url: "https://finviz.com/groups?g=sector&v=310&o=name&st=d1"}
+  - {section_id: groups, name: sector_v410, priority: P1, url: "https://finviz.com/groups?g=sector&v=410&o=name&st=d1"}
+  - {section_id: groups, name: sector_v510, priority: P1, url: "https://finviz.com/groups?g=sector&v=510&o=name&st=d1"}
+
+  # ---------------------------------------------------------------- calendar (P1)
+  - {section_id: calendar.earnings_season_preview, name: season_preview, priority: P1, url: "https://finviz.com/calendar/earnings/season-preview"}  # captured
+  - {section_id: calendar.earnings, name: earnings, priority: P1, url: "https://finviz.com/calendar/earnings"}            # captured (empty day)
+  - {section_id: calendar.earnings, name: day_2026-10-06, priority: P1, url: "https://finviz.com/calendar/earnings?dateFrom=2026-10-06"}
+  - {section_id: calendar.earnings, name: last_week, priority: P1, url: "https://finviz.com/calendar/earnings?dateFrom=2026-09-21"}
+  - {section_id: calendar.dividends, name: dividends, priority: P1, url: "https://finviz.com/calendar/dividends"}          # captured
+  - {section_id: calendar.economic, name: economic, priority: P1, url: "https://finviz.com/calendar/economic"}            # captured
+
+  # ---------------------------------------------------------------- maps / market overview (P2)
+  - {section_id: maps, name: map_default, priority: P2, url: "https://finviz.com/map"}                         # captured
+  - {section_id: maps, name: matrix, priority: P2, url: "https://finviz.com/map?t=sec_all&view=matrix"}   # captured (MCP, Phase 2)
+  - {section_id: maps.bubbles, name: sp500, priority: P2, url: "https://finviz.com/bubbles?idx=sp500"}
+  - {section_id: futures, name: futures, priority: P2, url: "https://finviz.com/futures"}                     # captured
+  - {section_id: futures.performance, name: performance, priority: P2, url: "https://finviz.com/futures_performance"}
+  - {section_id: futures, name: contract_es, priority: P2, url: "https://finviz.com/futures?p=d&t=ES"}
+  - {section_id: market.index, name: spx, priority: P2, url: "https://finviz.com/index/SPX"}
+
+  # ---------------------------------------------------------------- P3 (shallow)
+  - {section_id: forex, name: forex, priority: P3, url: "https://finviz.com/forex"}          # captured
+  - {section_id: crypto, name: crypto, priority: P3, url: "https://finviz.com/crypto"}       # captured
+  - {section_id: portfolio, name: portfolio, priority: P3, url: "https://finviz.com/portfolio"}  # captured (redirect to register)
+  - {section_id: pricing, name: elite_via_compare_redirect, priority: P3, url: "https://finviz.com/stock?t=MSFT&p=d&ty=p"}  # captured
+  - {section_id: api_and_exports, name: api_and_exports, priority: P3, url: "https://finviz.com/api-and-exports"}
+  - {section_id: help, name: knowledge_base, priority: P3, url: "https://finviz.com/knowledge-base"}
+  - {section_id: charts, name: charts_msft, priority: P3, url: "https://finviz.com/charts?t=MSFT"}
+  - {section_id: calendar.export, name: economic_export, priority: P3, url: "https://finviz.com/export/calendar/economic?dateFrom=2026-10-05"}
+  - {section_id: screener.export_csv, name: export_csv, priority: P3, url: "https://finviz.com/api/v1/screener-export-csv"}   # owner 2026-10-05: verify redirect
+  - {section_id: news.media_sources, name: media_sources, priority: P2, url: "https://finviz.com/media_sources"}             # owner 2026-10-05: map as a normal section

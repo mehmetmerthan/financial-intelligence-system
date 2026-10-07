@@ -1,0 +1,9 @@
+# Mandatory screen rules (FINVIZ_GATEWAY_PROMPT.md §1, §4.3) - read by src/company/services/finviz/rules.py.
+#
+# required_filters: filter option codes (catalog/screener/filters.json, availability free) that the gateway adds
+# to every executed screen (run_screen and run_preset_screen). Validated against the catalog at startup: unknown
+# or Elite-only codes, or two options of one filter, stop the gateway. A caller's option of the same filter that
+# differs from the mandatory one is an error. Every screen result lists the mandatory filters it applied.
+# Empty by default (owner decision).
+
+required_filters: []

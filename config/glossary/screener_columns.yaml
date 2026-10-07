@@ -1,0 +1,117 @@
+# Glossary: screener custom-view columns that have no counterpart on the quote page.
+# Columns that match a quote-page field reuse that field's key (via picker or header labels in the other files).
+# Field format and conventions: see quote_snapshot.yaml.
+
+description_source: owner_reviewed   # owner review of the texts, 2026-10-06
+
+keys:
+  dividend_growth_1y:
+    labels: [Dividend Growth 1 Year]
+    value_type: percent
+    description_en: Dividend growth over the past year.
+    aciklama_tr: Son bir yıldaki temettü büyümesi.
+    notes: Screener column (header "Dividend Gr. 1Y"); the snapshot shows only 3Y and 5Y.
+  dividend_growth_3y:
+    labels: [Dividend Growth 3 Years]
+    value_type: percent
+    description_en: Annual dividend growth over the past 3 years.
+    aciklama_tr: Son 3 yıldaki yıllık temettü büyümesi.
+  dividend_growth_5y:
+    labels: [Dividend Growth 5 Years]
+    value_type: percent
+    description_en: Annual dividend growth over the past 5 years.
+    aciklama_tr: Son 5 yıldaki yıllık temettü büyümesi.
+  high_50d_distance:
+    labels: [50-Day High]
+    value_type: percent
+    description_en: Distance of the price from its 50-day high.
+    aciklama_tr: Fiyatın 50 günlük zirveye uzaklığı.
+  low_50d_distance:
+    labels: [50-Day Low]
+    value_type: percent
+    description_en: Distance of the price from its 50-day low.
+    aciklama_tr: Fiyatın 50 günlük dibe uzaklığı.
+  all_time_high_distance:
+    labels: [All-Time High]
+    value_type: percent
+    description_en: Distance of the price from its all-time high.
+    aciklama_tr: Fiyatın tüm zamanların zirvesine uzaklığı.
+  all_time_low_distance:
+    labels: [All-Time Low]
+    value_type: percent
+    description_en: Distance of the price from its all-time low.
+    aciklama_tr: Fiyatın tüm zamanların dibine uzaklığı.
+    notes: Very large values are normal for old listings (MSFT 646779.37%).
+  change_from_open:
+    labels: [Change from Open %]
+    value_type: percent
+    description_en: Price change since today's open.
+    aciklama_tr: Bugünkü açılıştan bu yana fiyat değişimi.
+  gap:
+    labels: [Gap]
+    value_type: percent
+    description_en: Difference between yesterday's close and today's open, when the open is outside the prior day's range.
+    aciklama_tr: Açılış önceki günün fiyat aralığı dışında kaldığında, dünkü kapanış ile bugünkü açılış arasındaki fark.
+    notes: >-
+      Single definition shared with filter ta_gap, from Finviz's ta_gap tooltip (the column itself has no
+      tooltip). Observed: the column shows a value for every sample (MSFT -0.39%, SPY -0.13%).
+  open_price:
+    labels: [Open]
+    value_type: decimal
+    unit: USD
+    description_en: Today's opening price.
+    aciklama_tr: Bugünkü açılış fiyatı.
+  high_price:
+    labels: [High]
+    value_type: decimal
+    unit: USD
+    description_en: Today's high price.
+    aciklama_tr: Bugünkü en yüksek fiyat.
+  low_price:
+    labels: [Low]
+    value_type: decimal
+    unit: USD
+    description_en: Today's low price.
+    aciklama_tr: Bugünkü en düşük fiyat.
+  news_time:
+    labels: [News Time]
+    value_type: text
+    data_category: news
+    description_en: Age of the latest news item for the ticker, e.g. "1 hour".
+    aciklama_tr: Hisseyle ilgili son haberin yaşı; örneğin "1 hour".
+    xref_keys: [news_datetime]
+  news_url:
+    labels: [News URL]
+    value_type: url
+    data_category: news
+    description_en: Link to the latest news item for the ticker.
+    aciklama_tr: Hisseyle ilgili son habere bağlantı.
+    xref_keys: [news_link]
+  news_title:
+    labels: [News Title]
+    value_type: text
+    data_category: news
+    description_en: Headline of the latest news item for the ticker.
+    aciklama_tr: Hisseyle ilgili son haberin başlığı.
+    xref_keys: [news_headline]
+  daily_digest:
+    labels: [Daily Digest]
+    value_type: text
+    data_category: news
+    description_en: One-line "why is it moving" note for the ticker.
+    aciklama_tr: Hisse için tek satırlık "neden hareket ediyor" notu.
+    notes: Same text as the quote page "why is it moving" headline (MSFT sample).
+    xref_keys: [why_moving_headline]
+  security_type:
+    labels: [Security Type]
+    value_type: enum
+    status: unverified
+    description_en: Security type of the instrument (e.g. stock, ETF).
+    aciklama_tr: Enstrümanın menkul kıymet türü (örneğin hisse, ETF).
+    notes: Empty for MSFT in the sample; observed values not captured.
+  candlestick:
+    labels: [Candlestick Pattern]
+    value_type: enum
+    description_en: Today's candlestick pattern, e.g. Doji, Hammer, Long White.
+    aciklama_tr: Bugünkü mum formasyonu; örneğin Doji, Hammer, Long White.
+    notes: Values match the screener filter "Candlestick" (ta_candlestick_*).

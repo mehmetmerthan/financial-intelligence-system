@@ -1,0 +1,32 @@
+{
+  "section_id": "home.major_news",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 1,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.major_news",
+      "label": "Major News",
+      "key": "major_news_item",
+      "example_large": null,
+      "example_small": null,
+      "example": "NVDA +1.45%",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Ticker with today's % change, linking to its news (home \"Major News\" box).",
+      "aciklama_tr": "Bugünkü yüzde değişimiyle birlikte hisse; haberlerine bağlantı (\"Major News\").",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"NVDA +1.45%\""
+    }
+  ]
+}

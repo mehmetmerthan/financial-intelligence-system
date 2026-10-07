@@ -1,0 +1,72 @@
+{
+  "section_id": "quote.overview.profile",
+  "page": "quote.overview",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.overview.profile",
+      "label": "Description",
+      "key": "company_description",
+      "example_large": "Microsoft Corp. engages in the development and support of software, services, devices, and solutions…",
+      "example_small": "thredUP, Inc. operates as an online clothing resale platform for apparel, shoes, and accessories. Th…",
+      "example_nano": "Koss Corp. engages in the design, manufacture, and sale of stereo headphones and accessories. Its pr…",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Business description of the company.",
+      "aciklama_tr": "Şirketin faaliyet tanımı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.profile",
+      "label": "Officer title",
+      "key": "officer_title",
+      "example_large": "Chairman & CEO",
+      "example_small": "Co-Founder",
+      "example_nano": "Chairman",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Title of a listed company officer.",
+      "aciklama_tr": "Listelenen şirket yöneticisinin unvanı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.profile",
+      "label": "Officer name",
+      "key": "officer_name",
+      "example_large": "Mr. Satya Nadella",
+      "example_small": "Mr. James G. Reinhart",
+      "example_nano": "Mr. Michael J. Koss",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Name of a listed company officer.",
+      "aciklama_tr": "Listelenen şirket yöneticisinin adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

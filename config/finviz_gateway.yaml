@@ -1,0 +1,40 @@
+# Finviz gateway settings (FINVIZ_GATEWAY_PROMPT.md §4.1) - read by src/company/services/finviz/gateway.py.
+# Paths are relative to the repository root (env FINVIZ_MAP_ROOT overrides the root).
+
+base_url: https://finviz.com
+user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+timezone: America/New_York          # Finviz times are US Eastern; "today" for news and earnings is this zone's date
+
+timeouts:
+  connect_seconds: 10
+  read_seconds: 30
+
+min_delay_seconds: 4                # between two Finviz requests, across processes (CLAUDE.md ground rule)
+lock_timeout_seconds: 300           # how long a call waits for another process's request before giving up
+
+cache:
+  dir: data/cache                   # parsed, visible-only results per page URL (owner decision 2026-10-07: no raw HTML)
+  ttl_seconds:
+    default: 180                    # free pages refresh about every 3 minutes
+    quote: 180
+    screener: 180
+
+retries:
+  max: 2                            # network errors and HTTP 5xx only; 403 / 429 / CAPTCHA are never retried
+  backoff_seconds: [2, 6]
+
+circuit_breaker:
+  cooldown_minutes: 30              # after 403 / 429 / CAPTCHA the gateway refuses Finviz requests this long
+
+daily_request_cap: 500              # America/New_York calendar day; not part of the 400-load mapping budget
+
+max_redirects: 3                    # same-host redirects only, each hop is a counted request
+
+paths:
+  request_log: logs/requests.log    # every request, source=gateway
+  state: data/gateway/state.json    # last request time, daily counter, circuit breaker
+  lock: data/gateway/fetch.lock     # cross-process lock (CLI and MCP server may run together)
+  debug_dir: data/debug             # masked copies of pages that failed to parse
+  screen_log: data/screen_log.jsonl # every executed screen (ScreenLogStore)
+  rules: config/finviz_rules.yaml
+  market_calendar: config/finviz_market_calendar.yaml   # price_session (weekends, NYSE holidays, early closes)

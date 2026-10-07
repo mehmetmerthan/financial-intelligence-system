@@ -1,0 +1,554 @@
+# Screener filter descriptions and applies_to evidence, read by scripts/mapping/extract_screener_catalog.py.
+#
+# Per filter (key = code_prefix):
+#   columns           screener column ids holding the same metric; applies_to is computed from the SPY
+#                     example of those columns ("-" -> stock only, a value -> both). ETF-tab filters -> etf.
+#   applies_to        only when no column exists; then applies_to_basis says why (and applies_to_status)
+#   description_en, aciklama_tr, neden_onemli_tr   at most 20 words each; based on finviz_tooltip_text
+#   option_overrides  {option value: {semantics: {...}, note: ...}} replaces the parsed semantics of one
+#                     option (only for owner-verified label errors)
+#   description_source applies to every filter below: owner_reviewed (owner review of the texts, 2026-10-06);
+#   description_basis = finviz_tooltip.
+
+description_source: owner_reviewed
+
+filters:
+  # ------------------------------------------------------------------ Descriptive
+  exch:
+    columns: [129]
+    description_en: Stock exchange where the security is listed.
+    aciklama_tr: Menkul kıymetin işlem gördüğü borsa.
+    neden_onemli_tr: Listeleme kuralları, likidite ve yatırımcı kitlesi borsaya göre değişir.
+  idx:
+    columns: [79]
+    description_en: Major market index that includes the stock (S&P 500, NASDAQ 100, DJIA, Russell 2000).
+    aciklama_tr: Hisseyi içeren başlıca piyasa endeksi (S&P 500, NASDAQ 100, DJIA, Russell 2000).
+    neden_onemli_tr: Endeks üyeliği fon talebini, likiditeyi ve karşılaştırma evrenini belirler.
+  sec:
+    columns: [3]
+    description_en: Sector in which the company operates.
+    aciklama_tr: Şirketin faaliyet gösterdiği sektör.
+    neden_onemli_tr: Sektörler ekonomik döngülere farklı tepki verir; karşılaştırmalar aynı sektör içinde anlamlıdır.
+  ind:
+    columns: [4]
+    description_en: Industry in which the company operates; also isolates ETFs or excludes funds.
+    aciklama_tr: Şirketin faaliyet gösterdiği endüstri; ETF'leri ayırmak veya fonları dışlamak için de kullanılır.
+    neden_onemli_tr: Benzer iş modellerini karşılaştırmayı ve fonları hisselerden ayırmayı sağlar.
+  geo:
+    columns: [5]
+    description_en: Country where the company is headquartered, or a regional group.
+    aciklama_tr: Şirket merkezinin bulunduğu ülke veya bölge grubu.
+    neden_onemli_tr: Ülke riski, döviz etkisi ve düzenleme ortamı merkez ülkesine bağlıdır.
+  cap:
+    columns: [6]
+    description_en: Total market value of the company's shares (price times shares outstanding).
+    aciklama_tr: Şirket hisselerinin toplam piyasa değeri (fiyat çarpı dolaşımdaki hisse).
+    neden_onemli_tr: Büyüklük; risk, likidite, oynaklık ve kurumsal ilgiyle güçlü biçimde ilişkilidir.
+  fa_div:
+    columns: [14]
+    description_en: Annual dividend as a percentage of price; forward estimate, else trailing twelve months.
+    aciklama_tr: Yıllık temettünün fiyata yüzde oranı; ileri tahmin yoksa son on iki ay.
+    neden_onemli_tr: Gelir odaklı yatırımcılar için nakit getiri göstergesidir.
+  sh_short:
+    columns: [30]
+    description_en: Percentage of publicly traded shares sold short.
+    aciklama_tr: Halka açık hisselerin açığa satılmış yüzdesi.
+    neden_onemli_tr: Yüksek açık pozisyon olumsuz beklentiyi veya olası açığa satış sıkışmasını (short squeeze) gösterebilir.
+  an_recom:
+    columns: [62]
+    description_en: Consensus analyst rating, from Strong Buy (1) to Strong Sell (5).
+    aciklama_tr: Analistlerin ortak tavsiyesi; Strong Buy (1) ile Strong Sell (5) arası.
+    neden_onemli_tr: Profesyonel analistlerin genel görüşünü özetler.
+  sh_opt:
+    columns: [80, 83]
+    description_en: Whether listed options exist and the stock can be sold short; shares or dollars available to short.
+    aciklama_tr: Opsiyon olup olmadığı, açığa satılabilirlik ve açığa satış için mevcut hisse/dolar miktarı.
+    neden_onemli_tr: Opsiyon ve açığa satış imkânı, uygulanabilecek strateji ve korunma yollarını belirler.
+  earningsdate:
+    columns: [68]
+    description_en: Date the company is expected to report earnings, optionally before open or after close.
+    aciklama_tr: Şirketin bilanço açıklaması beklenen tarih; açılış öncesi veya kapanış sonrası seçilebilir.
+    neden_onemli_tr: Bilanço günleri büyük fiyat hareketleri ve oynaklık getirir.
+  sh_avgvol:
+    columns: [63]
+    description_en: Average number of shares traded per day (three months).
+    aciklama_tr: Günlük ortalama işlem gören hisse adedi (üç ay).
+    neden_onemli_tr: Likiditeyi gösterir; düşük hacim alım-satım maliyetini ve riski artırır.
+  sh_relvol:
+    columns: [64]
+    description_en: Current volume compared with the three-month average, adjusted intraday.
+    aciklama_tr: Güncel hacmin üç aylık ortalamaya oranı, gün içine göre düzeltilmiş.
+    neden_onemli_tr: Olağandışı ilgiyi, genellikle haber veya önemli bir gelişmeyi işaret eder.
+  sh_curvol:
+    columns: [67]
+    description_en: Shares traded today, also as dollar volume or percentage of float.
+    aciklama_tr: Bugün işlem gören hisse; dolar hacmi veya halka açık hisse yüzdesi olarak da.
+    neden_onemli_tr: Günün işlem yoğunluğunu ve gün içi likiditeyi gösterir.
+  sh_trades:
+    applies_to: both
+    applies_to_basis: no screener column with a trade count; volume-type metric that exists for stocks and ETFs
+    applies_to_status: inferred
+    description_en: Number of trades executed today.
+    aciklama_tr: Bugün gerçekleşen işlem (trade) sayısı.
+    neden_onemli_tr: İşlem sayısı, hacmin geniş katılımdan mı yoksa birkaç büyük emirden mi geldiğini gösterir.
+  sh_price:
+    columns: [65]
+    description_en: Current share price.
+    aciklama_tr: Güncel hisse fiyatı.
+    neden_onemli_tr: Fiyat aralığı; çok düşük fiyatlı (penny) hisseleri ayıklamak ve pozisyon büyüklüğünü planlamak için kullanılır.
+  targetprice:
+    columns: [69]
+    description_en: Analysts' average price target compared with the current price.
+    aciklama_tr: Analistlerin ortalama hedef fiyatının güncel fiyata göre konumu.
+    neden_onemli_tr: Analistlerin beklediği yükseliş veya düşüş potansiyelini gösterir.
+  ipodate:
+    columns: [70]
+    description_en: Date the security first became publicly traded.
+    aciklama_tr: Menkul kıymetin ilk kez halka açık işlem görmeye başladığı tarih.
+    neden_onemli_tr: Yeni halka arzlar daha oynak olur ve geçmiş verileri sınırlıdır.
+  sh_outstanding:
+    columns: [24]
+    description_en: Total shares issued and held by investors.
+    aciklama_tr: İhraç edilmiş ve yatırımcıların elindeki toplam hisse sayısı.
+    neden_onemli_tr: Zamanla artması yeni hisse ihracı (sulandırma) işaretidir; küçük şirketlerde kritiktir.
+  sh_float:
+    columns: [25]
+    description_en: Shares available for public trading, excluding insider holdings; also as percentage of outstanding.
+    aciklama_tr: İçeriden sahipler hariç halka açık hisseler; toplam hisseye oranı olarak da.
+    neden_onemli_tr: Küçük halka açıklık ani ve sert fiyat hareketlerine yol açabilir.
+  theme:
+    applies_to: stock
+    applies_to_basis: Finviz tooltip describes themes "associated with the company"; no screener column
+    applies_to_status: inferred
+    description_en: Investing theme associated with the company, e.g. Artificial Intelligence.
+    aciklama_tr: Şirketle ilişkilendirilen yatırım teması; örneğin Yapay Zekâ.
+    neden_onemli_tr: Sektör sınırlarını aşan yapısal eğilimlere göre hisse bulmayı sağlar.
+  subtheme:
+    applies_to: stock
+    applies_to_basis: Finviz tooltip describes sub-themes "associated with the company"; no screener column
+    applies_to_status: inferred
+    description_en: Narrower investing sub-theme associated with the company.
+    aciklama_tr: Şirketle ilişkilendirilen daha dar yatırım alt teması.
+    neden_onemli_tr: Bir temanın belirli alt alanına odaklanmayı sağlar.
+
+  # ------------------------------------------------------------------ Fundamental
+  fa_pe:
+    columns: [7]
+    description_en: Price divided by trailing twelve-month earnings per share.
+    aciklama_tr: Fiyatın son on iki aylık hisse başı kâra oranı.
+    neden_onemli_tr: En yaygın değerleme ölçüsü; hissenin kârına göre pahalı veya ucuz olduğunu gösterir.
+  fa_fpe:
+    columns: [8]
+    description_en: Price divided by next fiscal year's estimated earnings per share.
+    aciklama_tr: Fiyatın gelecek mali yıl tahmini hisse başı kârına oranı.
+    neden_onemli_tr: Beklenen kâra göre değerlemeyi gösterir; büyüme beklentisini yansıtır.
+  fa_peg:
+    columns: [9]
+    description_en: P/E ratio divided by the expected earnings growth rate.
+    aciklama_tr: F/K oranının beklenen kâr büyümesine bölümü.
+    neden_onemli_tr: Değerlemeyi büyümeyle birlikte değerlendirir; 1 altı genellikle makul kabul edilir.
+  fa_ps:
+    columns: [10]
+    description_en: Stock price compared with the company's sales.
+    aciklama_tr: Hisse fiyatının şirket satışlarına oranı.
+    neden_onemli_tr: Zarar eden veya erken aşamadaki şirketlerde değerleme için kullanılır.
+  fa_pb:
+    columns: [11]
+    description_en: Stock price compared with book value per share.
+    aciklama_tr: Hisse fiyatının hisse başı defter değerine oranı.
+    neden_onemli_tr: Varlık ağırlıklı şirketlerde (bankalar gibi) değerleme ölçüsüdür.
+  fa_pc:
+    columns: [12]
+    description_en: Closing price divided by latest quarter cash per share.
+    aciklama_tr: Kapanış fiyatının son çeyrek hisse başı nakde bölümü.
+    neden_onemli_tr: Nakit zengini şirketleri ve nakit desteğine göre değerlemeyi gösterir.
+  fa_pfcf:
+    columns: [13]
+    description_en: Stock price compared with trailing twelve-month free cash flow.
+    aciklama_tr: Hisse fiyatının son on iki aylık serbest nakit akışına oranı.
+    neden_onemli_tr: Muhasebe kârından daha zor çarpıtılan nakit üretimine göre değerleme sağlar.
+  fa_evebitda:
+    columns: [145]
+    description_en: Enterprise value divided by trailing twelve-month EBITDA.
+    aciklama_tr: Firma değerinin son on iki aylık FAVÖK'e oranı.
+    neden_onemli_tr: Sermaye yapısından bağımsız değerleme; borçlu ve borçsuz şirketleri karşılaştırmayı sağlar.
+  fa_evsales:
+    columns: [146]
+    description_en: Enterprise value divided by trailing twelve-month sales.
+    aciklama_tr: Firma değerinin son on iki aylık satışlara oranı.
+    neden_onemli_tr: Borcu da hesaba katan satış bazlı değerleme ölçüsüdür.
+  fa_divgrowth:
+    columns: [147, 148, 149]
+    description_en: Annualised dividend growth over 1, 3 or 5 years, or consecutive years of growth.
+    aciklama_tr: 1, 3 veya 5 yıllık yıllık temettü büyümesi ya da kesintisiz büyüme yılı sayısı.
+    neden_onemli_tr: İstikrarlı artan temettü, finansal güç ve hissedar dostu yönetim işaretidir.
+  fa_epsyoy:
+    columns: [17]
+    description_en: Earnings per share growth for the current fiscal year.
+    aciklama_tr: Bu mali yıl için hisse başı kâr büyümesi.
+    neden_onemli_tr: Kısa vadeli kâr ivmesini gösterir.
+  fa_epsyoy1:
+    columns: [18]
+    description_en: Estimated earnings per share growth for the next fiscal year.
+    aciklama_tr: Gelecek mali yıl için tahmini hisse başı kâr büyümesi.
+    neden_onemli_tr: Piyasanın gelecek yıl kâr beklentisini gösterir.
+  fa_epsqoq:
+    columns: [22]
+    description_en: Quarterly earnings per share growth versus the same quarter a year earlier.
+    aciklama_tr: Çeyreklik hisse başı kârın geçen yılın aynı çeyreğine göre büyümesi.
+    neden_onemli_tr: En güncel kâr eğilimini mevsimsellikten arındırarak gösterir.
+  fa_epsyoyttm:
+    columns: [132]
+    description_en: Trailing twelve-month earnings per share growth versus the prior twelve months.
+    aciklama_tr: Son on iki aylık hisse başı kârın önceki on iki aya göre büyümesi.
+    neden_onemli_tr: Tek çeyreğe göre daha dengeli bir kâr büyümesi görünümü verir.
+  fa_eps3years:
+    columns: [142]
+    description_en: Annual earnings per share growth over the past 3 years.
+    aciklama_tr: Son 3 yılda yıllık hisse başı kâr büyümesi.
+    neden_onemli_tr: Orta vadeli kâr büyümesinin sürekliliğini gösterir.
+  fa_eps5years:
+    columns: [19]
+    description_en: Annual earnings per share growth over the past 5 years.
+    aciklama_tr: Son 5 yılda yıllık hisse başı kâr büyümesi.
+    neden_onemli_tr: Uzun vadeli kâr büyümesi geçmişini gösterir.
+  fa_estltgrowth:
+    columns: [20]
+    description_en: Analysts' estimated annual earnings per share growth for the next 5 years.
+    aciklama_tr: Analistlerin gelecek 5 yıl için tahmini yıllık hisse başı kâr büyümesi.
+    neden_onemli_tr: Uzun vadeli büyüme beklentisi; PEG oranının da girdisidir.
+  fa_salesqoq:
+    columns: [23]
+    description_en: Sales growth of the latest quarter versus the same quarter last year.
+    aciklama_tr: Son çeyrek satışlarının geçen yılın aynı çeyreğine göre büyümesi.
+    neden_onemli_tr: Güncel talep ve gelir ivmesini gösterir.
+  fa_salesyoyttm:
+    columns: [133]
+    description_en: Trailing twelve-month sales growth versus the prior twelve months.
+    aciklama_tr: Son on iki aylık satışların önceki on iki aya göre büyümesi.
+    neden_onemli_tr: Gelir büyümesini tek çeyrekten daha dengeli gösterir.
+  fa_sales3years:
+    columns: [143]
+    description_en: Annual sales growth over the past 3 years.
+    aciklama_tr: Son 3 yılda yıllık satış büyümesi.
+    neden_onemli_tr: Orta vadeli gelir büyümesinin sürekliliğini gösterir.
+  fa_sales5years:
+    columns: [21]
+    description_en: Annual sales growth over the past 5 years.
+    aciklama_tr: Son 5 yılda yıllık satış büyümesi.
+    neden_onemli_tr: Uzun vadeli gelir büyümesi geçmişini gösterir.
+  fa_epsrev:
+    columns: [127, 128]
+    description_en: Latest reported EPS and/or revenue compared with analyst estimates.
+    aciklama_tr: Son açıklanan hisse başı kâr ve/veya satışın analist tahminleriyle karşılaştırması.
+    neden_onemli_tr: Beklenti aşımları veya kaçırmaları sonrası fiyat tepkilerini yakalamaya yarar.
+  fa_roa:
+    columns: [32]
+    description_en: Net income divided by total assets, trailing twelve months.
+    aciklama_tr: Net kârın toplam varlıklara bölümü, son on iki ay.
+    neden_onemli_tr: Varlıkların ne kadar verimli kâra dönüştüğünü ölçer.
+  fa_roe:
+    columns: [33]
+    description_en: Net income divided by shareholders' equity, trailing twelve months.
+    aciklama_tr: Net kârın özsermayeye bölümü, son on iki ay.
+    neden_onemli_tr: Hissedar sermayesinin getirisi; kaliteli şirketlerin temel ölçüsüdür.
+  fa_roi:
+    columns: [34]
+    description_en: Net income divided by invested capital, trailing twelve months.
+    aciklama_tr: Net kârın yatırılan sermayeye bölümü, son on iki ay.
+    neden_onemli_tr: İşe yatırılan sermayenin ne kadar verimli kullanıldığını gösterir.
+  fa_curratio:
+    columns: [35]
+    description_en: Current assets divided by current liabilities, most recent quarter.
+    aciklama_tr: Dönen varlıkların kısa vadeli borçlara bölümü, son çeyrek.
+    neden_onemli_tr: Kısa vadeli yükümlülükleri karşılama gücünü gösterir.
+  fa_quickratio:
+    columns: [36]
+    description_en: Current assets minus inventory and prepaids, divided by current liabilities, most recent quarter.
+    aciklama_tr: Stok ve peşin giderler hariç dönen varlıkların kısa vadeli borçlara bölümü.
+    neden_onemli_tr: En likit varlıklarla borç ödeme gücünü daha sıkı ölçer.
+  fa_ltdebteq:
+    columns: [37]
+    description_en: Long-term debt divided by shareholders' equity, most recent quarter.
+    aciklama_tr: Uzun vadeli borcun özsermayeye bölümü, son çeyrek.
+    neden_onemli_tr: Finansal kaldıracı ve uzun vadeli borç riskini gösterir.
+  fa_debteq:
+    columns: [38]
+    description_en: Total debt divided by shareholders' equity, most recent quarter.
+    aciklama_tr: Toplam borcun özsermayeye bölümü, son çeyrek.
+    neden_onemli_tr: Toplam kaldıracı gösterir; yüksek borç faiz ve iflas riskini artırır.
+  fa_grossmargin:
+    columns: [39]
+    description_en: Gross profit as a percentage of revenue, trailing twelve months.
+    aciklama_tr: Brüt kârın satışlara yüzde oranı, son on iki ay.
+    neden_onemli_tr: Fiyatlama gücünü ve üretim maliyeti verimliliğini gösterir.
+  fa_opermargin:
+    columns: [40]
+    description_en: Operating income as a percentage of revenue, trailing twelve months.
+    aciklama_tr: Faaliyet kârının satışlara yüzde oranı, son on iki ay.
+    neden_onemli_tr: Ana faaliyetin kârlılığını ve maliyet kontrolünü gösterir.
+  fa_netmargin:
+    columns: [41]
+    description_en: Net income as a percentage of revenue after all costs, trailing twelve months.
+    aciklama_tr: Tüm giderler sonrası net kârın satışlara yüzde oranı, son on iki ay.
+    neden_onemli_tr: Her satış dolarından hissedara kalan nihai kârı gösterir.
+  fa_payoutratio:
+    columns: [15]
+    description_en: Percentage of earnings paid out as dividends.
+    aciklama_tr: Kârın temettü olarak dağıtılan yüzdesi.
+    neden_onemli_tr: Temettünün sürdürülebilirliğini gösterir; çok yüksek oran kesinti riskidir.
+  sh_insiderown:
+    columns: [26]
+    description_en: Percentage of shares owned by insiders and management.
+    aciklama_tr: İçeriden kişilerin ve yönetimin sahip olduğu hisse yüzdesi.
+    neden_onemli_tr: Yönetimin çıkarlarının hissedarlarla ne kadar örtüştüğünü gösterir.
+  sh_insidertrans:
+    columns: [27]
+    description_en: Six-month change in insider ownership.
+    aciklama_tr: İçeriden sahipliğin son altı aydaki değişimi.
+    neden_onemli_tr: İçeriden alımlar güven, yoğun satışlar dikkat işareti olabilir.
+    option_overrides:
+      veryneg:
+        semantics: {name: Very Negative, operator: "<", value: -20, unit: "%", basis: label_typo_verified}
+        note: "Finviz label reads 'Very Negative (<20%)' (minus sign missing); verified 2026-10-05/06 with one load each: Very Negative 206 results < Negative (<0%) 2343, so the threshold is -20% (validation.json extra_checks)."
+  sh_instown:
+    columns: [28]
+    description_en: Percentage of shares owned by institutional investors.
+    aciklama_tr: Kurumsal yatırımcıların sahip olduğu hisse yüzdesi.
+    neden_onemli_tr: Kurumsal ilgi likiditeyi ve fiyat istikrarını etkiler.
+  sh_insttrans:
+    columns: [29]
+    description_en: Three-month change in institutional ownership.
+    aciklama_tr: Kurumsal sahipliğin son üç aydaki değişimi.
+    neden_onemli_tr: Büyük fonların hisseye giriş veya çıkışını gösterir.
+    option_overrides:
+      veryneg:
+        semantics: {name: Very Negative, operator: "<", value: -20, unit: "%", basis: label_typo_verified}
+        note: "Finviz label reads 'Very Negative (<20%)' (minus sign missing); verified 2026-10-05/06 with one load each: Very Negative 76 results < Negative (<0%) 1814, so the threshold is -20% (validation.json extra_checks)."
+
+  # ------------------------------------------------------------------ Technical
+  ta_perf:
+    columns: [42, 43, 44, 45, 46, 47, 138, 139, 140]
+    description_en: Price return over a chosen period, from today to ten years.
+    aciklama_tr: Seçilen dönemdeki fiyat getirisi; bugünden on yıla kadar.
+    neden_onemli_tr: Momentumu ve güçlü ya da zayıf seyreden hisseleri bulmaya yarar.
+  ta_perf2:
+    columns: [42, 43, 44, 45, 46, 47, 138, 139, 140]
+    description_en: Second performance filter, same options, to combine two periods.
+    aciklama_tr: Aynı seçeneklere sahip ikinci performans filtresi; iki dönemi birleştirmek için.
+    neden_onemli_tr: Örneğin uzun vadede yükselip kısa vadede düşen hisseleri bulmayı sağlar.
+  ta_volatility:
+    columns: [50, 51]
+    description_en: Average daily price volatility over the past week or month.
+    aciklama_tr: Son hafta veya ayın ortalama günlük fiyat oynaklığı.
+    neden_onemli_tr: Risk düzeyini ve beklenen fiyat salınımını gösterir.
+  ta_rsi:
+    columns: [59]
+    description_en: 14-day Relative Strength Index; overbought or oversold momentum levels.
+    aciklama_tr: 14 günlük Göreceli Güç Endeksi; aşırı alım veya aşırı satım seviyeleri.
+    neden_onemli_tr: Olası dönüş noktalarını ve momentum aşırılıklarını işaret eder.
+  ta_gap:
+    columns: [61]
+    description_en: Difference between yesterday's close and today's open, when the open is outside the prior day's range.
+    aciklama_tr: Açılış önceki günün fiyat aralığı dışında kaldığında, dünkü kapanış ile bugünkü açılış arasındaki fark.
+    neden_onemli_tr: Boşluklar genellikle haberle oluşur ve güçlü gün içi hareket başlatabilir.
+  ta_sma20:
+    columns: [52]
+    description_en: Price position or crossover relative to the 20-day simple moving average.
+    aciklama_tr: Fiyatın 20 günlük basit hareketli ortalamaya göre konumu veya kesişimi.
+    neden_onemli_tr: Kısa vadeli trend yönünü ve trend değişimlerini gösterir.
+  ta_sma50:
+    columns: [53]
+    description_en: Price position or crossover relative to the 50-day simple moving average.
+    aciklama_tr: Fiyatın 50 günlük basit hareketli ortalamaya göre konumu veya kesişimi.
+    neden_onemli_tr: Orta vadeli trend yönünü gösterir; sık izlenen destek/direnç seviyesidir.
+  ta_sma200:
+    columns: [54]
+    description_en: Price position or crossover relative to the 200-day simple moving average.
+    aciklama_tr: Fiyatın 200 günlük basit hareketli ortalamaya göre konumu veya kesişimi.
+    neden_onemli_tr: Uzun vadeli trendin en yaygın ölçüsü; altın/ölüm kesişimleri buradan izlenir.
+  ta_change:
+    columns: [66]
+    description_en: Price change from the previous close.
+    aciklama_tr: Önceki kapanışa göre fiyat değişimi.
+    neden_onemli_tr: Günün en çok yükselen ve düşen hisselerini bulmaya yarar.
+  ta_changeopen:
+    columns: [60]
+    description_en: Price change from today's open.
+    aciklama_tr: Bugünkü açılışa göre fiyat değişimi.
+    neden_onemli_tr: Gün içi alıcı veya satıcı baskısını gösterir.
+  ta_highlow20d:
+    applies_to: both
+    applies_to_basis: no 20-day column; the 50-day and 52-week high/low columns (55-58) have values for SPY
+    applies_to_status: inferred
+    description_en: Distance of the price from its 20-day high and low, or a new 20-day high/low.
+    aciklama_tr: Fiyatın 20 günlük zirve ve dibe uzaklığı veya yeni 20 günlük zirve/dip.
+    neden_onemli_tr: Kısa vadeli kırılımları ve dip bölgelerini yakalamaya yarar.
+  ta_highlow50d:
+    columns: [55, 56]
+    description_en: Distance of the price from its 50-day high and low, or a new 50-day high/low.
+    aciklama_tr: Fiyatın 50 günlük zirve ve dibe uzaklığı veya yeni 50 günlük zirve/dip.
+    neden_onemli_tr: Orta vadeli kırılımları ve geri çekilmeleri gösterir.
+  ta_highlow52w:
+    columns: [57, 58]
+    description_en: Distance of the price from its 52-week high and low, or a new 52-week high/low.
+    aciklama_tr: Fiyatın 52 haftalık zirve ve dibe uzaklığı veya yeni 52 haftalık zirve/dip.
+    neden_onemli_tr: Yıllık zirve/dip yakınlığı güçlü momentum veya değer fırsatı işaretidir.
+  ta_alltime:
+    columns: [125, 126]
+    description_en: Distance of the price from its all-time high and low, or a new all-time high/low.
+    aciklama_tr: Fiyatın tüm zamanların zirve ve dibine uzaklığı veya yeni rekor zirve/dip.
+    neden_onemli_tr: Rekor seviyeler, üzerinde direnç olmayan güçlü trendleri işaret eder.
+  ta_pattern:
+    applies_to: both
+    applies_to_basis: chart patterns are computed from prices; no screener column; ETF evidence not captured
+    applies_to_status: inferred
+    description_en: Chart pattern detected by Finviz, e.g. channel, wedge, double top.
+    aciklama_tr: Finviz'in tespit ettiği grafik formasyonu; örneğin kanal, kama, ikili tepe.
+    neden_onemli_tr: Formasyonlar olası trend devamı veya dönüşü için teknik ipucu verir.
+  ta_candlestick:
+    columns: [153]
+    description_en: Candlestick pattern of today's daily candle, e.g. Hammer, Doji.
+    aciklama_tr: Bugünkü günlük mumun formasyonu; örneğin Hammer, Doji.
+    neden_onemli_tr: Mum formasyonları kısa vadeli alıcı-satıcı dengesini gösterir.
+  ta_beta:
+    columns: [48]
+    description_en: Price volatility relative to the market; S&P 500 beta is 1.
+    aciklama_tr: Fiyat oynaklığının piyasaya göre ölçüsü; S&P 500 betası 1'dir.
+    neden_onemli_tr: Hissenin piyasa hareketlerine duyarlılığını ve sistematik riskini gösterir.
+  ta_averagetruerange:
+    columns: [49]
+    description_en: 14-day average true range of daily price movement, in dollars.
+    aciklama_tr: Günlük fiyat hareketinin 14 günlük ortalama gerçek aralığı, dolar cinsinden.
+    neden_onemli_tr: Tipik günlük hareket büyüklüğünü verir; stop seviyesi ve pozisyon boyutu için kullanılır.
+  ah_close:
+    applies_to: both
+    applies_to_basis: after-hours prices exist for stocks and ETFs (quote headers); filter is Elite only
+    applies_to_status: inferred
+    description_en: Current price in after-hours trading.
+    aciklama_tr: Seans sonrası işlemlerdeki güncel fiyat.
+    neden_onemli_tr: Kapanış sonrası haberlere verilen tepkiyi gösterir.
+  ah_change:
+    applies_to: both
+    applies_to_basis: after-hours changes exist for stocks and ETFs (quote headers); filter is Elite only
+    applies_to_status: inferred
+    description_en: Percentage change from the regular close to the after-hours price.
+    aciklama_tr: Normal seans kapanışından seans sonrası fiyata yüzde değişim.
+    neden_onemli_tr: Ertesi gün açılışını etkileyebilecek seans dışı hareketleri yakalar.
+
+  # ------------------------------------------------------------------ News
+  news_date:
+    columns: [135]
+    description_en: Time of the most recent news item about the company.
+    aciklama_tr: Şirketle ilgili en son haberin zamanı.
+    neden_onemli_tr: Yeni haberli hisseler, fiyat hareketinin nedenini ve güncel ilgiyi gösterir.
+
+  # ------------------------------------------------------------------ ETF
+  etf_category:
+    description_en: Primary Finviz classification of the ETF.
+    aciklama_tr: ETF'nin Finviz'deki birincil sınıflandırması.
+    neden_onemli_tr: Benzer ETF'leri karşılaştırmanın ilk adımıdır.
+  etf_assettype:
+    description_en: Primary asset class held by the ETF.
+    aciklama_tr: ETF'nin tuttuğu birincil varlık sınıfı.
+    neden_onemli_tr: Risk ve getiri profilini varlık sınıfı belirler.
+  etf_etftype:
+    description_en: Broad ETF categorisation by asset class and geographic exposure.
+    aciklama_tr: Varlık sınıfı ve coğrafi maruziyete göre genel ETF sınıflaması.
+    neden_onemli_tr: Portföyde hangi rolü üstleneceğini hızla anlamayı sağlar.
+  etf_sectortheme:
+    description_en: Sector or theme the ETF targets.
+    aciklama_tr: ETF'nin hedeflediği sektör veya tema.
+    neden_onemli_tr: Belirli sektör veya temaya fon üzerinden yatırım yapmayı sağlar.
+  etf_region:
+    description_en: Geographic focus of the ETF's holdings.
+    aciklama_tr: ETF varlıklarının coğrafi odağı.
+    neden_onemli_tr: Bölgesel çeşitlendirme ve ülke riskini yönetmeye yarar.
+  etf_bondtype:
+    description_en: Type of bonds held by the ETF.
+    aciklama_tr: ETF'nin tuttuğu tahvil türü.
+    neden_onemli_tr: Kredi ve faiz riskini tahvil türü belirler.
+  etf_bondmaturity:
+    description_en: Targeted maturity range of the ETF's bond holdings.
+    aciklama_tr: ETF'deki tahvillerin hedeflenen vade aralığı.
+    neden_onemli_tr: Vade, faiz değişimlerine duyarlılığı (durasyonu) belirler.
+  etf_quanttype:
+    description_en: Proprietary quantitative model underlying the ETF's strategy.
+    aciklama_tr: ETF stratejisinin dayandığı özel nicel model.
+    neden_onemli_tr: Faktör veya kural bazlı stratejileri ayırt etmeyi sağlar.
+  etf_commoditytype:
+    description_en: Type of commodities held by the ETF.
+    aciklama_tr: ETF'nin tuttuğu emtia türü.
+    neden_onemli_tr: Emtia türü enflasyon ve döngü duyarlılığını belirler.
+  etf_esgtype:
+    description_en: Environmental, social or governance theme the ETF provides exposure to.
+    aciklama_tr: ETF'nin maruziyet sağladığı çevresel, sosyal veya yönetişim teması.
+    neden_onemli_tr: Sürdürülebilirlik tercihlerine uygun fonları bulmaya yarar.
+  etf_dividendtype:
+    description_en: Dividend-oriented objective stated in the ETF prospectus.
+    aciklama_tr: ETF izahnamesinde belirtilen temettü odaklı hedef.
+    neden_onemli_tr: Gelir odaklı yatırımcılar için uygun fonları ayırır.
+  etf_structuretype:
+    description_en: Legal structure of the fund, e.g. ETF, ETN, ETC.
+    aciklama_tr: Fonun hukuki yapısı; örneğin ETF, ETN, ETC.
+    neden_onemli_tr: Yapı; ihraççı kredi riskini ve vergi durumunu etkiler.
+  etf_active:
+    description_en: Whether the ETF is actively managed or passively tracks an index.
+    aciklama_tr: ETF'nin aktif yönetilip yönetilmediği veya endeksi pasif izleyip izlemediği.
+    neden_onemli_tr: Maliyet ve getiri sapması yönetim tarzına göre değişir.
+  etf_inverse:
+    description_en: Whether the ETF is inverse or leveraged.
+    aciklama_tr: ETF'nin ters veya kaldıraçlı olup olmadığı.
+    neden_onemli_tr: Bu ürünler kısa vadeli işlem içindir; uzun vadede getiriler sapar.
+  etf_growthvalue:
+    description_en: Growth or value style tilt stated in the ETF prospectus.
+    aciklama_tr: ETF izahnamesinde belirtilen büyüme veya değer stil eğilimi.
+    neden_onemli_tr: Stil tercihi, farklı piyasa dönemlerinde getiriyi belirler.
+  etf_mktcap:
+    description_en: Market-cap range of the ETF's underlying securities.
+    aciklama_tr: ETF'deki menkul kıymetlerin piyasa değeri aralığı.
+    neden_onemli_tr: Büyük veya küçük şirket maruziyetini seçmeyi sağlar.
+  etf_developed:
+    description_en: Development stage of the markets the ETF covers, developed or emerging.
+    aciklama_tr: ETF'nin kapsadığı piyasaların gelişmişlik düzeyi; gelişmiş veya gelişen.
+    neden_onemli_tr: Gelişen piyasalar daha yüksek büyüme ve risk taşır.
+  etf_currency:
+    description_en: Currency denomination of the ETF's underlying securities.
+    aciklama_tr: ETF'deki menkul kıymetlerin para birimi.
+    neden_onemli_tr: Döviz kuru riskini belirler.
+  etf_indexweight:
+    description_en: Method used to weight securities in the tracked index.
+    aciklama_tr: Takip edilen endekste menkul kıymetlerin ağırlıklandırma yöntemi.
+    neden_onemli_tr: Ağırlık yöntemi yoğunlaşmayı ve getiri profilini etkiler.
+  etf_sponsor:
+    description_en: Fund manager (ETF) or issuing institution (ETN).
+    aciklama_tr: Fon yöneticisi (ETF) veya ihraç eden kurum (ETN).
+    neden_onemli_tr: Sponsor büyüklüğü fonun sürekliliği ve maliyetleri hakkında fikir verir.
+  etf_netexpense:
+    description_en: Expense ratio net of fee waivers, as a percentage of net assets.
+    aciklama_tr: Feragatler sonrası gider oranı, net varlıkların yüzdesi olarak.
+    neden_onemli_tr: Giderler uzun vadeli getiriyi doğrudan azaltır.
+  etf_fundflows:
+    description_en: Net inflows or outflows as a percentage of assets under management.
+    aciklama_tr: Net fon giriş veya çıkışlarının yönetilen varlıklara yüzde oranı.
+    neden_onemli_tr: Yatırımcı talebinin bir fona veya temaya yöneldiğini gösterir.
+  etf_return:
+    description_en: Annualised return of the ETF over 1, 3 or 5 years.
+    aciklama_tr: ETF'nin 1, 3 veya 5 yıllık yıllıklandırılmış getirisi.
+    neden_onemli_tr: Fonun geçmiş performansını dönemler arası karşılaştırmayı sağlar.
+  etf_nav:
+    description_en: Net asset value per share compared with the ETF's last price.
+    aciklama_tr: Pay başına net aktif değerin ETF'nin son fiyatıyla karşılaştırması.
+    neden_onemli_tr: Primli veya iskontolu işlem gören fonları gösterir.
+  etf_tags:
+    description_en: Keywords and themes associated with the ETF.
+    aciklama_tr: ETF ile ilişkilendirilen anahtar kelimeler ve temalar.
+    neden_onemli_tr: Belirli hisse, tema veya stratejiye maruz kalan fonları bulmayı sağlar.
+  etf_aum:
+    description_en: Total value of assets managed by the fund.
+    aciklama_tr: Fonun yönettiği varlıkların toplam değeri.
+    neden_onemli_tr: Büyük fonlar genellikle daha likit ve kapanma riski daha düşüktür.
+  etf_trackedindex:
+    description_en: Underlying index tracked by the fund.
+    aciklama_tr: Fonun takip ettiği dayanak endeks.
+    neden_onemli_tr: Aynı endeksi izleyen fonları maliyet ve likiditeye göre karşılaştırmayı sağlar.

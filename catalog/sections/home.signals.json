@@ -1,0 +1,124 @@
+{
+  "section_id": "home.signals",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 5,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.signals",
+      "label": "Ticker",
+      "key": "ticker",
+      "example_large": null,
+      "example_small": null,
+      "example": "MI",
+      "value_type": "ticker",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Ticker cells in tables also hold a logo letter (\"M MSFT\"); the extractor drops it"
+    },
+    {
+      "section_id": "home.signals",
+      "label": "Last",
+      "key": "price",
+      "example_large": null,
+      "example_small": null,
+      "example": "5.82",
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "quote.etf.snapshot:price",
+        "quote.overview.header:price",
+        "quote.overview.snapshot:price",
+        "screener.custom_column:65"
+      ],
+      "description_en": "Current (or last close) price.",
+      "aciklama_tr": "Güncel (veya son kapanış) fiyatı.",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "In the header this is the headline price; \"Last\" in the home signals table"
+    },
+    {
+      "section_id": "home.signals",
+      "label": "Change %",
+      "key": "change_pct",
+      "example_large": null,
+      "example_small": null,
+      "example": "551.57%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "quote.etf.snapshot:change_pct",
+        "quote.overview.header:change_pct",
+        "quote.overview.snapshot:change_pct",
+        "screener.custom_column:66"
+      ],
+      "description_en": "Price change today versus the previous close, in percent.",
+      "aciklama_tr": "Bugünkü fiyatın önceki kapanışa göre yüzde değişimi.",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.signals",
+      "label": "Volume",
+      "key": "volume",
+      "example_large": null,
+      "example_small": null,
+      "example": "115.03M",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "quote.etf.snapshot:volume",
+        "quote.overview.snapshot:volume",
+        "screener.custom_column:67"
+      ],
+      "description_en": "Shares traded in the current or last session.",
+      "aciklama_tr": "Güncel veya son seansta işlem gören hisse adedi.",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Snapshot prints full digits (\"17,822,339\"); home signals print a suffix (\"115.03M\")"
+    },
+    {
+      "section_id": "home.signals",
+      "label": "Signal",
+      "key": "signal",
+      "example_large": null,
+      "example_small": null,
+      "example": "Top Gainers",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "home.pattern_signals:signal"
+      ],
+      "description_en": "Screener signal the tickers currently match, e.g. Top Gainers, New High.",
+      "aciklama_tr": "Hisselerin şu an uyduğu tarayıcı sinyali; örneğin Top Gainers, New High.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Names match catalog/screener/signals.json (screener s= codes); the cell links to the screener"
+    }
+  ]
+}

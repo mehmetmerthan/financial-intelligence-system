@@ -1,0 +1,179 @@
+{
+  "section_id": "home.economic_releases",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 8,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.economic_releases",
+      "label": "Date",
+      "key": "econ_date",
+      "example_large": null,
+      "example_small": null,
+      "example": "Today",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Day of the economic release (\"Today\" or a date).",
+      "aciklama_tr": "Ekonomik veri açıklamasının günü (\"Today\" veya tarih).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Time",
+      "key": "econ_time",
+      "example_large": null,
+      "example_small": null,
+      "example": "10:00 AM",
+      "value_type": "time",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_time"
+      ],
+      "description_en": "Release time (ET).",
+      "aciklama_tr": "Açıklama saati (ABD Doğu saati).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "On the calendar page the time column's header is the day (\"Mon Oct 05\"); renamed to \"Time\""
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Impact",
+      "key": "econ_impact",
+      "example_large": null,
+      "example_small": null,
+      "example": "icon:impactDark3",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_impact"
+      ],
+      "description_en": "Expected market impact, shown as 1-3 bars.",
+      "aciklama_tr": "Beklenen piyasa etkisi; 1-3 çubukla gösterilir.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Icon only; the extractor reports the icon name (e.g. \"icon:impactDark3\" = level 3)"
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Release",
+      "key": "econ_release",
+      "example_large": null,
+      "example_small": null,
+      "example": "ISM Services PMI",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_release"
+      ],
+      "description_en": "Name of the economic release or event.",
+      "aciklama_tr": "Ekonomik verinin veya olayın adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "On the home page the header is dynamic (\"Releases 1-1 of 8 Events\"); renamed to \"Release\""
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "For",
+      "key": "econ_for",
+      "example_large": null,
+      "example_small": null,
+      "example": "Sep",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_for"
+      ],
+      "description_en": "Period the release refers to, e.g. \"Sep\" or \"Q3\".",
+      "aciklama_tr": "Verinin ait olduğu dönem; örneğin \"Sep\" veya \"Q3\".",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Actual",
+      "key": "econ_actual",
+      "example_large": null,
+      "example_small": null,
+      "example": "54.9",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_actual"
+      ],
+      "description_en": "Actual released value.",
+      "aciklama_tr": "Açıklanan gerçekleşen değer.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Coloured red/green versus expectation; units vary per release (%, K, $ billion)"
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Expected",
+      "key": "econ_expected",
+      "example_large": null,
+      "example_small": null,
+      "example": "55",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_expected"
+      ],
+      "description_en": "Consensus expectation for the release.",
+      "aciklama_tr": "Veri için piyasa beklentisi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.economic_releases",
+      "label": "Prior",
+      "key": "econ_prior",
+      "example_large": null,
+      "example_small": null,
+      "example": "55.4",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.economic:econ_prior"
+      ],
+      "description_en": "Previous period's value.",
+      "aciklama_tr": "Önceki dönemin değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "section_id": "home.pattern_signals",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 2,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.pattern_signals",
+      "label": "Tickers",
+      "key": "pattern_tickers",
+      "example_large": null,
+      "example_small": null,
+      "example": "EU, JKS, WMT, ISOU",
+      "value_type": "ticker_list",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Tickers currently showing the chart pattern signal.",
+      "aciklama_tr": "Şu an grafik formasyonu sinyali veren hisseler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Up to 4 ticker cells per row; joined with \", \" by the extractor"
+    },
+    {
+      "section_id": "home.pattern_signals",
+      "label": "Signal",
+      "key": "signal",
+      "example_large": null,
+      "example_small": null,
+      "example": "Trendline TL Supp.",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "home.signals:signal"
+      ],
+      "description_en": "Screener signal the tickers currently match, e.g. Top Gainers, New High.",
+      "aciklama_tr": "Hisselerin şu an uyduğu tarayıcı sinyali; örneğin Top Gainers, New High.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Names match catalog/screener/signals.json (screener s= codes); the cell links to the screener"
+    }
+  ]
+}

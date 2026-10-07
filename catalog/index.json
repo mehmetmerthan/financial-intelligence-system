@@ -1,0 +1,318 @@
+{
+  "capture_date": "2026-10-05",
+  "generator": "scripts/mapping/extract_fields.py",
+  "sections": [
+    {
+      "section_id": "quote.overview.header",
+      "file": "catalog/sections/quote.overview.header.json",
+      "fields": 17,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.snapshot",
+      "file": "catalog/sections/quote.overview.snapshot.json",
+      "fields": 84,
+      "unverified": 1
+    },
+    {
+      "section_id": "quote.etf.snapshot",
+      "file": "catalog/sections/quote.etf.snapshot.json",
+      "fields": 72,
+      "unverified": 1
+    },
+    {
+      "section_id": "quote.overview.why_moving",
+      "file": "catalog/sections/quote.overview.why_moving.json",
+      "fields": 2,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.analyst_ratings",
+      "file": "catalog/sections/quote.overview.analyst_ratings.json",
+      "fields": 5,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.news",
+      "file": "catalog/sections/quote.overview.news.json",
+      "fields": 4,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.profile",
+      "file": "catalog/sections/quote.overview.profile.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.institutional_ownership",
+      "file": "catalog/sections/quote.overview.institutional_ownership.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.insider_trading",
+      "file": "catalog/sections/quote.overview.insider_trading.json",
+      "fields": 9,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.overview.fundamental_charts",
+      "file": "catalog/sections/quote.overview.fundamental_charts.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.financials.income_statement",
+      "file": "catalog/sections/quote.financials.income_statement.json",
+      "fields": 30,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "file": "catalog/sections/quote.financials.balance_sheet.json",
+      "fields": 39,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.financials.cash_flow",
+      "file": "catalog/sections/quote.financials.cash_flow.json",
+      "fields": 37,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.short_interest",
+      "file": "catalog/sections/quote.short_interest.json",
+      "fields": 6,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.financials.earnings_estimates",
+      "file": "catalog/sections/quote.financials.earnings_estimates.json",
+      "fields": 12,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.financials.price_reaction",
+      "file": "catalog/sections/quote.financials.price_reaction.json",
+      "fields": 40,
+      "unverified": 5
+    },
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "file": "catalog/sections/quote.financials.latest_revisions.json",
+      "fields": 5,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "file": "catalog/sections/quote.forecast.estimates.json",
+      "fields": 12,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.revenue",
+      "file": "catalog/sections/quote.revenue.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.dividends.annual",
+      "file": "catalog/sections/quote.dividends.annual.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.dividends.history",
+      "file": "catalog/sections/quote.dividends.history.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "file": "catalog/sections/quote.options.chain_prices.json",
+      "fields": 15,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.options.chain_greeks",
+      "file": "catalog/sections/quote.options.chain_greeks.json",
+      "fields": 15,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.options.list",
+      "file": "catalog/sections/quote.options.list.json",
+      "fields": 10,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "file": "catalog/sections/quote.options.by_strike.json",
+      "fields": 15,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.filings",
+      "file": "catalog/sections/quote.filings.json",
+      "fields": 6,
+      "unverified": 0
+    },
+    {
+      "section_id": "quote.etf.holdings",
+      "file": "catalog/sections/quote.etf.holdings.json",
+      "fields": 3,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.market_breadth",
+      "file": "catalog/sections/home.market_breadth.json",
+      "fields": 16,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.signals",
+      "file": "catalog/sections/home.signals.json",
+      "fields": 5,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.pattern_signals",
+      "file": "catalog/sections/home.pattern_signals.json",
+      "fields": 2,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.major_news",
+      "file": "catalog/sections/home.major_news.json",
+      "fields": 1,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.economic_releases",
+      "file": "catalog/sections/home.economic_releases.json",
+      "fields": 8,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.earnings_release",
+      "file": "catalog/sections/home.earnings_release.json",
+      "fields": 2,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.latest_insider_trading",
+      "file": "catalog/sections/home.latest_insider_trading.json",
+      "fields": 8,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.top_insider_trading",
+      "file": "catalog/sections/home.top_insider_trading.json",
+      "fields": 5,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.futures",
+      "file": "catalog/sections/home.futures.json",
+      "fields": 4,
+      "unverified": 0
+    },
+    {
+      "section_id": "home.forex_bonds",
+      "file": "catalog/sections/home.forex_bonds.json",
+      "fields": 4,
+      "unverified": 0
+    },
+    {
+      "section_id": "news.market",
+      "file": "catalog/sections/news.market.json",
+      "fields": 6,
+      "unverified": 0
+    },
+    {
+      "section_id": "insider.latest",
+      "file": "catalog/sections/insider.latest.json",
+      "fields": 10,
+      "unverified": 0
+    },
+    {
+      "section_id": "insider.manager_detail.summary",
+      "file": "catalog/sections/insider.manager_detail.summary.json",
+      "fields": 10,
+      "unverified": 0
+    },
+    {
+      "section_id": "insider.manager_detail.top_changes",
+      "file": "catalog/sections/insider.manager_detail.top_changes.json",
+      "fields": 3,
+      "unverified": 2
+    },
+    {
+      "section_id": "groups.overview",
+      "file": "catalog/sections/groups.overview.json",
+      "fields": 14,
+      "unverified": 0
+    },
+    {
+      "section_id": "groups.valuation",
+      "file": "catalog/sections/groups.valuation.json",
+      "fields": 15,
+      "unverified": 0
+    },
+    {
+      "section_id": "groups.financial",
+      "file": "catalog/sections/groups.financial.json",
+      "fields": 15,
+      "unverified": 0
+    },
+    {
+      "section_id": "groups.performance",
+      "file": "catalog/sections/groups.performance.json",
+      "fields": 12,
+      "unverified": 0
+    },
+    {
+      "section_id": "groups.custom",
+      "file": "catalog/sections/groups.custom.json",
+      "fields": 9,
+      "unverified": 0
+    },
+    {
+      "section_id": "calendar.earnings",
+      "file": "catalog/sections/calendar.earnings.json",
+      "fields": 14,
+      "unverified": 4
+    },
+    {
+      "section_id": "calendar.dividends",
+      "file": "catalog/sections/calendar.dividends.json",
+      "fields": 6,
+      "unverified": 0
+    },
+    {
+      "section_id": "calendar.economic",
+      "file": "catalog/sections/calendar.economic.json",
+      "fields": 8,
+      "unverified": 1
+    },
+    {
+      "section_id": "futures.performance",
+      "file": "catalog/sections/futures.performance.json",
+      "fields": 14,
+      "unverified": 0
+    }
+  ],
+  "screener": [
+    "catalog/screener/filters.json",
+    "catalog/screener/signals.json",
+    "catalog/screener/sort_options.json",
+    "catalog/screener/views.json",
+    "catalog/screener/columns.json",
+    "catalog/screener/url.json"
+  ],
+  "other": [
+    "catalog/endpoints.json",
+    "catalog/url_params.json"
+  ]
+}

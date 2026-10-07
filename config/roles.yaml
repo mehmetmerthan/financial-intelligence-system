@@ -1,0 +1,33 @@
+# Role views (CAPABILITY_CATALOG_PROMPT.md §4.2) - read by scripts/mapping/build_capabilities.py, which writes
+# catalog/role_views.json, docs/finviz/roles.md and one prompt card per role (docs/finviz/roles/<role>.md).
+# Roles are placeholders for future departments. prompt_files = what the role's agent receives
+# (generated files only); the role card is always included.
+
+roles:
+  screener_specialist:
+    purpose: Builds, validates and runs custom screens step by step; the only role that sees Finviz codes.
+    capabilities: [list_filters, describe_filter, find_option, list_signals, list_columns, build_screen, run_screen,
+                   run_preset_screen, track_prices, get_quote]
+    prompt_files: [docs/finviz/screener-tree.stock.md]
+  news_analyst:
+    purpose: Follows company and market news and explains price moves.
+    capabilities: [get_news, get_market_news, get_quote, track_prices, run_preset_screen, get_calendar]
+    prompt_files: []
+  fundamental_technical_analyst:
+    purpose: Assesses valuation, financial statements, estimates, technical state and derivatives of single tickers.
+    capabilities: [get_quote, get_financials, get_earnings, get_analyst_ratings, get_dividends, get_short_interest,
+                   get_options, get_ownership, get_etf_holdings, track_prices]
+    prompt_files: []
+  insider_analyst:
+    purpose: Watches insider and institutional buying and selling.
+    capabilities: [get_insider, get_insider_market, get_ownership, get_manager_holdings, get_filings, get_quote]
+    prompt_files: []
+  market_pulse:
+    purpose: Summarises what the whole market is doing (movers, sectors, futures, calendar, headlines).
+    capabilities: [get_market_overview, get_market_news, get_futures, get_groups, get_calendar, track_prices,
+                   run_preset_screen]
+    prompt_files: []
+  audit:
+    purpose: Spot-checks other agents' claims against current prices and quote data; sees the floor plan.
+    capabilities: [track_prices, get_quote]   # least privilege (owner decision 2026-10-06)
+    prompt_files: [docs/finviz/site-tree.md]

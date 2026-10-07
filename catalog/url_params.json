@@ -1,0 +1,2143 @@
+{
+  "generated_from": "75 fixture files",
+  "paths": {
+    "/": {
+      "occurrences": 150,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "portfolio",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/"
+      ],
+      "params": {}
+    },
+    "/advertise": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/advertise"
+      ],
+      "params": {}
+    },
+    "/affiliate": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/affiliate"
+      ],
+      "params": {}
+    },
+    "/api-and-exports": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/api-and-exports"
+      ],
+      "params": {}
+    },
+    "/api/v1/screener-export-csv": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/api/v1/screener-export-csv"
+      ],
+      "params": {}
+    },
+    "/blog": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/blog"
+      ],
+      "params": {}
+    },
+    "/blog/<slug>": {
+      "occurrences": 40,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/blog/introducing-real-time-earnings-on-finviz-results-as-they-arrive/"
+      ],
+      "params": {}
+    },
+    "/bubbles": {
+      "occurrences": 2,
+      "seen_in_sections": [
+        "maps"
+      ],
+      "examples": [
+        "/bubbles?idx=any",
+        "/bubbles?idx=sp500"
+      ],
+      "params": {
+        "idx": {
+          "distinct_values": 2,
+          "values_sample": [
+            "any",
+            "sp500"
+          ]
+        }
+      }
+    },
+    "/calendar/dividends": {
+      "occurrences": 18,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic"
+      ],
+      "examples": [
+        "/calendar/dividends?dateFrom=2026-09-21",
+        "/calendar/dividends?dateFrom=2026-10-02",
+        "/calendar/dividends?dateFrom=2026-10-05",
+        "/calendar/dividends?dateFrom=2026-10-12",
+        "/calendar/dividends?dateFrom=2026-10-19"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 10,
+          "values_sample": [
+            "2026-09-21",
+            "2026-10-02",
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26"
+          ]
+        },
+        "page": {
+          "distinct_values": 3,
+          "values_sample": [
+            "0",
+            "1",
+            "2"
+          ]
+        }
+      }
+    },
+    "/calendar/earnings": {
+      "occurrences": 15,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic"
+      ],
+      "examples": [
+        "/calendar/earnings?dateFrom=2026-09-21",
+        "/calendar/earnings?dateFrom=2026-10-02",
+        "/calendar/earnings?dateFrom=2026-10-05",
+        "/calendar/earnings?dateFrom=2026-10-12",
+        "/calendar/earnings?dateFrom=2026-10-19"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 10,
+          "values_sample": [
+            "2026-09-21",
+            "2026-10-02",
+            "2026-10-05",
+            "2026-10-06",
+            "2026-10-07",
+            "2026-10-08",
+            "2026-10-09",
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26"
+          ]
+        }
+      }
+    },
+    "/calendar/earnings/season-preview": {
+      "occurrences": 79,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/calendar/earnings/season-preview",
+        "/calendar/earnings/season-preview?dateFrom=2026-10-05"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 1,
+          "values_sample": [
+            "2026-10-05"
+          ]
+        }
+      }
+    },
+    "/calendar/economic": {
+      "occurrences": 14,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "home"
+      ],
+      "examples": [
+        "/calendar/economic?dateFrom=2026-09-21",
+        "/calendar/economic?dateFrom=2026-10-02",
+        "/calendar/economic?dateFrom=2026-10-05",
+        "/calendar/economic?dateFrom=2026-10-12",
+        "/calendar/economic?dateFrom=2026-10-19"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 6,
+          "values_sample": [
+            "2026-09-21",
+            "2026-10-02",
+            "2026-10-05",
+            "2026-10-12",
+            "2026-10-19",
+            "2026-10-26"
+          ]
+        },
+        "scroll": {
+          "distinct_values": 1,
+          "values_sample": [
+            ""
+          ]
+        }
+      }
+    },
+    "/careers": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/careers"
+      ],
+      "params": {}
+    },
+    "/charts": {
+      "occurrences": 24,
+      "seen_in_sections": [
+        "quote.financials"
+      ],
+      "examples": [
+        "/charts?t=MSFT&p=d&r=range_01-26-2026x02-03-2026&l=1h1v",
+        "/charts?t=MSFT&p=d&r=range_07-28-2025x08-05-2025&l=1h1v",
+        "/charts?t=MSFT&p=d&r=range_10-27-2025x11-04-2025&l=1h1v",
+        "/charts?t=MSFT&p=i30&r=range_04-27-2026x05-05-2026&l=1h1v",
+        "/charts?t=MSFT&p=i30&r=range_07-27-2026x08-04-2026&l=1h1v"
+      ],
+      "params": {
+        "l": {
+          "distinct_values": 1,
+          "values_sample": [
+            "1h1v"
+          ]
+        },
+        "p": {
+          "distinct_values": 2,
+          "values_sample": [
+            "d",
+            "i30"
+          ]
+        },
+        "r": {
+          "distinct_values": 24,
+          "values_sample": [
+            "range_01-26-2024x02-05-2024",
+            "range_01-26-2026x02-03-2026",
+            "range_01-27-2025x02-04-2025",
+            "range_02-26-2026x03-06-2026",
+            "range_02-27-2025x03-07-2025",
+            "range_02-29-2024x03-08-2024",
+            "range_04-23-2024x05-01-2024",
+            "range_04-27-2026x05-05-2026",
+            "range_04-28-2025x05-06-2025",
+            "range_04-30-2026x05-08-2026",
+            "range_05-01-2025x05-09-2025",
+            "range_05-02-2024x05-10-2024",
+            "range_07-26-2024x08-05-2024",
+            "range_07-27-2026x08-04-2026",
+            "range_07-28-2025x08-05-2025",
+            "range_07-31-2025x08-08-2025",
+            "range_08-01-2024x08-09-2024",
+            "range_08-03-2026x08-11-2026",
+            "range_10-20-2023x10-30-2023",
+            "range_10-27-2025x11-04-2025",
+            "range_10-28-2024x11-05-2024",
+            "range_10-30-2025x11-07-2025",
+            "range_10-31-2024x11-08-2024",
+            "range_11-02-2023x11-10-2023"
+          ]
+        },
+        "t": {
+          "distinct_values": 2,
+          "values_sample": [
+            "MSFT",
+            "TDUP"
+          ]
+        }
+      }
+    },
+    "/contact": {
+      "occurrences": 74,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/contact"
+      ],
+      "params": {}
+    },
+    "/crypto": {
+      "occurrences": 120,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/crypto",
+        "/crypto?p=d",
+        "/crypto?p=h",
+        "/crypto?p=i5",
+        "/crypto?p=w"
+      ],
+      "params": {
+        "p": {
+          "distinct_values": 6,
+          "values_sample": [
+            "d",
+            "d1",
+            "h",
+            "i5",
+            "m",
+            "w"
+          ]
+        },
+        "t": {
+          "distinct_values": 36,
+          "values_sample": [
+            "AAVEUSD",
+            "ADAUSD",
+            "ATOMUSD",
+            "AVAXUSD",
+            "BCHUSD",
+            "BNBUSD",
+            "BTCUSD",
+            "DOGEUSD",
+            "DOTUSD",
+            "ENAUSD",
+            "ETHUSD",
+            "GRAMUSD",
+            "HBARUSD",
+            "HYPEUSD",
+            "ICPUSD",
+            "JUPUSD",
+            "LINKUSD",
+            "LTCUSD",
+            "NEARUSD",
+            "ONDOUSD",
+            "PEPEUSD",
+            "POLUSD",
+            "PUMPUSD",
+            "RENDERUSD",
+            "SHIBUSD"
+          ]
+        }
+      }
+    },
+    "/crypto_charts": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "crypto"
+      ],
+      "examples": [
+        "/crypto_charts"
+      ],
+      "params": {}
+    },
+    "/crypto_maps": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "crypto"
+      ],
+      "examples": [
+        "/crypto_maps"
+      ],
+      "params": {}
+    },
+    "/crypto_performance": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "crypto"
+      ],
+      "examples": [
+        "/crypto_performance"
+      ],
+      "params": {}
+    },
+    "/elite": {
+      "occurrences": 827,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/elite",
+        "/elite?utm_source=finviz&utm_medium=banner&utm_campaign=etf-fundamentals",
+        "/elite?utm_source=finviz&utm_medium=banner&utm_campaign=modal-1",
+        "/elite?utm_source=finviz&utm_medium=banner&utm_campaign=stock-compare-perf",
+        "/elite?utm_source=finviz&utm_medium=banner&utm_campaign=stock-create-alert"
+      ],
+      "params": {
+        "utm_campaign": {
+          "distinct_values": 5,
+          "values_sample": [
+            "etf-fundamentals",
+            "modal-1",
+            "quote-statements",
+            "stock-compare-perf",
+            "stock-create-alert"
+          ]
+        },
+        "utm_medium": {
+          "distinct_values": 1,
+          "values_sample": [
+            "banner"
+          ]
+        },
+        "utm_source": {
+          "distinct_values": 1,
+          "values_sample": [
+            "finviz"
+          ]
+        }
+      }
+    },
+    "/export/calendar/dividends": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "calendar.dividends"
+      ],
+      "examples": [
+        "/export/calendar/dividends?dateFrom=2026-10-05"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 1,
+          "values_sample": [
+            "2026-10-05"
+          ]
+        }
+      }
+    },
+    "/export/calendar/economic": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "calendar.economic"
+      ],
+      "examples": [
+        "/export/calendar/economic?dateFrom=2026-10-05"
+      ],
+      "params": {
+        "dateFrom": {
+          "distinct_values": 1,
+          "values_sample": [
+            "2026-10-05"
+          ]
+        }
+      }
+    },
+    "/export/latest-filings": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "quote.filings"
+      ],
+      "examples": [
+        "/export/latest-filings?t=MSFT"
+      ],
+      "params": {
+        "t": {
+          "distinct_values": 1,
+          "values_sample": [
+            "MSFT"
+          ]
+        }
+      }
+    },
+    "/export/options": {
+      "occurrences": 4,
+      "seen_in_sections": [
+        "quote.options",
+        "quote.options_volatility"
+      ],
+      "examples": [
+        "/export/options?t=MSFT&e=2026-10-05&s=",
+        "/export/options?t=MSFT&e=2026-10-16&s=",
+        "/export/options?t=TDUP&e=2026-10-16&s=",
+        "/export/options?t=TDUP&e=2026-11-20&s="
+      ],
+      "params": {
+        "e": {
+          "distinct_values": 3,
+          "values_sample": [
+            "2026-10-05",
+            "2026-10-16",
+            "2026-11-20"
+          ]
+        },
+        "s": {
+          "distinct_values": 1,
+          "values_sample": [
+            ""
+          ]
+        },
+        "t": {
+          "distinct_values": 2,
+          "values_sample": [
+            "MSFT",
+            "TDUP"
+          ]
+        }
+      }
+    },
+    "/forex": {
+      "occurrences": 102,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/forex",
+        "/forex?p=d",
+        "/forex?p=h",
+        "/forex?p=i5",
+        "/forex?p=w"
+      ],
+      "params": {
+        "p": {
+          "distinct_values": 6,
+          "values_sample": [
+            "d",
+            "d1",
+            "h",
+            "i5",
+            "m",
+            "w"
+          ]
+        },
+        "t": {
+          "distinct_values": 10,
+          "values_sample": [
+            "AUDUSD",
+            "BTCUSD",
+            "EURGBP",
+            "EURUSD",
+            "GBPJPY",
+            "GBPUSD",
+            "NZDUSD",
+            "USDCAD",
+            "USDCHF",
+            "USDJPY"
+          ]
+        }
+      }
+    },
+    "/forex_charts": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "forex"
+      ],
+      "examples": [
+        "/forex_charts"
+      ],
+      "params": {}
+    },
+    "/forex_performance": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "forex"
+      ],
+      "examples": [
+        "/forex_performance"
+      ],
+      "params": {}
+    },
+    "/futures": {
+      "occurrences": 175,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/futures",
+        "/futures?g=indices",
+        "/futures?g=rates",
+        "/futures?p=d1&t=CL",
+        "/futures?p=d1&t=GC"
+      ],
+      "params": {
+        "g": {
+          "distinct_values": 7,
+          "values_sample": [
+            "currencies",
+            "energy",
+            "grains",
+            "indices",
+            "metals",
+            "rates",
+            "softs"
+          ]
+        },
+        "p": {
+          "distinct_values": 7,
+          "values_sample": [
+            "NO",
+            "d",
+            "d1",
+            "h",
+            "i5",
+            "m",
+            "w"
+          ]
+        },
+        "t": {
+          "distinct_values": 56,
+          "values_sample": [
+            "6A",
+            "6B",
+            "6C",
+            "6E",
+            "6J",
+            "6S",
+            "ALI",
+            "BTC",
+            "CC",
+            "CL",
+            "CT",
+            "DX",
+            "DY",
+            "ER2",
+            "ES",
+            "EX",
+            "FC",
+            "G",
+            "GC",
+            "HG",
+            "HO",
+            "HRC",
+            "KC",
+            "LB",
+            "LC"
+          ]
+        }
+      }
+    },
+    "/futures_charts": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "futures"
+      ],
+      "examples": [
+        "/futures_charts"
+      ],
+      "params": {}
+    },
+    "/futures_maps": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "futures"
+      ],
+      "examples": [
+        "/futures_maps"
+      ],
+      "params": {}
+    },
+    "/futures_performance": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "futures"
+      ],
+      "examples": [
+        "/futures_performance"
+      ],
+      "params": {}
+    },
+    "/groups": {
+      "occurrences": 210,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/groups",
+        "/groups?g=sector&v=110&o=name&st=d1",
+        "/groups?g=sector&v=120&o=name&st=d1",
+        "/groups?g=sector&v=140&o=name&st=d1",
+        "/groups?g=sector&v=160&o=name&st=d1"
+      ],
+      "params": {
+        "g": {
+          "distinct_values": 4,
+          "values_sample": [
+            "capitalization",
+            "country",
+            "industry",
+            "sector"
+          ]
+        },
+        "o": {
+          "distinct_values": 43,
+          "values_sample": [
+            "-name",
+            "averagevolume",
+            "change",
+            "count",
+            "curratio",
+            "debteq",
+            "dividendyield",
+            "employees",
+            "enterprisevalue",
+            "eps3years",
+            "eps5years",
+            "estltgrowth",
+            "evebitda",
+            "evsales",
+            "forwardpe",
+            "grossmargin",
+            "ltdebteq",
+            "marketcap",
+            "name",
+            "netmargin",
+            "opermargin",
+            "pb",
+            "pc",
+            "pe",
+            "peg"
+          ]
+        },
+        "sg": {
+          "distinct_values": 11,
+          "values_sample": [
+            "basicmaterials",
+            "communicationservices",
+            "consumercyclical",
+            "consumerdefensive",
+            "energy",
+            "financial",
+            "healthcare",
+            "industrials",
+            "realestate",
+            "technology",
+            "utilities"
+          ]
+        },
+        "st": {
+          "distinct_values": 1,
+          "values_sample": [
+            "d1"
+          ]
+        },
+        "v": {
+          "distinct_values": 9,
+          "values_sample": [
+            "110",
+            "120",
+            "140",
+            "150",
+            "160",
+            "210",
+            "310",
+            "410",
+            "510"
+          ]
+        }
+      }
+    },
+    "/help/guided-tour": {
+      "occurrences": 2,
+      "seen_in_sections": [
+        "home"
+      ],
+      "examples": [
+        "/help/guided-tour"
+      ],
+      "params": {}
+    },
+    "/index/<symbol>": {
+      "occurrences": 3,
+      "seen_in_sections": [
+        "home"
+      ],
+      "examples": [
+        "/index/COMP",
+        "/index/DJI",
+        "/index/SPX"
+      ],
+      "params": {}
+    },
+    "/insidertrading": {
+      "occurrences": 1016,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/insidertrading",
+        "/insidertrading?oc=1711968&tc=7",
+        "/insidertrading?oc=1794898&tc=7",
+        "/insidertrading?oc=1968270&tc=7",
+        "/insidertrading?oc=2010019&tc=7"
+      ],
+      "params": {
+        "b": {
+          "distinct_values": 1,
+          "values_sample": [
+            "2"
+          ]
+        },
+        "o": {
+          "distinct_values": 8,
+          "values_sample": [
+            "-sharesownedfollowingtransaction",
+            "-ticker",
+            "-transactionValue",
+            "-transactiondate",
+            "-transactionpricepershare",
+            "-transactionshares",
+            "-transactionvalue",
+            "accepted"
+          ]
+        },
+        "oc": {
+          "distinct_values": 176,
+          "values_sample": [
+            "1027730",
+            "1106578",
+            "1113303",
+            "1180610",
+            "1187333",
+            "1193119",
+            "1194948",
+            "1195052",
+            "1195632",
+            "1195633",
+            "1201633",
+            "1207433",
+            "1216781",
+            "1226137",
+            "1233184",
+            "1262742",
+            "1263508",
+            "1264597",
+            "1269131",
+            "1294600",
+            "1321154",
+            "1393391",
+            "1433644",
+            "1457242",
+            "1460260"
+          ]
+        },
+        "or": {
+          "distinct_values": 2,
+          "values_sample": [
+            "-10",
+            "10"
+          ]
+        },
+        "tc": {
+          "distinct_values": 3,
+          "values_sample": [
+            "1",
+            "2",
+            "7"
+          ]
+        },
+        "tv": {
+          "distinct_values": 2,
+          "values_sample": [
+            "100000",
+            "1000000"
+          ]
+        }
+      }
+    },
+    "/insidertrading/funds": {
+      "occurrences": 27,
+      "seen_in_sections": [
+        "insider.funds",
+        "insider.latest",
+        "insider.managers"
+      ],
+      "examples": [
+        "/insidertrading/funds",
+        "/insidertrading/funds?page=0",
+        "/insidertrading/funds?page=1",
+        "/insidertrading/funds?sort=-most_popular",
+        "/insidertrading/funds?sort=most_popular"
+      ],
+      "params": {
+        "page": {
+          "distinct_values": 21,
+          "values_sample": [
+            "0",
+            "1",
+            "100",
+            "1000",
+            "1100",
+            "1200",
+            "1300",
+            "1400",
+            "1500",
+            "1570",
+            "2",
+            "200",
+            "3",
+            "300",
+            "4",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        "sort": {
+          "distinct_values": 2,
+          "values_sample": [
+            "-most_popular",
+            "most_popular"
+          ]
+        }
+      }
+    },
+    "/insidertrading/funds/<slug>": {
+      "occurrences": 34,
+      "seen_in_sections": [
+        "insider.funds",
+        "quote.overview"
+      ],
+      "examples": [
+        "/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195",
+        "/insidertrading/funds/select-semiconductors-portfolio-S000007458",
+        "/insidertrading/funds/t-rowe-price-capital-appreciation-fund-S000002070"
+      ],
+      "params": {}
+    },
+    "/insidertrading/managers": {
+      "occurrences": 27,
+      "seen_in_sections": [
+        "insider.funds",
+        "insider.latest",
+        "insider.managers"
+      ],
+      "examples": [
+        "/insidertrading/managers",
+        "/insidertrading/managers?page=0",
+        "/insidertrading/managers?page=1",
+        "/insidertrading/managers?sort=-most_popular",
+        "/insidertrading/managers?sort=most_popular"
+      ],
+      "params": {
+        "page": {
+          "distinct_values": 21,
+          "values_sample": [
+            "0",
+            "1",
+            "100",
+            "1000",
+            "1100",
+            "1200",
+            "1300",
+            "1400",
+            "1500",
+            "1563",
+            "2",
+            "200",
+            "3",
+            "300",
+            "4",
+            "400",
+            "500",
+            "600",
+            "700",
+            "800",
+            "900"
+          ]
+        },
+        "sort": {
+          "distinct_values": 2,
+          "values_sample": [
+            "-most_popular",
+            "most_popular"
+          ]
+        }
+      }
+    },
+    "/insidertrading/managers/<slug>": {
+      "occurrences": 144,
+      "seen_in_sections": [
+        "insider.managers",
+        "quote.overview"
+      ],
+      "examples": [
+        "/insidertrading/managers/citadel-advisors-llc-1423053",
+        "/insidertrading/managers/goldman-sachs-group-inc-886982",
+        "/insidertrading/managers/susquehanna-international-group-llp-1446194"
+      ],
+      "params": {}
+    },
+    "/knowledge-base": {
+      "occurrences": 194,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/knowledge-base"
+      ],
+      "params": {}
+    },
+    "/login": {
+      "occurrences": 77,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "portfolio",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/login"
+      ],
+      "params": {}
+    },
+    "/map": {
+      "occurrences": 93,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/map",
+        "/map?t=sec",
+        "/map?t=sec&st=d1",
+        "/map?t=sec_all&view=matrix",
+        "/map?t=sec_dji"
+      ],
+      "params": {
+        "st": {
+          "distinct_values": 1,
+          "values_sample": [
+            "d1"
+          ]
+        },
+        "t": {
+          "distinct_values": 11,
+          "values_sample": [
+            "cap",
+            "crypto",
+            "etf",
+            "futures",
+            "geo",
+            "sec",
+            "sec_all",
+            "sec_dji",
+            "sec_ndx",
+            "sec_rut",
+            "themes"
+          ]
+        },
+        "view": {
+          "distinct_values": 1,
+          "values_sample": [
+            "matrix"
+          ]
+        }
+      }
+    },
+    "/media_sources": {
+      "occurrences": 2,
+      "seen_in_sections": [
+        "news.market"
+      ],
+      "examples": [
+        "/media_sources"
+      ],
+      "params": {}
+    },
+    "/news": {
+      "occurrences": 88,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/news",
+        "/news?v=3",
+        "/news?v=4",
+        "/news?v=5",
+        "/news?v=6"
+      ],
+      "params": {
+        "v": {
+          "distinct_values": 5,
+          "values_sample": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        }
+      }
+    },
+    "/news/<id>/<slug>": {
+      "occurrences": 609,
+      "seen_in_sections": [
+        "quote.overview"
+      ],
+      "examples": [
+        "/news/187581/top-stock-reports-for-sap-novartis-philip-morris",
+        "/news/188333/the-zacks-analyst-blog-highlights-sap-novartis-philip-morris-international-immucell-and-clearone",
+        "/news/368112/are-tcbk-clro-sols-obtaining-fair-deals-for-their-shareholders"
+      ],
+      "params": {}
+    },
+    "/portfolio": {
+      "occurrences": 74,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/portfolio"
+      ],
+      "params": {}
+    },
+    "/privacy": {
+      "occurrences": 71,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/privacy"
+      ],
+      "params": {}
+    },
+    "/register": {
+      "occurrences": 154,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/register",
+        "/register?poster=trial",
+        "/register?poster=trial&utm_source=finviz&utm_medium=banner&utm_campaign=elite-top-banner",
+        "/register?poster=trial&utm_source=finviz&utm_medium=banner&utm_campaign=trial-banner"
+      ],
+      "params": {
+        "poster": {
+          "distinct_values": 1,
+          "values_sample": [
+            "trial"
+          ]
+        },
+        "utm_campaign": {
+          "distinct_values": 2,
+          "values_sample": [
+            "elite-top-banner",
+            "trial-banner"
+          ]
+        },
+        "utm_medium": {
+          "distinct_values": 1,
+          "values_sample": [
+            "banner"
+          ]
+        },
+        "utm_source": {
+          "distinct_values": 1,
+          "values_sample": [
+            "finviz"
+          ]
+        }
+      }
+    },
+    "/register-email": {
+      "occurrences": 1,
+      "seen_in_sections": [
+        "portfolio"
+      ],
+      "examples": [
+        "/register-email?poster=portfolio"
+      ],
+      "params": {
+        "poster": {
+          "distinct_values": 1,
+          "values_sample": [
+            "portfolio"
+          ]
+        }
+      }
+    },
+    "/save_to_portfolio": {
+      "occurrences": 57,
+      "seen_in_sections": [
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest"
+      ],
+      "examples": [
+        "/save_to_portfolio?t=CLRO",
+        "/save_to_portfolio?t=KOSS",
+        "/save_to_portfolio?t=MSFT",
+        "/save_to_portfolio?t=TDUP"
+      ],
+      "params": {
+        "t": {
+          "distinct_values": 4,
+          "values_sample": [
+            "CLRO",
+            "KOSS",
+            "MSFT",
+            "TDUP"
+          ]
+        }
+      }
+    },
+    "/screener": {
+      "occurrences": 2901,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings",
+        "calendar.earnings_season_preview",
+        "calendar.economic",
+        "crypto",
+        "forex",
+        "futures",
+        "groups",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "maps",
+        "news.market",
+        "pricing",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/screener",
+        "/screener?f=earningsdate_10-05-2026x10-05-2026",
+        "/screener?f=earningsdate_10-06-2026x10-06-2026",
+        "/screener?f=earningsdate_10-07-2026x10-07-2026",
+        "/screener?f=earningsdate_10-08-2026x10-08-2026"
+      ],
+      "params": {
+        "f": {
+          "distinct_values": 19,
+          "values_sample": [
+            "cap_mega",
+            "cap_micro",
+            "cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1",
+            "cap_nano",
+            "cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1",
+            "earningsdate_10-05-2026x10-05-2026",
+            "earningsdate_10-06-2026x10-06-2026",
+            "earningsdate_10-07-2026x10-07-2026",
+            "earningsdate_10-08-2026x10-08-2026",
+            "earningsdate_10-09-2026x10-09-2026",
+            "earningsdate_thisweek",
+            "exch_nasd",
+            "geo_usa",
+            "ind_communicationequipment",
+            "ind_consumerelectronics",
+            "ind_internetretail",
+            "ind_softwareinfrastructure",
+            "sec_consumercyclical",
+            "sec_technology"
+          ]
+        },
+        "ft": {
+          "distinct_values": 5,
+          "values_sample": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "o": {
+          "distinct_values": 267,
+          "values_sample": [
+            "-",
+            "-52wrange",
+            "-averagetruerange",
+            "-averagevolume",
+            "-beta",
+            "-book",
+            "-candlestick",
+            "-cashpershare",
+            "-change",
+            "-changeopen",
+            "-company",
+            "-country",
+            "-curratio",
+            "-debteq",
+            "-dividend",
+            "-dividend1y",
+            "-dividend3y",
+            "-dividend5y",
+            "-dividendexdate",
+            "-dividendttm",
+            "-dividendyield",
+            "-e.activepassive",
+            "-e.assetsundermanagement",
+            "-e.assettype",
+            "-e.category"
+          ]
+        },
+        "r": {
+          "distinct_values": 13,
+          "values_sample": [
+            "101",
+            "11701",
+            "181",
+            "1981",
+            "21",
+            "321",
+            "3981",
+            "41",
+            "5981",
+            "61",
+            "7981",
+            "81",
+            "9981"
+          ]
+        },
+        "s": {
+          "distinct_values": 33,
+          "values_sample": [
+            "it_latestbuys",
+            "it_latestsales",
+            "n_downgrades",
+            "n_earningsafter",
+            "n_earningsbefore",
+            "n_majornews",
+            "n_upgrades",
+            "ta_mostactive",
+            "ta_mostvolatile",
+            "ta_newhigh",
+            "ta_newlow",
+            "ta_overbought",
+            "ta_oversold",
+            "ta_p_channel",
+            "ta_p_channeldown",
+            "ta_p_channelup",
+            "ta_p_doublebottom",
+            "ta_p_doubletop",
+            "ta_p_headandshoulders",
+            "ta_p_headandshouldersinv",
+            "ta_p_horizontal",
+            "ta_p_multiplebottom",
+            "ta_p_multipletop",
+            "ta_p_tlresistance",
+            "ta_p_tlsupport"
+          ]
+        },
+        "t": {
+          "distinct_values": 9,
+          "values_sample": [
+            "CLRO,MITQ,SYNX,BOSC,FKWL,UTSI,FIEE,AIRG,AMPG,CMTL,OCC",
+            "KOSS,AXIL,UEIC,ZEPP,GPRO,TBCH,VUZI,SONO,SONY,LOGI,GRMN",
+            "MSFT,GOOG,AMZN,ORCL,CRM,AAPL,NOW,ADBE,SAP,META,PLTR",
+            "NTRA,CRWD,SYRE,SMC,XAIR,CRWV,ESTC,JOBY,LQDT,SNDK,SNOW,MTUS,DOCU,ORKA,ZSQR,MGRC,IRD,XMTR,PROP,GWRS,NEGG,MARA,MGM,EHTH,JCTC,AUBN,AMPL,QCOM,TRU,ALKS,AVPT,PL,GOOG,GOOGL,PMT,ETSY,RBLX,MLYS,RIVN,ORIC,RBRK,WHD,FSLR,ANAB,INUV,CINT,WEYS,ROIV,STOK,WMT,CDLX,NRIX,PTCT,RKLB,CBLL,ORMP,AAPL,VSTM,NNBR,COUR,GNRC,SFM,WRBY,CARR,WHLR,GH,TECX,BE,P,CRDO,GME,MMS,VRSN,XERS,BFLY,ONC,TWST,BJ,HRB,TOST,NWPX,ON,POWL,GILD,CPNG,HALO,PAM,CXW,NEM,PDM,SGHT",
+            "TDUP,EBAY,ETSY,W,AMZN,CHWY,GRPN,CARG,CARS,TGT,WMT",
+            "VTI,IWM,FESM,VXF,IWO,VTWO,ONLN,SCHA,VCR,IWC",
+            "VTI,VOO,IVV,SPY,VUG,QQQ,VGT,XLK,SPYM,IVW",
+            "VTI,VXF,IWC,BSVO,DFMC,DCOR,DXUV,DFAC",
+            "VXF,BSVO"
+          ]
+        },
+        "v": {
+          "distinct_values": 27,
+          "values_sample": [
+            "110",
+            "111",
+            "121",
+            "130",
+            "131",
+            "141",
+            "151",
+            "161",
+            "171",
+            "181",
+            "191",
+            "210",
+            "211",
+            "311",
+            "320",
+            "321",
+            "340",
+            "341",
+            "351",
+            "410",
+            "411",
+            "421",
+            "431",
+            "441",
+            "451"
+          ]
+        }
+      }
+    },
+    "/stock": {
+      "occurrences": 6078,
+      "seen_in_sections": [
+        "calendar.dividends",
+        "calendar.earnings_season_preview",
+        "home",
+        "insider.funds",
+        "insider.latest",
+        "insider.managers",
+        "quote.dividends",
+        "quote.filings",
+        "quote.financials",
+        "quote.forecast",
+        "quote.options",
+        "quote.options_volatility",
+        "quote.overview",
+        "quote.revenue",
+        "quote.short_interest",
+        "screener.filters",
+        "screener.views"
+      ],
+      "examples": [
+        "/stock?t=BBD",
+        "/stock?t=BBD&ty=dv",
+        "/stock?t=CUZ",
+        "/stock?t=CUZ&ty=dv",
+        "/stock?t=ERIE"
+      ],
+      "params": {
+        "b": {
+          "distinct_values": 2,
+          "values_sample": [
+            "1",
+            "2"
+          ]
+        },
+        "e": {
+          "distinct_values": 3,
+          "values_sample": [
+            "2026-10-05",
+            "2026-10-16",
+            "2026-11-20"
+          ]
+        },
+        "ov": {
+          "distinct_values": 4,
+          "values_sample": [
+            "chain_date",
+            "chain_strike",
+            "list_date",
+            "plot"
+          ]
+        },
+        "p": {
+          "distinct_values": 3,
+          "values_sample": [
+            "d",
+            "m",
+            "w"
+          ]
+        },
+        "page": {
+          "distinct_values": 12,
+          "values_sample": [
+            "0",
+            "1",
+            "10",
+            "2",
+            "20",
+            "3",
+            "30",
+            "4",
+            "40",
+            "50",
+            "60",
+            "63"
+          ]
+        },
+        "s": {
+          "distinct_values": 115,
+          "values_sample": [
+            "10",
+            "12.5",
+            "2.5",
+            "210",
+            "220",
+            "230",
+            "240",
+            "250",
+            "260",
+            "270",
+            "280",
+            "285",
+            "290",
+            "295",
+            "300",
+            "305",
+            "310",
+            "315",
+            "320",
+            "325",
+            "330",
+            "335",
+            "340",
+            "345",
+            "350"
+          ]
+        },
+        "t": {
+          "distinct_values": 781,
+          "values_sample": [
+            "A",
+            "AA",
+            "AAA",
+            "AAAA",
+            "AAAC",
+            "AAAD",
+            "AAAP",
+            "AAAU",
+            "AAC",
+            "AACG",
+            "AACI",
+            "AACO",
+            "AACP",
+            "AADR",
+            "AADX",
+            "AAEQ",
+            "AAL",
+            "AALG",
+            "AAME",
+            "AAMI",
+            "AAPL",
+            "AARD",
+            "ABEO",
+            "ABT",
+            "ACCS"
+          ]
+        },
+        "ta": {
+          "distinct_values": 1,
+          "values_sample": [
+            "1"
+          ]
+        },
+        "ty": {
+          "distinct_values": 10,
+          "values_sample": [
+            "c",
+            "dv",
+            "ea",
+            "fc",
+            "lf",
+            "oc",
+            "ocv",
+            "p",
+            "rv",
+            "si"
+          ]
+        }
+      }
+    },
+    "/subscription": {
+      "occurrences": 2,
+      "seen_in_sections": [
+        "pricing"
+      ],
+      "examples": [
+        "/subscription"
+      ],
+      "params": {}
+    }
+  }
+}

@@ -1,0 +1,1634 @@
+<!DOCTYPE html><html lang="en" class="dark is-responsive" style="--fv-scrollbar-width: 0px; --fv-header-height: 0px;"><head>
+<title>Finviz Elite</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0"><meta name="description" content="Stock screener for investors and traders, financial visualizations.">
+
+            <link rel="preload" href="/fonts/ibm-plex-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin="">
+            <link rel="preload" href="/fonts/ibm-plex-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin="">
+            <img src="http://pubads.g.doubleclick.net/gampad/clk?id=6246926637&amp;iu=/5206/invc.finviz/PremiumTracking" style="display: none;"><script src="https://rules.quantcount.com/rules-p-c2W8esUZ6Q8oA.js" async=""></script><script async="" src="https://scripts.clarity.ms/0.8.72-beta/clarity.js"></script><script src="https://connect.facebook.net/signals/config/1307438174199790?v=2.9.414&amp;r=stable&amp;domain=finviz.com&amp;hme=a4c28c8787325ac3f8f9eac68364f47df2a8c4266e43177443e5d7f6289c9774&amp;ex_m=117%2C240%2C170%2C27%2C81%2C82%2C161%2C77%2C76%2C11%2C180%2C101%2C20%2C152%2C140%2C46%2C84%2C89%2C148%2C175%2C182%2C8%2C4%2C5%2C7%2C6%2C3%2C102%2C114%2C32%2C17%2C31%2C18%2C33%2C34%2C35%2C37%2C55%2C162%2C86%2C125%2C22%2C24%2C51%2C47%2C49%2C48%2C94%2C103%2C107%2C123%2C159%2C163%2C53%2C124%2C29%2C26%2C132%2C78%2C43%2C165%2C164%2C166%2C156%2C154%2C30%2C42%2C66%2C122%2C177%2C79%2C21%2C127%2C92%2C75%2C23%2C96%2C97%2C129%2C95%2C150%2C149%2C153%2C108%2C176%2C179%2C41%2C56%2C126%2C54%2C160%2C71%2C184%2C109%2C183%2C209%2C254%2C83%2C273%2C272%2C271%2C14%2C25%2C28%2C40%2C62%2C116%2C68%2C10%2C72%2C110%2C111%2C112%2C118%2C143%2C38%2C36%2C145%2C146%2C147%2C142%2C141%2C171%2C85%2C174%2C172%2C173%2C57%2C67%2C136%2C19%2C178%2C52%2C322%2C323%2C324%2C321%2C337%2C359%2C247%2C236%2C69%2C237%2C235%2C362%2C353%2C59%2C248%2C120%2C144%2C91%2C134%2C61%2C133%2C139%2C138%2C65%2C73%2C167%2C87%2C88%2C128%2C44%2C39%2C60%2C63%2C113%2C181%2C1%2C137%2C16%2C135%2C12%2C2%2C64%2C104%2C15%2C74%2C70%2C131%2C100%2C99%2C186%2C187%2C105%2C106%2C9%2C115%2C185%2C58%2C157%2C98%2C90%2C80%2C130%2C119%2C168%2C50%2C158%2C0%2C93%2C151%2C155%2C169%2C45%2C121%2C13%2C188" async=""></script><script type="text/javascript" async="" src="https://connect.facebook.net/en_US/fbevents.js"></script><script src="https://secure.quantserve.com/quant.js" async="" type="text/javascript"></script><script async="" src="https://www.clarity.ms/tag/unkwe89mcc"></script><script async="" src="https://urbanlaurel.com/assets/js/q2o3um29vhadcznq.vendor.js"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-537M973G"></script><script>
+        window.notificationsArray = [];
+        window.renderScriptNotLoaded = function () {};
+        window.handleScriptNotLoaded = function (element) {
+            window.notificationsArray.push(element);
+            window.sentryDisabled = true;
+            window.handleScriptNotLoaded = function () {};
+        };
+        // window.openEliteFeaturesDialog ... MUST NOT HAVE FALLBACK!
+        window.openGenericAlertDialog ??= (message) => new Promise(resolve => resolve(alert(message)));
+        window.openGenericConfirmDialog ??= (message) => new Promise(resolve => resolve(confirm(message) || undefined));
+        window.openGenericDeleteDialog ??= (message) => new Promise(resolve => resolve(confirm(message) || undefined));
+        window.openGenericPromptDialog ??= (message, value = "") => new Promise(resolve => resolve(prompt(message, value) ?? undefined));
+        window.showFailureNotification ??= (message) => alert(message);
+        window.showSuccessNotification ??= (message) => alert(message);
+        window.showDefaultNotification ??= (message) => alert(message);
+    </script><link rel="stylesheet" href="/assets/dist/redesign.9aaa3c9c.css" type="text/css" onerror="window.handleScriptNotLoaded(this)">
+<link rel="stylesheet" href="/assets/dist/main.f8430cf8.css" type="text/css" onerror="window.handleScriptNotLoaded(this)">
+<script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/finviz_t.v1.ab7ec1f0.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-537M973G');</script>
+
+<script>
+    window.dataLayer = window.dataLayer || [];
+
+    function getFvt() {
+        var cookie = document.cookie.split('; ').find(function(row) { return row.startsWith('finviz_t='); });
+        if (cookie) return decodeURIComponent(cookie.split('=')[1]);
+        try { return localStorage.getItem('finviz_t'); } catch (e) { return null; }
+    }
+
+    function gtag(command, key, value) {
+        var fvt = getFvt();
+        if (command === 'set' && key === 'page_path') {
+            var pageviewData = {
+                event: 'virtual_pageview',
+                page_path: value,
+                ...(fvt && { anon_id: fvt })
+            };
+            dataLayer.push(pageviewData);
+            return;
+        }
+
+        if (command === 'event') {
+            var eventData = {
+                event: key,
+                ...(value || {}),
+                ...(fvt && { anon_id: fvt })
+            };
+            dataLayer.push(eventData);
+            return;
+        }
+
+        dataLayer.push(arguments);
+    }
+</script><link rel="icon" type="image/png" href="/favicon_2x.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="16x16">
+<link rel="canonical" href="https://finviz.com/elite">
+<script async="true">
+    !(function(q,_name){q[_name]=q[_name]||function k(){(k.q=k.q||[]).push(arguments)},q[_name].v=q[_name].v||2,q[_name].s="1";!(function(q,k,F,H){function m(F,H){try{m=q.localStorage,(F=JSON.parse(m[decodeURI(decodeURI('%67%25%365%25%37%34I%257%34e%6d'))]("_aQS01OUU2MkU1RURCQzRDMzUyMTIwQkM4ODYtMTE0")).lgk||[])&&(H=q[k].pubads())&&F.forEach((function(q){q&&q[0]&&H.setTargeting(q[0],q[1]||"")}))}catch(N){}var m}try{(H=q[k]=q[k]||{}).cmd=H.cmd||[],typeof H.pubads===F?m():typeof H.cmd.unshift===F?H.cmd.unshift(m):H.cmd.push(m)}catch(N){}})(window,decodeURI(decodeURI('%25%367o%25%36fg%256c%25%36%35%2574%256%31%25%36%37')),"function");;!(function(q){q.__admiral_getConsentForGTM=function(k){function F(q,F){k((function(q,k){const F=q&&q.purpose&&q.purpose.consents||{};return{adConsentGranted:k||!!F[1],adUserData:k||!!F[7],adPersonalization:k||!!F[3],analyticsConsentGranted:k||!!F[1],personalizationConsentGranted:k||!!F[5],functionalityConsentGranted:k||!1,securityConsentGranted:k||!0}})(q,!F))}q[_name]("after","cmp.loaded",(function(k){k&&k.tcData&&k.tcData.gdprApplies?(k.consentKnown&&F(k.tcData,!0),q[_name]("after","cmp.updated",(function(q){F(q.tcData,!0)}))):F({},!1)}))}})(window);})(window,decodeURI(decodeURI('a%256%34m%25%369%25%37%32%256%31l')));!(function(q,k,F,H){F=q.createElement(k),q=q.getElementsByTagName(k)[0],F.async=1,F.src="https://urbanlaurel.com/assets/js/q2o3um29vhadcznq.vendor.js",(H=0)&&H(F),q.parentNode.insertBefore(F,q)})(document,"script");;;!(function(q,k,F,H,m){function N(){for(var q=[],F=0;F<arguments.length;F++)q.push(arguments[F]);if(!q.length)return m;"ping"===q[0]?q[2]({gdprAppliesGlobally:!!k[decodeURI(decodeURI('_%25%35%66c%6d%25%37%30%254%37%25%364%25%370%257%32A%2570%25%370%256%63%2569%65%73%2547%256%63o%25%36%32%25%361%25%36%63%6c%79'))],cmpLoaded:!1,cmpStatus:"stub"}):q.length>0&&m.push(q)}function L(q){if(q&&q.data&&q.source){var H,m=q.source,N="__tcfapiCall",L="string"==typeof q.data&&q.data.indexOf(N)>=0;(H=L?((function(q){try{return JSON.parse(q)}catch(k){}})(q.data)||{})[N]:(q.data||{})[N])&&k[F](H.command,H.version,(function(q,k){var F={__tcfapiReturn:{returnValue:q,success:k,callId:H.callId}};m&&m.postMessage(L?JSON.stringify(F):F,"*")}),H.parameter)}}!(function t(){if(!k.frames[H]){var F=q.body;if(F){var m=q.createElement("iframe");m.style.display="none",m.name=H,F.appendChild(m)}else setTimeout(t,5)}})(),N.v=1,"function"!=typeof k[F]&&(k[F]=k[F]||N,k.addEventListener?k.addEventListener("message",L,!1):k.attachEvent&&k.attachEvent("onmessage",L))})(document,window,"__tcfapi","__tcfapiLocator",[]);;;!(function(q,k,F,H,m,N,L,t,A,K,R){function Y(){for(var q=[],k=arguments.length,F=0;F<k;F++)q.push(arguments[F]);var H,m=q[1],N=typeof m===L,t=q[2],Y={gppVersion:"1.1",cmpStatus:"stub",cmpDisplayStatus:"hidden",signalStatus:"not ready",supportedAPIs:["7:usnat"].reduce((function(q,k){return k&&q.push(k),q}),[]),cmpId:9,sectionList:[],applicableSections:[0],gppString:"",parsedSections:{}};function v(q){N&&m(q,!0)}switch(q[0]){case"ping":return v(Y);case"queue":return A;case"events":return K;case"addEventListener":return N&&(H=++R,K.push({id:H,callback:m,parameter:t})),v({eventName:"listenerRegistered",listenerId:H,data:!0,pingData:Y});case"removeEventListener":for(H=!1,F=0;F<K.length;F++)if(K[F].id===t){K.splice(F,1),H=!0;break}return v(H);case"hasSection":case"getSection":case"getField":return v(null);default:return void A.push(q)}}Y.v=2,typeof k[F]!==L&&(k[F]=k[F]||Y,k[t]&&k[t]("message",(function(q,H){var L="string"==typeof q.data;(H=L?((function(q){try{return JSON.parse(q)}catch(k){}})(q.data)||{})[m]:(q.data||{})[m])&&k[F](H.command,(function(k,F){var m={__gppReturn:{returnValue:k,success:F,callId:H.callId}};q.source&&q.source.postMessage(L?JSON.stringify(m):m,"*")}),N in H?H[N]:null,H.version||1)}),!1),(function v(){if(!k.frames[H]){var F=q.body;if(F){var m=q.createElement("iframe");m.style.display="none",m.name=H,F.appendChild(m)}else setTimeout(v,5)}})())})(document,window,"__gpp","__gppLocator","__gppCall","parameter","function","addEventListener",[],[],0);
+    ;(function () {
+        window.ic_privacySelectorLoaded = false;
+
+        function checkBanners() {
+            if (window.checkBannersLoaded) checkBannersLoaded();
+        }
+
+        window.admiral("after", "candidate.dismissed", checkBanners);
+
+        // A blocked consent script means neither the dialog nor the ads will ever
+        // show up, so empty slots can be filled right away.
+        var consentScript = document.querySelector('script[src*="urbanlaurel.com"]');
+        if (consentScript) consentScript.addEventListener('error', checkBanners);
+
+        window.admiral("after", "cmp.loaded", function (eventArg) {
+            console.log("Admiral CMP Loaded ", eventArg);
+            if (eventArg.euVisitor) return;
+            // Users outside EU don't get a consent dialog. Don't wait for it.
+            checkBanners();
+            try {
+                __gpp("addEventListener", function (tcData) {
+                    window.ic_privacySelectorLoaded = true;
+                });
+            } catch (e) {
+                console.error(e)
+            }
+        });
+    })();
+
+    function openCCPADialog() {
+        document.querySelector('#ic_us_privacy a')?.click()
+    }
+</script><script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "unkwe89mcc");
+</script><script>
+            FinvizSettings = {
+                versionImages: 1878447043,
+                iconSprites: {"icons":"icons.c9d82eb8.svg","icons_blogs":"icons_blogs.37b5403f.svg","icons_calendar":"icons_calendar.5a6f733b.svg","icons_careers":"icons_careers.8c558ad5.svg","icons_chart-layouts":"icons_chart-layouts.6d5730f1.svg","icons_chart-tools":"icons_chart-tools.7c4a77ba.svg","icons_chart-types":"icons_chart-types.68df96b3.svg","icons_companies":"icons_companies.d6ef954b.svg","icons_crypto":"icons_crypto.3f55894f.svg","icons_news-content":"icons_news-content.5b347035.svg","icons_news":"icons_news.fb0c0a33.svg","icons_screener":"icons_screener.e3e3b175.svg","icons_signals":"icons_signals.0e727212.svg","icons_social":"icons_social.629cf97e.svg"},
+                versionLogo: "53b44e68",
+                hasUserPremium: false,
+                trialLength: null,
+                isTrialWithCC: true,
+                isUserInternal: false,
+                userId: null,
+                name: "",
+                email: "",
+                nodeChartsDomain: "https://charts2-node.finviz.com",
+                hasUserStickyHeader: false,
+                adsProvider: 1,
+                hasRedesignEnabled: true,
+                hasRedesignPortfolio: false,
+                hasDarkTheme: true,
+                quoteSearchExt: '',
+                isJoinBannerVisible: false,
+                hasKnowledgeBase: true,
+                showTickerLogos: true,
+                hasDiscountCampaign: false,
+                discountCampaign: null,
+                featureFlags: {"knowledgebase":true,"googleonetap":true,"subscriptionredesign":true,"stockswhymoving":true,"redesign":true},
+                featureDiscovery: [{"id":"futures-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["futures.performance"],"tooltipTitle":"New: Futures Performance","tooltipDescription":"Performance table and chart for futures.","analyticsName":"futures_performance"},{"id":"forex-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["forex.performance"],"tooltipTitle":"New: Forex Performance","tooltipDescription":"Performance table and chart for forex.","analyticsName":"forex_performance"},{"id":"crypto-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["crypto.performance"],"tooltipTitle":"New: Crypto Performance","tooltipDescription":"Performance table and chart for crypto.","analyticsName":"crypto_performance"}]
+            };
+        
+FinvizSettings.hoverCharts = { stock: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 1, barMargin: 1, borderWidth: 1 }, forex: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 2, barMargin: 1, borderWidth: 1 }, futures: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 2, barMargin: 1, borderWidth: 1 } }</script><script src="/assets/dist/script/browser_check.v1.1605ca48.js?v=4"></script><script src="/assets/dist/script/notice.v1.f13b0329.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script>var FinvizSentrySettings = { release: 'js-ccdf7dacb0', environment: 'production', id: -1 };</script><script src="/assets/dist/runtime.v1.5393cd79.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/libs_init.v1.d98747df.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2019.v1.cd1c972b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/3207.v1.09a9343e.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/7197.v1.9647f92c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2347.v1.be8f3cf1.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/header.v1.ee853b99.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><link rel="prefetch" href="https://js.braintreegateway.com/web/3.123.2/js/client.min.js" as="script"><link rel="prefetch" href="https://js.braintreegateway.com/web/3.123.2/js/paypal-checkout.min.js" as="script">
+        <style>
+            html.elite-subscribe-anchor-pending body { visibility: hidden; }
+        </style>
+        <script>
+            (function () {
+                if (window.location.hash !== '#subscribe') return;
+
+                var isRevealed = false;
+                var fallbackTimeoutId;
+                var observer;
+                document.documentElement.classList.add('elite-subscribe-anchor-pending');
+
+                function revealSubscribeAnchor() {
+                    if (isRevealed) return;
+                    isRevealed = true;
+                    window.clearTimeout(fallbackTimeoutId);
+                    if (observer) observer.disconnect();
+
+                    var subscribeSection = document.getElementById('subscribe');
+                    if (subscribeSection) subscribeSection.scrollIntoView();
+                    document.documentElement.classList.remove('elite-subscribe-anchor-pending');
+                }
+
+                function isSubscribeAnchorReady() {
+                    var subscribeRoot = document.getElementById('js-subscribe-root');
+                    var subscribeStatic = document.getElementById('js-subscribe-static');
+
+                    if (subscribeRoot && subscribeRoot.children.length === 0) return false;
+                    if (subscribeStatic && !subscribeStatic.classList.contains('hidden')) return false;
+                    return true;
+                }
+
+                function revealWhenSubscribeAnchorReady() {
+                    var subscribeSection = document.getElementById('subscribe');
+                    if (!subscribeSection) return;
+
+                    subscribeSection.scrollIntoView();
+                    if (isSubscribeAnchorReady()) revealSubscribeAnchor();
+                }
+
+                function watchSubscribeAnchor() {
+                    revealWhenSubscribeAnchorReady();
+                    if (isRevealed || !('MutationObserver' in window)) return;
+
+                    observer = new MutationObserver(revealWhenSubscribeAnchorReady);
+
+                    var subscribeRoot = document.getElementById('js-subscribe-root');
+                    var subscribeStatic = document.getElementById('js-subscribe-static');
+                    if (subscribeRoot) observer.observe(subscribeRoot, { childList: true, subtree: true });
+                    if (subscribeStatic) observer.observe(subscribeStatic, { attributes: true, attributeFilter: ['class'] });
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', watchSubscribeAnchor, { once: true });
+                } else {
+                    watchSubscribeAnchor();
+                }
+
+                window.addEventListener('load', revealWhenSubscribeAnchorReady, { once: true });
+                fallbackTimeoutId = window.setTimeout(revealSubscribeAnchor, 5000);
+            }());
+        </script>
+    <script type="text/javascript" async="" src="https://chat-assets.frontapp.com/v1/chat.bundle.js"></script><script src="https://accounts.google.com/gsi/client" async="" defer=""></script><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{-webkit-transition:height .2s linear;transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;-webkit-transition:width .3s linear;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:-webkit-gradient(linear,left top,right top,from(rgba(255,255,255,.7)),to(rgba(255,255,255,.7))),-webkit-gradient(linear,left top,right top,from(#1a73e8),to(#1a73e8))!important;background-image:-webkit-linear-gradient(left,rgba(255,255,255,.7),rgba(255,255,255,.7)),-webkit-linear-gradient(left,#1a73e8,#1a73e8)!important;background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:-webkit-gradient(linear,left top,right top,from(rgba(255,255,255,.7)),to(rgba(255,255,255,.7))),-webkit-gradient(linear,left top,right top,from(#1a73e8),to(#1a73e8))!important;background-image:-webkit-linear-gradient(left,rgba(255,255,255,.7),rgba(255,255,255,.7)),-webkit-linear-gradient(left,#1a73e8,#1a73e8)!important;background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;-webkit-transition:background-color .218s,border-color .218s;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-box-align:center;align-items:center;-webkit-flex-direction:row;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{-webkit-flex-grow:1;-webkit-box-flex:1;flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{-webkit-flex-grow:0;-webkit-box-flex:0;flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{-webkit-transition:background-color .218s;transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:-webkit-box;display:-webkit-flex;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-box-align:center;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style><link id="googleidentityservice" type="text/css" media="all" href="https://accounts.google.com/gsi/style" rel="stylesheet"></head>
+
+<body class="m-0 "><div id="js-elite-features-root"></div><span class="absolute invisible size-0 overflow-hidden"><span id="ic_us_privacy"></span></span>
+            <script>
+                (function () {
+                    var detectionEl = document.createElement('div');
+                    detectionEl.style.position='absolute';
+                    detectionEl.style.top='-9999px';
+                    detectionEl.style.width='100px';
+                    detectionEl.style.height='100px';
+                    detectionEl.style.overflow='scroll';
+                    document.body.appendChild(detectionEl);
+                    document.documentElement.style.setProperty('--fv-scrollbar-width', (detectionEl.offsetWidth - detectionEl.clientWidth) + 'px');
+                    document.body.removeChild(detectionEl);
+                })()
+            </script>
+        <div id="notifications-container"></div><div id="notifications-react-root"></div><div id="dialogs-react-root"></div><div id="dialog-portal-root" style="display:contents"></div>
+
+<div class="header  flex items-center">
+    <div class="header-container flex items-center">
+        <div class="pr-6.75">
+            <a href="/" class="flex items-center gap-2.5">
+<svg width="213" height="32" class="block">
+    
+<use href="/img/logo.svg?rev=53b44e68#free-v2" class="dark:hidden"></use>
+<use href="/img/logo.svg?rev=53b44e68#free-v2-dark" class="hidden dark:block"></use>
+</svg>            </a>
+        </div>
+        <div class="flex items-center">
+            <div id="search" class="w-95"><div class="w-full"><label class="flex grow flex-col"><div class="group relative flex"><span class="pointer-events-none top-0 h-full flex w-3 absolute items-center justify-center z-10 left-2.5"><svg class="pointer-events-none block shrink-0 fill-current text-muted-2 dark:text-gray-500" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#search"></use></svg></span><input autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="100" placeholder="Search ticker, company or profile" enterkeyhint="go" aria-label="Search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" data-active-item="true" id="_r_1_" class="border bg-white font-normal placeholder:text-gray-400 dark:bg-gray-750 dark:placeholder:text-gray-500/90 disabled:border-gray-700 disabled:bg-gray-700 disabled:text-gray-400 border-gray-200/30 dark:border-gray-500/30 text-gray-750 dark:text-gray-50 h-8 text-sm rounded-md max-w-95 w-full grow appearance-none outline-none select-text mobile:h-8 mobile:text-base px-2.5 pl-7.5" value=""></div></label></div></div>
+            <div id="microbar_position" class="flex items-center pl-2"><div><div id="IC_D_88x31_1" class="relative overflow-hidden flex items-center justify-center w-full mx-auto" style="width:88px;height:31px;max-height:31px"></div></div></div>
+        </div>
+        <div class="flex-1"></div>
+        <div class="flex items-center gap-2.5">
+                <div class="relative">
+        <a data-testid="chart-layout-theme" href="#" class="!flex !bg-transparent !border-b-0 !p-0" title="Toggle Light/Dark mode" onclick="setChartThemeCookie('light', true)">
+            <div class="relative box-content flex rounded-full w-10 h-5 border border-white text-default bg-primary dark:border-gray-750 justify-end">
+                <div class="box-border w-1/2 rounded-full p-px border border-white bg-gray-100 dark:border-gray-800 dark:bg-gray-600 flex justify-center items-center">
+                    <svg width="16" height="16" class="fill-current inline-block -ml-px">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#moonOutlined"></use>
+</svg>
+                </div>
+            </div>
+        </a>
+    </div>
+
+            <div class="flex items-center gap-4">
+                    <a href="/login" class="flex items-center gap-1 rounded px-2 py-1.5 text-2xs leading-4 font-medium whitespace-nowrap hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 hover:text-gray-900 dark:text-gray-50 dark:hover:text-white">
+                        <svg width="16" height="16" class="shrink-0 fill-current text-muted-2">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#userBig"></use>
+</svg>
+                        Login
+                    </a>
+                    <a href="/register" class="inline-flex h-7 items-center justify-center rounded-md bg-blue-400 px-3 text-2xs leading-4 font-medium whitespace-nowrap text-white hover:bg-blue-500 active:bg-blue-600">Sign up free</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="navbar  flex items-center min-h-8.5">
+    <div class="header-container flex items-center">
+                <a class="nav-link is-first" href="/">Home</a>
+                <a class="nav-link" href="/screener">Screener</a>
+                <a class="nav-link" href="/map">Maps</a>
+                <a class="nav-link" href="javascript:window.openEliteFeaturesDialog?.('multi-charts', event)">Charts</a>
+                <a class="nav-link" href="/news">News</a>
+                <a class="nav-link" href="/groups">Groups</a>
+                <a class="nav-link" href="/insidertrading">Insider</a>
+                <a class="nav-link" href="/futures">Futures</a>
+                <a class="nav-link" href="/forex">Forex</a>
+                <a class="nav-link" href="/crypto">Crypto</a>
+                <a class="nav-link" href="/portfolio">Portfolio</a>
+                <a class="nav-link" href="/calendar/earnings/season-preview">Calendar</a>
+        <div class="relative flex-1">
+            <div class="absolute inset-0 flex items-center justify-end">
+                <div id="time" class="w-full"><div class="w-full text-2xs text-muted-2"><div class="flex items-center justify-end overflow-hidden whitespace-nowrap"><div class="h-1.5 w-1.5 shrink-0 rounded-full mr-2 bg-green-400"></div><span>Markets Open</span><span class="mx-2 h-3.5 w-px shrink-0 bg-gray-200/30 dark:bg-gray-500/30"></span><span>Mon OCT 05, 10:30 AM ET</span></div></div></div>
+            </div>
+        </div>
+        <div class="mx-2 h-3.5 w-px bg-gray-200/30 dark:bg-gray-500/30"></div>
+            <a class="nav-link is-active is-elite" href="/elite">Pricing</a>
+        <div id="js-knowledge-base-static" class="hidden">
+            <a href="/knowledge-base" class="nav-link is-help px-4">Help</a>
+        </div>
+            <div id="js-knowledge-base-root" class=""><a href="/knowledge-base" class="is-help nav-link px-4">Help</a></div>
+        
+
+    </div>
+</div>
+
+          <script>
+            // Dropping the published-page theme pin lets an explicit toggle win over it.
+            function reloadPage () {
+              var url = new URL(location.href)
+              if (!url.searchParams.has('th')) { location.reload(); return }
+              url.searchParams.delete('th')
+              location.replace(url.toString())
+            }
+            function setChartThemeCookie(chartsTheme) {
+              fetch('/api/set_cookie?cookie=chartsTheme&value=' + chartsTheme ).catch(function(){}).then(function(){
+                window.gtag && window.gtag('event', 'click', { event_category: 'theme', event_label: 'toggle', value: chartsTheme, eventCallback: reloadPage });
+                setTimeout(reloadPage,1000);
+              })
+            }
+          </script><div id="js-feature-discovery-root"></div>
+<div class="content ">
+
+
+
+
+
+
+<div class="sticky left-0 w-screen font-sans lg:w-auto selection:bg-violet-500 selection:text-white">
+    <div id="js-elite-features-root"></div>
+    <div id="js-elite-root"></div>
+    <div id="js-sticky-header-root" class="sticky top-0 z-50" data-is-secondary="true" data-can-start-trial="true" data-is-trial-expired="false"><div class="-mb-12 h-12 bg-gray-900/50 p-2 saturate-150 backdrop-blur transition-transform -translate-y-full"><div class="fv-container flex"><div class="flex w-full items-center"><button aria-label="Menu" class="group/button flex items-center justify-center font-medium focus:outline-none rounded-md shrink-0 whitespace-nowrap justify-center focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 -m-2 h-11 w-11 text-gray-50 menu-button"><svg class="pointer-events-none block shrink-0 fill-current" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#hamburger"></use></svg></button></div><a href="/"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none block shrink-0 fill-current" width="32" height="32"><circle cx="16" cy="16" r="16" class="fill-finviz-blue"></circle><path class="fill-white" d="M16 32c-1.96 0-3.83-.35-5.57-1l.01-.18V18.77H7.95v-.17l2.49-2.32.1-.85c.55-4.85 4.16-7.47 8.63-7.47 3.04 0 4.88 1.36 4.88 3.03 0 1.64-1.6 2.84-3.07 2.84-.48 0-.78-.14-1.12-.89l-1.71-3.69c-.21-.4-.27-.54-.44-.54-.96 0-1.71 2.08-1.51 6.21l.07 1.29h4.57l-.61 2.56h-3.89v12.08c0 .51.04.65.96.75l1.05.13v.1c-.76.11-1.55.17-2.35.17z"></path></svg></a><div class="flex w-full items-center justify-end gap-2"><a href="#subscribe" data-testid="elite-sticky-subscribe" class="group/button flex items-center justify-center font-medium focus:outline-none text-white hover:text-white focus:text-white disabled:bg-violet-200 dark:disabled:text-violet-300 dark:disabled:bg-violet-700 disabled:hover:bg-violet-200 dark:disabled:hover:text-violet-300 bg-violet-500 hover:bg-violet-600 px-2 text-2xs h-7 min-w-7 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 transition-all"><span class="grow text-center">Start Elite Trial</span></a></div></div></div></div>
+
+
+    <section class="bg-gradient-to-b from-gray-900 to-gray-800">
+            <div class="elite-page_highlight">
+                <div class="elite-page_highlight_ellipse-1"></div>
+                <div class="elite-page_highlight_ellipse-2"></div>
+                <div class="elite-page_highlight_ellipse-3"></div>
+            </div>
+        <div class="elite-page_grain relative z-10 pt-2 lg:pt-4 xl:pt-8">
+            
+<section class="text-default py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12">
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5">
+                    <h1 class="font-bold text-3xl md:text-4xl xl:text-5xl">Gain Clarity in Financial Markets</h1>
+                    <p class="text-default text-base md:text-lg max-w-196">Explore powerful data visualizations and turn insights into action — Finviz Elite empowers every strategy, from trading to long-term growth.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+            <div class="text-center -mx-1 md:mx-0 md:px-4 text-violet-600">
+                <a href="#subscribe" class="js-scroll-button js-subscribe-button fv-button is-violet is-shadow elite-page_subscribe -mt-5">
+                        <span>Try Elite for Free</span>
+                </a>
+
+                    <p class="mt-6 text-sm text-white text-center max-w-160 mx-auto">Free trial automatically renews as a paid subscription after the trial using the payment method provided at signup. You can cancel anytime before the trial ends to avoid being charged.</p>
+
+
+                <div id="multi-charts" class="section-anchor invisible"></div>
+                <video autoplay="" muted="" loop="" playsinline="" poster="/elite/charts-video@2x.webp" class="elite-page_image w-full max-w-325.5 mx-auto mt-12 md:mt-16 md:rounded-xl lg:mt-20 [--gradient-y:0%]">
+                    <source src="/elite/charts-video.mp4" type="video/mp4">
+                    <img src="/elite/charts-video.webp" title="Overview of features available for Finviz Elite subscribers" srcset="/elite/charts-video.webp 1x, /elite/charts-video@2x.webp 2x">
+                </video>
+            </div>
+
+            
+<section class="text-violet-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12">
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5">
+                    <h2 class="font-bold text-2xl"><span class="block -mt-6">Interactive Multi-layout Charts</span></h2>
+                    <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196"><span class="text-sm lg:text-base">Draw patterns and add indicators for deeper insights. Switch between layouts to explore different perspectives, with technical studies saved automatically. Quickly preview charts for watchlisted tickers.</span></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        </div>
+    </section>
+
+    <div class="elite-page_grain">
+        <div class="opacity-40 border-t border-gray-900 -mb-8">
+            <div class="elite-page_divider is-shadow w-full h-15 md:h-18 xl:h-25 mx-auto text-violet-400"></div>
+        </div>
+
+        <div id="screener" class="section-anchor -mt-16 invisible"></div>
+        
+
+<section class="text-violet-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12 lg:grid-cols-[58%_1fr]">
+                <div class="flex justify-center -mx-3.5 lg:mx-0 sm:justify-end">
+
+                        <video autoplay="" muted="" loop="" class="elite-page_image w-full select-none overflow-hidden lg:rounded-xl lg:w-[57rem] max-w-full lg:max-w-none lg:[--gradient-x:95%] lg:[--gradient-y:30%]" poster="/elite/features/screener.jpg">
+                            <source src="/elite/features/screener-video.mp4" type="video/mp4">
+                        </video>
+                </div>
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5 lg:items-start lg:text-left lg:max-w-110">
+                <h2 class="font-bold text-2xl">Award-Winning Screener<br> with Unmatched Filtering,<br>Charting, and Views</h2>
+                <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196">Unlock 20+ advanced, customizable filters with personalized views and benchmark insights. Charts with the automatic pattern recognition and indicators of your choice empower your technical analysis.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <div id="realtime-data" class="section-anchor -mt-16 invisible"></div>
+        
+<section class="text-emerald-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12 md:grid-cols-2 sm:grid-cols-[1fr_40%]">
+                <div class="flex justify-center sm:order-last sm:justify-start">
+                    <div class="elite-page_image is-inset-shadow shrink-0 rounded-full overflow-hidden after:rounded-full sm:[--gradient-x:0%] sm:[--gradient-y:25%]">
+                            <img src="/elite/features/chart.svg" class="w-full sm:min-w-[380px] max-w-[380px] lg:max-w-[436px] aspect-square select-none">
+                    </div>
+                </div>
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5 sm:items-start sm:text-left sm:max-w-110 sm:justify-self-end">
+                    <h2 class="font-bold text-2xl">Real-time Data Included<br>in Every Elite Plan</h2>
+                    <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196">Stay ahead with real-time data, including premarket and after-hours sessions. Act on time-sensitive opportunities with a clean, ad-free interface for Finviz Elite users.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <div id="heatmaps" class="section-anchor -mt-16 invisible"></div>
+        
+
+<section class="text-teal-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12 lg:grid-cols-[58%_1fr]">
+                <div class="flex justify-center -mx-3.5 lg:mx-0 sm:justify-end">
+
+                        <picture class="w-full lg:w-auto">
+                                <source srcset="/elite/features/map.webp 1x, /elite/features/map@2x.webp 2x" type="image/webp">
+                                <source srcset="/elite/features/map.jpg 1x, /elite/features/map@2x.jpg 2x" type="image/jpg">
+                            <img src="/elite/features/map.png" class="elite-page_image w-full select-none overflow-hidden lg:rounded-xl lg:w-[57rem] max-w-full lg:max-w-none lg:[--gradient-x:95%] lg:[--gradient-y:30%]">
+                        </picture>
+                </div>
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5 lg:items-start lg:text-left lg:max-w-110">
+                <h2 class="font-bold text-2xl">Deep Insights into Every ETF<br>Including Holdings and More</h2>
+                <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196">Gain deeper insights into ETFs with detailed performance metrics and full holdings data, not just the top 10. Explore fund composition visually with an intuitive tree map.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <div id="notifications" class="section-anchor -mt-16 invisible"></div>
+        
+<section class="text-emerald-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12 md:grid-cols-2 sm:grid-cols-[1fr_40%]">
+                <div class="flex justify-center sm:order-last sm:justify-start">
+                    <div class="elite-page_image is-inset-shadow shrink-0 rounded-full overflow-hidden after:rounded-full sm:[--gradient-x:0%] sm:[--gradient-y:25%]">
+                            <picture class="block sm:inline w-full sm:min-w-[380px] max-w-[380px] lg:max-w-[436px] aspect-square">
+                                    <source srcset="/elite/features/alerts.png 1x, /elite/features/alerts@2x.png 2x" type="image/jpg">
+                                <img src="/elite/features/alerts.png" class="max-w-full">
+                            </picture>
+                    </div>
+                </div>
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5 sm:items-start sm:text-left sm:max-w-110 sm:justify-self-end">
+                    <h2 class="font-bold text-2xl">Unlimited Email Alerts<br>and Push Notifications</h2>
+                    <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196">Stay informed with timely alerts for stocks, including news, ratings, insider trading, SEC filings, and price movements. Set Portfolio or Screener notifications when new stocks match your filters.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <div id="export" class="section-anchor -mt-16 invisible"></div>
+        
+<section class="text-violet-300 py-10 lg:py-12 overflow-hidden">
+    <div class="fv-container">
+        <div class="grid gap-5 md:gap-6 lg:gap-12 md:grid-cols-2 sm:grid-cols-[40%_1fr]">
+                <div class="flex justify-center sm:justify-end">
+                    <div class="elite-page_image is-inset-shadow shrink-0 rounded-full overflow-hidden after:rounded-full sm:[--gradient-x:95%] sm:[--gradient-y:25%]">
+                            <picture class="block sm:inline w-full sm:min-w-[380px] max-w-[380px] lg:max-w-[436px] aspect-square">
+                                    <source srcset="/elite/features/export.png 1x, /elite/features/export@2x.png 2x" type="image/jpg">
+                                <img src="/elite/features/export.png" class="max-w-full">
+                            </picture>
+                    </div>
+                </div>
+
+            <div class="flex w-full flex-col items-center justify-center text-center space-y-3 md:space-y-5 sm:items-start sm:text-left sm:max-w-110">
+                    <h2 class="font-bold text-2xl">Export Financial Data<br>and Build Automated Workflow</h2>
+                    <p class="text-default text-sm md:text-base max-w-131 lg:max-w-196">Export Screeners, Prices, Portfolios, Groups, or other Data to setup your own Automated Workflow / AI Agents.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+        <div class="elite-page_divider opacity-40 rotate-180 w-full h-15 md:h-18 xl:h-25 mx-auto text-violet-400"></div>
+    </div>
+
+    <div class="py-12 space-y-14 lg:py-16 md:space-y-16 lg:space-y-24">
+        <section class="space-y-9 lg:space-y-12">
+            <h1 class="w-85 md:w-110 lg:w-auto text-2xl md:text-3xl font-bold mx-auto text-center">Become an Elite Investor</h1>
+
+            <div class="max-w-[64rem] mx-auto md:px-4">
+                
+
+<table class="js-comparison-table w-full border-separate border-spacing-0 p-0 table-fixed">
+        <thead>
+            <tr>
+                <th class="sticky sticky-0 z-10 w-auto bg-gray-800 p-0 align-top md:pr-8">
+                    <div class="js-comparison-table-select-static hidden"></div>
+                    <div class="js-comparison-table-select-root md:hidden p-2.5"><button role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" type="button" class="group/button flex items-center justify-center font-medium focus:outline-none bg-primary border disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-500 disabled:hover:border-gray-100 disabled:hover:bg-gray-50 disabled:hover:text-gray-500 dark:bg-gray-800 dark:text-gray-50 dark:disabled:border-transparent dark:disabled:bg-gray-700 dark:disabled:text-gray-400 dark:disabled:hover:border-transparent dark:disabled:hover:bg-gray-700 dark:disabled:hover:text-gray-400 border-gray-200 hover:border-gray-300 dark:hover:border-gray-400 dark:border-primary px-3 text-sm h-9 min-w-9 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 w-full group/select select-none"><span class="text-base truncate font-normal grow text-left mr-2">Elite Account</span><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current shrink-0 text-gray-300 group-hover/select:text-gray-400 group-aria-expanded/select:text-gray-400 dark:text-gray-400 dark:group-hover/select:text-gray-300 dark:group-aria-expanded/select:text-gray-300" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#caretDown"></use></svg></span></button></div>
+                </th>
+
+                <th class="js-comparison-feature js-feature-free sticky sticky-0 z-10 hidden w-46 bg-gray-800 p-0 align-top sm:w-55 md:table-cell md:pr-8 lg:w-77">
+                    <div class="flex flex-col items-start gap-5 p-5 text-left">
+                        <div class="flex flex-col gap-2">
+                            <span class="text-2xl font-semibold text-default">Free</span>
+                            <span class="text-base font-medium text-muted-2">$0 · registered</span>
+                        </div>
+
+                                <a href="/register?poster=trial" class="fv-button is-medium w-full">Get started</a>
+                    </div>
+                </th>
+
+                <th class="js-comparison-feature js-feature-elite feature-table_panel is-top sticky sticky-0 z-10 w-46 p-0 align-top sm:w-55 lg:w-69">
+                    <div class="flex flex-col items-start gap-5 p-5 text-left">
+                        <div class="flex flex-col gap-2">
+                            <span class="text-2xl font-semibold text-default">Elite</span>
+                            <span class="text-base font-medium text-muted-2">$24.96/mo billed annually</span>
+                        </div>
+
+                                <a href="/register?poster=trial" class="js-subscribe-button fv-button is-medium is-violet is-shadow w-full">Try Elite for Free</a>
+                    </div>
+                </th>
+            </tr>
+        </thead>
+
+    <tbody class="text-sm ">
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Workspace</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Ad-free experience
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Layout customization
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Homepage, Portfolio, Signals
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Data</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Market data
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            Delayed
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Real-time
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Stock quote data
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            Delayed
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Real-time
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Financial statements
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            3 years
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        8 years
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        ETF data
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            Limited
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Full access
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Screener</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Filters
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            Basic
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Advanced
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Saved presets
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            50
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Unlimited
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Items per page <span class="hidden md:inline">(rows / charts / snapshots)</span>
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            20 / 36 / 10
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        100 / 120 / 50
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Auto-refresh
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            3 min
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        10 s
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Charts</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Interactive charting suite
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Unlimited intraday charts
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Multi-layout charts
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        12 charts
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Chart ideas
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Unlimited
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Chart template settings
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Unlimited
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Magnifier
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Stock research</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Peers, held by, correlation &amp; inverse correlation
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Maps</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Intraday maps
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Portfolio</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Portfolios
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            50
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        100
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Holdings per portfolio
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                            50
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        500
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Compare</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Custom time range
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Stocks compared
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Up to 25
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Alerts</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Stock, price, screener, portfolio &amp; calendar alerts
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                        Unlimited
+                    </td>
+                </tr>
+            <tr class="feature-table_row">
+                <td class="feature-table_cell py-2 pr-2 text-left align-bottom md:pr-8 pt-6">
+                    <span class="text-base font-semibold uppercase tracking-[0.03em] text-muted-2">Export</span>
+                </td>
+
+                    <td class="js-comparison-feature js-feature-free feature-table_cell hidden md:table-cell md:pr-8 pt-6"></td>
+                <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell pt-6"></td>
+            </tr>
+                <tr class="feature-table_row">
+                    <td class="feature-table_cell py-2 pr-2 text-left text-default md:pr-8">
+                        Export to Excel, CSV
+                    </td>
+
+                        <td class="js-comparison-feature js-feature-free feature-table_cell hidden py-2 text-center text-muted-2 md:table-cell md:pr-8">
+                                <span class="sr-only">Not Included</span>
+                                <span class="not-sr-only -my-px inline-block align-middle">
+                                    <svg width="20" height="20" class="inline text-gray-500">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+                                </span>
+                            
+                        </td>
+                    <td class="js-comparison-feature js-feature-elite feature-table_cell feature-table_panel md:table-cell py-2 text-center text-default">
+                            <span class="sr-only">Included</span>
+                            <span class="not-sr-only -my-px inline-block align-middle">
+                                <svg width="20" height="20" class="inline text-violet-400">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use>
+</svg>
+                            </span>
+                        
+                    </td>
+                </tr>
+    </tbody>
+</table>
+
+            </div>
+        </section>
+
+        <section id="subscribe" class="scroll-mt-14 bg-secondary px-8 py-20">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold mx-auto text-center">
+                        <span>Subscribe to Elite</span>
+                </h1>
+
+                    <div class="flex flex-col items-center">
+                            <div class="mt-12 flex w-full flex-col items-center">
+                                <div id="js-subscribe-root" class="flex w-full flex-col items-center" data-subscribe-variant="trial" data-register-url="/register?poster=trial"><div class="flex w-full flex-col items-center gap-8"><div class="flex w-full flex-col items-center gap-4"><div class="inline-flex items-center gap-1"><div role="group" class="relative z-0 inline-flex items-center overflow-hidden border rounded-lg space-x-1 border border-secondary bg-secondary p-1 text-muted dark:text-gray-300 dark:shadow-[inset_0_0_2px] dark:shadow-black/30"><button type="button" aria-pressed="true" class="group/button flex items-center justify-center font-medium focus:outline-none border dark:border-gray-600 bg-primary dark:bg-gray-500/30 px-1.5 text-2xs h-6 min-w-6 rounded shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 p-5 hover:relative hover:z-1"><span class="flex justify-center grow text-center"><span class="flex items-center gap-2 px-4"><span>Annual billing</span><span class="flex flex-col items-center gap-2.5 rounded-full bg-green-200 px-1.5 py-0.5"><span class="text-xxs font-medium text-green-800">Save 37%</span></span></span></span></button><button type="button" aria-pressed="false" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent dark:disabled:hover:bg-transparent disabled:hover:bg-transparent hover:bg-gray-200/30 disabled:text-gray-400 disabled:hover:text-gray-400 dark:hover:bg-gray-500/30 px-1.5 text-2xs h-6 min-w-6 rounded shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 p-5 hover:relative hover:z-1"><span class="flex justify-center grow text-center"><span class="flex items-center gap-2 px-4">Monthly billing</span></span></button></div></div></div><div class="flex w-full flex-col items-center gap-6 rounded-2xl bg-primary p-8 pb-16 sm:w-100"><div class="flex w-full flex-col items-start gap-6"><h2 class="text-2xl font-bold text-default">Elite Yearly</h2><div class="flex flex-col items-start gap-2"><p class="text-sm font-normal text-muted !line-through " aria-hidden="false">$39.50/<span>mo</span></p><p class="text-3xl font-bold text-default">$24.96/<span>mo</span></p></div></div><p class="w-full text-sm font-normal text-muted " aria-hidden="false">Billed annually as <span class="text-default">$299.50</span></p><div class="relative flex w-full flex-col items-start gap-3"><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Real-Time Data</span></div><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Interactive Charts</span></div><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Advanced Screener</span></div><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Unlimited Alerts &amp; Compare</span></div><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Full Financial Statements</span></div><div class="relative z-10 flex w-full flex-row items-center gap-2"><svg class="pointer-events-none block shrink-0 fill-current text-emerald-400" width="1.5rem" height="1.5rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#done"></use></svg><span class="text-sm font-normal text-default">Ad-Free</span></div></div></div><div class="flex w-full flex-col items-center gap-4"><a href="/register?poster=trial" class="group/button flex items-center justify-center font-medium focus:outline-none text-white hover:text-white focus:text-white disabled:bg-violet-200 dark:disabled:text-violet-300 dark:disabled:bg-violet-700 disabled:hover:bg-violet-200 dark:disabled:hover:text-violet-300 bg-violet-500 hover:bg-violet-600 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 js-subscribe-button mt-3 p-4 text-lg leading-snug tabular-nums sm:w-100 w-full"><span class="break-words whitespace-normal grow text-center">Try Elite for Free</span></a></div></div></div>
+                            </div>
+                    </div>
+                        <div class="max-w-160 mx-auto">
+                            <p class="mt-12 text-sm text-disabled text-center">Free trial automatically renews as a paid subscription after the trial using the payment method provided at signup. You can cancel anytime before the trial ends to avoid being charged.</p>
+                        </div>
+            </div>
+        </section>
+
+        <section class="space-y-9 lg:space-y-12">
+    <h1 class="max-w-110 md:max-w-screen-sm text-xl md:text-2xl font-bold mx-auto text-center">Professional traders and enthusiastic beginners alike rely heavily on Finviz</h1>
+
+    <div id="js-companies" class="flex mx-auto max-w-[3500px] overflow-x-scroll motion-safe:overflow-hidden space-x-2.5 lg:space-x-6 [scrollbar-width:none]">
+        <div class="js-company-list elite-companies-marquee flex shrink-0 justify-center text-gray-300 space-x-2.5 lg:space-x-6 is-loaded" style="transform: translateX(-221px);">
+<svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#barclays"></use>
+</svg><svg width="160" height="78" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#bnp-paribas"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#bny-mellon"></use>
+</svg><svg width="120" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#cibc"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#citadel"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#deutsche-bank"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#goldman-sachs"></use>
+</svg><svg width="124" height="82" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#hsbc"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#jp-morgan-chase"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#macquarie"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#merrill-boa"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#mizuho"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#morgan-stanley"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#nomura"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#oppenheimer"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#pimco"></use>
+</svg><svg width="105" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#rbs"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#sac"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#societe-generale"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#wells-fargo"></use>
+</svg>        </div>
+    
+        <div class="js-company-list elite-companies-marquee flex shrink-0 justify-center text-gray-300 space-x-2.5 lg:space-x-6 is-loaded" style="transform: translateX(-221px);">
+<svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#barclays"></use>
+</svg><svg width="160" height="78" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#bnp-paribas"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#bny-mellon"></use>
+</svg><svg width="120" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#cibc"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#citadel"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#deutsche-bank"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#goldman-sachs"></use>
+</svg><svg width="124" height="82" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#hsbc"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#jp-morgan-chase"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#macquarie"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#merrill-boa"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#mizuho"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#morgan-stanley"></use>
+</svg><svg width="140" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#nomura"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#oppenheimer"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#pimco"></use>
+</svg><svg width="105" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#rbs"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#sac"></use>
+</svg><svg width="160" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#societe-generale"></use>
+</svg><svg width="80" height="80" class="shrink-0">
+    <use href="/assets/dist-icons/icons_companies.d6ef954b.svg#wells-fargo"></use>
+</svg>        </div>
+    </div>
+</section>
+
+
+        <div class="max-w-196 mx-auto">
+            
+
+<section class="text-muted">
+    <h1 class="text-2xl text-center font-bold">
+Frequently Asked Questions    </h1>
+
+    <div class="mx-auto space-y-12 pt-5 px-3 lg:px-4 xl:px-0">
+            <div class="border-b border-primary">
+                    <h2 class="text-xl mb-3 text-center font-bold">Becoming a Subscriber</h2>
+
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How do I become a subscriber?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 432px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden"><strong class="text-default font-medium">New accounts</strong></p><p class="px-4 empty:hidden"><a href="/register?poster=trial" class="tab-link">Sign up</a> for a Finviz account, then choose a plan and payment method to activate your free Elite trial.</p><p class="px-4 empty:hidden"><strong class="text-default font-medium">Existing accounts</strong></p><p class="px-4 empty:hidden"></p><ol class="px-4 pl-9 pt-0 list-decimal">
+    <li><a href="/login" class="tab-link">Log in</a> with your free Finviz account.</li>
+    <li>Go to the <a href="/elite" class="tab-link">Pricing page</a> and click <span class="text-default font-medium">“Try Elite for Free”</span>.</li>
+    <li>Choose your plan and payment method. You’ll get immediate access to all Elite features for the whole trial and won’t be charged until the trial ends.</li>
+</ol><p></p><p class="px-4 empty:hidden">Your selected paid plan starts automatically after the trial unless you cancel before the trial ends.</p><p class="px-4 empty:hidden">Payment is handled by our secure payment partner. We don’t directly store your credit-card details.</p><p class="px-4 empty:hidden"><strong class="text-default font-medium">Already used your trial?</strong></p><p class="px-4 empty:hidden">If you’ve had a trial before, you’ll be prompted to choose a subscription plan right away.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary id="faq-plans" class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                What subscription plans are available?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 168px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden"></p><ul class="px-4 pl-9 pt-0 list-disc">
+    <li>Free Elite trial</li>
+    <li>Monthly — $39.50 USD / month</li>
+    <li>Annual — $299.50 USD / year</li>
+</ul><p></p><p class="px-4 empty:hidden">All paid plans unlock the same full suite of Elite features: real-time quotes &amp; charts, ad-free interface, advanced screener, ETF &amp; fundamental data, exports, push alerts, and more.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Do you offer a free trial?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 128px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Yes. We include a free trial of Finviz Elite.</p><p class="px-4 empty:hidden">Enjoy every Elite feature—real-time quotes &amp; charts, ad-free interface, advanced screener, ETF &amp; fundamental data, exports, push alerts, and more—absolutely free for the whole trial. During your trial, you can cancel anytime before it ends to avoid being charged.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How do I start my free trial?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 272px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden"><strong class="text-default font-medium">New accounts</strong></p><p class="px-4 empty:hidden"><a href="/register?poster=trial" class="tab-link">Sign up</a> for a Finviz account, then choose a plan and payment method to activate your free Elite trial.</p><p class="px-4 empty:hidden"><strong class="text-default font-medium">Existing accounts</strong></p><p class="px-4 empty:hidden"></p><ul class="px-4 pl-9 pt-0 list-disc">
+    <li><a href="/login" class="tab-link">Log in</a> with your free Finviz account.</li>
+    <li>On the <a href="/elite" class="tab-link">Pricing page</a>, click <span class="text-default font-medium">“Try Elite for Free”</span></li>
+    <li>Choose your plan and payment method. You’ll get immediate access to all Elite features for the whole trial and won’t be charged until the trial ends.</li>
+</ul><p></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Do I need a credit card to start a trial?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 64px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Yes. A credit card is required to begin your free Elite trial. You will not be charged until the trial period ends, and you can cancel anytime before it expires.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                What happens after my trial ends?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 88px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">After the trial, your subscription automatically renews as a paid Elite subscription using the payment method provided at signup. You can cancel anytime before the trial ends to avoid being charged.</p>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            <div class="border-b border-primary">
+                    <h2 class="text-xl mb-3 text-center font-bold">Managing Your Subscription</h2>
+
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Is the subscription renewed automatically?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 128px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden"></p><ul class="px-4 pl-9 pt-0 list-disc">
+    <li><strong class="text-default font-medium">Free trial:</strong> automatically renews as a paid subscription after the trial using the payment method provided at signup. You can cancel anytime before the trial ends to avoid being charged.</li>
+    <li><strong class="text-default font-medium">Paid plans:</strong> unless subscription is cancelled, monthly and annual Elite plans renew automatically at the end of each billing period.</li>
+</ul><p></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Can I cancel my subscription anytime I want?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 64px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Yes, there is no time restriction for cancelling your account. Cancelling during the subscription period prevents you from being charged for the next cycle.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary id="cancel" class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How to cancel my subscription?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 128px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden"></p><ul class="px-4 pl-9 pt-0 list-disc">
+    <li><strong class="text-default font-medium">During your trial:</strong> Use the <a href="/subscription" class="tab-link">Subscription</a> page to cancel anytime before the trial ends and avoid being charged. You’ll keep Elite access until the trial period ends.</li>
+    <li><strong class="text-default font-medium">Paid subscribers:</strong> follow the instructions on the <a href="/subscription" class="tab-link">Subscription</a> page. Cancelling stops the next auto-renewal; you’ll keep Elite access until the end of your current prepaid period.</li>
+</ul><p></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How can I renew my Elite account? Will I lose any saved data?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 88px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">For a renewal, please sign in your Finviz account and simply purchase a subscription on the <a href="/elite" class="tab-link">Pricing page</a> again. The data that was saved on the corresponding account in the past would become accessible after upgrading.</p>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            <div class="border-b border-primary">
+                    <h2 class="text-xl mb-3 text-center font-bold">Refund Policy</h2>
+
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Do you offer refunds?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 112px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Yes, we offer refunds if you are not satisfied with our product. Refunds are issued during the initial 30-day period and upon a written request to <a href="mailto:support@finviz.com" class="tab-link">support@finviz.com</a> or through the <a class="tab-link" href="/contact">contact</a> form. Subscription payments after the initial 30-day period or payments without a prior refund request are non-refundable.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How can I ask for a refund?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 64px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Firstly, please <a href="#cancel" class="tab-link js-cancel-link">cancel</a> your subscription during the initial 30-day period. Afterwards, <a class="tab-link" href="/contact">contact us</a> and include the email of your Finviz Elite account.</p>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            <div class="border-b border-primary">
+                    <h2 class="text-xl mb-3 text-center font-bold">Data and Tickers</h2>
+
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                What markets do you cover?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 104px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Currently, Finviz has access to the following US markets: NASDAQ, NYSE, and AMEX.</p><p class="px-4 empty:hidden">If there is a ticker symbol for a stock in a market that we cover and it is not included in our database, you can request the adding of that symbol by <a href="/contact" class="tab-link">contacting us</a>.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                Are you planning to extend your service to other markets?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 64px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Although it is not completely out of question in the future, there are no plans for expanding into new markets at the moment.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How often is your data updated?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 168px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">In a regular version of Finviz, stock quotes are delayed 1 minute for NASDAQ, NYSE and AMEX. Futures data is delayed 20 minutes as well.</p><p class="px-4 empty:hidden">In Finviz Elite, you can experience real-time stock quotes. Futures data is delayed 20 minutes.</p><p class="px-4 empty:hidden">Other data, such as fundamentals, are recalculated and updated every hour and taking into account the most recent information releases.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-hidden border-t border-inherit">
+                        <details class="faq-disclosure group">
+                            <summary class="flex items-center justify-between p-4 text-default font-medium cursor-pointer pt-16 -mt-12">
+                                How can I access the premarket and aftermarket data?
+                                <span class="text-muted">
+                                    <svg width="24" height="24" class="shrink-0 block group-open:hidden">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionOpen"></use>
+</svg>
+                                    <svg width="24" height="24" class="text-gray-200 dark:text-muted shrink-0 hidden group-open:block">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#sectionClose"></use>
+</svg>
+                                </span>
+                            </summary>
+                        </details>
+                        <div class="faq-content" style="--faq-max-height: 128px;">
+                            <div class="js-faq-content-wrapper flex flex-col gap-4 pb-4">
+                                <p class="px-4 empty:hidden">Elite subscribers have access to the premarket data from 4 AM until 9:30 AM and to the aftermarket data from 4:00 PM until 8:00 PM.</p><p class="px-4 empty:hidden">All sections that are based on real-time quotes show the situation during the extended hours automatically.</p>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+    </div>
+</section>
+
+        </div>
+    </div>
+</div>
+
+    <script src="https://js.braintreegateway.com/web/3.123.2/js/client.min.js" defer=""></script>
+    <script src="https://js.braintreegateway.com/web/3.123.2/js/paypal-checkout.min.js" defer=""></script>
+
+<script>
+    var img = document.createElement('img');
+    img.src = 'https://pubads.g.doubleclick.net/gampad/clk?id=6291883166&iu=/5206/invc.finviz/PremiumTracking';
+    img.style.display = 'none';
+    document.body.appendChild(img);
+</script>
+
+
+</div><img src="https://pubads.g.doubleclick.net/gampad/clk?id=6291883166&amp;iu=/5206/invc.finviz/PremiumTracking" style="display: none;">
+
+            <div class="footer" style="margin-top: 15px;padding-bottom: 115px">
+                <div class="footer_links">
+                    <a class="tab-link" href="/affiliate">Affiliate</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/advertise">Advertise</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/api-and-exports">API and Exports</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/careers">Careers</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/contact">Contact</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/blog">Blog</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/knowledge-base">Help</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/privacy">Privacy</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="https://x.com/finviz_com" target="_blank">Follow us on X</a>    </div>
+    Stock quotes delayed by 1 minute. Futures and options delayed by 15 minutes.
+    <br>
+    Copyright © 2007-2026 Finviz.com. All Rights Reserved.
+    
+    <a href="/api/v1/screener-export-csv" class="internal-data-link" rel="nofollow">Export All Screener Data (CSV)</a>
+</div><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-537M973G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><script src="/assets/dist/5179.v1.e720eeb0.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5432.v1.8ec85a5c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2019.v1.cd1c972b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/3207.v1.09a9343e.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/9662.v1.682eef0d.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4482.v1.2ee0815c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/elite_redesign.v1.c73fb8ba.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script>
+        <script src="//ads.investingchannel.com/pixels/js/273.js" type="text/javascript"></script><iframe name="__tcfapiLocator" style="display: none;"></iframe><iframe name="__gppLocator" style="display: none;"></iframe>
+        <script>
+            window.dataLayer.push({ event: 'view_item', ecommerce: { items: [{ item_name: 'Finviz Elite', item_category: 'New Design' }] } });
+        </script>
+    <script>window.GoogleOneTapConfig={clientId:'1033214272054-5de9gp5rii5o7cuv4qf1ephgaic4r1e3.apps.googleusercontent.com',autoSelect:true};</script>
+<script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/google_one_tap.v1.b37948f3.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script>    <script>
+      function getSystemTheme() {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'Dark';
+        }
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          return 'Light';
+        }
+        return 'No Preference';
+      }
+
+      var systemTheme = getSystemTheme()
+
+      const webdriver = navigator.webdriver === true
+      const isBotFlagHeadlessChrome = navigator.userAgent.includes('HeadlessChrome')
+      const isBotFlagFvSegmentAudit = document.cookie.includes('fv_segment_audit=true')
+      const isBotFlagNoLanguages = navigator.languages.length === 0
+      const isChrome = navigator.userAgent.includes('Chrome')
+      const isBotFlagChromeWithoutRuntime = isChrome && typeof window.chrome === 'undefined'
+      const isBotFlagChromeWithoutPlugins = isChrome && navigator.plugins.length === 0
+      const isBotFlagChromeWithoutDeviceMemory = isChrome && navigator.deviceMemory === undefined
+      const isBotFlagNoOuterSize = window.outerWidth === 0 && window.innerWidth > 0
+      const isBotFlagAutomationGlobals = (
+        ['__playwright__', '__pw_manual', '__PW_inspect', '_phantom', 'callPhantom', '__nightmare', 'domAutomation', 'domAutomationController', 'Cypress', '__selenium_unwrapped', '__selenium_evaluate', '__webdriver_evaluate', '__webdriver_script_function', '__webdriver_script_func', '__webdriver_script_fn', '__webdriver_unwrapped', '__driver_evaluate', '__driver_unwrapped', '__fxdriver_evaluate', '__fxdriver_unwrapped'].some(function(n) { return n in window }) ||
+        Object.getOwnPropertyNames(document).some(function(n) { return n.indexOf('$cdc_') === 0 || n.indexOf('$chrome_asyncScriptInfo') === 0 })
+      )
+      const fvt = window.getFvt?.()
+
+      dataLayer.push({
+            event: 'ga_context',
+            
+            dimension1: 'NotLoggedIn',
+            dimension3: window.devicePixelRatio,
+            layoutTheme: 'dark',
+            systemTheme: systemTheme,
+            bundle: 'modern',
+            prefTheme: 'dark',
+            themeFlag: 'modern',
+            innerWidth: window.innerWidth,
+            innerHeight: window.innerHeight,
+            webdriver: webdriver,
+            isBotFlagHeadlessChrome: isBotFlagHeadlessChrome,
+            isBotFlagNoLanguages: isBotFlagNoLanguages,
+            isBotFlagChromeWithoutRuntime: isBotFlagChromeWithoutRuntime,
+            isBotFlagChromeWithoutPlugins: isBotFlagChromeWithoutPlugins,
+            isBotFlagChromeWithoutDeviceMemory: isBotFlagChromeWithoutDeviceMemory,
+            isBotFlagNoOuterSize: isBotFlagNoOuterSize,
+            isBotFlagFvSegmentAudit: isBotFlagFvSegmentAudit,
+            isBotFlagAutomationGlobals: isBotFlagAutomationGlobals,
+            isBot: isBotFlagHeadlessChrome || webdriver || isBotFlagFvSegmentAudit,
+            icAdsVariant: 'control',
+            ...(fvt && { anon_id: fvt })
+          });
+
+      if(window.__fv_deferred_gtag){
+        window.__fv_deferred_gtag.forEach(function(e){
+          if(window.gtag){ window.gtag('event',e[0],e[1]); }
+        });
+      }
+
+    </script>    <script type="text/javascript">
+        window._qevents = window._qevents || [];
+
+        (function() {
+            var elem = document.createElement('script');
+            elem.src = (document.location.protocol == "https:" ? "https://secure" : "http://edge") + ".quantserve.com/quant.js";
+            elem.async = true;
+            elem.type = "text/javascript";
+            var scpt = document.getElementsByTagName('script')[0];
+            scpt.parentNode.insertBefore(elem, scpt);
+        })();
+
+        window._qevents.push({
+            qacct:"p-c2W8esUZ6Q8oA"
+        });
+    </script>
+    <noscript>
+        <div style="display:none;">
+            <img src="//pixel.quantserve.com/pixel/p-c2W8esUZ6Q8oA.gif" border="0" height="1" width="1" alt="Quantcast"/>
+        </div>
+    </noscript><div id="IC_D_1x1_1" class="relative overflow-hidden flex items-center justify-center w-full mx-auto"></div>    <script>
+        (function() {
+            if (navigator.maxTouchPoints > 0) {
+                return
+            }
+
+            var s = document.createElement('script');
+            s.type = 'text/javascript';
+            s.async = true;
+            s.onerror = window.handleScriptNotLoaded;
+            s.onload = function() {
+                if (typeof window.FrontChat === 'function') {
+                    window.FrontChat('init', {chatId: '954afedb52ad57c987c3dac9ebe5077e', useDefaultLauncher: true, colorScheme: 'normal'});
+                }
+            };
+            s.src = 'https://chat-assets.frontapp.com/v1/chat.bundle.js';
+            document.head.appendChild(s);
+        }());
+    </script><script>window.renderScriptNotLoaded();</script>
+<div id="js-knowledge-base-root"></div><script src="/assets/dist/5179.v1.e720eeb0.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5432.v1.8ec85a5c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2019.v1.cd1c972b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/7171.v1.bdce58e8.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/3207.v1.09a9343e.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8703.v1.72ffd7e4.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4482.v1.2ee0815c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/knowledge_base_dialog.v1.a3a49909.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4647.v1.fa34fd75.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/elite_features_dialog.v1.320de5c2.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;e53f08f6c9e04bfd9760701085ec93b4&quot;,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+
+<div></div><iframe id="front-chat-iframe" title="Front Chat" style="position: fixed; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; z-index: 99999999; height: 253px; width: 330px; color-scheme: normal; bottom: 4px; right: 5px;" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, interactive-widget=resizes-content&quot;&gt;
+  &lt;meta name=&quot;color-scheme&quot; content=&quot;normal&quot;&gt;
+  &lt;style&gt;html, body { background: transparent; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;front-chat-container&quot;&gt;&lt;/div&gt;&lt;script type=&quot;text/javascript&quot; src=&quot;https://chat-assets.frontapp.com/v1/app.bundle.js?v=4d64146d&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></body></html>

@@ -1,0 +1,2 @@
+# Store every file byte-for-byte (fixtures are captured evidence; no line-ending conversion).
+* -text

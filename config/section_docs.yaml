@@ -1,0 +1,479 @@
+# Narrative input for scripts/mapping/build_docs.py (Phase 5). Generated parts (field tables, row counts,
+# small-cap differences, selectors, fixtures, unverified fields) come from the catalog and fixtures.
+#
+# docs.<doc id>:
+#   covers         inventory section_ids documented by this file (site-inventory.md doc map)
+#   blocks         catalog section_id prefixes whose fields appear in item 6
+#   header         only for docs that do not exist yet: items 1-4
+#   structure, limits, size_notes, parsing   free text for items 5, 7, 9, 10
+#   open_questions list for item 12 (unverified fields are appended automatically)
+
+docs:
+  home:
+    covers: [home]
+    blocks: [home]
+    structure: >
+      Server-rendered dashboard. Top: market brief line, index mini charts (S&P 500, NASDAQ, DOW), breadth
+      bars (block home.market_breadth, extracted 2026-10-06), S&P 500 mini heat map. Then the signal table (two sides, e.g. Top Gainers / New High), the pattern
+      signals table, Headlines and Major News, Recent Quotes, economic releases, Earnings Release, Latest and
+      Top Insider Trading, Futures, Forex & Bonds. Each table is one field block below.
+    limits: >
+      Fixed-size tables, no pagination: each table shows a short list (row counts per table below) and links
+      to the full page (screener signal, `/news`, `/calendar/...`, `/insidertrading`, `/futures`, `/forex`).
+      The page auto-refreshes for free users every 3 minutes (pricing table). No history.
+    parsing: >
+      Tables have no ids; they are found by their header cells. The economic-releases header text is dynamic
+      ("Releases 1-1 of 8 Events") and the pattern-signals / earnings-release rows hold several ticker cells
+      under one header (layouts `multi_first` / `multi_last`). Ticker cells contain a logo letter before the
+      ticker ("M MSFT"); the extractor drops it. Impact is an icon (`icon:impactDark1..3`).
+    open_questions:
+      - Recent Quotes is not extracted as a field block (printed text; could be added if needed).
+  screener:
+    covers: [screener, screener.export_csv]
+    blocks: []
+    structure: >
+      Shell page `/screener`: filter panel (tabs Descriptive, Fundamental, Technical, News, ETF, All), signal and
+      sort selects, view tabs, the result table and the total count. Filters, signals, sort options, views and
+      the custom columns are documented in `docs/finviz/screener/filters.md`, `signals.md` and
+      `views-and-columns.md` (machine-readable: `catalog/screener/*.json`).
+    limits: >
+      20 rows per page for free users (`r=1,21,41,...`); total in `#screener-total` ("#1 / N Total").
+      Export (`/api/v1/screener-export-csv`) returns `{"status":"success","data":[]}` to free users (no rows).
+      Custom filter ranges are Elite only; 22 filters have no free option at all.
+    parsing: >
+      The filter selects are in the server HTML (`select[data-filter]`), as are the result table and the
+      total count; no JavaScript is needed (Phase 2). Column ids for `c=` come from the Custom view
+      (`v=151`).
+    open_questions:
+      - Column ids that are not offered to free users (71-72, 89-99, 101-102, 104, 106, 110-111, 118-119, 123-124, 141) are unexplained.
+  quote.overview:
+    covers: [quote, quote.overview, quote.chart_variant]
+    blocks: [quote.overview]
+    structure: >
+      Header (ticker, company, price and extended-hours price, sector/industry/country/cap/exchange links),
+      "why is it moving" line, price chart, snapshot table (84 cells), EPS/Sales/Shares bar charts, analyst
+      ratings, news, company profile, top institutional holders (Managers/Funds toggle), mini financial
+      statements (documented in `quote.financials.md`), insider trading chart and table, Peers / Held by links.
+      `ty=c&b=1` (screener chart links) renders this same Overview page.
+    limits: >
+      News table: 100 rows (MSFT), newest first, no pagination. Analyst ratings: the latest ratings, more via
+      "Show Previous Ratings" (client-side). Insider table: the latest transactions only (see row counts).
+      Institutional holders: top 10 per list. Bar charts: 8 fiscal years or quarters. Statements: 3 most
+      recent periods for free users. Chart: about two years of daily bars (`p=d`), weekly/monthly via `p=w|m`.
+    size_notes: >
+      KOSS (nano cap) has no analyst ratings table, no Recom/Target Price and no options; TDUP and KOSS have no
+      "why is it moving" line. Small companies show "-" for ratios that need positive earnings (P/E, PEG,
+      EV/EBITDA).
+    parsing: >
+      The snapshot is six `table.snapshot-table2` tables of alternating label/value cells; labels carry Finviz
+      tooltips (`data-boxover-html`, stored as `finviz_tooltip`). "EPS next Y" occurs twice (estimate, then
+      growth) and becomes "EPS next Y (2)". Several cells hold two values ("3.90 (0.75%)", "10.20% 10.20%",
+      "Yes / Yes"). Header category links are identified by their screener filter prefix (sec_, ind_, geo_,
+      cap_, exch_), not by position.
+  quote.financials:
+    covers: [quote.financials, quote.financials.statements]
+    blocks: [quote.financials]
+    structure: >
+      Earnings page (`ty=ea`): EPS / GAAP EPS / Revenue estimate tables (quarter columns), Latest Revisions box
+      and Estimate Revisions chart, Price Reaction to Earnings Reports table, and the financial statements
+      (Income Statement / Balance Sheet / Cash Flow, Annual / Quarterly). The same statements appear on the
+      Overview tab. Sub-navigation: Dividends `ty=dv`, Revenue `ty=rv`, Forecast `ty=fc`.
+    limits: >
+      Statements: annual and quarterly, TTM column first; free users see the 3 most recent periods, older
+      period columns show an "Upgrade" cell (Elite: 8 years). Estimate tables: 12 quarters around today.
+      Price reaction table: one 3-row group per past earnings report (prices, stock %, SPY %), newest first.
+      Statement type × period are switched client-side (`/api/statement?t=&so=F&s=I|B|C` + `A|Q`); the
+      choice is stored in a cookie (`/api/set_cookie`), so captures use a fresh browser context.
+    size_notes: >
+      KOSS has no analyst estimates (EPS estimate cells "—"); its latest-revisions box is absent.
+    parsing: >
+      Statement rows are read from `table.quote_statements-table`; the first value column is TTM for the
+      income statement and cash flow ("Period End Date" "—"). Monetary rows are in millions of USD; margins and
+      returns are printed without "%". Estimate cells hold value plus period label in the extracted example
+      ("4.24 (Q4 '26)"). The price reaction rows are prices, stock %, SPY %.
+  quote.short_interest:
+    covers: [quote.short_interest]
+    blocks: [quote.short_interest]
+    structure: >
+      Short interest chart and a table with one row per exchange settlement date.
+    limits: >
+      Full history in one table, newest first, no pagination: MSFT 161 reports (twice-monthly settlements).
+    parsing: >
+      Table located by its "Settlement Date" header (`table.financials-table`). Values use K/M/B suffixes.
+  quote.revenue:
+    covers: [quote.revenue]
+    blocks: [quote.revenue]
+    structure: >
+      Revenue breakdown tables with charts: by segment, by region and by product/service, one column per fiscal
+      year; toggles YoY growth and share %.
+    limits: >
+      Fiscal years 2016-2026 for MSFT; all years shown are free. Values in millions of USD.
+    size_notes: >
+      Single-segment companies (TDUP, KOSS) have no segment table.
+    parsing: >
+      Each table is a `table.financials-table` whose first header cell starts with "Currency"; the field
+      example summarises row labels and years instead of one value.
+  quote.dividends:
+    covers: [quote.dividends]
+    blocks: [quote.dividends]
+    structure: >
+      Annual table (dividends per share, yield, payout ratio by fiscal year, including estimates) with charts,
+      and the ex-dividend history table.
+    limits: >
+      Annual columns FY 2015-2030 (estimates for future years). History: 40 most recent payments for MSFT.
+    size_notes: >
+      TDUP and KOSS pay no dividends: the page shows "Dividends are not available for this stock". SPY shows the
+      history table but no annual table.
+  quote.forecast:
+    covers: [quote.forecast]
+    blocks: [quote.forecast]
+    structure: >
+      Target price and recommendations chart, analyst consensus, and the same EPS / GAAP EPS / Revenue
+      estimate tables as the Earnings page.
+    limits: >
+      Estimate tables: 12 quarters. Chart history is a picture only (free_visual).
+    size_notes: >
+      KOSS shows "Forecast data are not available for this stock".
+  quote.options:
+    covers: [quote.options, quote.options_volatility]
+    blocks: [quote.options]
+    structure: >
+      Expiry selector and views: Chain by date (`ov=chain_date`, default; calls left, strike in the middle,
+      puts right), List (`ov=list_date`), By strike (`ov=chain_strike&s=<strike>`, all expiries for one
+      strike), 3D plot (`ov=plot`). `ty=ocv` shows implied volatility and Greeks in the same layout.
+    limits: >
+      One expiry at a time (MSFT: 25 expiries in the selector; default = nearest). All strikes of the expiry
+      in one table (row counts below), no pagination. Option data delayed 15 minutes (site footer). An export link
+      (`/export/options?t=&e=&s=`) exists; exports are Elite per the pricing table.
+    size_notes: >
+      KOSS has no listed options ("Options are not available for this stock").
+    parsing: >
+      Call and put columns share labels; the extractor names the put side "<label> (2)". Bid "-" means no bid.
+      "Change %" is printed with a space before "%".
+  quote.filings:
+    covers: [quote.filings]
+    blocks: [quote.filings]
+    structure: >
+      Table of SEC filings with links to sec.gov, a form-category selector (11 options) and pagination.
+    limits: >
+      30 filings per page, `page=0...` (MSFT: 64 pages). Newest first.
+    parsing: >
+      The "Filing" and "Document" cells are icon links; the extractor reports the link URL.
+  quote.etf:
+    covers: [quote.etf]
+    blocks: [quote.etf]
+    header:
+      name: ETF quote page (differences, SPY)
+      priority: P2
+      availability: mixed (23 ETF snapshot cells are Elite-locked)
+      purpose: How does the quote page differ for an ETF, and which ETF data is free?
+      ui: Any ETF ticker in search or screener → quote page
+      url: "`/stock?t=SPY&p=d` (same page type as `quote.overview`); dividends `&ty=dv`"
+      params: same as the stock quote page
+      alt: "`/quote.ashx?t=SPY` redirects like stocks (tested for MSFT only)"
+      rendering: >
+        Same page type as the stock Overview (static HTML snapshot and tables, embedded JSON for charts). Extra
+        embedded block `route-init-data-fundflows-0` (daily AUM / net flow records, drawn as a chart). No
+        separate plain-HTTP test was made for SPY (the MSFT quote test covers the page type).
+      availability_detail: >
+        The ETF snapshot shows a lock icon linking to /elite in 23 cells (fund family, ETF type, bond/commodity
+        details, region, 10Y and since-inception returns, 1Y/3Y/5Y flows, NAV, Trades ...); these fields are
+        `elite_only`. Price, performance, technicals, dividends, expense, AUM, holdings count, 1M/3M/YTD flows
+        and tags are free.
+    structure: >
+      Header and price chart as for stocks; an ETF snapshot (different labels), top 10 holdings table (plus a
+      "Percent of Portfolio in Top 10 Holdings" summary row), fund
+      flows chart, institutional ownership, news (100 rows), Peers / Held by links.
+    limits: >
+      Holdings: the top holdings only (row count below; SPY has 506 holdings in total). Fund flows chart:
+      daily history as a picture (free_visual).
+    parsing: >
+      The holdings table ends with a summary row (top-10 weight), not a holding. Locked cells contain only
+      `a[href^="/elite"]` with a lock icon; the extractor marks the field
+      `elite_only` and records no example. Holding weights are printed with a space before "%".
+  news.market:
+    covers: [news.market, news.by_source, news.stocks, news.etf, news.crypto, news.market_pulse, news.article]
+    blocks: [news.market]
+    structure: >
+      `/news` shows two tables, News (market headlines from major outlets) and Blogs. Variants: `v=2` by
+      source, `v=3` stocks news, `v=4` ETF news, `v=5` crypto news, `v=6` Market Pulse. Finviz-hosted articles
+      live at `/news/<id>/<slug>` (linked from quote news).
+    limits: >
+      90 rows per table on `/news`, newest first, no pagination; older items are not reachable from the page.
+    parsing: >
+      Static HTML (`table.styled-table-new`). Today's rows show a time, older rows a date. Source names are
+      printed in each row (the `/media_sources` page itself needs a login).
+  insider.latest:
+    covers: [insider.latest, insider.person]
+    blocks: [insider.latest]
+    structure: >
+      `/insidertrading` table of SEC Form 4 transactions for all tickers, with presets (Latest, Top Insider,
+      Top 10% Owner) and a type selector (All `tc=7`, Buys `tc=1`, Sales `tc=2`). An insider's own history:
+      `/insidertrading?oc=<owner id>&tc=7`.
+    limits: >
+      200 rows per page (latest first); sortable with `o=`; minimum value `tv=`.
+    parsing: >
+      Static HTML; ticker cells contain the logo letter. Dates are "Oct 01 '26"; the SEC Form 4 cell links
+      to sec.gov.
+  insider.managers:
+    covers: [insider.managers]
+    blocks: []
+    structure: >
+      Card list of 13F filers (name, top holding, latest portfolio value, quarterly sparkline), sortable by
+      popularity, paginated with `page=`.
+    limits: >
+      One page of cards per `page=` value; the cards are built from `route-init-data` in the browser.
+    parsing: >
+      Not extracted as a field block (cards, no table). Detail pages: `insider.manager_detail.md`.
+  insider.manager_detail:
+    covers: [insider.manager_detail]
+    blocks: [insider.manager_detail]
+    header:
+      name: 13F manager detail
+      priority: P1
+      availability: free (page captured without login)
+      purpose: What does an institutional manager hold and what did it buy or sell last quarter?
+      ui: Insider → 13F managers → a manager card (also from quote institutional-holder links)
+      url: "`/insidertrading/managers/<slug>-<id>` (e.g. `blackrock-inc-2012383`)"
+      params: none observed
+      alt: —
+      rendering: >
+        Rendered in the browser (rendered_dom fixture; no plain-HTTP test for this page type). Captured once
+        in Phase 3.
+      availability_detail: >
+        Summary statistics, top buys and top sells are shown to free users; an "Upgrade" panel is present.
+    structure: >
+      General Statistics table (market value this/previous quarter, number of holdings, new purchases, added
+      to, reduced, top-10 weight, holding times), Top Buys and Top Sells tables ($ change / % change toggle),
+      and a list of individual managers under the filer.
+    limits: >
+      Top Buys / Top Sells show 6 rows each. Only the first of the two Ticker/Type/Change tables (Top Buys) is
+      extracted; Top Sells has the same columns.
+    open_questions:
+      - The $ / % toggle state of the Top Buys table is not recorded; "+86.15B" may be a dollar change.
+  insider.funds:
+    covers: [insider.funds, insider.fund_detail]
+    blocks: []
+    structure: >
+      Card list of N-PORT funds (`/insidertrading/funds`) and fund detail pages
+      (`/insidertrading/funds/<slug>-S<id>`), built from `route-init-data`.
+    limits: One page of cards per `page=` value.
+    parsing: Not extracted as a field block (cards, no table).
+  groups:
+    covers: [groups]
+    blocks: [groups]
+    structure: >
+      `/groups?g=sector|industry|country|capitalization` with views 110 Overview, 120 Valuation, 160 Financial,
+      140 Performance, 150 Custom (tables) and 210 Performance chart (default), 310 Spectrum, 410 Charts, 510
+      Maps (pictures). `sg=<sector>` lists the industries of one sector.
+    limits: >
+      All groups of the chosen grouping in one table (row counts below); sort with `o=` (42 codes, `-` = desc).
+    parsing: >
+      Table views are static HTML; the chart views draw `window.FinvizInitGroupsPerformance([...])`.
+  calendar.earnings_season_preview:
+    covers: [calendar.earnings_season_preview]
+    blocks: []
+    structure: >
+      Earnings season overview by day with company tiles or a list (toggles Alphabetically / By Market Cap,
+      Tiles / List).
+    limits: Built from `route-init-data`; only tickers shown as links are counted as visible (masking rules).
+    parsing: Not extracted as a field block (tiles).
+  calendar.earnings:
+    covers: [calendar.earnings]
+    blocks: [calendar.earnings]
+    structure: Week and day navigation and a table of companies reporting on the selected day.
+    limits: >
+      One day per page (`dateFrom=`); 2026-10-05 itself had no results ("No results match your selected date"),
+      so the example is from 2026-10-06. Actual and surprise columns fill after the report.
+  calendar.dividends:
+    covers: [calendar.dividends]
+    blocks: [calendar.dividends]
+    structure: Table of ex-dividend events for the selected date range with pagination (`page=`).
+    limits: Paginated with `page=0...`; the embedded JSON holds more items than the page shows (masked).
+  calendar.economic:
+    covers: [calendar.economic]
+    blocks: [calendar.economic]
+    structure: One table per day with economic releases (time, release, impact, period, actual, expected, prior).
+    limits: One week per page (`dateFrom=`); the header cell of the time column is the day ("Mon Oct 05").
+  maps:
+    covers: [maps, maps.bubbles]
+    blocks: []
+    structure: >
+      Canvas heat maps (`/map?t=sec|sec_dji|sec_ndx|sec_rut|sec_all|cap|geo|etf|crypto|futures|themes&st=<metric>`)
+      and the bubble map (`/bubbles?idx=sp500`).
+    limits: Pictures only (free_visual); 65 colour metrics in the menu; intraday maps are Elite (pricing table).
+  futures:
+    covers: [futures, futures.performance]
+    blocks: [futures]
+    structure: >
+      `/futures` tiles per contract (last, change, high, low, sparkline); `/futures_performance` table of
+      performance windows per contract; `/futures_charts`, `/futures_maps` pictures.
+    limits: All contracts on one page; futures delayed 15 minutes (site footer).
+  forex:
+    covers: [forex]
+    blocks: []
+    structure: Tiles for 10 currency pairs (incl. BTC/USD) with sparklines; performance/charts sub-pages.
+    limits: Tile text only; no field block extracted (P3).
+  crypto:
+    covers: [crypto]
+    blocks: []
+    structure: Tiles for 20+ coins with sparklines; performance/charts/maps sub-pages.
+    limits: Tile text only; no field block extracted (P3).
+
+other_docs:
+  screener.filters: "`screener/filters.md`"
+  screener.signals: "`screener/signals.md`"
+  screener.sort: "`screener/signals.md`"
+  screener.views: "`screener/views-and-columns.md`"
+  screener.custom_columns: "`screener/views-and-columns.md`"
+
+other_pages:
+  - id: quote.compare
+    name: Quote — Compare tab
+    url: "`/stock?t=<T>&ty=p`"
+    priority: P1
+    availability: elite_only
+    text: Free users are redirected to `/elite?utm_campaign=stock-compare-perf` (Phase 3 capture).
+  - id: news.media_sources
+    name: Media sources
+    url: "`/media_sources`"
+    priority: P3 (owner - important later for news-source reliability)
+    availability: login_required
+    text: Linked from the News page; redirects free users to `/login` ("Log in to Finviz"). Source names are printed free in every news row (`news_source`, `news.market`).
+  - id: calendar.export
+    name: Calendar export
+    url: "`/export/calendar/<dividends|economic>?dateFrom=`"
+    priority: P3
+    availability: elite_only
+    text: "`/export/calendar/economic?dateFrom=` redirects free users to `/elite?utm_campaign=calendar-export` (Phase 3)."
+  - id: market.index
+    name: Index page
+    url: "`/index/<SPX|COMP|DJI>`"
+    priority: P2
+    availability: free
+    text: Linked from the home index charts; captured once (`/index/SPX`). Index chart and constituents overview; not extracted as field blocks.
+  - id: portfolio
+    name: Portfolio
+    url: "`/portfolio`"
+    priority: P3
+    availability: login_required
+    text: Redirects to `/register?poster=portfolio`; `/save_to_portfolio?t=` is account-bound as well.
+  - id: charts
+    name: Interactive charts
+    url: "`/charts?t=<T>&p=<i30|d>&r=range_<MM-DD-YYYY>x<MM-DD-YYYY>&l=1h1v`"
+    priority: P3
+    availability: elite_only
+    text: "`/charts?t=MSFT` redirects free users to `/elite` (Phase 3)."
+  - id: pricing
+    name: Pricing / Elite
+    url: "`/elite`, `/subscription`"
+    priority: P3
+    availability: free
+    text: Free vs Elite comparison table (34 rows); summarised in `site-inventory.md` ("Free vs Elite").
+  - id: account
+    name: Login / register
+    url: "`/login`, `/register[?poster=...]`, `/register-email`"
+    priority: P3
+    availability: free
+    text: Listed only; no login is performed in this project.
+  - id: help
+    name: Help / knowledge base
+    url: "`/knowledge-base`, `/help/guided-tour`"
+    priority: P3
+    availability: free
+    text: Captured once; documentation pages, no market data.
+  - id: api_and_exports
+    name: API and Exports
+    url: "`/api-and-exports`"
+    priority: P3
+    availability: elite_only
+    text: Free users are redirected to `/elite?utm_campaign=api-and-exports` (Phase 3). Relevant for later phases.
+  - id: corporate
+    name: Corporate / static pages
+    url: "`/affiliate`, `/advertise`, `/careers`, `/contact`, `/blog[/...]`, `/privacy`"
+    priority: P3
+    availability: free
+    text: Not data pages; listed only, not captured.
+  - id: alerts
+    name: Alerts
+    url: none found
+    priority: P3
+    availability: elite_only
+    text: No free URL found; the pricing table lists stock, price, screener, portfolio and calendar alerts as not included for free users.
+  - id: backtests
+    name: Backtests
+    url: none found
+    priority: P3
+    availability: elite_only
+    text: No link to backtests in any captured page (navigation, footer, pricing table); recorded as not found.
+
+inventory_ids: [home, screener, screener.filters, screener.signals, screener.sort, screener.views,
+  screener.custom_columns, screener.export_csv, quote, quote.overview, quote.short_interest, quote.financials,
+  quote.financials.statements, quote.revenue, quote.dividends, quote.forecast, quote.options,
+  quote.options_volatility, quote.filings, quote.compare, quote.chart_variant, quote.etf, news.market,
+  news.by_source, news.stocks, news.etf, news.crypto, news.market_pulse, news.article, news.media_sources,
+  insider.latest, insider.person, insider.managers, insider.manager_detail, insider.funds, insider.fund_detail,
+  groups, calendar.earnings_season_preview, calendar.earnings, calendar.dividends, calendar.economic,
+  calendar.export, maps, maps.bubbles, futures, futures.performance, market.index, forex, crypto, portfolio,
+  charts, pricing, account, help, api_and_exports, corporate, alerts, backtests]
+
+category_conventions: >
+  Target Price and Recom → analyst_ratings; Short Float / Short Ratio / Short Interest → short_interest;
+  earnings date and dividend ex-dates → calendar; group aggregates → sector_group_performance; ETF holdings
+  and 13F manager pages → other; price reaction around earnings → price_history (owner-approved 2026-10-05).
+  Screener custom columns are counted in the category of their glossary entry, else of the same key on a
+  quote page, else as snapshot (per-ticker metrics).
+
+categories:
+  snapshot:
+    meaning: company profile and key metrics (valuation, profitability, ownership, technical metrics shown as numbers)
+    bulk_source: "screener Custom view `v=151&c=<ids>` (130 columns, 20 rows per page; filters narrow the universe)"
+    deep_source: "quote Overview snapshot `quote.overview.snapshot` (84 fields) + header + profile"
+  price_history:
+    meaning: historical prices and volume
+    bulk_source: "screener Performance view `v=141` (performance windows, no daily history as numbers)"
+    deep_source: "`quote.financials.price_reaction` around earnings; daily candles only in the chart (free_visual)"
+  news:
+    meaning: news headlines and articles
+    bulk_source: "`/news` (90 news + 90 blog rows, market-wide); screener News view `v=321`"
+    deep_source: "`quote.overview.news` (100 rows for MSFT)"
+  analyst_ratings:
+    meaning: upgrades, downgrades, price targets
+    bulk_source: "screener columns Recom (62), Target Price (69); filters `an_recom`, `targetprice`"
+    deep_source: "`quote.overview.analyst_ratings` + estimate tables (`quote.financials.earnings_estimates`)"
+  insider_trading:
+    meaning: transactions by company insiders
+    bulk_source: "`/insidertrading` (200 rows, all tickers; buys/sales/top presets)"
+    deep_source: "`quote.overview.insider_trading`; insider history `/insidertrading?oc=<id>`"
+  financial_statements:
+    meaning: income statement, balance sheet, cash flow, etc.
+    bulk_source: "none for statements; screener columns give TTM metrics (Income, Sales, margins, EPS)"
+    deep_source: "`quote.financials.*` statements (3 most recent periods free) + `quote.revenue`"
+  short_interest:
+    meaning: short interest, short float and their history
+    bulk_source: "screener columns Short Float (30), Short Ratio (31), Short Interest (84)"
+    deep_source: "`quote.short_interest` (full twice-monthly history, 161 reports for MSFT)"
+  options:
+    meaning: option chains and related metrics
+    bulk_source: "none (the screener only filters optionable stocks, `sh_opt`)"
+    deep_source: "`quote.options.*` (chain per expiry, list, by strike, Greeks)"
+  sec_filings:
+    meaning: SEC filing lists
+    bulk_source: "none"
+    deep_source: "`quote.filings` (30 per page, full history paginated)"
+  sector_group_performance:
+    meaning: sector, industry and other group aggregates
+    bulk_source: "`/groups` table views (all groups of a grouping in one page)"
+    deep_source: "`/groups?g=industry&sg=<sector>` for the industries of one sector"
+  calendar:
+    meaning: earnings, economic, dividend and other event calendars
+    bulk_source: "`/calendar/earnings`, `/calendar/dividends`, `/calendar/economic`; screener Earnings Date filter"
+    deep_source: "quote snapshot Earnings and Dividend Ex-Date; `quote.dividends.history`"
+  market_overview:
+    meaning: indices, futures, market-wide breadth and movers
+    bulk_source: "home page tables; `/futures_performance`"
+    deep_source: "—"
+  other:
+    meaning: anything else (explained in notes)
+    bulk_source: "—"
+    deep_source: "`quote.etf.holdings`, `insider.manager_detail.*`"

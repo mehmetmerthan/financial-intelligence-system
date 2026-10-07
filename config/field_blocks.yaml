@@ -1,0 +1,363 @@
+# Field blocks for scripts/mapping/extract_fields.py (Phase 4).
+#
+# Each block becomes catalog/sections/<section_id>.json. Labels and example values are extracted
+# programmatically from the rendered_dom fixtures (visible DOM only - never from embedded JSON);
+# keys, types, categories and descriptions come from config/glossary/*.yaml.
+# Optional per block: null_token (default "-"), field_notes (appended to every field's notes),
+# count_selector (rows counted by scripts/mapping/build_docs.py for custom blocks).
+#
+# kind:
+#   pairs    - label/value cells in alternating <td>s (snapshot tables)
+#   columns  - a table whose first row is the header; fields = header cells, examples = first data row
+#   rows     - a table whose first column holds row labels; fields = row labels, examples = first value column
+#   custom   - block-specific extractor in extract_fields.py (name in `extractor`)
+# samples: role -> fixture name (in fixtures/finviz/<page>/<name>__<date>.html)
+#   large = MSFT, small = TDUP, nano = KOSS, etf = SPY; `example` = single page without sample tickers
+# locate: CSS selector, optionally {heading: "<text of the nearest preceding h2/h3/h4>"} or
+#         {header_contains: [..]} to pick a table by its first-row text.
+
+capture_date: "2026-10-05"
+blocks:
+  # ------------------------------------------------------------------ quote page: Overview
+  - section_id: quote.overview.header
+    page: quote.overview
+    kind: custom
+    extractor: quote_header
+    samples: {large: msft, small: tdup, nano: koss, etf: spy@quote.etf}
+    data_category: snapshot
+  - section_id: quote.overview.snapshot
+    page: quote.overview
+    kind: pairs
+    locate: {selector: "table.snapshot-table2"}
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: snapshot
+  - section_id: quote.etf.snapshot
+    page: quote.etf
+    kind: pairs
+    locate: {selector: "table.snapshot-table2"}
+    samples: {etf: spy}
+    data_category: snapshot
+  - section_id: quote.overview.why_moving
+    page: quote.overview
+    kind: custom
+    extractor: why_moving
+    samples: {large: msft, small: tdup, nano: koss}
+    expect_empty: {small: "", nano: ""}   # root element present but empty: no item for these tickers
+    data_category: news
+  - section_id: quote.overview.analyst_ratings
+    page: quote.overview
+    kind: columns
+    locate: {selector: "table.js-table-ratings"}
+    samples: {large: msft, small: tdup, nano: koss}
+    expect_empty: {nano: ""}   # KOSS has no analyst coverage (no ratings table)
+    data_category: analyst_ratings
+  - section_id: quote.overview.news
+    page: quote.overview
+    kind: custom
+    extractor: news_rows
+    locate: {selector: "#news-table"}
+    count_selector: "#news-table tr"
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: news
+  - section_id: quote.overview.profile
+    page: quote.overview
+    kind: custom
+    extractor: profile
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: snapshot
+  - section_id: quote.overview.institutional_ownership
+    page: quote.overview
+    kind: custom
+    extractor: institutional
+    samples: {large: msft, small: tdup, nano: koss}
+    states: {funds: institutional_funds}
+    data_category: snapshot
+  - section_id: quote.overview.insider_trading
+    page: quote.overview
+    kind: columns
+    locate: {selector: "table.body-table", header_contains: ["Relationship"]}
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: insider_trading
+  - section_id: quote.overview.fundamental_charts
+    page: quote.overview
+    kind: custom
+    extractor: fundamental_charts
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: financial_statements
+  # ------------------------------------------------------------------ financial statements (Overview + Financials pages)
+  - section_id: quote.financials.income_statement
+    page: quote.overview
+    kind: rows
+    locate: {selector: "table.quote_statements-table"}
+    samples: {large: msft, small: tdup, nano: koss}
+    quarterly_samples: {large: msft__statements_income_quarterly, small: tdup__statements_income_quarterly}
+    data_category: financial_statements
+    null_token: "—"
+    field_notes: "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"). The first value column is TTM."
+  - section_id: quote.financials.balance_sheet
+    page: quote.overview
+    kind: rows
+    locate: {selector: "table.quote_statements-table"}
+    samples: {large: msft__statements_balance_annual, small: tdup__statements_balance_annual}
+    quarterly_samples: {large: msft__statements_balance_quarterly, small: tdup__statements_balance_quarterly}
+    data_category: financial_statements
+    null_token: "—"
+    field_notes: "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\")."
+  - section_id: quote.financials.cash_flow
+    page: quote.overview
+    kind: rows
+    locate: {selector: "table.quote_statements-table"}
+    samples: {large: msft__statements_cashflow_annual, small: tdup__statements_cashflow_annual}
+    quarterly_samples: {large: msft__statements_cashflow_quarterly, small: tdup__statements_cashflow_quarterly}
+    data_category: financial_statements
+    null_token: "—"
+    field_notes: "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"). The first value column is TTM."
+  # ------------------------------------------------------------------ quote page: other tabs
+  - section_id: quote.short_interest
+    page: quote.short_interest
+    kind: columns
+    locate: {selector: "table.financials-table", header_contains: ["Settlement Date"]}
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: short_interest
+  - section_id: quote.financials.earnings_estimates
+    page: quote.financials
+    kind: custom
+    extractor: estimate_tables
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: analyst_ratings
+    null_token: "—"
+    field_notes: "Example = latest reported quarter (column label in parentheses)."
+  - section_id: quote.financials.price_reaction
+    page: quote.financials
+    kind: custom
+    extractor: price_reaction
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: price_history
+    null_token: null   # no empty cell observed in the samples
+  - section_id: quote.financials.latest_revisions
+    page: quote.financials
+    kind: custom
+    extractor: latest_revisions
+    samples: {large: msft, small: tdup, nano: koss}
+    expect_empty: {nano: ""}   # no estimates for KOSS
+    data_category: analyst_ratings
+  - section_id: quote.forecast.estimates
+    page: quote.forecast
+    kind: custom
+    extractor: estimate_tables
+    samples: {large: msft, small: tdup, nano: koss}
+    expect_empty: {nano: "Forecast data are not available for this stock"}
+    data_category: analyst_ratings
+    null_token: "—"
+    field_notes: "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter."
+  - section_id: quote.revenue
+    page: quote.revenue
+    kind: custom
+    extractor: revenue_tables
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: financial_statements
+    null_token: "—"
+    field_notes: "Each field is a whole table (rows = items, columns = fiscal years); values in millions of USD."
+  - section_id: quote.dividends.annual
+    page: quote.dividends
+    kind: rows
+    locate: {selector: "table.financials-table", header_contains: ["2015"]}
+    samples: {large: msft, small: tdup, nano: koss, etf: spy_dividends@quote.etf}
+    expect_empty: {small: "Dividends are not available for this stock", nano: "Dividends are not available for this stock", etf: ""}
+    data_category: snapshot
+    null_token: "—"
+  - section_id: quote.dividends.history
+    page: quote.dividends
+    kind: columns
+    locate: {selector: "table.financials-table", header_contains: ["Ex-date"]}
+    samples: {large: msft, small: tdup, nano: koss, etf: spy_dividends@quote.etf}
+    expect_empty: {small: "Dividends are not available for this stock", nano: "Dividends are not available for this stock"}
+    data_category: snapshot
+    null_token: "—"
+  - section_id: quote.options.chain_prices
+    page: quote.options
+    kind: columns
+    locate: {selector: "table", header_contains: ["Strike", "Bid"]}
+    samples: {large: msft, small: tdup, nano: koss}
+    expect_empty: {nano: "Options are not available for this stock"}
+    data_category: options
+    field_notes: "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry."
+  - section_id: quote.options.chain_greeks
+    page: quote.options_volatility
+    kind: columns
+    locate: {selector: "table", header_contains: ["Strike", "Delta"]}
+    samples: {large: msft}
+    data_category: options
+    field_notes: "Volatility & Greeks view: call columns left of Strike, put columns (\"(2)\") right. Example = first row of the default expiry."
+  - section_id: quote.options.list
+    page: quote.options
+    kind: columns
+    locate: {selector: "table", header_contains: ["Contract Name"]}
+    samples: {large: msft_list}
+    data_category: options
+  - section_id: quote.options.by_strike
+    page: quote.options
+    kind: columns
+    locate: {selector: "table", header_contains: ["Expiry", "Bid"]}
+    samples: {large: msft_by_strike}
+    data_category: options
+    field_notes: "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right."
+  - section_id: quote.filings
+    page: quote.filings
+    kind: columns
+    locate: {selector: "table", header_contains: ["Filing Date", "Form"]}
+    samples: {large: msft, small: tdup, nano: koss}
+    data_category: sec_filings
+  - section_id: quote.etf.holdings
+    page: quote.etf
+    kind: columns
+    locate: {selector: "table", header_contains: ["% Holdings"]}
+    samples: {etf: spy}
+    data_category: other
+  # ------------------------------------------------------------------ screener-independent market pages
+  - section_id: home.market_breadth
+    page: home
+    kind: custom
+    extractor: market_breadth
+    samples: {example: home}
+    data_category: market_overview
+    count_selector: "div.market-stats"
+    field_notes: "Finviz tooltip: totals of issues on NYSE, Nasdaq and AMEX. Printed text only (the bar widths are not read)."
+  - section_id: home.signals
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Ticker", "Last", "Signal"]}
+    samples: {example: home}
+    data_category: market_overview
+  - section_id: home.pattern_signals
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Tickers", "Signal"]}
+    samples: {example: home}
+    layout: multi_first          # 4 ticker cells + 1 signal cell per row
+    data_category: market_overview
+  - section_id: home.major_news
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Major News"]}
+    samples: {example: home}
+    data_category: news
+  - section_id: home.economic_releases
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Impact", "Expected"]}
+    samples: {example: home}
+    rename_headers: {3: "Release"}   # header text is dynamic ("Releases 1-1 of 8 Events")
+    data_category: calendar
+  - section_id: home.earnings_release
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Earnings Release"]}
+    samples: {example: home}
+    layout: multi_last           # date cell + several ticker cells
+    data_category: calendar
+  - section_id: home.latest_insider_trading
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Latest Insider Trading"]}
+    samples: {example: home}
+    data_category: insider_trading
+  - section_id: home.top_insider_trading
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Top Insider Trading"]}
+    samples: {example: home}
+    data_category: insider_trading
+  - section_id: home.futures
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Futures", "Change %"]}
+    samples: {example: home}
+    data_category: market_overview
+  - section_id: home.forex_bonds
+    page: home
+    kind: columns
+    locate: {selector: "table", header_contains: ["Forex & Bonds"]}
+    samples: {example: home}
+    data_category: market_overview
+  - section_id: news.market
+    page: news.market
+    kind: custom
+    extractor: news_page
+    samples: {example: news}
+    data_category: news
+  - section_id: insider.latest
+    page: insider.latest
+    kind: columns
+    locate: {selector: "table", header_contains: ["Owner", "SEC Form 4"]}
+    samples: {example: insidertrading}
+    data_category: insider_trading
+  - section_id: insider.manager_detail.summary
+    page: insider.manager_detail
+    kind: custom
+    extractor: holder_summary
+    samples: {example: blackrock}
+    data_category: other
+  - section_id: insider.manager_detail.top_changes
+    page: insider.manager_detail
+    kind: columns
+    locate: {selector: "table", header_contains: ["Ticker", "Type", "Change"]}
+    samples: {example: blackrock}
+    data_category: other
+  - section_id: groups.overview
+    page: groups
+    kind: columns
+    locate: {selector: "table", header_contains: ["Name", "Stocks"]}
+    samples: {example: sector_v110}
+    data_category: sector_group_performance
+  - section_id: groups.valuation
+    page: groups
+    kind: columns
+    locate: {selector: "table", header_contains: ["Name", "P/S"]}
+    samples: {example: sector_v120}
+    data_category: sector_group_performance
+  - section_id: groups.financial
+    page: groups
+    kind: columns
+    locate: {selector: "table", header_contains: ["Name", "ROA"]}
+    samples: {example: sector_v160}
+    data_category: sector_group_performance
+  - section_id: groups.performance
+    page: groups
+    kind: columns
+    locate: {selector: "table", header_contains: ["Name", "Perf Week"]}
+    samples: {example: sector_v140}
+    data_category: sector_group_performance
+  - section_id: groups.custom
+    page: groups
+    kind: columns
+    locate: {selector: "table", header_contains: ["Name", "Avg Volume"]}
+    samples: {example: sector_v150}
+    data_category: sector_group_performance
+  - section_id: calendar.earnings
+    page: calendar.earnings
+    kind: columns
+    locate: {selector: "table", header_contains: ["EPS Est", "Revenue Est"]}
+    samples: {example: day_2026-10-06}
+    data_category: calendar
+    null_token: "—"
+  - section_id: calendar.dividends
+    page: calendar.dividends
+    kind: columns
+    locate: {selector: "table", header_contains: ["Ex-Date", "Amount"]}
+    samples: {example: dividends}
+    data_category: calendar
+    null_token: "—"
+  - section_id: calendar.economic
+    page: calendar.economic
+    kind: columns
+    locate: {selector: "table", header_contains: ["Release", "Impact"]}
+    samples: {example: economic}
+    rename_headers: {0: "Time"}      # first header cell is the day ("Mon Oct 05")
+    data_category: calendar
+  - section_id: futures.performance
+    page: futures.performance
+    kind: columns
+    locate: {selector: "table", header_contains: ["Perf Day", "Perf Week"]}
+    samples: {example: performance}
+    data_category: market_overview

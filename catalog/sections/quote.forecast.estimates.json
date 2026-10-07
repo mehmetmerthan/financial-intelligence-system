@@ -1,0 +1,285 @@
+{
+  "section_id": "quote.forecast.estimates",
+  "page": "quote.forecast",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.forecast/koss__2026-10-05.html",
+    "fixtures/finviz/quote.forecast/msft__2026-10-05.html",
+    "fixtures/finviz/quote.forecast/tdup__2026-10-05.html"
+  ],
+  "field_count": 12,
+  "empty_states": [
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.forecast/koss__2026-10-05.html",
+      "message": "Forecast data are not available for this stock"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "EPS Estimate",
+      "key": "est_eps_estimate",
+      "example_large": "4.24 (Q4 '26)",
+      "example_small": "-0.03 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_eps_estimate",
+        "calendar.earnings:cal_eps_est",
+        "quote.financials.latest_revisions:rev_estimate"
+      ],
+      "description_en": "Consensus EPS estimate for the quarter.",
+      "aciklama_tr": "Çeyrek için ortalama hisse başı kâr tahmini.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "EPS # of Analysts",
+      "key": "est_eps_analysts",
+      "example_large": "36 (Q4 '26)",
+      "example_small": "5 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_eps_analysts"
+      ],
+      "description_en": "Number of analysts in the EPS consensus.",
+      "aciklama_tr": "Hisse başı kâr tahminine katılan analist sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "EPS Reported",
+      "key": "est_eps_reported",
+      "example_large": "4.74 (Q4 '26)",
+      "example_small": "-0.05 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_eps_reported",
+        "calendar.earnings:cal_eps_act"
+      ],
+      "description_en": "Reported (adjusted) EPS for the quarter.",
+      "aciklama_tr": "Çeyrek için açıklanan (düzeltilmiş) hisse başı kâr.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "EPS Surprise",
+      "key": "est_eps_surprise",
+      "example_large": "0.50 11.81% (Q4 '26)",
+      "example_small": "-0.02 -67.79% (Q2 '26)",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_eps_surprise",
+        "calendar.earnings:cal_eps_surprise",
+        "screener.custom_column:127"
+      ],
+      "description_en": "Reported minus estimated EPS, in dollars and percent.",
+      "aciklama_tr": "Açıklanan ile tahmin edilen hisse başı kâr farkı, dolar ve yüzde.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"0.50 11.81%\"; Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "GAAP EPS Estimate",
+      "key": "est_gaap_eps_estimate",
+      "example_large": "4.24 (Q4 '26)",
+      "example_small": "-0.03 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_gaap_eps_estimate",
+        "calendar.earnings:cal_gaap_eps_est"
+      ],
+      "description_en": "Consensus GAAP EPS estimate for the quarter.",
+      "aciklama_tr": "Çeyrek için ortalama GAAP hisse başı kâr tahmini.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "GAAP EPS # of Analysts",
+      "key": "est_gaap_eps_analysts",
+      "example_large": "25 (Q4 '26)",
+      "example_small": "2 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_gaap_eps_analysts"
+      ],
+      "description_en": "Number of analysts in the GAAP EPS consensus.",
+      "aciklama_tr": "GAAP hisse başı kâr tahminine katılan analist sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "GAAP EPS Reported",
+      "key": "est_gaap_eps_reported",
+      "example_large": "4.81 (Q4 '26)",
+      "example_small": "-0.05 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_gaap_eps_reported",
+        "calendar.earnings:cal_gaap_eps_act"
+      ],
+      "description_en": "Reported GAAP EPS for the quarter.",
+      "aciklama_tr": "Çeyrek için açıklanan GAAP hisse başı kâr.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "GAAP EPS Surprise",
+      "key": "est_gaap_eps_surprise",
+      "example_large": "0.57 13.33% (Q4 '26)",
+      "example_small": "-0.02 -66.67% (Q2 '26)",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_gaap_eps_surprise",
+        "calendar.earnings:cal_gaap_eps_surprise"
+      ],
+      "description_en": "Reported minus estimated GAAP EPS, in dollars and percent.",
+      "aciklama_tr": "Açıklanan ile tahmin edilen GAAP hisse başı kâr farkı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"0.57 13.33%\"; Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "Revenue Estimate",
+      "key": "est_revenue_estimate",
+      "example_large": "87.62B (Q4 '26)",
+      "example_small": "90.34M (Q2 '26)",
+      "example_nano": null,
+      "value_type": "number_with_suffix",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_revenue_estimate",
+        "calendar.earnings:cal_revenue_est"
+      ],
+      "description_en": "Consensus revenue estimate for the quarter.",
+      "aciklama_tr": "Çeyrek için ortalama satış geliri tahmini.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "Revenue # of Analysts",
+      "key": "est_revenue_analysts",
+      "example_large": "43 (Q4 '26)",
+      "example_small": "7 (Q2 '26)",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_revenue_analysts"
+      ],
+      "description_en": "Number of analysts in the revenue consensus.",
+      "aciklama_tr": "Satış tahminine katılan analist sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "Revenue Reported",
+      "key": "est_revenue_reported",
+      "example_large": "90.01B (Q4 '26)",
+      "example_small": "90.77M (Q2 '26)",
+      "example_nano": null,
+      "value_type": "number_with_suffix",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_revenue_reported",
+        "calendar.earnings:cal_revenue_act"
+      ],
+      "description_en": "Reported revenue for the quarter.",
+      "aciklama_tr": "Çeyrek için açıklanan satış geliri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    },
+    {
+      "section_id": "quote.forecast.estimates",
+      "label": "Revenue Surprise",
+      "key": "est_revenue_surprise",
+      "example_large": "2.39B 2.72% (Q4 '26)",
+      "example_small": "426.60K 0.47% (Q2 '26)",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_revenue_surprise",
+        "calendar.earnings:cal_revenue_surprise",
+        "screener.custom_column:128"
+      ],
+      "description_en": "Reported minus estimated revenue, in dollars and percent.",
+      "aciklama_tr": "Açıklanan ile tahmin edilen satış farkı, dolar ve yüzde.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"2.39B 2.72%\"; Same tables as quote.financials.earnings_estimates (Forecast tab). Example = latest reported quarter"
+    }
+  ]
+}

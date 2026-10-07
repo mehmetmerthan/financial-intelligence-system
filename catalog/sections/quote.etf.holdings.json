@@ -1,0 +1,70 @@
+{
+  "section_id": "quote.etf.holdings",
+  "page": "quote.etf",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.etf/spy__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.etf.holdings",
+      "label": "Name",
+      "key": "etf_holding_name",
+      "example_large": null,
+      "example_small": null,
+      "example_etf": "NVIDIA Corp",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Name of a holding in the ETF.",
+      "aciklama_tr": "ETF'deki bir varlığın adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.etf.holdings",
+      "label": "% Holdings",
+      "key": "etf_holding_weight",
+      "example_large": null,
+      "example_small": null,
+      "example_etf": "8.45 %",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Weight of the holding in the ETF's portfolio.",
+      "aciklama_tr": "Varlığın ETF portföyündeki ağırlığı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed with a space before \"%\" (\"8.45 %\")"
+    },
+    {
+      "section_id": "quote.etf.holdings",
+      "label": "Sector",
+      "key": "etf_holding_sector",
+      "example_large": null,
+      "example_small": null,
+      "example_etf": "Electronic Technology",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Sector of the holding (data-provider classification, not the Finviz sector).",
+      "aciklama_tr": "Varlığın sektörü (veri sağlayıcı sınıflaması, Finviz sektörü değil).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Observed \"Electronic Technology\" for NVIDIA, which Finviz classifies as Technology"
+    }
+  ]
+}

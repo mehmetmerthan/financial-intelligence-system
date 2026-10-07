@@ -1,0 +1,192 @@
+# Visual elements (charts, maps, images) - read by scripts/mapping/build_docs.py for
+# docs/finviz/visual-elements.md and item 8 of each section document.
+# Project rule: images/canvases are documented only, never parsed (status: not_used).
+# availability: free_visual = shown to free users only as a picture/canvas (numeric use needs an owner
+# decision, see coverage-report.md), free = numbers printed as text, elite_only = not shown to free users.
+# numeric_alternative: catalog field keys (section:key) or pages that give the same information as text.
+# usage_status: deferred = free_visual data is not used for now; the owner decides later (2026-10-05).
+
+elements:
+  - id: quote_price_chart
+    name: Quote price chart
+    docs: [quote.overview, quote.etf]
+    where: Quote page Overview (`/stock?t=<T>&p=d|w|m`)
+    shows: Candles and volume (about two years of daily bars for MSFT), moving averages, earnings/dividend/rating markers, technical patterns.
+    source: inline `var data = {...}` in the page and `/api/quote` (canvas)
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.overview.snapshot: price, prev_close, high_52w, low_52w, perf_week ... perf_10y, sma20/50/200; screener Performance view"
+  - id: quote_fundamental_bars
+    name: EPS / Sales / Shares Outstanding bar charts
+    docs: [quote.overview]
+    where: Quote Overview, next to the snapshot (Annual / Quarterly toggle)
+    shows: Last 8 fiscal years (or quarters) of GAAP EPS, sales and shares outstanding.
+    source: embedded `fa-init-data-0`
+    image_url: null
+    availability: free
+    numeric_alternative: "values are printed on the bars -> quote.overview.fundamental_charts (fc_gaap_eps, fc_sales, fc_shares_outstanding)"
+  - id: quote_insider_chart
+    name: Insider trading volume chart
+    docs: [quote.overview]
+    where: Quote Overview, above the insider table
+    shows: Monthly insider buy and sale amounts for about 13 months.
+    source: embedded `insider-init-data-0`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.overview.insider_trading (per transaction); insider.latest"
+  - id: quote_short_interest_chart
+    name: Short interest history chart
+    docs: [quote.short_interest]
+    where: Quote Short Interest tab (`ty=si`)
+    shows: Short interest and short float over time.
+    source: embedded `route-init-data`
+    image_url: null
+    availability: free
+    numeric_alternative: "the same records are the table below the chart -> quote.short_interest (all rows)"
+  - id: quote_eps_revenue_charts
+    name: EPS / Revenue performance and forecast charts
+    docs: [quote.financials, quote.forecast]
+    where: Quote Earnings (`ty=ea`) and Forecast (`ty=fc`) pages
+    shows: Quarterly estimates versus reported values, past and forecast quarters.
+    source: embedded `route-init-data`
+    image_url: null
+    availability: free
+    numeric_alternative: "estimate tables under the charts -> quote.financials.earnings_estimates, quote.forecast.estimates"
+  - id: quote_estimate_revisions_chart
+    name: Estimate Revisions chart
+    docs: [quote.financials]
+    where: Quote Earnings page (`ty=ea`), next to "Latest Revisions"
+    shows: EPS estimate for the selected period versus the closing price over about 14 months.
+    source: embedded `route-init-data` (earningsRevisionsData)
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.financials.latest_revisions (latest estimate and up/down counts)"
+  - id: quote_target_price_chart
+    name: Target price and recommendations chart, analyst consensus
+    docs: [quote.forecast]
+    where: Quote Forecast page (`ty=fc`)
+    shows: Price-target range over time and buy/hold/sell counts.
+    source: embedded `route-init-data` (recommendationsData)
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.overview.snapshot: target_price, recom; quote.overview.analyst_ratings"
+  - id: quote_dividend_chart
+    name: Dividend charts
+    docs: [quote.dividends]
+    where: Quote Dividends page (`ty=dv`)
+    shows: Annual dividends per share, yield and payout ratio by fiscal year.
+    source: embedded `route-init-data`
+    image_url: null
+    availability: free
+    numeric_alternative: "quote.dividends.annual and quote.dividends.history (same numbers as tables)"
+  - id: quote_revenue_charts
+    name: Revenue breakdown charts
+    docs: [quote.revenue]
+    where: Quote Revenue page (`ty=rv`)
+    shows: Revenue by segment, region and product per fiscal year (YoY / share toggles).
+    source: embedded `route-init-data`
+    image_url: null
+    availability: free
+    numeric_alternative: "quote.revenue tables (rev_by_segment, rev_by_regions, rev_by_products_services)"
+  - id: quote_options_plot
+    name: Options 3D plot
+    docs: [quote.options]
+    where: Quote Options, view `ov=plot`
+    shows: "3D plot of the option chain (known only from the view link label \"3D\"; this view was not captured)."
+    source: embedded `route-init-data` / `/api/options/{T}?expiry=`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.options.chain_prices, quote.options.by_strike, quote.options.list"
+  - id: etf_fund_flows_chart
+    name: ETF fund flows chart
+    docs: [quote.etf]
+    where: ETF quote page (SPY)
+    shows: Daily assets under management and net flows (773 daily records for SPY).
+    source: embedded `route-init-data-fundflows-N`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "quote.etf.snapshot: etf_flows_pct_1m/3m/ytd, etf_aum; screener columns 112-117"
+  - id: company_logos
+    name: Company logos
+    docs: [quote.overview, home, calendar.earnings, calendar.dividends, insider.latest, maps]
+    where: Quote header, tables with tickers, calendars
+    shows: Company logo image (a letter placeholder is printed when there is none).
+    source: image
+    image_url: "https://logo.finviz.com/{TICKER}.svg (index pages: https://logo.finviz.com/SPX_index.svg)"
+    availability: free
+    numeric_alternative: "none needed (decorative); the letter placeholder appears in ticker cells ('M MSFT')"
+  - id: home_index_charts
+    name: Home index mini charts
+    docs: [home]
+    where: Home page top
+    shows: Intraday curves for S&P 500, NASDAQ and DOW (plus Russell 2000).
+    source: embedded `js-indices`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "last value and change are printed next to each chart; home.futures (index futures)"
+  - id: home_breadth_bars
+    name: Market breadth bars
+    docs: [home]
+    where: Home page top
+    shows: Advancing/declining, new high/low, above SMA50/SMA200 counts and bull/bear sentiment.
+    source: server HTML (counts printed) / `/api/market_sentiment` refresh
+    image_url: null
+    availability: free
+    numeric_alternative: "counts and percentages are printed on the bars -> home.market_breadth (16 fields)"
+  - id: heat_maps
+    name: Heat maps (home mini map, /map, /bubbles)
+    docs: [home, maps]
+    where: Home page, `/map?t=...&st=...`, `/bubbles?idx=sp500`
+    shows: Change (or another metric) per stock as coloured tiles sized by market cap; labels on large tiles, details on hover.
+    source: embedded `map-data`, `/api/map_perf?t=&st=`, `/api/maps/counts`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "screener (v=111/141) change and performance columns; groups tables"
+  - id: groups_charts
+    name: Groups performance chart, spectrum, charts and maps
+    docs: [groups]
+    where: "`/groups` views v=210 (default), 310, 410, 510"
+    shows: Performance bars per group, spectrum image, group charts and maps.
+    source: "inline `window.FinvizInitGroupsPerformance([...])`; spectrum image `grp_image?spectrum_<group>.png`"
+    image_url: "/grp_image?spectrum_sector.png&rev=<n>"
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "groups table views v=110/120/140/150/160 (groups.overview ... groups.custom)"
+  - id: tiles_sparklines
+    name: Futures / forex / crypto tiles with sparklines
+    docs: [futures, forex, crypto]
+    where: "`/futures`, `/forex`, `/crypto`"
+    shows: Intraday price curve per contract or pair; last, change, high and low printed on the tile.
+    source: "`futures-init-data`, `forex-init-data`, `crypto-init-data` (sparkline arrays)"
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "tile text (last/change/high/low); home.futures, home.forex_bonds; futures.performance"
+  - id: screener_chart_views
+    name: Screener Charts and Maps views, ticker hover chart
+    docs: [screener]
+    where: "`/screener?v=211` (charts), `v=711` (map), hover on a ticker"
+    shows: Daily candle chart per result (Charts view); result set as a heat map (Maps view).
+    source: "images from charts2-node.finviz.com (Charts view); canvas (Maps view)"
+    image_url: "https://charts2-node.finviz.com/chart?w=466&h=219&t={TICKER}&tf=d&ct=candle_stick&o[0][ot]=sma&o[0][op]=50&... (srcset)"
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "other screener views (v=111, 141, 171) give the numbers"
+  - id: managers_sparklines
+    name: 13F managers / N-PORT funds cards
+    docs: [insider.managers, insider.funds]
+    where: "`/insidertrading/managers`, `/insidertrading/funds`"
+    shows: Card per filer with a quarterly value sparkline and top holding.
+    source: embedded `route-init-data`
+    image_url: null
+    availability: free_visual
+    usage_status: deferred
+    numeric_alternative: "printed card text (name, top holding, latest value); insider.manager_detail.summary"

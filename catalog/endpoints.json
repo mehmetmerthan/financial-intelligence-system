@@ -1,0 +1,310 @@
+{
+  "description": "Internal data sources observed on finviz.com (XHR/JSON endpoints and JSON embedded in HTML). Phase 2, captured 2026-10-05. Shapes only; values are never stored here. Owner rule 2026-10-05: data that a free user cannot see in the UI does not exist for us even if an endpoint returns it (ui_visibility / locked notes below). Availability classes: free, free_visual (shown only as chart/map; numeric use needs a decision), elite_only (locked in the free UI).",
+  "capture_date": "2026-10-05",
+  "plain_http_note": "All endpoints below that were tested with a plain httpx GET (normal desktop User-Agent, no cookies) returned 200 JSON; no auth header, no challenge. Cloudflare in front (cf-cache-status DYNAMIC). This is a fact for later phases, not a recommendation; usable data is still limited to what the UI shows.",
+  "xhr_endpoints": [
+    {
+      "id": "api.statement",
+      "method": "GET",
+      "url_pattern": "/api/statement?t={TICKER}&so=F&s={STATEMENT}{PERIOD}",
+      "params": {
+        "t": "ticker",
+        "so": "observed value F only (meaning unverified)",
+        "s": "two letters: statement I = income, B = balance sheet, C = cash flow; period A = annual, Q = quarterly. Observed: IA, IQ, BA, BQ, CA, CQ"
+      },
+      "triggered_by": "quote Overview and Financials sub-pages load (IA) and the Income Statement / Balance Sheet / Cash Flow links and Annual / Quarterly buttons of the statements block",
+      "response_shape": {
+        "currency": "str",
+        "data": "dict: row label -> list[str] (one value per period); includes 'Period', 'Period End Date', 'Period Length' rows"
+      },
+      "observed": {
+        "IA (TDUP, MSFT, KOSS)": "9 periods (TTM + 8 fiscal years), 31 rows",
+        "IQ (TDUP)": "12 quarters, 31 rows",
+        "BQ (TDUP)": "39 table rows in UI",
+        "CQ (TDUP)": "37 table rows in UI"
+      },
+      "ui_visibility": "Free UI shows values for the first 3 periods only (annual: TTM + 2 latest FY; quarterly: 3 latest quarters). Later periods: headers and period-end dates visible, values covered by one 'Upgrade your Finviz experience' cell (colspan/rowspan). The endpoint returns values for the locked periods too.",
+      "locked": "periods 4..n of every statement = elite_only (FINDING; values not recorded, not usable)",
+      "plain_http": "200 application/json (tested /api/statement?t=TDUP&so=F&s=IA)",
+      "status": "verified",
+      "availability": "free (first 3 periods) / elite_only (later periods)"
+    },
+    {
+      "id": "api.quote_chart",
+      "method": "GET",
+      "url_pattern": "/api/quote?aftermarket=0&chartEventsVersion=2&dateFrom={unix}&dateTo={unix}&events={bool}&financialAttachments=&instrument=stock&patterns={bool}&premarket=0&rev={ms timestamp}&ticker={TICKER}&timeframe=d[&dataId={id|last close}][&barsCount=0]",
+      "triggered_by": "quote page price chart on load, then periodic polling while the page is open",
+      "response_shape": {
+        "version": "int",
+        "ticker": "str",
+        "timeframe": "str",
+        "date/open/high/low/close/volume": "parallel lists (TDUP initial call: 253 daily bars)",
+        "lastOpen/lastHigh/lastLow/lastClose/lastVolume/lastDate/lastTime/prevClose/perfDayPct/perfDayUsd/afterClose/afterChange/afterTime": "scalars",
+        "dataId": "str",
+        "updateOhlcVersion": "int",
+        "chartEvents": "list",
+        "noNewData": "bool (polling responses)"
+      },
+      "ui_visibility": "Drawn as a canvas chart (visual element). Daily/Weekly/Monthly are links (p=d|w|m). 'Intraday' opens an Elite upsell dialog for free users.",
+      "locked": "intraday timeframes = elite_only",
+      "plain_http": "not tested",
+      "status": "verified (shape)",
+      "availability": "free_visual",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "api.news_quote",
+      "method": "GET",
+      "url_pattern": "/api/news/quote/{TICKER}",
+      "triggered_by": "polling refresh of the quote-page news table (initial table is server-rendered)",
+      "response_shape": {
+        "html": "str (HTML fragment of the news table)",
+        "timestamp": "str"
+      },
+      "ui_visibility": "same rows as the news table",
+      "plain_http": "not tested",
+      "status": "verified (shape)"
+    },
+    {
+      "id": "api.stocks_why_moving",
+      "method": "GET",
+      "url_pattern": "/api/stocks-why-moving/{TICKER} | /api/stocks-why-moving/$MARKET | /api/stocks-why-moving/boxover/{TICKER}?",
+      "triggered_by": "quote page 'why is it moving' line (polling), home market brief, screener ticker hover popup",
+      "response_shape": "200 JSON or 204 No Content when there is no item (TDUP, CLRO, KOSS returned 204); initial data embedded as why-stock-moving-init-data(-0): {whyMoving: {id, ticker, dateTime, headline, summary, source, sentiment, catalyst, instrument, bulletPointsList}, whyMovingRatings}",
+      "plain_http": "not tested",
+      "status": "verified (shape of embedded block); XHR body shape unverified"
+    },
+    {
+      "id": "api.options_expiries",
+      "method": "GET",
+      "url_pattern": "/api/options/{TICKER}/expiries",
+      "triggered_by": "choosing an option in the expiry combobox (quote Options tab)",
+      "response_shape": "list[str] (TDUP: 5 dates)",
+      "ui_visibility": "same dates as the expiry combobox",
+      "status": "verified"
+    },
+    {
+      "id": "api.options_chain",
+      "method": "GET",
+      "url_pattern": "/api/options/{TICKER}?expiry={YYYY-MM-DD}",
+      "triggered_by": "selecting another expiry; the page URL is updated client-side to &e={date} (no document load)",
+      "response_shape": {
+        "ticker": "str",
+        "options": "list[dict] keys: ticker, exDate, strike, openInterest, averageVolume, bidPrice, askPrice, lastClose, lastChange, lastSize, lastVolume, lastTime, iv, ivPCP, delta, gamma, theta, vega, rho, lambda, type",
+        "lastClose": "float",
+        "lastTime": "int"
+      },
+      "ui_visibility": "Prices view (ty=oc) shows Last Close, Change $, Change %, Bid, Ask, Volume, Open Int.; Volatility & Greeks view (ty=ocv, free) shows Last Close, IV, Delta, Gamma, Theta, Vega, Rho. Keys never shown in either view (ivPCP, lambda, averageVolume, lastSize, lastTime) are not usable (not_in_ui).",
+      "plain_http": "200 application/json (tested /api/options/TDUP?expiry=2026-11-20)",
+      "status": "verified",
+      "availability": "free (keys shown in Prices, Greeks or List view); other keys not usable"
+    },
+    {
+      "id": "api.map_perf",
+      "method": "GET",
+      "url_pattern": "/api/map_perf?t={map type}&st={metric}",
+      "params": {
+        "t": "observed sec, sec_all (map types from /map links: sec, sec_dji, sec_ndx, sec_rut, sec_all, cap, geo, etf, crypto, futures, themes)",
+        "st": "observed d1 (1-day performance); other metric codes unverified"
+      },
+      "triggered_by": "maps page and home mini heatmap",
+      "response_shape": {
+        "nodes": "dict ticker -> float (sec_all: 5,903 tickers)",
+        "additional": "dict",
+        "subtype": "str",
+        "version": "int",
+        "hash": "str"
+      },
+      "ui_visibility": "shown as coloured tiles with % labels / hover tooltips (visual element)",
+      "status": "verified",
+      "availability": "free_visual",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "api.maps_counts",
+      "method": "GET",
+      "url_pattern": "/api/maps/counts",
+      "response_shape": {
+        "sec_all": "int",
+        "etf": "int"
+      },
+      "ui_visibility": "counts in map menu labels ('All Stocks 5.5K', 'ETFs 657')",
+      "status": "verified"
+    },
+    {
+      "id": "api.set_cookie",
+      "method": "GET",
+      "url_pattern": "/api/set_cookie?cookie={quoteStatementsTableSettings|earningsSettings}&value={url-encoded JSON}",
+      "triggered_by": "statement/earnings view toggles (Annual/Quarterly, YoY Growth, YoY Growth %, ...)",
+      "response_shape": "not data; stores UI settings in a cookie, e.g. {mainChange, mainChangePct, extraChangeYoYonQoQ, extraChangePctYoYonQoQ, peRatio, psRatio, timeframe}",
+      "side_effect": "Changes the default view of later page loads in the same browser profile. Capture scripts must use a fresh browser context.",
+      "status": "verified"
+    },
+    {
+      "id": "home.refresh_endpoints",
+      "method": "GET",
+      "url_pattern": "/api/market_sentiment | /api/indices_data | /request_quote_full?t=",
+      "triggered_by": "home page refresh",
+      "response_shape": "not captured (initial data is embedded: js-indices, map-data)",
+      "status": "unverified (bodies not captured)"
+    },
+    {
+      "id": "exports",
+      "method": "GET",
+      "url_pattern": "/api/v1/screener-export-csv | /export/options?t=&e=&s= | /export/latest-filings?t= | /export/calendar/{dividends|economic}?dateFrom=",
+      "ui_visibility": "links shown on footer / options / filings / calendar pages",
+      "locked": "pricing table: 'Export to Excel, CSV: Not Included' for free users",
+      "status": "unverified (not requested)",
+      "availability": "elite_only (calendar export, /charts, /api-and-exports redirect to /elite; screener CSV unverified)"
+    }
+  ],
+  "embedded_json": [
+    {
+      "id": "route-init-data",
+      "where": "calendar.earnings, calendar.dividends (data: initialDateFrom, initialSort, initialPage, entries{5})",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "calendar.earnings_season_preview (data: initialDateFrom, entries list[171], totalsPerDay, totalCount)",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "calendar.economic (data: initialDateFrom, entries list[65])",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "insider.managers, insider.funds (items list[12] {filer, latestSummaries, topInvestments, slug}, page, pageSize, totalItemsCount, totalPages)",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.short_interest (list[161] = all rows shown in the UI table)",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.financials ty=ea (earningsDate, earningsData list[111], earningsAnnualData list[22], earningsRevisionsData list[8827], priceReactionData list[12]); MSFT, 2.0 MB",
+      "ui_visibility": "UI shows about 12 quarters / 10 years in its tables; the remaining history is in the JSON only -> not usable (FINDING; exact visible extent to be measured in Phase 4)",
+      "status": "verified (shape)",
+      "availability": "earningsRevisionsData: free_visual (Estimate Revisions chart) + free text (Latest Revisions); other parts see masking-rules.md",
+      "usage_status": "deferred (free_visual part only)"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.forecast ty=fc (earningsData, earningsAnnualData, priceReactionData, recommendationsData list[98], targetPrice, targetPriceLow, targetPriceHigh, targetPriceAnalysts, lastClose, lastTime)",
+      "ui_visibility": "visible extent to be measured in Phase 4",
+      "status": "verified (shape)",
+      "availability": "recommendationsData: free_visual (Target Price and Recommendations chart)",
+      "usage_status": "deferred (free_visual part only)"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.dividends ty=dv (lastClose, dividendExDate, dividendEstimate, dividendTTM, dividendsData list[40] {Ticker, Exdate, Ordinary, Special}, dividendsAnnualData list[16] {Ticker, FiscalPeriod, Amount, Yield, Payout, Estimate})",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.revenue ty=rv (dict with 3 keys)",
+      "status": "verified (shape)"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.options ty=oc (view, expiries, currentExpiry, ticker, options list, lastClose, lastTime)",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data",
+      "where": "quote.filings ty=lf (formCategories, descriptions, availableForms, initialPage, initialSort, initialFilter, entries {items list[30], page, pageSize, totalItemsCount, totalPages})",
+      "status": "verified"
+    },
+    {
+      "id": "fa-init-data-0",
+      "where": "quote pages: data of the EPS / Sales / Shares bar charts (annual.values list[3], quarterly.values list[3])",
+      "status": "verified"
+    },
+    {
+      "id": "institutional-ownership-init-data-0",
+      "where": "quote.overview: Managers / Funds holder lists (toggle is client-side)",
+      "status": "verified"
+    },
+    {
+      "id": "insider-init-data-0",
+      "where": "quote.overview: list[13] (insider trading volume chart data)",
+      "status": "verified (shape)",
+      "availability": "free_visual (insider trading volume chart)",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "why-stock-moving-init-data(-0)",
+      "where": "home, quote.overview",
+      "status": "verified"
+    },
+    {
+      "id": "js-indices",
+      "where": "home: DJI/... OHLCV arrays for the index mini charts",
+      "status": "verified",
+      "availability": "free_visual (index mini charts)",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "map-data",
+      "where": "home: perfDataSec.nodes (504 tickers), topRegular/topAfterHours",
+      "status": "verified",
+      "availability": "free_visual (heat map tiles: % labels, hover details)",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "refresh-init, js-home-signal-settings, js-home-heatmap-settings",
+      "where": "home: refresh interval and widget settings (not market data)",
+      "status": "verified"
+    },
+    {
+      "id": "futures-init-data / forex-init-data / crypto-init-data",
+      "where": "futures, forex, crypto price tiles",
+      "status": "verified (shape)",
+      "availability": "tile text free; sparkline free_visual",
+      "usage_status": "deferred (free_visual part only)"
+    },
+    {
+      "id": "screener-presets-data, unnamed JSON (13 keys), route-init-data (2 keys)",
+      "where": "screener pages (settings; results table is static HTML)",
+      "status": "verified (shape)"
+    },
+    {
+      "id": "inline script window.FinvizInitGroupsPerformance([...])",
+      "where": "groups (default v=210 performance chart)",
+      "status": "verified"
+    },
+    {
+      "id": "route-init-data-fundflows-N",
+      "where": "quote.etf (SPY): list of {date, aum, flow} (773 daily records)",
+      "availability": "free_visual (fund flows chart)",
+      "status": "verified (shape)",
+      "usage_status": "deferred"
+    },
+    {
+      "id": "inline var data = {...}",
+      "where": "quote pages: price chart data (MSFT 521 bars, chartEvents, patterns)",
+      "availability": "free_visual (price chart)",
+      "status": "verified (shape)",
+      "usage_status": "deferred"
+    }
+  ],
+  "other_requests": [
+    {
+      "url_pattern": "https://logo.finviz.com/{TICKER}.svg",
+      "note": "company logos; 404 when a ticker has no logo (not an error)"
+    },
+    {
+      "url_pattern": "/cdn-cgi/rum",
+      "note": "Cloudflare analytics beacon (POST), ignore"
+    },
+    {
+      "url_pattern": "/elite/features/*.jpeg|*.mp4",
+      "note": "Elite upsell media (e.g. banner-intraday.jpeg when Intraday is clicked)"
+    }
+  ]
+}

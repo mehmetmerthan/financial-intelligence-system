@@ -1,0 +1,926 @@
+# Glossary: quote page header, stock snapshot table and ETF snapshot table.
+# Read by scripts/mapping/extract_fields.py (all config/glossary/*.yaml files are merged; keys must be unique).
+#
+# Entry fields:
+#   labels          labels (as extracted, or screener picker/header labels) that mean this key everywhere
+#   section_labels  {section_id_prefix: [labels]} labels that mean this key only in that section
+#   sections        restrict all `labels` to these section_id prefixes
+#   value_type, value_type_by_section, unit, null_token, data_category, availability,
+#   availability_by_section, status
+#   description_en, aciklama_tr (< 20 words each), notes
+#   description_source (file level): owner_reviewed or ai_unreviewed; applies to every key of the file
+#   xref: false      generic identifier, no cross-references
+#   xref_keys        other keys holding the same data in another shape (e.g. a combined "3Y 5Y" cell)
+# Descriptions draw on Finviz's own label tooltips (stored per field as finviz_tooltip).
+
+description_source: owner_reviewed   # owner review of the texts, 2026-10-06
+
+keys:
+  # ------------------------------------------------------------------ header (quote.overview.header)
+  ticker:
+    labels: [Ticker]
+    value_type: ticker
+    xref: false
+    description_en: Stock or ETF ticker symbol.
+    aciklama_tr: Hisse veya ETF işlem kodu (sembol).
+    notes: Ticker cells in tables also hold a logo letter ("M MSFT"); the extractor drops it.
+  company:
+    labels: [Company]
+    value_type: text
+    xref: false
+    description_en: Company or fund name.
+    aciklama_tr: Şirketin veya fonun adı.
+  price_label:
+    labels: [Main price label]
+    value_type: enum
+    description_en: Caption of the headline price, e.g. "Last Close" after the session.
+    aciklama_tr: Ana fiyatın başlığı; örneğin seans sonrası "Last Close".
+    notes: Observed values "Last Close"; during market hours the caption changes (not captured).
+  price_datetime:
+    labels: [Main price date/time]
+    value_type: datetime
+    description_en: Date and time (ET) of the headline price.
+    aciklama_tr: Ana fiyatın tarihi ve saati (ABD Doğu saati).
+    notes: Format "Oct 02 • 3:59 PM ET".
+  change_usd:
+    labels: [Main change $]
+    value_type: decimal
+    unit: USD
+    description_en: Price change versus the previous close, in dollars.
+    aciklama_tr: Önceki kapanışa göre fiyat değişimi, dolar olarak.
+    notes: Sign shown explicitly (+/-).
+  ext_price_label:
+    labels: [Extended price label]
+    value_type: enum
+    description_en: Caption of the extended-hours price, e.g. "Aftermarket Close" or premarket.
+    aciklama_tr: Seans dışı fiyatın başlığı; örneğin "Aftermarket Close".
+    notes: Absent when there is no extended-hours quote (SPY sample captured during the session).
+  ext_price:
+    labels: [Extended price]
+    value_type: decimal
+    unit: USD
+    description_en: Latest pre-market or after-hours price.
+    aciklama_tr: Seans öncesi veya sonrası son fiyat.
+  ext_price_datetime:
+    labels: [Extended price date/time]
+    value_type: datetime
+    description_en: Time stamp of the extended-hours price.
+    aciklama_tr: Seans dışı fiyatın zaman bilgisi.
+    notes: Format "Aftermarket • 7:59 PM ET".
+  ext_change_usd:
+    labels: [Extended change $]
+    value_type: decimal
+    unit: USD
+    description_en: Extended-hours change versus the regular-session close, in dollars.
+    aciklama_tr: Seans dışı fiyatın normal seans kapanışına göre değişimi, dolar.
+  ext_change_pct:
+    labels: [Extended change %]
+    value_type: percent
+    description_en: Extended-hours change versus the regular-session close, in percent.
+    aciklama_tr: Seans dışı fiyatın normal seans kapanışına göre yüzde değişimi.
+  sector:
+    labels: [Sector]
+    value_type: enum
+    description_en: Finviz sector classification of the company.
+    aciklama_tr: Şirketin Finviz sektör sınıflandırması.
+    notes: Link to the screener filter sec_<name>. ETFs show "Financial".
+  industry:
+    labels: [Industry]
+    value_type: enum
+    description_en: Finviz industry classification within the sector.
+    aciklama_tr: Sektör içindeki Finviz endüstri sınıflandırması.
+    notes: Link to the screener filter ind_<name>. ETFs show "Exchange Traded Fund".
+  country:
+    labels: [Country]
+    value_type: enum
+    description_en: Country of the company's headquarters.
+    aciklama_tr: Şirket merkezinin bulunduğu ülke.
+    notes: Link to the screener filter geo_<name>.
+  market_cap_group:
+    labels: [Market cap group]
+    value_type: enum
+    description_en: Market capitalisation size class (Mega, Large, Mid, Small, Micro, Nano).
+    aciklama_tr: Piyasa değeri büyüklük sınıfı (Mega, Large, Mid, Small, Micro, Nano).
+    notes: Link to the screener filter cap_<name>; not shown for ETFs.
+    xref_keys: [market_cap]
+  exchange:
+    labels: [Exchange]
+    value_type: enum
+    description_en: Listing exchange (NASD, NYSE, AMEX...).
+    aciklama_tr: İşlem gördüğü borsa (NASD, NYSE, AMEX...).
+    notes: Link to the screener filter exch_<name>.
+
+  # ------------------------------------------------------------------ stock snapshot (quote.overview.snapshot)
+  index_membership:
+    labels: [Index]
+    value_type: text_list
+    description_en: Major stock indices the company belongs to.
+    aciklama_tr: Hissenin dahil olduğu başlıca endeksler.
+    notes: Comma-separated (e.g. "DJIA, NDX, S&P 500"); "-" when none.
+  market_cap:
+    labels: [Market Cap, Market Cap.]
+    value_type: number_with_suffix
+    value_type_by_section: {calendar.earnings: currency}
+    unit: USD
+    description_en: Total market value of the company's shares.
+    aciklama_tr: Şirket hisselerinin toplam piyasa değeri.
+  enterprise_value:
+    labels: [Enterprise Value]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Market cap plus debt minus cash.
+    aciklama_tr: Piyasa değeri artı borç eksi nakit.
+  income:
+    labels: [Income]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Net income over the trailing twelve months.
+    aciklama_tr: Son on iki aylık net kâr.
+  sales:
+    labels: [Sales]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Revenue over the trailing twelve months.
+    aciklama_tr: Son on iki aylık satış geliri.
+  book_per_share:
+    labels: [Book/sh, Book Value per Share]
+    value_type: decimal
+    unit: USD
+    description_en: Book value per share, most recent quarter.
+    aciklama_tr: Hisse başına defter değeri, son çeyrek.
+  cash_per_share:
+    labels: [Cash/sh, Cash per Share]
+    value_type: decimal
+    unit: USD
+    description_en: Cash per share, most recent quarter.
+    aciklama_tr: Hisse başına nakit, son çeyrek.
+  dividend_est:
+    labels: [Dividend Est., Dividend]
+    value_type: text
+    unit: USD
+    description_en: Analysts' estimated annual dividend per share for the fiscal year, with implied yield.
+    aciklama_tr: Analistlerin mali yıl için tahmini hisse başı temettüsü ve verimi.
+    notes: 'Snapshot format "3.90 (0.75%)" = amount (yield); screener column "Dividend" shows the amount only.'
+    xref_keys: [dividend_yield]
+  dividend_yield:
+    labels: [Dividend Yield]
+    value_type: percent
+    description_en: Estimated annual dividend as a percentage of price.
+    aciklama_tr: Tahmini yıllık temettünün fiyata oranı.
+    notes: Screener column; the snapshot shows the same yield in parentheses in "Dividend Est.".
+  dividend_ttm:
+    labels: [Dividend TTM]
+    value_type: text
+    unit: USD
+    description_en: Dividends paid per share over the trailing twelve months, with yield.
+    aciklama_tr: Son on iki ayda ödenen hisse başı temettü ve verimi.
+    notes: 'Snapshot format "3.64 (0.70%)"; screener column shows the amount only.'
+  dividend_ex_date:
+    labels: [Dividend Ex-Date, Dividend Ex Date]
+    value_type: date
+    data_category: calendar
+    description_en: Most recent or next ex-dividend date.
+    aciklama_tr: En son veya sıradaki temettü hak kesim tarihi.
+    notes: Snapshot "Nov 19, 2026"; screener "11/19/2026". KOSS shows an old date (2014).
+  dividend_growth_3y_5y:
+    labels: [Dividend Gr. 3/5Y]
+    value_type: text
+    description_en: Annual dividend growth over the past 3 and 5 years.
+    aciklama_tr: Son 3 ve 5 yıllık yıllık temettü büyümesi.
+    notes: Two percents separated by a space (3Y then 5Y); "- -" when none.
+    xref_keys: [dividend_growth_3y, dividend_growth_5y]
+  payout_ratio:
+    labels: [Payout, Payout Ratio]
+    value_type: percent
+    description_en: Share of trailing twelve-month earnings paid out as dividends.
+    aciklama_tr: Son on iki aylık kârın temettü olarak dağıtılan oranı.
+  employees:
+    labels: [Employees]
+    value_type: integer
+    description_en: Number of full-time employees.
+    aciklama_tr: Tam zamanlı çalışan sayısı.
+    notes: Printed without thousands separators ("223000").
+  ipo_date:
+    labels: [IPO, IPO Date]
+    value_type: date
+    description_en: Date the stock (or ETF) started trading.
+    aciklama_tr: Hissenin (veya ETF'nin) işlem görmeye başladığı tarih.
+    notes: Snapshot "Mar 13, 1986"; screener "3/13/1986".
+  pe:
+    labels: [P/E]
+    value_type: decimal
+    description_en: Price divided by trailing twelve-month earnings per share.
+    aciklama_tr: Fiyatın son on iki aylık hisse başı kâra oranı.
+    notes: '"-" when earnings are negative or missing.'
+  forward_pe:
+    labels: [Forward P/E]
+    value_type: decimal
+    description_en: Price divided by next fiscal year's estimated EPS.
+    aciklama_tr: Fiyatın gelecek mali yıl tahmini hisse başı kârına oranı.
+  peg:
+    labels: [PEG]
+    value_type: decimal
+    description_en: P/E divided by expected EPS growth rate.
+    aciklama_tr: F/K oranının beklenen kâr büyümesine bölümü.
+  ps:
+    labels: [P/S]
+    value_type: decimal
+    description_en: Market cap divided by trailing twelve-month sales.
+    aciklama_tr: Piyasa değerinin son on iki aylık satışlara oranı.
+  pb:
+    labels: [P/B]
+    value_type: decimal
+    description_en: Price divided by book value per share, most recent quarter.
+    aciklama_tr: Fiyatın hisse başı defter değerine oranı, son çeyrek.
+  pc:
+    labels: [P/C, P/Cash]
+    value_type: decimal
+    description_en: Price divided by cash per share, most recent quarter.
+    aciklama_tr: Fiyatın hisse başı nakde oranı, son çeyrek.
+  pfcf:
+    labels: [P/FCF, P/Free Cash Flow]
+    value_type: decimal
+    description_en: Market cap divided by trailing twelve-month free cash flow.
+    aciklama_tr: Piyasa değerinin son on iki aylık serbest nakit akışına oranı.
+  ev_ebitda:
+    labels: [EV/EBITDA]
+    value_type: decimal
+    description_en: Enterprise value divided by EBITDA.
+    aciklama_tr: Firma değerinin FAVÖK'e oranı.
+  ev_sales:
+    labels: [EV/Sales]
+    value_type: decimal
+    description_en: Enterprise value divided by revenue.
+    aciklama_tr: Firma değerinin satış gelirine oranı.
+  quick_ratio:
+    labels: [Quick Ratio]
+    value_type: decimal
+    description_en: Liquid current assets (excluding inventory) divided by current liabilities, most recent quarter.
+    aciklama_tr: Stoklar hariç dönen varlıkların kısa vadeli borçlara oranı, son çeyrek.
+  current_ratio:
+    labels: [Current Ratio]
+    value_type: decimal
+    description_en: Current assets divided by current liabilities, most recent quarter.
+    aciklama_tr: Dönen varlıkların kısa vadeli borçlara oranı, son çeyrek.
+  debt_eq:
+    labels: [Debt/Eq, Total Debt/Equity]
+    value_type: decimal
+    description_en: Total debt divided by shareholders' equity, most recent quarter.
+    aciklama_tr: Toplam borcun özsermayeye oranı, son çeyrek.
+  lt_debt_eq:
+    labels: [LT Debt/Eq, Long Term Debt/Equity]
+    value_type: decimal
+    description_en: Long-term debt divided by shareholders' equity, most recent quarter.
+    aciklama_tr: Uzun vadeli borcun özsermayeye oranı, son çeyrek.
+  option_short:
+    labels: [Option/Short]
+    value_type: text
+    description_en: Whether listed options exist and whether the stock can be sold short.
+    aciklama_tr: Opsiyonunun olup olmadığı ve açığa satılabilir olup olmadığı.
+    notes: Format "Yes / Yes" (optionable / shortable).
+    xref_keys: [optionable, shortable]
+  optionable:
+    labels: [Optionable]
+    value_type: boolean
+    description_en: Whether the stock has options listed on an exchange.
+    aciklama_tr: Hissenin borsada işlem gören opsiyonu olup olmadığı.
+    notes: Yes/No.
+  shortable:
+    labels: [Shortable]
+    value_type: boolean
+    description_en: Whether the stock is available for short selling.
+    aciklama_tr: Hissenin açığa satışa uygun olup olmadığı.
+    notes: Yes/No.
+  eps_ttm:
+    labels: [EPS (ttm), EPS]
+    value_type: decimal
+    unit: USD
+    description_en: Diluted earnings per share over the trailing twelve months.
+    aciklama_tr: Son on iki aylık seyreltilmiş hisse başı kâr.
+  eps_next_y_estimate:
+    labels: [EPS next Y]
+    value_type: decimal
+    unit: USD
+    description_en: Analysts' EPS estimate for the next fiscal year.
+    aciklama_tr: Analistlerin gelecek mali yıl hisse başı kâr tahmini.
+    notes: The snapshot has two "EPS next Y" cells; the first is this estimate, the second the growth rate.
+  eps_next_q_estimate:
+    labels: [EPS next Q, EPS Estimate Next quarter]
+    value_type: decimal
+    unit: USD
+    description_en: Analysts' EPS estimate for the next quarter.
+    aciklama_tr: Analistlerin gelecek çeyrek hisse başı kâr tahmini.
+  eps_growth_this_y:
+    labels: [EPS this Y, EPS Growth This Year]
+    value_type: percent
+    description_en: Expected EPS growth for the current fiscal year.
+    aciklama_tr: Bu mali yıl için beklenen hisse başı kâr büyümesi.
+  eps_growth_next_y:
+    labels: [EPS next Y (2), EPS Growth Next Year]
+    value_type: percent
+    description_en: Expected EPS growth for the next fiscal year.
+    aciklama_tr: Gelecek mali yıl için beklenen hisse başı kâr büyümesi.
+  eps_growth_next_5y:
+    labels: [EPS next 5Y, EPS Growth Next 5 Years]
+    value_type: percent
+    description_en: Analysts' long-term annual EPS growth estimate (5 years).
+    aciklama_tr: Analistlerin uzun vadeli (5 yıllık) yıllık kâr büyüme tahmini.
+  eps_growth_past_3y_5y:
+    labels: [EPS past 3/5Y]
+    value_type: text
+    description_en: Annual EPS growth over the past 3 and 5 years.
+    aciklama_tr: Son 3 ve 5 yılda yıllık hisse başı kâr büyümesi.
+    notes: Two percents separated by a space (3Y then 5Y).
+    xref_keys: [eps_growth_past_3y, eps_growth_past_5y]
+  eps_growth_past_3y:
+    labels: [EPS Growth Past 3 Years]
+    value_type: percent
+    description_en: Annual EPS growth over the past 3 years.
+    aciklama_tr: Son 3 yılda yıllık hisse başı kâr büyümesi.
+  eps_growth_past_5y:
+    labels: [EPS Growth Past 5 Years]
+    value_type: percent
+    description_en: Annual EPS growth over the past 5 years.
+    aciklama_tr: Son 5 yılda yıllık hisse başı kâr büyümesi.
+  sales_growth_past_3y_5y:
+    labels: [Sales past 3/5Y]
+    value_type: text
+    description_en: Annual sales growth over the past 3 and 5 years.
+    aciklama_tr: Son 3 ve 5 yılda yıllık satış büyümesi.
+    notes: Two percents separated by a space (3Y then 5Y).
+    xref_keys: [sales_growth_past_3y, sales_growth_past_5y]
+  sales_growth_past_3y:
+    labels: [Sales Growth Past 3 Years]
+    value_type: percent
+    description_en: Annual sales growth over the past 3 years.
+    aciklama_tr: Son 3 yılda yıllık satış büyümesi.
+  sales_growth_past_5y:
+    labels: [Sales Growth Past 5 Years]
+    value_type: percent
+    description_en: Annual sales growth over the past 5 years.
+    aciklama_tr: Son 5 yılda yıllık satış büyümesi.
+  eps_growth_yoy_ttm:
+    labels: [EPS Y/Y TTM, EPS Year Over Year TTM]
+    value_type: percent
+    description_en: Trailing twelve-month EPS growth versus the prior twelve months.
+    aciklama_tr: Son on iki aylık hisse başı kârın önceki on iki aya göre büyümesi.
+  sales_growth_yoy_ttm:
+    labels: [Sales Y/Y TTM, Sales Year Over Year TTM]
+    value_type: percent
+    description_en: Trailing twelve-month sales growth versus the prior twelve months.
+    aciklama_tr: Son on iki aylık satışların önceki on iki aya göre büyümesi.
+  eps_growth_qoq:
+    labels: [EPS Q/Q, EPS Growth Qtr Over Qtr]
+    value_type: percent
+    description_en: Latest quarter's EPS growth versus the same quarter a year earlier.
+    aciklama_tr: Son çeyrek hisse başı kârın geçen yılın aynı çeyreğine göre büyümesi.
+  sales_growth_qoq:
+    labels: [Sales Q/Q, Sales Growth Qtr Over Qtr]
+    value_type: percent
+    description_en: Latest quarter's revenue growth versus the same quarter a year earlier.
+    aciklama_tr: Son çeyrek satışlarının geçen yılın aynı çeyreğine göre büyümesi.
+  earnings_date:
+    labels: [Earnings, Earnings Date]
+    value_type: text
+    data_category: calendar
+    description_en: Last or next earnings report date with timing (BMO before open, AMC after close).
+    aciklama_tr: Son veya sıradaki bilanço tarihi ve zamanı (BMO açılış öncesi, AMC kapanış sonrası).
+    notes: >-
+      Snapshot "Jul 29 AMC"; screener "Jul 29/a" (a = after close, b = before open). The date has no year
+      and can be the last or the next report: decide past or future by comparing with today's date
+      (e.g. MSFT showed "Jul 29" on 2026-10-05, i.e. the last report).
+  eps_sales_surprise:
+    labels: [EPS/Sales Surpr.]
+    value_type: text
+    description_en: Last quarter's EPS and revenue surprise versus estimates, in percent.
+    aciklama_tr: Son çeyrekte hisse başı kâr ve satışların tahminden sapması, yüzde.
+    notes: Two percents separated by a space (EPS then revenue).
+    xref_keys: [eps_surprise_pct, revenue_surprise_pct]
+  eps_surprise_pct:
+    labels: [EPS Surprise]
+    value_type: percent
+    description_en: Last quarter's reported EPS versus the consensus estimate, in percent.
+    aciklama_tr: Son çeyrek açıklanan hisse başı kârın beklentiden yüzde sapması.
+  revenue_surprise_pct:
+    labels: [Revenue Surprise]
+    value_type: percent
+    description_en: Last quarter's reported revenue versus the consensus estimate, in percent.
+    aciklama_tr: Son çeyrek açıklanan satışların beklentiden yüzde sapması.
+  insider_own:
+    labels: [Insider Own, Insider Ownership]
+    value_type: percent
+    description_en: Share of outstanding shares held by company insiders.
+    aciklama_tr: Şirket içindekilerin elindeki hisse oranı.
+  insider_trans:
+    labels: [Insider Trans, Insider Transactions]
+    value_type: percent
+    description_en: Six-month change in insider ownership.
+    aciklama_tr: İçeriden sahipliğin son altı aydaki değişimi.
+  inst_own:
+    labels: [Inst Own, Institutional Ownership]
+    value_type: percent
+    description_en: Share of outstanding shares held by institutions.
+    aciklama_tr: Kurumsal yatırımcıların elindeki hisse oranı.
+  inst_trans:
+    labels: [Inst Trans, Institutional Transactions]
+    value_type: percent
+    description_en: Three-month change in institutional ownership.
+    aciklama_tr: Kurumsal sahipliğin son üç aydaki değişimi.
+  roa:
+    labels: [ROA, Return on Assets]
+    value_type: percent
+    description_en: Return on assets over the trailing twelve months.
+    aciklama_tr: Son on iki aylık aktif kârlılığı.
+  roe:
+    labels: [ROE, Return on Equity]
+    value_type: percent
+    description_en: Return on equity over the trailing twelve months.
+    aciklama_tr: Son on iki aylık özsermaye kârlılığı.
+  roic:
+    labels: [ROIC, Return on Invested Capital]
+    value_type: percent
+    description_en: Return on invested capital over the trailing twelve months.
+    aciklama_tr: Son on iki aylık yatırılan sermaye getirisi.
+  gross_margin:
+    labels: [Gross Margin]
+    value_type: percent
+    description_en: Gross profit as a share of revenue, trailing twelve months.
+    aciklama_tr: Brüt kârın satışlara oranı, son on iki ay.
+  oper_margin:
+    labels: [Oper. Margin, Operating Margin]
+    value_type: percent
+    description_en: Operating income as a share of revenue, trailing twelve months.
+    aciklama_tr: Faaliyet kârının satışlara oranı, son on iki ay.
+  profit_margin:
+    labels: [Profit Margin, Net Profit Margin]
+    value_type: percent
+    description_en: Net income as a share of revenue, trailing twelve months.
+    aciklama_tr: Net kârın satışlara oranı, son on iki ay.
+  sma20:
+    labels: [SMA20, 20-Day Simple Moving Average]
+    value_type: percent
+    description_en: Price distance from the 20-day simple moving average.
+    aciklama_tr: Fiyatın 20 günlük basit hareketli ortalamaya uzaklığı.
+  sma50:
+    labels: [SMA50, 50-Day Simple Moving Average]
+    value_type: percent
+    description_en: Price distance from the 50-day simple moving average.
+    aciklama_tr: Fiyatın 50 günlük basit hareketli ortalamaya uzaklığı.
+  sma200:
+    labels: [SMA200, 200-Day Simple Moving Average]
+    value_type: percent
+    description_en: Price distance from the 200-day simple moving average.
+    aciklama_tr: Fiyatın 200 günlük basit hareketli ortalamaya uzaklığı.
+  trades:
+    labels: [Trades]
+    value_type: text
+    availability: elite_only
+    status: unverified
+    description_en: Locked Elite cell labelled "Trades"; its content cannot be seen on the free site.
+    aciklama_tr: Elite'e kilitli "Trades" hücresi; içeriği ücretsiz sitede görülemiyor.
+    notes: Finviz tooltip is just "Trades"; meaning not verifiable without Elite.
+  shares_outstanding:
+    labels: [Shs Outstand, Shares Outstanding]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Total shares outstanding.
+    aciklama_tr: Dolaşımdaki toplam hisse sayısı.
+  shares_float:
+    labels: [Shs Float, Shares Float]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Shares available for public trading (float).
+    aciklama_tr: Halka açık, serbestçe işlem gören hisse sayısı.
+  float_pct:
+    labels: [Float/Outstanding]
+    value_type: percent
+    description_en: Float as a percentage of shares outstanding.
+    aciklama_tr: Halka açık hisselerin toplam hisselere oranı.
+    notes: Screener column only (header "Float %").
+  short_float:
+    labels: [Short Float]
+    value_type: percent
+    data_category: short_interest
+    description_en: Shares sold short as a percentage of the float.
+    aciklama_tr: Açığa satılan hisselerin halka açık hisselere oranı.
+  short_ratio:
+    labels: [Short Ratio]
+    value_type: decimal
+    data_category: short_interest
+    description_en: Days to cover - short interest divided by average daily volume.
+    aciklama_tr: Açık pozisyonun ortalama günlük hacme bölümü (kapatma gün sayısı).
+  short_interest:
+    labels: [Short Interest]
+    value_type: number_with_suffix
+    unit: shares
+    data_category: short_interest
+    description_en: Number of shares currently sold short.
+    aciklama_tr: Açığa satılmış hisse sayısı.
+  high_52w:
+    labels: [52W High]
+    value_type: text
+    description_en: 52-week high price and the current price's distance from it.
+    aciklama_tr: 52 haftalık en yüksek fiyat ve mevcut fiyatın ona uzaklığı.
+    notes: Format "553.72 -6.54%" (price, distance).
+    xref_keys: [high_52w_distance, range_52w]
+  low_52w:
+    labels: [52W Low]
+    value_type: text
+    description_en: 52-week low price and the current price's distance from it.
+    aciklama_tr: 52 haftalık en düşük fiyat ve mevcut fiyatın ona uzaklığı.
+    notes: Format "349.20 48.20%" (price, distance).
+    xref_keys: [low_52w_distance, range_52w]
+  high_52w_distance:
+    labels: [52-Week High]
+    value_type: percent
+    description_en: Distance of the price from its 52-week high.
+    aciklama_tr: Fiyatın 52 haftalık zirveye uzaklığı.
+  low_52w_distance:
+    labels: [52-Week Low]
+    value_type: percent
+    description_en: Distance of the price from its 52-week low.
+    aciklama_tr: Fiyatın 52 haftalık dibe uzaklığı.
+  range_52w:
+    labels: [52-Week Range]
+    value_type: range
+    unit: USD
+    description_en: 52-week low and high prices.
+    aciklama_tr: 52 haftalık en düşük ve en yüksek fiyatlar.
+  volatility_week_month:
+    labels: [Volatility]
+    value_type: text
+    description_en: Average daily volatility over the past week and month.
+    aciklama_tr: Son hafta ve ayın ortalama günlük oynaklığı.
+    notes: Two percents separated by a space (week then month).
+    xref_keys: [volatility_week, volatility_month]
+  volatility_week:
+    labels: [Volatility (Week)]
+    value_type: percent
+    description_en: Average daily volatility over the past week.
+    aciklama_tr: Son haftanın ortalama günlük oynaklığı.
+  volatility_month:
+    labels: [Volatility (Month)]
+    value_type: percent
+    description_en: Average daily volatility over the past month.
+    aciklama_tr: Son ayın ortalama günlük oynaklığı.
+  atr14:
+    labels: [ATR (14), Average True Range]
+    value_type: decimal
+    unit: USD
+    description_en: 14-day average true range (typical daily price range).
+    aciklama_tr: 14 günlük ortalama gerçek aralık (tipik günlük fiyat aralığı).
+  rsi14:
+    labels: [RSI (14), RSI]
+    value_type: decimal
+    description_en: 14-day relative strength index (0-100).
+    aciklama_tr: 14 günlük göreceli güç endeksi (0-100).
+  beta:
+    labels: [Beta]
+    value_type: decimal
+    description_en: Price sensitivity relative to the overall market.
+    aciklama_tr: Fiyatın genel piyasaya göre duyarlılığı.
+  rel_volume:
+    labels: [Rel Volume, Relative Volume]
+    value_type: decimal
+    description_en: Current volume relative to the three-month average volume, adjusted for the time of day.
+    aciklama_tr: Güncel hacmin üç aylık ortalamaya oranı, gün içi saate göre düzeltilmiş.
+  avg_volume:
+    labels: [Avg Volume, Average Volume]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Average daily volume over three months.
+    aciklama_tr: Üç aylık ortalama günlük işlem hacmi.
+  volume:
+    labels: [Volume]
+    value_type: integer
+    value_type_by_section: {home.signals: number_with_suffix}
+    unit: shares
+    description_en: Shares traded in the current or last session.
+    aciklama_tr: Güncel veya son seansta işlem gören hisse adedi.
+    notes: Snapshot prints full digits ("17,822,339"); home signals print a suffix ("115.03M").
+  perf_week:
+    labels: [Perf Week, Performance (Week)]
+    value_type: percent
+    description_en: Price performance over the last week, excluding dividends.
+    aciklama_tr: Son bir haftalık fiyat performansı, temettü hariç.
+  perf_month:
+    labels: [Perf Month, Performance (Month)]
+    value_type: percent
+    description_en: Price performance over the last month, excluding dividends.
+    aciklama_tr: Son bir aylık fiyat performansı, temettü hariç.
+  perf_quarter:
+    labels: [Perf Quarter, Performance (Quarter)]
+    value_type: percent
+    description_en: Price performance over the last quarter, excluding dividends.
+    aciklama_tr: Son çeyrek fiyat performansı, temettü hariç.
+  perf_half_y:
+    labels: [Perf Half Y, Performance (Half Year)]
+    value_type: percent
+    description_en: Price performance over the last six months, excluding dividends.
+    aciklama_tr: Son altı aylık fiyat performansı, temettü hariç.
+  perf_ytd:
+    labels: [Perf YTD, Performance (Year To Date)]
+    value_type: percent
+    description_en: Price performance since the start of the year, excluding dividends.
+    aciklama_tr: Yıl başından bu yana fiyat performansı, temettü hariç.
+  perf_year:
+    labels: [Perf Year, Performance (Year)]
+    value_type: percent
+    description_en: Price performance over the last year, excluding dividends.
+    aciklama_tr: Son bir yıllık fiyat performansı, temettü hariç.
+  perf_3y:
+    labels: [Perf 3Y, Performance (3 Years)]
+    value_type: percent
+    description_en: Price performance over the last 3 years, excluding dividends.
+    aciklama_tr: Son 3 yıllık fiyat performansı, temettü hariç.
+  perf_5y:
+    labels: [Perf 5Y, Performance (5 Years)]
+    value_type: percent
+    description_en: Price performance over the last 5 years, excluding dividends.
+    aciklama_tr: Son 5 yıllık fiyat performansı, temettü hariç.
+  perf_10y:
+    labels: [Perf 10Y, Performance (10 Years)]
+    value_type: percent
+    description_en: Price performance over the last 10 years, excluding dividends.
+    aciklama_tr: Son 10 yıllık fiyat performansı, temettü hariç.
+  recom:
+    labels: [Recom, Analyst Recom.]
+    value_type: decimal
+    data_category: analyst_ratings
+    description_en: Analysts' mean recommendation, 1 = Strong Buy to 5 = Strong Sell.
+    aciklama_tr: Analistlerin ortalama tavsiyesi; 1 = Güçlü Al, 5 = Güçlü Sat.
+  target_price:
+    labels: [Target Price]
+    value_type: decimal
+    unit: USD
+    data_category: analyst_ratings
+    description_en: Analysts' mean price target.
+    aciklama_tr: Analistlerin ortalama hedef fiyatı.
+  prev_close:
+    labels: [Prev Close, Previous Close]
+    value_type: decimal
+    unit: USD
+    description_en: Previous session's closing price.
+    aciklama_tr: Önceki seansın kapanış fiyatı.
+  price:
+    labels: [Price, Main price, Last]
+    value_type: decimal
+    unit: USD
+    description_en: Current (or last close) price.
+    aciklama_tr: Güncel (veya son kapanış) fiyatı.
+    notes: In the header this is the headline price; "Last" in the home signals table.
+  change_pct:
+    labels: [Change %, Main change %]
+    value_type: percent
+    description_en: Price change today versus the previous close, in percent.
+    aciklama_tr: Bugünkü fiyatın önceki kapanışa göre yüzde değişimi.
+
+  # ------------------------------------------------------------------ ETF snapshot (quote.etf.snapshot)
+  etf_category:
+    labels: [Category]
+    value_type: enum
+    description_en: Finviz single category of the ETF.
+    aciklama_tr: ETF'nin Finviz tekil kategorisi.
+    notes: Screener column header "Single Category".
+  etf_sponsor:
+    labels: [Sponsor]
+    value_type: text
+    description_en: Fund manager (ETF) or issuing bank (ETN).
+    aciklama_tr: Fonu yöneten şirket (ETF) veya ihraç eden banka (ETN).
+  etf_fund_family:
+    labels: [Fund Family]
+    value_type: text
+    description_en: Fund family the ETF belongs to, as categorised by its sponsor.
+    aciklama_tr: Sponsorun sınıflandırmasına göre ETF'nin ait olduğu fon ailesi.
+  etf_tracked_index:
+    labels: [Tracked Index]
+    section_labels: {quote.etf.snapshot: [Index]}
+    value_type: text
+    description_en: Underlying index tracked by the ETF, if any.
+    aciklama_tr: ETF'nin takip ettiği endeks (varsa).
+  etf_index_weighting:
+    labels: [Index Weighting]
+    value_type: enum
+    description_en: Weighting method of the tracked index.
+    aciklama_tr: Takip edilen endeksin ağırlıklandırma yöntemi.
+  etf_active_passive:
+    labels: [Active/Passive]
+    value_type: enum
+    description_en: Whether the ETF is actively managed or passively index-linked.
+    aciklama_tr: ETF'nin aktif mi yoksa pasif (endekse bağlı) mi yönetildiği.
+  etf_expense_ratio:
+    labels: [Expense, Net Expense Ratio]
+    value_type: percent
+    description_en: Annual expense ratio net of fee waivers, as a share of net assets.
+    aciklama_tr: Feragatler sonrası yıllık gider oranı, net varlıklara oranla.
+  etf_inverse_leveraged:
+    labels: [Inverse/Leveraged]
+    value_type: enum
+    description_en: Whether the ETF is inverse and/or leveraged.
+    aciklama_tr: ETF'nin ters ve/veya kaldıraçlı olup olmadığı.
+  etf_asset_type:
+    labels: [Asset Type]
+    value_type: enum
+    description_en: Asset type held by the ETF, e.g. equities or bonds.
+    aciklama_tr: ETF'nin tuttuğu varlık türü; örneğin hisse veya tahvil.
+  etf_type:
+    labels: [ETF Type]
+    value_type: enum
+    description_en: Broad ETF category by asset class and geographic exposure.
+    aciklama_tr: Varlık sınıfı ve coğrafi maruziyete göre genel ETF kategorisi.
+  etf_bond_type:
+    labels: [Bond Type]
+    value_type: enum
+    description_en: Type of bonds held by the ETF.
+    aciklama_tr: ETF'nin tuttuğu tahvil türü.
+  etf_average_maturity:
+    labels: [Average Maturity]
+    value_type: enum
+    description_en: Targeted maturity range of a bond ETF's holdings.
+    aciklama_tr: Tahvil ETF'sinin hedeflediği vade aralığı.
+  etf_commodity_type:
+    labels: [Commodity Type]
+    value_type: enum
+    description_en: Type of commodities held by the ETF.
+    aciklama_tr: ETF'nin tuttuğu emtia türü.
+  etf_quant_type:
+    labels: [Quant Type]
+    value_type: enum
+    description_en: Quantitative model used as the ETF's strategy.
+    aciklama_tr: ETF stratejisinde kullanılan nicel model.
+  etf_esg_type:
+    labels: [ESG Type]
+    value_type: enum
+    description_en: Social or environmental theme targeted by the ETF.
+    aciklama_tr: ETF'nin hedeflediği sosyal veya çevresel tema.
+  etf_dividend_type:
+    labels: [Dividend Type]
+    value_type: enum
+    description_en: Dividend-oriented objective stated in the ETF prospectus.
+    aciklama_tr: ETF izahnamesinde belirtilen temettü odaklı hedef.
+  etf_structure_type:
+    labels: [Structure Type]
+    value_type: enum
+    description_en: Legal structure, e.g. ETF, ETN, ETC or active semi-transparent.
+    aciklama_tr: Hukuki yapı; örneğin ETF, ETN, ETC veya aktif yarı şeffaf.
+  etf_growth_value:
+    labels: [Growth/Value]
+    value_type: enum
+    description_en: Growth or value style tilt stated in the prospectus.
+    aciklama_tr: İzahnamede belirtilen büyüme veya değer stil eğilimi.
+  etf_market_cap_focus:
+    section_labels: {quote.etf.snapshot: [Market Cap]}
+    value_type: enum
+    description_en: Market-cap range of the ETF's underlying holdings.
+    aciklama_tr: ETF'nin tuttuğu menkul kıymetlerin piyasa değeri aralığı.
+  etf_tags:
+    labels: [Tags]
+    value_type: text_list
+    description_en: Finviz descriptive tags of the ETF.
+    aciklama_tr: ETF'yi tanımlayan Finviz etiketleri.
+    notes: Screener column; the snapshot shows the same tags in up to 7 cells.
+  etf_tag_1:
+    section_labels: {quote.etf.snapshot: [Tags]}
+    value_type: text
+    description_en: First ETF tag cell.
+    aciklama_tr: Birinci ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_2:
+    section_labels: {quote.etf.snapshot: [Tags (2)]}
+    value_type: text
+    description_en: Second ETF tag cell.
+    aciklama_tr: İkinci ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_3:
+    section_labels: {quote.etf.snapshot: [Tags (3)]}
+    value_type: text
+    description_en: Third ETF tag cell.
+    aciklama_tr: Üçüncü ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_4:
+    section_labels: {quote.etf.snapshot: [Tags (4)]}
+    value_type: text
+    description_en: Fourth ETF tag cell.
+    aciklama_tr: Dördüncü ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_5:
+    section_labels: {quote.etf.snapshot: [Tags (5)]}
+    value_type: text
+    description_en: Fifth ETF tag cell.
+    aciklama_tr: Beşinci ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_6:
+    section_labels: {quote.etf.snapshot: [Tags (6)]}
+    value_type: text
+    description_en: Sixth ETF tag cell.
+    aciklama_tr: Altıncı ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_tag_7:
+    section_labels: {quote.etf.snapshot: [Tags (7)]}
+    value_type: text
+    description_en: Seventh ETF tag cell.
+    aciklama_tr: Yedinci ETF etiketi hücresi.
+    xref_keys: [etf_tags]
+  etf_sector_theme:
+    labels: [Sector/Theme]
+    value_type: enum
+    description_en: Sector or theme the ETF targets.
+    aciklama_tr: ETF'nin hedeflediği sektör veya tema.
+  etf_region:
+    labels: [Region]
+    value_type: enum
+    description_en: Geographic region the ETF targets.
+    aciklama_tr: ETF'nin hedeflediği coğrafi bölge.
+  etf_return_1y:
+    labels: [Return% 1Y]
+    value_type: percent
+    description_en: Annualised 1-year total return.
+    aciklama_tr: Yıllıklandırılmış 1 yıllık toplam getiri.
+  etf_return_3y:
+    labels: [Return% 3Y]
+    value_type: percent
+    description_en: Annualised 3-year total return.
+    aciklama_tr: Yıllıklandırılmış 3 yıllık toplam getiri.
+  etf_return_5y:
+    labels: [Return% 5Y]
+    value_type: percent
+    description_en: Annualised 5-year total return.
+    aciklama_tr: Yıllıklandırılmış 5 yıllık toplam getiri.
+  etf_return_10y:
+    labels: [Return% 10Y]
+    value_type: percent
+    description_en: Annualised 10-year total return.
+    aciklama_tr: Yıllıklandırılmış 10 yıllık toplam getiri.
+  etf_return_si:
+    labels: [Return% SI]
+    value_type: percent
+    description_en: Annualised return since inception.
+    aciklama_tr: Kuruluştan bu yana yıllıklandırılmış getiri.
+  etf_flows_pct_1m:
+    labels: [Flows% 1M, Net Flows% 1M]
+    value_type: percent
+    description_en: One-month net fund flows as a percentage of assets under management.
+    aciklama_tr: Bir aylık net fon akışının yönetilen varlıklara oranı.
+  etf_flows_pct_3m:
+    labels: [Flows% 3M, Net Flows% 3M]
+    value_type: percent
+    description_en: Three-month net fund flows as a percentage of assets under management.
+    aciklama_tr: Üç aylık net fon akışının yönetilen varlıklara oranı.
+  etf_flows_pct_ytd:
+    labels: [Flows% YTD, Net Flows% YTD]
+    value_type: percent
+    description_en: Year-to-date net fund flows as a percentage of assets under management.
+    aciklama_tr: Yıl başından beri net fon akışının yönetilen varlıklara oranı.
+  etf_flows_pct_1y:
+    labels: [Flows% 1Y]
+    value_type: percent
+    description_en: One-year net fund flows as a percentage of assets under management.
+    aciklama_tr: Bir yıllık net fon akışının yönetilen varlıklara oranı.
+  etf_flows_pct_3y:
+    labels: [Flows% 3Y]
+    value_type: percent
+    description_en: Three-year net fund flows as a percentage of assets under management.
+    aciklama_tr: Üç yıllık net fon akışının yönetilen varlıklara oranı.
+  etf_flows_pct_5y:
+    labels: [Flows% 5Y]
+    value_type: percent
+    description_en: Five-year net fund flows as a percentage of assets under management.
+    aciklama_tr: Beş yıllık net fon akışının yönetilen varlıklara oranı.
+  etf_flows_1m:
+    labels: [Net Flows 1M]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: One-month net fund flows in dollars.
+    aciklama_tr: Bir aylık net fon akışı, dolar.
+    notes: Screener column only.
+  etf_flows_3m:
+    labels: [Net Flows 3M]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Three-month net fund flows in dollars.
+    aciklama_tr: Üç aylık net fon akışı, dolar.
+    notes: Screener column only.
+  etf_flows_ytd:
+    labels: [Net Flows YTD]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Year-to-date net fund flows in dollars.
+    aciklama_tr: Yıl başından beri net fon akışı, dolar.
+    notes: Screener column only.
+  etf_total_holdings:
+    labels: [Total Holdings]
+    value_type: integer
+    description_en: Number of holdings in the ETF.
+    aciklama_tr: ETF'deki toplam varlık (pozisyon) sayısı.
+  etf_aum:
+    labels: [AUM]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Assets under management.
+    aciklama_tr: Yönetilen toplam varlık büyüklüğü.
+  etf_nav_per_share:
+    labels: [NAV/sh]
+    value_type: decimal
+    unit: USD
+    description_en: Net asset value per share.
+    aciklama_tr: Pay başına net aktif değer.

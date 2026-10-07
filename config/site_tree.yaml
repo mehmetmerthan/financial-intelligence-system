@@ -1,0 +1,196 @@
+# Site tree (floor plan) source (CAPABILITY_CATALOG_PROMPT.md §4.4) - read by scripts/mapping/build_capabilities.py,
+# which writes catalog/site_tree.json and docs/finviz/site-tree.md. Hierarchy: area -> section (inventory id)
+# -> block (catalog section). Availability comes from docs/finviz/site-inventory.md, data categories from the
+# catalog, "served by" from config/capabilities.yaml (outputs + serves). A free section with no capability
+# needs a not_served reason here.
+
+areas:
+  market: {name: Market overview, sections: [home, market.index, futures, futures.performance, forex, crypto, maps, maps.bubbles, groups]}
+  screener: {name: Screener, sections: [screener, screener.filters, screener.signals, screener.sort, screener.views, screener.custom_columns, screener.export_csv]}
+  quote: {name: Quote pages (one ticker), sections: [quote, quote.overview, quote.etf, quote.chart_variant, quote.financials, quote.financials.statements, quote.forecast, quote.revenue, quote.dividends, quote.short_interest, quote.options, quote.options_volatility, quote.filings, quote.compare]}
+  news: {name: News, sections: [news.market, news.by_source, news.stocks, news.etf, news.crypto, news.market_pulse, news.article, news.media_sources]}
+  insider: {name: Insider and institutional, sections: [insider.latest, insider.person, insider.managers, insider.manager_detail, insider.funds, insider.fund_detail]}
+  calendar: {name: Calendars, sections: [calendar.earnings_season_preview, calendar.earnings, calendar.dividends, calendar.economic, calendar.export]}
+  other: {name: Account, pricing and info, sections: [portfolio, charts, pricing, account, help, api_and_exports, corporate, alerts, backtests]}
+
+sections:
+  home: Market dashboard - movers, signals, headlines, insider, futures, forex, calendars.
+  market.index: Index page with chart and overview (S&P 500, NASDAQ, DOW).
+  futures: Futures prices as tiles with sparklines.
+  futures.performance: Futures performance table over windows from 5 minutes to 1 year.
+  forex: Currency pairs as tiles with sparklines.
+  crypto: Crypto coins as tiles with sparklines.
+  maps: Heat maps of stocks, ETFs, sectors, themes.
+  maps.bubbles: Bubble map of index members.
+  groups: Sector, industry, country and market-cap aggregates.
+  screener: Stock and ETF screener shell (filters, signal, sort, view, result table).
+  screener.filters: 107 filters on six tabs.
+  screener.signals: 33 predefined signals.
+  screener.sort: 133 sort options.
+  screener.views: 18 result views.
+  screener.custom_columns: 130 selectable custom-view columns.
+  screener.export_csv: CSV export of screener results.
+  quote: Quote page shell for one ticker.
+  quote.overview: Quote Overview tab - header, snapshot, news, ratings, profile, holders, insider.
+  quote.etf: ETF version of the quote page.
+  quote.chart_variant: Quote URL form used by screener chart links (renders the Overview).
+  quote.financials: Earnings page - estimates, revisions, price reaction, statements.
+  quote.financials.statements: Income statement, balance sheet and cash flow.
+  quote.forecast: Forecast page - target price chart and estimate tables.
+  quote.revenue: Revenue by segment, region and product.
+  quote.dividends: Dividend history and annual dividend metrics.
+  quote.short_interest: Short interest history.
+  quote.options: Option chain by expiry, list and by-strike views.
+  quote.options_volatility: Option chain with implied volatility and Greeks.
+  quote.filings: SEC filings list.
+  quote.compare: Compare tab.
+  news.market: Market headlines from major outlets and blogs.
+  news.by_source: Market news grouped by source.
+  news.stocks: Stock news feed.
+  news.etf: ETF news feed.
+  news.crypto: Crypto news feed.
+  news.market_pulse: Market Pulse feed.
+  news.article: Finviz-hosted article page.
+  news.media_sources: Media sources catalogue.
+  insider.latest: Insider transactions across all tickers.
+  insider.person: Transaction history of one insider.
+  insider.managers: 13F institutional managers list.
+  insider.manager_detail: One 13F manager's portfolio and changes.
+  insider.funds: N-PORT funds list.
+  insider.fund_detail: One N-PORT fund's portfolio.
+  calendar.earnings_season_preview: Earnings season overview by day.
+  calendar.earnings: Companies reporting earnings on a day.
+  calendar.dividends: Ex-dividend events.
+  calendar.economic: Economic releases by day.
+  calendar.export: Calendar export.
+  portfolio: Personal portfolio.
+  charts: Interactive charts.
+  pricing: Free versus Elite comparison.
+  account: Login and registration.
+  help: Help and knowledge base.
+  api_and_exports: API and exports information.
+  corporate: Corporate and static pages.
+  alerts: Price, screener and calendar alerts.
+  backtests: Strategy backtests.
+
+blocks:
+  quote.overview.header: Ticker, name, price, extended-hours price, sector, industry, country, exchange.
+  quote.overview.snapshot: 84 key metrics - valuation, growth, ownership, short, technicals, performance.
+  quote.etf.snapshot: ETF key metrics - category, expense, flows, returns, technicals.
+  quote.overview.why_moving: One-line explanation of the recent price move.
+  quote.overview.analyst_ratings: Analyst rating actions and price-target changes.
+  quote.overview.news: Ticker news headlines with source and link.
+  quote.overview.profile: Company description and officers.
+  quote.overview.institutional_ownership: Top institutional holders.
+  quote.overview.insider_trading: Insider transactions in the company.
+  quote.overview.fundamental_charts: EPS, sales and shares bars (latest printed values).
+  quote.financials.income_statement: Income statement rows by period.
+  quote.financials.balance_sheet: Balance sheet rows by period.
+  quote.financials.cash_flow: Cash flow rows by period.
+  quote.short_interest: Short interest by settlement date.
+  quote.financials.earnings_estimates: Quarterly EPS and revenue estimates versus reported values.
+  quote.financials.price_reaction: Stock and SPY moves around past earnings reports.
+  quote.financials.latest_revisions: Latest EPS estimate revisions.
+  quote.forecast.estimates: Same estimate tables on the Forecast page.
+  quote.revenue: Revenue breakdown tables.
+  quote.dividends.annual: Dividends per share, yield and payout by fiscal year.
+  quote.dividends.history: Ex-dividend dates and amounts.
+  quote.options.chain_prices: Calls and puts by strike for one expiry.
+  quote.options.chain_greeks: Implied volatility and Greeks by strike.
+  quote.options.list: Contracts as a flat list.
+  quote.options.by_strike: One strike across all expiries.
+  quote.filings: SEC filings with links.
+  quote.etf.holdings: Top 10 ETF holdings.
+  home.market_breadth: Advancing/declining, new highs/lows and above/below SMA50/SMA200 counts.
+  home.signals: Signal leaders (gainers, losers, new highs ...).
+  home.pattern_signals: Tickers showing chart patterns.
+  home.major_news: Movers with major news.
+  home.economic_releases: Today's economic releases.
+  home.earnings_release: Upcoming earnings tickers.
+  home.latest_insider_trading: Latest insider transactions.
+  home.top_insider_trading: Largest insider transactions.
+  home.futures: Main futures quotes.
+  home.forex_bonds: Main currency and bond quotes.
+  news.market: Market news and blog headlines.
+  insider.latest: Insider transactions table.
+  insider.manager_detail.summary: Manager portfolio statistics.
+  insider.manager_detail.top_changes: Manager's largest buys.
+  groups.overview: Group overview metrics.
+  groups.valuation: Group valuation ratios.
+  groups.financial: Group profitability and leverage.
+  groups.performance: Group performance windows.
+  groups.custom: Group custom columns.
+  calendar.earnings: Earnings calendar table.
+  calendar.dividends: Dividend calendar table.
+  calendar.economic: Economic calendar table.
+  futures.performance: Futures performance table.
+
+# block -> section when the longest section-id prefix is not the right parent
+block_parent:
+  quote.financials.income_statement: quote.financials.statements
+  quote.financials.balance_sheet: quote.financials.statements
+  quote.financials.cash_flow: quote.financials.statements
+  quote.options.chain_greeks: quote.options_volatility
+
+# sections without data categories of their own (no field block)
+section_categories:
+  home: market_overview
+  market.index: market_overview
+  futures: market_overview
+  forex: market_overview
+  crypto: market_overview
+  maps: market_overview
+  maps.bubbles: market_overview
+  screener: snapshot
+  screener.filters: snapshot
+  screener.signals: market_overview
+  screener.sort: snapshot
+  screener.views: snapshot
+  screener.custom_columns: snapshot
+  screener.export_csv: snapshot
+  quote: snapshot
+  quote.chart_variant: snapshot
+  quote.compare: price_history
+  news.by_source: news
+  news.stocks: news
+  news.etf: news
+  news.crypto: news
+  news.market_pulse: news
+  news.article: news
+  news.media_sources: news
+  insider.person: insider_trading
+  insider.managers: other
+  insider.funds: other
+  insider.fund_detail: other
+  calendar.earnings_season_preview: calendar
+  calendar.export: calendar
+  portfolio: other
+  charts: price_history
+  pricing: other
+  account: other
+  help: other
+  api_and_exports: other
+  corporate: other
+  alerts: other
+  backtests: other
+
+not_served:
+  maps: free_visual (deferred) - heat maps are pictures only
+  maps.bubbles: free_visual (deferred) - picture only
+  forex: P3 - tile text not extracted as a field block
+  crypto: P3 - tile text not extracted as a field block
+  market.index: P2 - captured once, not extracted as a field block
+  news.by_source: layout differs from /news (one small table per source); not extracted as a field block
+  news.stocks: layout differs from /news (single table, other columns); not extracted as a field block
+  news.etf: layout differs from /news (single table, other columns); not extracted as a field block
+  news.crypto: layout differs from /news (single table, other columns); not extracted as a field block
+  news.market_pulse: layout differs from /news (100 rows, other columns); not extracted as a field block
+  news.article: article bodies are not mapped as fields; links are returned by get_news
+  insider.managers: card list, not extracted as a field block (managers are reached through get_ownership links)
+  insider.funds: card list, not extracted as a field block
+  insider.fund_detail: not extracted as a field block
+  calendar.earnings_season_preview: tiles, not extracted; the same events come from get_calendar(type=earnings) per day
+  pricing: no market data
+  account: no market data (no login in this project)
+  help: no market data
+  corporate: no market data

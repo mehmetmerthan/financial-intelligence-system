@@ -1,0 +1,95 @@
+{
+  "section_id": "quote.dividends.annual",
+  "page": "quote.dividends",
+  "kind": "rows",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.dividends/koss__2026-10-05.html",
+    "fixtures/finviz/quote.dividends/msft__2026-10-05.html",
+    "fixtures/finviz/quote.dividends/tdup__2026-10-05.html",
+    "fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [
+    {
+      "role": "small",
+      "fixture": "fixtures/finviz/quote.dividends/tdup__2026-10-05.html",
+      "message": "Dividends are not available for this stock"
+    },
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.dividends/koss__2026-10-05.html",
+      "message": "Dividends are not available for this stock"
+    },
+    {
+      "role": "etf",
+      "fixture": "fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html",
+      "message": "(block absent; documented empty state)"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.dividends.annual",
+      "label": "Dividends per share (FY)",
+      "key": "div_fy_dps",
+      "example_large": "1.24",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Dividends per share paid in the fiscal year.",
+      "aciklama_tr": "Mali yılda ödenen hisse başı temettü.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "One column per fiscal year; example = first visible value column: large=2015"
+    },
+    {
+      "section_id": "quote.dividends.annual",
+      "label": "Dividend yield (FY) %",
+      "key": "div_fy_yield",
+      "example_large": "2.81",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": null,
+      "value_type": "decimal",
+      "unit": "percent",
+      "null_token": "—",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Dividend yield for the fiscal year.",
+      "aciklama_tr": "Mali yıl temettü verimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed without \"%\"; example = first visible value column: large=2015"
+    },
+    {
+      "section_id": "quote.dividends.annual",
+      "label": "Payout ratio (FY) %",
+      "key": "div_fy_payout",
+      "example_large": "83.78",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": null,
+      "value_type": "decimal",
+      "unit": "percent",
+      "null_token": "—",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:payout_ratio",
+        "screener.custom_column:15"
+      ],
+      "description_en": "Share of fiscal-year earnings paid as dividends.",
+      "aciklama_tr": "Mali yıl kârının temettü olarak dağıtılan oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed without \"%\"; example = first visible value column: large=2015"
+    }
+  ]
+}

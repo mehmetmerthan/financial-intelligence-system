@@ -1,0 +1,898 @@
+{
+  "section_id": "quote.financials.balance_sheet",
+  "page": "quote.overview",
+  "kind": "rows",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.html"
+  ],
+  "field_count": 39,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Period End Date",
+      "key": "bs_period_end_date",
+      "example_large": "6/30/2026",
+      "example_small": "12/31/2025",
+      "example_quarterly": {
+        "large": "6/30/2026",
+        "small": "6/30/2026"
+      },
+      "value_type": "date",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Fiscal period end date of the column.",
+      "aciklama_tr": "Sütunun mali dönem bitiş tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"6/30/2026\"; Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Cash & Short Term Investments",
+      "key": "bs_cash_st_investments",
+      "example_large": "76,843.00",
+      "example_small": "48.35",
+      "example_quarterly": {
+        "large": "76,843.00",
+        "small": "52.72"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Cash plus short-term investments.",
+      "aciklama_tr": "Nakit ve kısa vadeli yatırımlar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Short Term Receivables",
+      "key": "bs_st_receivables",
+      "example_large": "108,676.00",
+      "example_small": "2.44",
+      "example_quarterly": {
+        "large": "108,676.00",
+        "small": "2.62"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Receivables due within a year.",
+      "aciklama_tr": "Bir yıl içinde tahsil edilecek alacaklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Inventories",
+      "key": "bs_inventories",
+      "example_large": "1,397.00",
+      "example_small": "0.00",
+      "example_quarterly": {
+        "large": "1,397.00",
+        "small": "0.00"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Inventories.",
+      "aciklama_tr": "Stoklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Other Current Assets",
+      "key": "bs_other_current_assets",
+      "example_large": "20,794.00",
+      "example_small": "5.89",
+      "example_quarterly": {
+        "large": "20,794.00",
+        "small": "5.87"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Other current assets.",
+      "aciklama_tr": "Diğer dönen varlıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Current Assets",
+      "key": "bs_total_current_assets",
+      "example_large": "207,710.00",
+      "example_small": "56.68",
+      "example_quarterly": {
+        "large": "207,710.00",
+        "small": "61.21"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total current assets.",
+      "aciklama_tr": "Toplam dönen varlıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Net Property, Plant & Equipment",
+      "key": "bs_net_ppe",
+      "example_large": "337,253.00",
+      "example_small": "92.62",
+      "example_quarterly": {
+        "large": "337,253.00",
+        "small": "91.08"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Property, plant and equipment net of depreciation.",
+      "aciklama_tr": "Amortisman sonrası net maddi duran varlıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Investments and Advances",
+      "key": "bs_total_investments_advances",
+      "example_large": "36,351.00",
+      "example_small": "6.52",
+      "example_quarterly": {
+        "large": "36,351.00",
+        "small": "6.46"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Long-term investments and advances.",
+      "aciklama_tr": "Uzun vadeli yatırımlar ve avanslar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Long-Term Note Receivable",
+      "key": "bs_lt_note_receivable",
+      "example_large": "5,500.00",
+      "example_small": "—",
+      "example_quarterly": {
+        "large": null,
+        "small": null
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Long-term notes receivable.",
+      "aciklama_tr": "Uzun vadeli senetli alacaklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Intangible Assets",
+      "key": "bs_intangible_assets",
+      "example_large": "138,260.00",
+      "example_small": "10.75",
+      "example_quarterly": {
+        "large": "138,260.00",
+        "small": "10.75"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Intangible assets.",
+      "aciklama_tr": "Maddi olmayan duran varlıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Whether goodwill is included is not stated on the page; Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Deferred Tax Assets",
+      "key": "bs_deferred_tax_assets",
+      "example_large": "15,114.00",
+      "example_small": "10.23",
+      "example_quarterly": {
+        "large": "15,114.00",
+        "small": "—"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Deferred tax assets.",
+      "aciklama_tr": "Ertelenmiş vergi varlıkları.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Other Assets",
+      "key": "bs_other_assets",
+      "example_large": "18,188.00",
+      "example_small": "0.68",
+      "example_quarterly": {
+        "large": "18,188.00",
+        "small": "0.64"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Other non-current assets.",
+      "aciklama_tr": "Diğer duran varlıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Assets",
+      "key": "bs_total_assets",
+      "example_large": "758,376.00",
+      "example_small": "177.47",
+      "example_quarterly": {
+        "large": "758,376.00",
+        "small": "170.14"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total assets.",
+      "aciklama_tr": "Toplam varlıklar (aktifler).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Short Term Debt Incl. Current Port. of LT Debt",
+      "key": "bs_st_debt",
+      "example_large": "18,910.00",
+      "example_small": "9.28",
+      "example_quarterly": {
+        "large": "18,910.00",
+        "small": "5.77"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Short-term debt including the current portion of long-term debt.",
+      "aciklama_tr": "Uzun vadeli borcun kısa vadeli kısmı dahil kısa vadeli borçlar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Accounts Payable",
+      "key": "bs_accounts_payable",
+      "example_large": "42,416.00",
+      "example_small": "10.33",
+      "example_quarterly": {
+        "large": "42,416.00",
+        "small": "13.47"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Amounts owed to suppliers.",
+      "aciklama_tr": "Tedarikçilere olan ticari borçlar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Income Tax Payable",
+      "key": "bs_income_tax_payable",
+      "example_large": "2,534.00",
+      "example_small": "2.57",
+      "example_quarterly": {
+        "large": "2,534.00",
+        "small": "2.94"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Income taxes owed.",
+      "aciklama_tr": "Ödenecek gelir vergisi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Other Current Liabilities",
+      "key": "bs_other_current_liabilities",
+      "example_large": "104,965.00",
+      "example_small": "40.20",
+      "example_quarterly": {
+        "large": "104,965.00",
+        "small": "39.44"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Other current liabilities.",
+      "aciklama_tr": "Diğer kısa vadeli yükümlülükler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Current Liabilities",
+      "key": "bs_total_current_liabilities",
+      "example_large": "168,825.00",
+      "example_small": "62.38",
+      "example_quarterly": {
+        "large": "168,825.00",
+        "small": "61.62"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total current liabilities.",
+      "aciklama_tr": "Toplam kısa vadeli yükümlülükler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Long Term Debt",
+      "key": "bs_lt_debt",
+      "example_large": "109,903.00",
+      "example_small": "42.86",
+      "example_quarterly": {
+        "large": "109,903.00",
+        "small": "44.84"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Long-term debt.",
+      "aciklama_tr": "Uzun vadeli borçlar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Provision for Risks Charges",
+      "key": "bs_provision_risks_charges",
+      "example_large": "0.00",
+      "example_small": "0.00",
+      "example_quarterly": {
+        "large": "0.00",
+        "small": "0.00"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Provisions for risks and charges.",
+      "aciklama_tr": "Riskler ve masraflar için ayrılan karşılıklar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Deferred Tax Liabilities",
+      "key": "bs_deferred_tax_liabilities",
+      "example_large": "3,054.00",
+      "example_small": "10.23",
+      "example_quarterly": {
+        "large": "3,054.00",
+        "small": "—"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Deferred tax liabilities.",
+      "aciklama_tr": "Ertelenmiş vergi yükümlülükleri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Other Liabilities",
+      "key": "bs_other_liabilities",
+      "example_large": "34,207.00",
+      "example_small": "2.82",
+      "example_quarterly": {
+        "large": "34,207.00",
+        "small": "2.93"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Other non-current liabilities.",
+      "aciklama_tr": "Diğer uzun vadeli yükümlülükler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Liabilities",
+      "key": "bs_total_liabilities",
+      "example_large": "315,989.00",
+      "example_small": "118.28",
+      "example_quarterly": {
+        "large": "315,989.00",
+        "small": "109.39"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total liabilities.",
+      "aciklama_tr": "Toplam yükümlülükler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Non-Equity Reserves",
+      "key": "bs_non_equity_reserves",
+      "example_large": "0.00",
+      "example_small": "0.00",
+      "example_quarterly": {
+        "large": "0.00",
+        "small": "0.00"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Reserves not classified as equity.",
+      "aciklama_tr": "Özsermaye olarak sınıflanmayan yedekler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Preferred Stock - Carrying Value",
+      "key": "bs_preferred_stock",
+      "example_large": "0.00",
+      "example_small": "0.00",
+      "example_quarterly": {
+        "large": "0.00",
+        "small": "0.00"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Carrying value of preferred stock.",
+      "aciklama_tr": "İmtiyazlı hisselerin defter değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Common Equity",
+      "key": "bs_common_equity",
+      "example_large": "442,387.00",
+      "example_small": "59.19",
+      "example_quarterly": {
+        "large": "442,387.00",
+        "small": "60.75"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Common shareholders' equity.",
+      "aciklama_tr": "Adi hisse sahiplerinin özsermayesi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Shareholders Equity",
+      "key": "bs_total_shareholders_equity",
+      "example_large": "442,387.00",
+      "example_small": "59.19",
+      "example_quarterly": {
+        "large": "442,387.00",
+        "small": "60.75"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total shareholders' equity.",
+      "aciklama_tr": "Toplam hissedar özsermayesi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Accumulated Minority Interest",
+      "key": "bs_minority_interest",
+      "example_large": "0.00",
+      "example_small": "0.00",
+      "example_quarterly": {
+        "large": "0.00",
+        "small": "0.00"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Equity attributable to minority (non-controlling) interests.",
+      "aciklama_tr": "Azınlık (kontrol gücü olmayan) paylarına ait özsermaye.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Equity",
+      "key": "bs_total_equity",
+      "example_large": "442,387.00",
+      "example_small": "59.19",
+      "example_quarterly": {
+        "large": "442,387.00",
+        "small": "60.75"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total equity including minority interests.",
+      "aciklama_tr": "Azınlık payları dahil toplam özsermaye.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Total Liabilities & Stockholders Equity",
+      "key": "bs_total_liabilities_equity",
+      "example_large": "758,376.00",
+      "example_small": "177.47",
+      "example_quarterly": {
+        "large": "758,376.00",
+        "small": "170.14"
+      },
+      "value_type": "decimal",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Total liabilities plus equity (equals total assets).",
+      "aciklama_tr": "Toplam yükümlülükler artı özsermaye (toplam varlıklara eşit).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Book Value Per Share",
+      "key": "bs_book_value_per_share",
+      "example_large": "59.56",
+      "example_small": "0.47",
+      "example_quarterly": {
+        "large": "59.56",
+        "small": "0.46"
+      },
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:book_per_share",
+        "screener.custom_column:73"
+      ],
+      "description_en": "Book value per share at period end.",
+      "aciklama_tr": "Dönem sonu hisse başına defter değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Tangible Book Value Per Share",
+      "key": "bs_tangible_book_per_share",
+      "example_large": "40.95",
+      "example_small": "0.38",
+      "example_quarterly": {
+        "large": "40.95",
+        "small": "0.38"
+      },
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Book value per share excluding intangible assets.",
+      "aciklama_tr": "Maddi olmayan varlıklar hariç hisse başına defter değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Full-Time Employees",
+      "key": "bs_full_time_employees",
+      "example_large": "223,000",
+      "example_small": "2,132",
+      "example_quarterly": {
+        "large": "223,000",
+        "small": "—"
+      },
+      "value_type": "integer",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:employees",
+        "screener.custom_column:76"
+      ],
+      "description_en": "Full-time employees at period end.",
+      "aciklama_tr": "Dönem sonu tam zamanlı çalışan sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Price to Book Ratio",
+      "key": "bs_pb_ratio",
+      "example_large": "8.69",
+      "example_small": "4.69",
+      "example_quarterly": {
+        "large": "8.69",
+        "small": "4.69"
+      },
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:pb",
+        "screener.custom_column:11"
+      ],
+      "description_en": "Price-to-book ratio for the period.",
+      "aciklama_tr": "Dönem için fiyat/defter değeri oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Return on Assets",
+      "key": "bs_roa",
+      "example_large": "19.42",
+      "example_small": "-11.28",
+      "example_quarterly": {
+        "large": "19.42",
+        "small": "-12.93"
+      },
+      "value_type": "decimal",
+      "unit": "percent",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:roa",
+        "screener.custom_column:32"
+      ],
+      "description_en": "Return on assets for the period.",
+      "aciklama_tr": "Dönem için aktif kârlılığı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed without \"%\"; Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Return on Equity",
+      "key": "bs_roe",
+      "example_large": "34.04",
+      "example_small": "-35.00",
+      "example_quarterly": {
+        "large": "34.04",
+        "small": "-36.76"
+      },
+      "value_type": "decimal",
+      "unit": "percent",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:roe",
+        "screener.custom_column:33"
+      ],
+      "description_en": "Return on equity for the period.",
+      "aciklama_tr": "Dönem için özsermaye kârlılığı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed without \"%\"; Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Return on Invested Capital",
+      "key": "bs_roic",
+      "example_large": "24.22",
+      "example_small": "-19.81",
+      "example_quarterly": {
+        "large": "6.48",
+        "small": "-5.62"
+      },
+      "value_type": "decimal",
+      "unit": "percent",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:roic",
+        "screener.custom_column:34"
+      ],
+      "description_en": "Return on invested capital for the period.",
+      "aciklama_tr": "Dönem için yatırılan sermaye getirisi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed without \"%\"; Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Quick Ratio",
+      "key": "bs_quick_ratio",
+      "example_large": "1.22",
+      "example_small": "0.91",
+      "example_quarterly": {
+        "large": "1.22",
+        "small": "0.99"
+      },
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:quick_ratio",
+        "screener.custom_column:36"
+      ],
+      "description_en": "Quick ratio at period end.",
+      "aciklama_tr": "Dönem sonu likidite (asit-test) oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    },
+    {
+      "section_id": "quote.financials.balance_sheet",
+      "label": "Current Ratio",
+      "key": "bs_current_ratio",
+      "example_large": "1.23",
+      "example_small": "0.91",
+      "example_quarterly": {
+        "large": "1.23",
+        "small": "0.99"
+      },
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:current_ratio",
+        "screener.custom_column:35"
+      ],
+      "description_en": "Current ratio at period end.",
+      "aciklama_tr": "Dönem sonu cari oran.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Annual statements (Overview tab and /stock?ty=fa states); free users see the 3 most recent periods, older periods are elite_only. Monetary rows are in millions of USD (page footer \"values in Millions, USD\"); example = first visible value column: large=FY 2026, small=FY 2025"
+    }
+  ]
+}

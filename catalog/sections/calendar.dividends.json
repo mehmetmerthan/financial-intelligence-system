@@ -1,0 +1,140 @@
+{
+  "section_id": "calendar.dividends",
+  "page": "calendar.dividends",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/calendar.dividends/dividends__2026-10-05.html"
+  ],
+  "field_count": 6,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "calendar.dividends",
+      "label": "Ticker",
+      "key": "ticker",
+      "example_large": null,
+      "example_small": null,
+      "example": "BBD",
+      "value_type": "ticker",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Ticker cells in tables also hold a logo letter (\"M MSFT\"); the extractor drops it"
+    },
+    {
+      "section_id": "calendar.dividends",
+      "label": "Company",
+      "key": "company",
+      "example_large": null,
+      "example_small": null,
+      "example": "Banco Bradesco SA ADR",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Company or fund name.",
+      "aciklama_tr": "Şirketin veya fonun adı.",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "calendar.dividends",
+      "label": "Ex-Date",
+      "key": "cal_div_ex_date",
+      "example_large": null,
+      "example_small": null,
+      "example": "Oct 05, 2026",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "quote.dividends.history:div_ex_date",
+        "quote.etf.snapshot:dividend_ex_date",
+        "quote.overview.snapshot:dividend_ex_date",
+        "screener.custom_column:131"
+      ],
+      "description_en": "Ex-dividend date.",
+      "aciklama_tr": "Temettü hak kesim tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "calendar.dividends",
+      "label": "Amount",
+      "key": "cal_div_amount",
+      "example_large": null,
+      "example_small": null,
+      "example": "$0.00",
+      "value_type": "currency",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "quote.dividends.history:div_amount"
+      ],
+      "description_en": "Regular dividend per share for the ex-date.",
+      "aciklama_tr": "Hak kesim tarihindeki hisse başı olağan temettü.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"$0.00\" (very small amounts round to $0.00)"
+    },
+    {
+      "section_id": "calendar.dividends",
+      "label": "Special",
+      "key": "cal_div_special",
+      "example_large": null,
+      "example_small": null,
+      "example": "—",
+      "value_type": "currency",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "quote.dividends.history:div_special"
+      ],
+      "description_en": "Special dividend per share for the ex-date.",
+      "aciklama_tr": "Hak kesim tarihindeki hisse başı özel temettü.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "calendar.dividends",
+      "label": "Dividend Est. Yield",
+      "key": "cal_div_est_yield",
+      "example_large": null,
+      "example_small": null,
+      "example": "8.15%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:dividend_est",
+        "screener.custom_column:75",
+        "screener.custom_column:14"
+      ],
+      "description_en": "Estimated annual dividend yield of the stock.",
+      "aciklama_tr": "Hissenin tahmini yıllık temettü verimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

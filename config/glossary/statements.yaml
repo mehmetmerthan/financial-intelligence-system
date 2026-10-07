@@ -1,0 +1,821 @@
+# Glossary: financial statements (quote.financials.*), Overview fundamental charts and revenue breakdown.
+# Statement keys are scoped to their section (is_ / bs_ / cf_ prefixes). Monetary rows: USD millions.
+# Field format and conventions: see quote_snapshot.yaml.
+
+keys:
+  # ------------------------------------------------------------------ income statement
+  is_period_end_date:
+    sections: [quote.financials.income_statement]
+    labels: [Period End Date]
+    value_type: date
+    description_en: Fiscal period end date of the column; empty for the TTM column.
+    aciklama_tr: Sütunun mali dönem bitiş tarihi; TTM sütununda boş.
+    notes: Format "6/30/2026"; "—" in the TTM column.
+  is_period_length:
+    sections: [quote.financials.income_statement]
+    labels: [Period Length]
+    value_type: text
+    description_en: Length of the reporting period, e.g. "12 Months" or "3 Months".
+    aciklama_tr: Raporlama döneminin uzunluğu; örneğin "12 Months" veya "3 Months".
+  is_total_revenue:
+    sections: [quote.financials.income_statement]
+    labels: [Total Revenue]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total revenue for the period.
+    aciklama_tr: Dönemin toplam satış geliri.
+    xref_keys: [sales, fc_sales]
+  is_cogs:
+    sections: [quote.financials.income_statement]
+    labels: [Cost of Goods Sold Incl. D&A]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cost of goods sold including depreciation and amortisation.
+    aciklama_tr: Amortisman dahil satılan malın maliyeti.
+  is_gross_profit:
+    sections: [quote.financials.income_statement]
+    labels: [Gross Profit]
+    value_type: decimal
+    unit: USD millions
+    description_en: Revenue minus cost of goods sold.
+    aciklama_tr: Satışlar eksi satılan malın maliyeti.
+  is_sga:
+    sections: [quote.financials.income_statement]
+    labels: ["Selling, General and Administrative Excl. Other"]
+    value_type: decimal
+    unit: USD millions
+    description_en: Selling, general and administrative expenses, excluding other items.
+    aciklama_tr: Satış, genel ve yönetim giderleri (diğer kalemler hariç).
+  is_rnd:
+    sections: [quote.financials.income_statement]
+    labels: [Research and Development]
+    value_type: decimal
+    unit: USD millions
+    description_en: Research and development expenses.
+    aciklama_tr: Araştırma ve geliştirme giderleri.
+  is_other_operating_expense:
+    sections: [quote.financials.income_statement]
+    labels: [Other Operating Expense]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other operating expenses.
+    aciklama_tr: Diğer faaliyet giderleri.
+  is_operating_income:
+    sections: [quote.financials.income_statement]
+    labels: [Operating Income]
+    value_type: decimal
+    unit: USD millions
+    description_en: Income from operations.
+    aciklama_tr: Esas faaliyet kârı.
+  is_interest_expense:
+    sections: [quote.financials.income_statement]
+    labels: [Interest Expense]
+    value_type: decimal
+    unit: USD millions
+    description_en: Interest expense on debt.
+    aciklama_tr: Borçlara ilişkin faiz gideri.
+  is_unusual_expense:
+    sections: [quote.financials.income_statement]
+    labels: [Unusual Expense]
+    value_type: decimal
+    unit: USD millions
+    description_en: Unusual or one-off expenses (negative values are gains).
+    aciklama_tr: Olağandışı veya tek seferlik giderler (negatif değer kazançtır).
+  is_pretax_income:
+    sections: [quote.financials.income_statement]
+    labels: [Net Income Before Taxes]
+    value_type: decimal
+    unit: USD millions
+    description_en: Income before income taxes.
+    aciklama_tr: Vergi öncesi kâr.
+  is_income_taxes:
+    sections: [quote.financials.income_statement]
+    labels: [Income Taxes]
+    value_type: decimal
+    unit: USD millions
+    description_en: Income tax expense.
+    aciklama_tr: Gelir vergisi gideri.
+  is_consolidated_net_income:
+    sections: [quote.financials.income_statement]
+    labels: [Consolidated Net Income]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net income including minority interests.
+    aciklama_tr: Azınlık payları dahil konsolide net kâr.
+  is_net_income_continuing:
+    sections: [quote.financials.income_statement]
+    labels: [Net Income From Continuing Operations]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net income from continuing operations.
+    aciklama_tr: Sürdürülen faaliyetlerden net kâr.
+  is_net_income:
+    sections: [quote.financials.income_statement]
+    labels: [Net Income]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net income attributable to shareholders.
+    aciklama_tr: Hissedarlara ait net kâr.
+    xref_keys: [income, cf_net_income]
+  is_eps_recurring:
+    sections: [quote.financials.income_statement]
+    labels: [EPS (Recurring)]
+    value_type: decimal
+    unit: USD
+    description_en: Earnings per share from recurring operations.
+    aciklama_tr: Süregelen faaliyetlerden hisse başı kâr.
+  is_eps_basic:
+    sections: [quote.financials.income_statement]
+    labels: ["EPS (Basic, Before Extraordinaries)"]
+    value_type: decimal
+    unit: USD
+    description_en: Basic earnings per share before extraordinary items.
+    aciklama_tr: Olağanüstü kalemler öncesi temel hisse başı kâr.
+  is_eps_diluted:
+    sections: [quote.financials.income_statement]
+    labels: [EPS (Diluted)]
+    value_type: decimal
+    unit: USD
+    description_en: Diluted earnings per share.
+    aciklama_tr: Seyreltilmiş hisse başı kâr.
+    xref_keys: [eps_ttm, fc_gaap_eps]
+  is_ebitda:
+    sections: [quote.financials.income_statement]
+    labels: [EBITDA]
+    value_type: decimal
+    unit: USD millions
+    description_en: Earnings before interest, taxes, depreciation and amortisation.
+    aciklama_tr: Faiz, vergi ve amortisman öncesi kâr (FAVÖK).
+  is_non_operating_income:
+    sections: [quote.financials.income_statement]
+    labels: [Non-Operating Income (Expense)]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net income or expense from non-operating activities.
+    aciklama_tr: Faaliyet dışı net gelir veya gider.
+  is_other_after_tax_adjustments:
+    sections: [quote.financials.income_statement]
+    labels: [Other After Tax Adjustments]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other adjustments after taxes.
+    aciklama_tr: Vergi sonrası diğer düzeltmeler.
+  is_stock_option_comp:
+    sections: [quote.financials.income_statement]
+    labels: [Stock Option Compensation Expense]
+    value_type: decimal
+    unit: USD millions
+    description_en: Stock-based compensation expense.
+    aciklama_tr: Hisse bazlı ücret gideri.
+  is_pe_ratio:
+    sections: [quote.financials.income_statement]
+    labels: [Price To Earnings Ratio]
+    value_type: decimal
+    description_en: Price-to-earnings ratio for the period.
+    aciklama_tr: Dönem için fiyat/kazanç oranı.
+    xref_keys: [pe]
+  is_ps_ratio:
+    sections: [quote.financials.income_statement]
+    labels: [Price To Sales Ratio]
+    value_type: decimal
+    description_en: Price-to-sales ratio for the period.
+    aciklama_tr: Dönem için fiyat/satış oranı.
+    notes: Differs from the snapshot P/S (MSFT 8.37 vs 11.58); computation basis not documented.
+  is_gross_margin:
+    sections: [quote.financials.income_statement]
+    labels: [Gross Margin]
+    value_type: decimal
+    unit: percent
+    description_en: Gross profit as a percentage of revenue.
+    aciklama_tr: Brüt kârın satışlara yüzde oranı.
+    notes: Printed without "%".
+    xref_keys: [gross_margin]
+  is_operating_margin:
+    sections: [quote.financials.income_statement]
+    labels: [Operating Margin]
+    value_type: decimal
+    unit: percent
+    description_en: Operating income as a percentage of revenue.
+    aciklama_tr: Faaliyet kârının satışlara yüzde oranı.
+    notes: Printed without "%".
+    xref_keys: [oper_margin]
+  is_net_margin:
+    sections: [quote.financials.income_statement]
+    labels: [Net Margin]
+    value_type: decimal
+    unit: percent
+    description_en: Net income as a percentage of revenue.
+    aciklama_tr: Net kârın satışlara yüzde oranı.
+    notes: Printed without "%".
+    xref_keys: [profit_margin]
+  is_shares_outstanding:
+    sections: [quote.financials.income_statement]
+    labels: [Shares Outstanding]
+    value_type: decimal
+    unit: shares, millions
+    description_en: Shares outstanding for the period, in millions.
+    aciklama_tr: Dönemdeki dolaşımdaki hisse sayısı, milyon.
+    xref_keys: [shares_outstanding, fc_shares_outstanding]
+  is_market_cap:
+    sections: [quote.financials.income_statement]
+    labels: [Market Capitalization]
+    value_type: decimal
+    unit: USD millions
+    description_en: Market capitalisation for the period, in millions.
+    aciklama_tr: Dönem için piyasa değeri, milyon dolar.
+    xref_keys: [market_cap]
+
+  # ------------------------------------------------------------------ balance sheet
+  bs_period_end_date:
+    sections: [quote.financials.balance_sheet]
+    labels: [Period End Date]
+    value_type: date
+    description_en: Fiscal period end date of the column.
+    aciklama_tr: Sütunun mali dönem bitiş tarihi.
+    notes: Format "6/30/2026".
+  bs_cash_st_investments:
+    sections: [quote.financials.balance_sheet]
+    labels: [Cash & Short Term Investments]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash plus short-term investments.
+    aciklama_tr: Nakit ve kısa vadeli yatırımlar.
+  bs_st_receivables:
+    sections: [quote.financials.balance_sheet]
+    labels: [Short Term Receivables]
+    value_type: decimal
+    unit: USD millions
+    description_en: Receivables due within a year.
+    aciklama_tr: Bir yıl içinde tahsil edilecek alacaklar.
+  bs_inventories:
+    sections: [quote.financials.balance_sheet]
+    labels: [Inventories]
+    value_type: decimal
+    unit: USD millions
+    description_en: Inventories.
+    aciklama_tr: Stoklar.
+  bs_other_current_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Other Current Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other current assets.
+    aciklama_tr: Diğer dönen varlıklar.
+  bs_total_current_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Current Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total current assets.
+    aciklama_tr: Toplam dönen varlıklar.
+  bs_net_ppe:
+    sections: [quote.financials.balance_sheet]
+    labels: ["Net Property, Plant & Equipment"]
+    value_type: decimal
+    unit: USD millions
+    description_en: Property, plant and equipment net of depreciation.
+    aciklama_tr: Amortisman sonrası net maddi duran varlıklar.
+  bs_total_investments_advances:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Investments and Advances]
+    value_type: decimal
+    unit: USD millions
+    description_en: Long-term investments and advances.
+    aciklama_tr: Uzun vadeli yatırımlar ve avanslar.
+  bs_lt_note_receivable:
+    sections: [quote.financials.balance_sheet]
+    labels: [Long-Term Note Receivable]
+    value_type: decimal
+    unit: USD millions
+    description_en: Long-term notes receivable.
+    aciklama_tr: Uzun vadeli senetli alacaklar.
+  bs_intangible_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Intangible Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Intangible assets.
+    aciklama_tr: Maddi olmayan duran varlıklar.
+    notes: Whether goodwill is included is not stated on the page.
+  bs_deferred_tax_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Deferred Tax Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Deferred tax assets.
+    aciklama_tr: Ertelenmiş vergi varlıkları.
+  bs_other_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Other Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other non-current assets.
+    aciklama_tr: Diğer duran varlıklar.
+  bs_total_assets:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Assets]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total assets.
+    aciklama_tr: Toplam varlıklar (aktifler).
+  bs_st_debt:
+    sections: [quote.financials.balance_sheet]
+    labels: [Short Term Debt Incl. Current Port. of LT Debt]
+    value_type: decimal
+    unit: USD millions
+    description_en: Short-term debt including the current portion of long-term debt.
+    aciklama_tr: Uzun vadeli borcun kısa vadeli kısmı dahil kısa vadeli borçlar.
+  bs_accounts_payable:
+    sections: [quote.financials.balance_sheet]
+    labels: [Accounts Payable]
+    value_type: decimal
+    unit: USD millions
+    description_en: Amounts owed to suppliers.
+    aciklama_tr: Tedarikçilere olan ticari borçlar.
+  bs_income_tax_payable:
+    sections: [quote.financials.balance_sheet]
+    labels: [Income Tax Payable]
+    value_type: decimal
+    unit: USD millions
+    description_en: Income taxes owed.
+    aciklama_tr: Ödenecek gelir vergisi.
+  bs_other_current_liabilities:
+    sections: [quote.financials.balance_sheet]
+    labels: [Other Current Liabilities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other current liabilities.
+    aciklama_tr: Diğer kısa vadeli yükümlülükler.
+  bs_total_current_liabilities:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Current Liabilities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total current liabilities.
+    aciklama_tr: Toplam kısa vadeli yükümlülükler.
+  bs_lt_debt:
+    sections: [quote.financials.balance_sheet]
+    labels: [Long Term Debt]
+    value_type: decimal
+    unit: USD millions
+    description_en: Long-term debt.
+    aciklama_tr: Uzun vadeli borçlar.
+  bs_provision_risks_charges:
+    sections: [quote.financials.balance_sheet]
+    labels: [Provision for Risks Charges]
+    value_type: decimal
+    unit: USD millions
+    description_en: Provisions for risks and charges.
+    aciklama_tr: Riskler ve masraflar için ayrılan karşılıklar.
+  bs_deferred_tax_liabilities:
+    sections: [quote.financials.balance_sheet]
+    labels: [Deferred Tax Liabilities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Deferred tax liabilities.
+    aciklama_tr: Ertelenmiş vergi yükümlülükleri.
+  bs_other_liabilities:
+    sections: [quote.financials.balance_sheet]
+    labels: [Other Liabilities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other non-current liabilities.
+    aciklama_tr: Diğer uzun vadeli yükümlülükler.
+  bs_total_liabilities:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Liabilities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total liabilities.
+    aciklama_tr: Toplam yükümlülükler.
+  bs_non_equity_reserves:
+    sections: [quote.financials.balance_sheet]
+    labels: [Non-Equity Reserves]
+    value_type: decimal
+    unit: USD millions
+    description_en: Reserves not classified as equity.
+    aciklama_tr: Özsermaye olarak sınıflanmayan yedekler.
+  bs_preferred_stock:
+    sections: [quote.financials.balance_sheet]
+    labels: [Preferred Stock - Carrying Value]
+    value_type: decimal
+    unit: USD millions
+    description_en: Carrying value of preferred stock.
+    aciklama_tr: İmtiyazlı hisselerin defter değeri.
+  bs_common_equity:
+    sections: [quote.financials.balance_sheet]
+    labels: [Common Equity]
+    value_type: decimal
+    unit: USD millions
+    description_en: Common shareholders' equity.
+    aciklama_tr: Adi hisse sahiplerinin özsermayesi.
+  bs_total_shareholders_equity:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Shareholders Equity]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total shareholders' equity.
+    aciklama_tr: Toplam hissedar özsermayesi.
+  bs_minority_interest:
+    sections: [quote.financials.balance_sheet]
+    labels: [Accumulated Minority Interest]
+    value_type: decimal
+    unit: USD millions
+    description_en: Equity attributable to minority (non-controlling) interests.
+    aciklama_tr: Azınlık (kontrol gücü olmayan) paylarına ait özsermaye.
+  bs_total_equity:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Equity]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total equity including minority interests.
+    aciklama_tr: Azınlık payları dahil toplam özsermaye.
+  bs_total_liabilities_equity:
+    sections: [quote.financials.balance_sheet]
+    labels: [Total Liabilities & Stockholders Equity]
+    value_type: decimal
+    unit: USD millions
+    description_en: Total liabilities plus equity (equals total assets).
+    aciklama_tr: Toplam yükümlülükler artı özsermaye (toplam varlıklara eşit).
+  bs_book_value_per_share:
+    sections: [quote.financials.balance_sheet]
+    labels: [Book Value Per Share]
+    value_type: decimal
+    unit: USD
+    description_en: Book value per share at period end.
+    aciklama_tr: Dönem sonu hisse başına defter değeri.
+    xref_keys: [book_per_share]
+  bs_tangible_book_per_share:
+    sections: [quote.financials.balance_sheet]
+    labels: [Tangible Book Value Per Share]
+    value_type: decimal
+    unit: USD
+    description_en: Book value per share excluding intangible assets.
+    aciklama_tr: Maddi olmayan varlıklar hariç hisse başına defter değeri.
+  bs_full_time_employees:
+    sections: [quote.financials.balance_sheet]
+    labels: [Full-Time Employees]
+    value_type: integer
+    description_en: Full-time employees at period end.
+    aciklama_tr: Dönem sonu tam zamanlı çalışan sayısı.
+    xref_keys: [employees]
+  bs_pb_ratio:
+    sections: [quote.financials.balance_sheet]
+    labels: [Price to Book Ratio]
+    value_type: decimal
+    description_en: Price-to-book ratio for the period.
+    aciklama_tr: Dönem için fiyat/defter değeri oranı.
+    xref_keys: [pb]
+  bs_roa:
+    sections: [quote.financials.balance_sheet]
+    labels: [Return on Assets]
+    value_type: decimal
+    unit: percent
+    description_en: Return on assets for the period.
+    aciklama_tr: Dönem için aktif kârlılığı.
+    notes: Printed without "%".
+    xref_keys: [roa]
+  bs_roe:
+    sections: [quote.financials.balance_sheet]
+    labels: [Return on Equity]
+    value_type: decimal
+    unit: percent
+    description_en: Return on equity for the period.
+    aciklama_tr: Dönem için özsermaye kârlılığı.
+    notes: Printed without "%".
+    xref_keys: [roe]
+  bs_roic:
+    sections: [quote.financials.balance_sheet]
+    labels: [Return on Invested Capital]
+    value_type: decimal
+    unit: percent
+    description_en: Return on invested capital for the period.
+    aciklama_tr: Dönem için yatırılan sermaye getirisi.
+    notes: Printed without "%".
+    xref_keys: [roic]
+  bs_quick_ratio:
+    sections: [quote.financials.balance_sheet]
+    labels: [Quick Ratio]
+    value_type: decimal
+    description_en: Quick ratio at period end.
+    aciklama_tr: Dönem sonu likidite (asit-test) oranı.
+    xref_keys: [quick_ratio]
+  bs_current_ratio:
+    sections: [quote.financials.balance_sheet]
+    labels: [Current Ratio]
+    value_type: decimal
+    description_en: Current ratio at period end.
+    aciklama_tr: Dönem sonu cari oran.
+    xref_keys: [current_ratio]
+
+  # ------------------------------------------------------------------ cash flow
+  cf_period_end_date:
+    sections: [quote.financials.cash_flow]
+    labels: [Period End Date]
+    value_type: date
+    description_en: Fiscal period end date of the column; empty for the TTM column.
+    aciklama_tr: Sütunun mali dönem bitiş tarihi; TTM sütununda boş.
+  cf_period_length:
+    sections: [quote.financials.cash_flow]
+    labels: [Period Length]
+    value_type: text
+    description_en: Length of the reporting period, e.g. "12 Months".
+    aciklama_tr: Raporlama döneminin uzunluğu; örneğin "12 Months".
+  cf_net_income:
+    sections: [quote.financials.cash_flow]
+    labels: [Net Income]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net income, starting point of the cash flow statement.
+    aciklama_tr: Nakit akış tablosunun başlangıç kalemi olan net kâr.
+    xref_keys: [is_net_income, income]
+  cf_depreciation:
+    sections: [quote.financials.cash_flow]
+    labels: [Depreciation]
+    value_type: decimal
+    unit: USD millions
+    description_en: Depreciation and amortisation added back.
+    aciklama_tr: Geri eklenen amortisman ve itfa payları.
+  cf_other_funds_non_cash:
+    sections: [quote.financials.cash_flow]
+    labels: [Other Funds (Non Cash)]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other non-cash items.
+    aciklama_tr: Diğer nakit dışı kalemler.
+  cf_funds_from_operations:
+    sections: [quote.financials.cash_flow]
+    labels: [Funds from Operations]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash generated by operations before working-capital changes.
+    aciklama_tr: İşletme sermayesi değişimleri öncesi faaliyetlerden fon.
+  cf_extraordinary_item:
+    sections: [quote.financials.cash_flow]
+    labels: [Extraordinary Item]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash effect of extraordinary items.
+    aciklama_tr: Olağanüstü kalemlerin nakit etkisi.
+  cf_changes_working_capital:
+    sections: [quote.financials.cash_flow]
+    labels: [Changes in Working Capital]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash effect of changes in working capital.
+    aciklama_tr: İşletme sermayesi değişimlerinin nakit etkisi.
+  cf_income_taxes_payable:
+    sections: [quote.financials.cash_flow]
+    labels: [Income Taxes Payable]
+    value_type: decimal
+    unit: USD millions
+    description_en: Change in income taxes payable.
+    aciklama_tr: Ödenecek gelir vergisindeki değişim.
+  cf_operating_cash_flow:
+    sections: [quote.financials.cash_flow]
+    labels: [Cash from Operating Activities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from operating activities.
+    aciklama_tr: İşletme faaliyetlerinden net nakit akışı.
+  cf_capex:
+    sections: [quote.financials.cash_flow]
+    labels: [Capital Expenditures]
+    value_type: decimal
+    unit: USD millions
+    description_en: Capital expenditures (negative = cash spent).
+    aciklama_tr: Yatırım harcamaları (negatif = harcanan nakit).
+  cf_acquisitions:
+    sections: [quote.financials.cash_flow]
+    labels: [Net Assets From Acquisitions]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash spent on acquisitions, net.
+    aciklama_tr: Şirket satın alımlarına harcanan net nakit.
+  cf_sale_fixed_assets:
+    sections: [quote.financials.cash_flow]
+    labels: [Sale of Fixed Assets and Businesses]
+    value_type: decimal
+    unit: USD millions
+    description_en: Proceeds from selling fixed assets and businesses.
+    aciklama_tr: Duran varlık ve işletme satışlarından gelen nakit.
+  cf_purchase_sale_investments:
+    sections: [quote.financials.cash_flow]
+    labels: [Purchase or Sale of Investments]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from buying and selling investments.
+    aciklama_tr: Yatırım alım ve satımlarından net nakit.
+  cf_purchase_investments:
+    sections: [quote.financials.cash_flow]
+    labels: [Purchase of Investments]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash spent buying investments.
+    aciklama_tr: Yatırım alımlarına harcanan nakit.
+  cf_sale_investments:
+    sections: [quote.financials.cash_flow]
+    labels: [Sale Or Maturity of Investments]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash received from sold or matured investments.
+    aciklama_tr: Satılan veya vadesi dolan yatırımlardan gelen nakit.
+  cf_other_uses:
+    sections: [quote.financials.cash_flow]
+    labels: [Other Uses]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other investing cash outflows.
+    aciklama_tr: Diğer yatırım nakit çıkışları.
+  cf_other_sources:
+    sections: [quote.financials.cash_flow]
+    labels: [Other Sources]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other investing cash inflows.
+    aciklama_tr: Diğer yatırım nakit girişleri.
+  cf_investing_cash_flow:
+    sections: [quote.financials.cash_flow]
+    labels: [Cash from Investing Activities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from investing activities.
+    aciklama_tr: Yatırım faaliyetlerinden net nakit akışı.
+  cf_dividends_paid:
+    sections: [quote.financials.cash_flow]
+    labels: [Cash Dividends Paid]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash dividends paid to shareholders.
+    aciklama_tr: Hissedarlara ödenen nakit temettüler.
+  cf_change_capital_stock:
+    sections: [quote.financials.cash_flow]
+    labels: [Change in Capital Stock]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from issuing minus repurchasing stock.
+    aciklama_tr: Hisse ihracı eksi geri alımdan net nakit.
+  cf_repurchase_stock:
+    sections: [quote.financials.cash_flow]
+    labels: [Repurchase of Common Pref Stock]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash spent repurchasing common and preferred stock.
+    aciklama_tr: Adi ve imtiyazlı hisse geri alımına harcanan nakit.
+  cf_sale_stock:
+    sections: [quote.financials.cash_flow]
+    labels: [Sale of Common Pref Stock]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash received from issuing common and preferred stock.
+    aciklama_tr: Adi ve imtiyazlı hisse ihracından gelen nakit.
+  cf_proceeds_stock_options:
+    sections: [quote.financials.cash_flow]
+    labels: [Proceedsfrom Stock Options]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash received from exercised stock options.
+    aciklama_tr: Kullanılan hisse opsiyonlarından gelen nakit.
+    notes: Label is misspelled on the site ("Proceedsfrom").
+  cf_debt_net:
+    sections: [quote.financials.cash_flow]
+    labels: ["Issuance or Reduction of Debt, Net"]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from issuing minus repaying debt.
+    aciklama_tr: Borç ihracı eksi geri ödemeden net nakit.
+  cf_change_lt_debt:
+    sections: [quote.financials.cash_flow]
+    labels: [Change in Long Term Debt]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net change in long-term debt.
+    aciklama_tr: Uzun vadeli borçtaki net değişim.
+  cf_issuance_lt_debt:
+    sections: [quote.financials.cash_flow]
+    labels: [Issuance of Long Term Debt]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash received from new long-term debt.
+    aciklama_tr: Yeni uzun vadeli borçlanmadan gelen nakit.
+  cf_reduction_lt_debt:
+    sections: [quote.financials.cash_flow]
+    labels: [Reduction of Long Term Debt]
+    value_type: decimal
+    unit: USD millions
+    description_en: Cash used to repay long-term debt.
+    aciklama_tr: Uzun vadeli borç geri ödemesine kullanılan nakit.
+  cf_other_financing_net:
+    sections: [quote.financials.cash_flow]
+    labels: [Net Financing Active Other Cash Flow]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other financing cash flows, net.
+    aciklama_tr: Diğer finansman nakit akışları, net.
+  cf_other_financing_uses:
+    sections: [quote.financials.cash_flow]
+    labels: [Other Financing Activities Uses]
+    value_type: decimal
+    unit: USD millions
+    description_en: Other financing cash outflows.
+    aciklama_tr: Diğer finansman nakit çıkışları.
+  cf_financing_cash_flow:
+    sections: [quote.financials.cash_flow]
+    labels: [Cash from Financing Activities]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net cash from financing activities.
+    aciklama_tr: Finansman faaliyetlerinden net nakit akışı.
+  cf_fx_effect:
+    sections: [quote.financials.cash_flow]
+    labels: [Exchange Rate Effect]
+    value_type: decimal
+    unit: USD millions
+    description_en: Effect of exchange-rate changes on cash.
+    aciklama_tr: Döviz kuru değişimlerinin nakde etkisi.
+  cf_net_change_cash:
+    sections: [quote.financials.cash_flow]
+    labels: [Net Change in Cash]
+    value_type: decimal
+    unit: USD millions
+    description_en: Net increase or decrease in cash.
+    aciklama_tr: Nakitteki net artış veya azalış.
+  cf_free_cash_flow:
+    sections: [quote.financials.cash_flow]
+    labels: [Free Cash Flow]
+    value_type: decimal
+    unit: USD millions
+    description_en: Operating cash flow minus capital expenditures.
+    aciklama_tr: İşletme nakit akışı eksi yatırım harcamaları.
+  cf_preferred_dividends:
+    sections: [quote.financials.cash_flow]
+    labels: [Preferred Dividends (Cash Flow)]
+    value_type: decimal
+    unit: USD millions
+    description_en: Dividends paid on preferred stock.
+    aciklama_tr: İmtiyazlı hisselere ödenen temettüler.
+  cf_price_to_fcf:
+    sections: [quote.financials.cash_flow]
+    labels: [Price to Free Cash Flow]
+    value_type: decimal
+    description_en: Price-to-free-cash-flow ratio for the period.
+    aciklama_tr: Dönem için fiyat/serbest nakit akışı oranı.
+    notes: Differs from the snapshot P/FCF (MSFT 68.48 vs 57.37); computation basis not documented.
+  cf_deferred_taxes:
+    sections: [quote.financials.cash_flow]
+    labels: [Deferred Taxes & Investment Tax Credit]
+    value_type: decimal
+    unit: USD millions
+    description_en: Deferred taxes and investment tax credit.
+    aciklama_tr: Ertelenmiş vergiler ve yatırım vergi kredisi.
+
+  # ------------------------------------------------------------------ Overview fundamental bar charts
+  fc_gaap_eps:
+    sections: [quote.overview.fundamental_charts]
+    labels: [GAAP EPS, EPS]
+    value_type: decimal
+    unit: USD
+    description_en: Annual GAAP EPS bars on the Overview tab; latest year printed.
+    aciklama_tr: Genel bakış sekmesindeki yıllık GAAP hisse başı kâr çubukları.
+    notes: Numbers are printed as text on the bars (free). Example = latest bar.
+    xref_keys: [eps_ttm, is_eps_diluted]
+  fc_sales:
+    sections: [quote.overview.fundamental_charts]
+    labels: [Sales]
+    value_type: decimal
+    unit: USD billions or millions (chart title says "$bln" or "$mln")
+    description_en: Annual revenue bars on the Overview tab; unit shown in the chart title.
+    aciklama_tr: Genel bakış sekmesindeki yıllık satış çubukları; birim grafik başlığında.
+    xref_keys: [sales, is_total_revenue]
+  fc_shares_outstanding:
+    sections: [quote.overview.fundamental_charts]
+    labels: [Shares Outstanding]
+    value_type: decimal
+    unit: shares, billions or millions (chart title)
+    description_en: Annual shares-outstanding bars on the Overview tab.
+    aciklama_tr: Genel bakış sekmesindeki yıllık dolaşımdaki hisse sayısı çubukları.
+    xref_keys: [shares_outstanding, is_shares_outstanding]
+
+  # ------------------------------------------------------------------ revenue breakdown tab (quote.revenue)
+  rev_by_products_services:
+    sections: [quote.revenue]
+    labels: [Revenue by Products and Services]
+    value_type: text
+    unit: USD millions
+    description_en: Table of revenue by product or service line per fiscal year.
+    aciklama_tr: Mali yıllara göre ürün veya hizmet bazında gelir tablosu.
+  rev_by_regions:
+    sections: [quote.revenue]
+    labels: [Revenue by Regions]
+    value_type: text
+    unit: USD millions
+    description_en: Table of revenue by geographic region per fiscal year.
+    aciklama_tr: Mali yıllara göre coğrafi bölge bazında gelir tablosu.
+  rev_by_segment:
+    sections: [quote.revenue]
+    labels: [Revenue by Segment]
+    value_type: text
+    unit: USD millions
+    description_en: Table of revenue by business segment per fiscal year.
+    aciklama_tr: Mali yıllara göre iş segmenti bazında gelir tablosu.
+    notes: Not shown for TDUP and KOSS (single-segment companies).

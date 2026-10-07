@@ -1,0 +1,95 @@
+{
+  "section_id": "home.futures",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 4,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.futures",
+      "label": "Futures",
+      "key": "futures_name",
+      "example_large": null,
+      "example_small": null,
+      "example": "Crude Oil",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "futures.performance:futures_name"
+      ],
+      "description_en": "Name of the futures contract, e.g. Crude Oil.",
+      "aciklama_tr": "Vadeli işlem sözleşmesinin adı; örneğin Ham Petrol.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.futures",
+      "label": "Last",
+      "key": "futures_last",
+      "example_large": null,
+      "example_small": null,
+      "example": "90.20",
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "futures.performance:futures_last"
+      ],
+      "description_en": "Last price of the futures contract.",
+      "aciklama_tr": "Vadeli işlem sözleşmesinin son fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.futures",
+      "label": "Change",
+      "key": "futures_change",
+      "example_large": null,
+      "example_small": null,
+      "example": "-0.91",
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Change of the futures price today, in points.",
+      "aciklama_tr": "Vadeli işlem fiyatının bugünkü değişimi, puan.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.futures",
+      "label": "Change %",
+      "key": "futures_change_pct",
+      "example_large": null,
+      "example_small": null,
+      "example": "-1.00%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "market_overview",
+      "availability": "free",
+      "also_available_in": [
+        "futures.performance:futures_perf_day"
+      ],
+      "description_en": "Change of the futures price today, in percent.",
+      "aciklama_tr": "Vadeli işlem fiyatının bugünkü yüzde değişimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

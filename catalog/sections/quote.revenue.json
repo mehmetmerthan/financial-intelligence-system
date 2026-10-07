@@ -1,0 +1,72 @@
+{
+  "section_id": "quote.revenue",
+  "page": "quote.revenue",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.revenue/koss__2026-10-05.html",
+    "fixtures/finviz/quote.revenue/msft__2026-10-05.html",
+    "fixtures/finviz/quote.revenue/tdup__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.revenue",
+      "label": "Revenue by Products and Services",
+      "key": "rev_by_products_services",
+      "example_large": "rows: Server Products And Cloud Services, Microsoft 365 Commercial Products And Cloud Services, XBOX, LinkedIn…; years 2016–2026; first row latest = 129.43B",
+      "example_small": "rows: Total Retail-Catalog & Mail-Order Houses revenue, Consignment, Product, Total; years 2019–2025; first row latest = 310.81M",
+      "example_nano": "rows: Household Audio & Video Equipment, Total; years 2018–2026; first row latest = 13.02M",
+      "value_type": "text",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Table of revenue by product or service line per fiscal year.",
+      "aciklama_tr": "Mali yıllara göre ürün veya hizmet bazında gelir tablosu.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Each field is a whole table (rows = items, columns = fiscal years); values in millions of USD"
+    },
+    {
+      "section_id": "quote.revenue",
+      "label": "Revenue by Regions",
+      "key": "rev_by_regions",
+      "example_large": "rows: United States, Non-US, Total; years 2016–2026; first row latest = 170.79B",
+      "example_small": "rows: United States, Non-US, Total; years 2019–2025; first row latest = 310.81M",
+      "example_nano": "rows: United States, Non-US, Total; years 2018–2026; first row latest = 13.02M",
+      "value_type": "text",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Table of revenue by geographic region per fiscal year.",
+      "aciklama_tr": "Mali yıllara göre coğrafi bölge bazında gelir tablosu.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Each field is a whole table (rows = items, columns = fiscal years); values in millions of USD"
+    },
+    {
+      "section_id": "quote.revenue",
+      "label": "Revenue by Segment",
+      "key": "rev_by_segment",
+      "example_large": "rows: Productivity And Business Processes, Intelligent Cloud, More Personal Computing, Total; years 2016–2026; first row latest = 140.00B",
+      "example_small": null,
+      "example_nano": null,
+      "value_type": "text",
+      "unit": "USD millions",
+      "null_token": "—",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Table of revenue by business segment per fiscal year.",
+      "aciklama_tr": "Mali yıllara göre iş segmenti bazında gelir tablosu.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Not shown for TDUP and KOSS (single-segment companies); Each field is a whole table (rows = items, columns = fiscal years); values in millions of USD"
+    }
+  ]
+}

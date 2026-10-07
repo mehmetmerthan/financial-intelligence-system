@@ -1,0 +1,119 @@
+{
+  "section_id": "quote.financials.latest_revisions",
+  "page": "quote.financials",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.financials/koss__2026-10-05.html",
+    "fixtures/finviz/quote.financials/msft__2026-10-05.html",
+    "fixtures/finviz/quote.financials/tdup__2026-10-05.html"
+  ],
+  "field_count": 5,
+  "empty_states": [
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.financials/koss__2026-10-05.html",
+      "message": "(block absent; documented empty state)"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "label": "Period",
+      "key": "rev_period",
+      "example_large": "Q4 ‘26",
+      "example_small": "Q2 ‘26",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Fiscal period whose EPS estimate revisions are summarised.",
+      "aciklama_tr": "Hisse başı kâr tahmin revizyonlarının özetlendiği mali dönem.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Q4 ‘26\"; the box sits next to the Estimate Revisions chart (free_visual)"
+    },
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "label": "Estimate",
+      "key": "rev_estimate",
+      "example_large": "4.24",
+      "example_small": "-0.03",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.earnings_estimates:est_eps_estimate",
+        "quote.forecast.estimates:est_eps_estimate"
+      ],
+      "description_en": "Current consensus EPS estimate for that period.",
+      "aciklama_tr": "O dönem için güncel ortalama hisse başı kâr tahmini.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "label": "Up revisions",
+      "key": "rev_up",
+      "example_large": "0 /36",
+      "example_small": "0 /5",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Analysts who raised their estimate, out of all covering analysts.",
+      "aciklama_tr": "Tahminini yükselten analist sayısı / toplam analist sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"0 /36\""
+    },
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "label": "Down revisions",
+      "key": "rev_down",
+      "example_large": "0 /36",
+      "example_small": "0 /5",
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Analysts who lowered their estimate, out of all covering analysts.",
+      "aciklama_tr": "Tahminini düşüren analist sayısı / toplam analist sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"0 /36\""
+    },
+    {
+      "section_id": "quote.financials.latest_revisions",
+      "label": "Revision date",
+      "key": "rev_date",
+      "example_large": "Jul 28, 2026",
+      "example_small": "Jul 21, 2026",
+      "example_nano": null,
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "analyst_ratings",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Date of the latest estimate revision data.",
+      "aciklama_tr": "En son tahmin revizyonu verisinin tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "section_id": "insider.manager_detail.top_changes",
+  "page": "insider.manager_detail",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "insider.manager_detail.top_changes",
+      "label": "Ticker",
+      "key": "ticker",
+      "example_large": null,
+      "example_small": null,
+      "example": "MU",
+      "value_type": "ticker",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Ticker cells in tables also hold a logo letter (\"M MSFT\"); the extractor drops it"
+    },
+    {
+      "section_id": "insider.manager_detail.top_changes",
+      "label": "Type",
+      "key": "f13_change_type",
+      "example_large": null,
+      "example_small": null,
+      "example": "Share",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Kind of position change listed, e.g. Share.",
+      "aciklama_tr": "Listelenen pozisyon değişiminin türü; örneğin Share.",
+      "description_source": "ai_unreviewed",
+      "status": "unverified",
+      "notes": "Only \"Share\" observed; other values not seen"
+    },
+    {
+      "section_id": "insider.manager_detail.top_changes",
+      "label": "Change",
+      "key": "f13_change_value",
+      "example_large": null,
+      "example_small": null,
+      "example": "+86.15B",
+      "value_type": "number_with_suffix",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "other",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Size of the quarter's position change for the ticker.",
+      "aciklama_tr": "Hissedeki çeyreklik pozisyon değişiminin büyüklüğü.",
+      "description_source": "ai_unreviewed",
+      "status": "unverified",
+      "notes": "Example \"+86.15B\"; whether this is shares or dollars is not stated in the table"
+    }
+  ]
+}

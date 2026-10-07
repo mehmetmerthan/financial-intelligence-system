@@ -1,0 +1,66 @@
+{
+  "section_id": "quote.overview.why_moving",
+  "page": "quote.overview",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__2026-10-05.html"
+  ],
+  "field_count": 2,
+  "empty_states": [
+    {
+      "role": "small",
+      "fixture": "fixtures/finviz/quote.overview/tdup__2026-10-05.html",
+      "message": "(block absent; documented empty state)"
+    },
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+      "message": "(block absent; documented empty state)"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.overview.why_moving",
+      "label": "Date/time",
+      "key": "why_moving_datetime",
+      "example_large": "Oct 02, 1:30 PM",
+      "example_small": null,
+      "example_nano": null,
+      "value_type": "datetime",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Time stamp of the \"why is the stock moving\" note.",
+      "aciklama_tr": "\"Hisse neden hareket ediyor\" notunun zaman bilgisi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Oct 02, 1:30 PM\". Shown only for tickers with a recent note (absent for TDUP, KOSS)"
+    },
+    {
+      "section_id": "quote.overview.why_moving",
+      "label": "Headline",
+      "key": "why_moving_headline",
+      "example_large": "Microsoft expands Foundry with GPT-6.1 Sol GA and new MAI real-time voice AI models, adds lower-cost token pricing tiers",
+      "example_small": null,
+      "example_nano": null,
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [
+        "screener.custom_column:150"
+      ],
+      "description_en": "One-line explanation of the stock's recent move.",
+      "aciklama_tr": "Hissenin son fiyat hareketinin tek satırlık açıklaması.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "The expanded summary behind \"More\" is masked in fixtures (not shown to free users without interaction); see masking-rules.md"
+    }
+  ]
+}

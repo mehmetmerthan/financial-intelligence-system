@@ -1,0 +1,123 @@
+{
+  "generator": "scripts/mapping/build_capabilities.py",
+  "token_estimate": "characters / 4",
+  "roles": {
+    "screener_specialist": {
+      "purpose": "Builds, validates and runs custom screens step by step; the only role that sees Finviz codes.",
+      "capabilities": [
+        "list_filters",
+        "describe_filter",
+        "find_option",
+        "list_signals",
+        "list_columns",
+        "build_screen",
+        "run_screen",
+        "run_preset_screen",
+        "track_prices",
+        "get_quote"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/screener_specialist.md",
+        "docs/finviz/screener-tree.stock.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/screener_specialist.md": 1866,
+        "docs/finviz/screener-tree.stock.md": 2468
+      },
+      "prompt_tokens_total": 4334
+    },
+    "news_analyst": {
+      "purpose": "Follows company and market news and explains price moves.",
+      "capabilities": [
+        "get_news",
+        "get_market_news",
+        "get_quote",
+        "track_prices",
+        "run_preset_screen",
+        "get_calendar"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/news_analyst.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/news_analyst.md": 1625
+      },
+      "prompt_tokens_total": 1625
+    },
+    "fundamental_technical_analyst": {
+      "purpose": "Assesses valuation, financial statements, estimates, technical state and derivatives of single tickers.",
+      "capabilities": [
+        "get_quote",
+        "get_financials",
+        "get_earnings",
+        "get_analyst_ratings",
+        "get_dividends",
+        "get_short_interest",
+        "get_options",
+        "get_ownership",
+        "get_etf_holdings",
+        "track_prices"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/fundamental_technical_analyst.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/fundamental_technical_analyst.md": 3055
+      },
+      "prompt_tokens_total": 3055
+    },
+    "insider_analyst": {
+      "purpose": "Watches insider and institutional buying and selling.",
+      "capabilities": [
+        "get_insider",
+        "get_insider_market",
+        "get_ownership",
+        "get_manager_holdings",
+        "get_filings",
+        "get_quote"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/insider_analyst.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/insider_analyst.md": 1497
+      },
+      "prompt_tokens_total": 1497
+    },
+    "market_pulse": {
+      "purpose": "Summarises what the whole market is doing (movers, sectors, futures, calendar, headlines).",
+      "capabilities": [
+        "get_market_overview",
+        "get_market_news",
+        "get_futures",
+        "get_groups",
+        "get_calendar",
+        "track_prices",
+        "run_preset_screen"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/market_pulse.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/market_pulse.md": 1484
+      },
+      "prompt_tokens_total": 1484
+    },
+    "audit": {
+      "purpose": "Spot-checks other agents' claims against current prices and quote data; sees the floor plan.",
+      "capabilities": [
+        "track_prices",
+        "get_quote"
+      ],
+      "prompt_files": [
+        "docs/finviz/roles/audit.md",
+        "docs/finviz/site-tree.md"
+      ],
+      "prompt_tokens": {
+        "docs/finviz/roles/audit.md": 1052,
+        "docs/finviz/site-tree.md": 3216
+      },
+      "prompt_tokens_total": 4268
+    }
+  }
+}

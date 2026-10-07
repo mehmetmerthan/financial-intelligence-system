@@ -1,0 +1,30 @@
+# US equity market calendar for the computed `price_session` of get_quote (owner decision 2026-10-07).
+# Read by src/company/services/finviz/normalize.py (MarketCalendar).
+#
+# Session at fetch time (America/New_York): premarket before regular_open, intraday until the close
+# (regular_close, or early_close on early-close days), after_close afterwards, closed on weekends and holidays.
+#
+# Source: NYSE holiday rules - New Year's Day, Martin Luther King Jr. Day, Washington's Birthday, Good Friday,
+# Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving, Christmas; a Saturday holiday is observed on
+# Friday, a Sunday holiday on Monday (a Saturday New Year's Day is not observed). Early closes (13:00): the day after
+# Thanksgiving and Christmas Eve when it is a regular weekday session.
+# Verified 2026-10-07: matches the official NYSE list (nyse.com/trade/hours-calendars, provided by the owner).
+# For 2027, Jun 18, Jul 05 and Dec 24 were derived from the weekend observance rule and Nov 25 from the
+# fourth-Thursday rule; re-check 2027 against the official list at the end of 2027.
+# Maintenance: add each new year before it starts - tests/finviz/test_market_calendar.py fails when the current
+# year is missing, and the gateway adds a meta note when it has to fall back to weekends only.
+
+timezone: America/New_York
+regular_open: "09:30"
+regular_close: "16:00"
+early_close: "13:00"
+
+years:
+  2026:
+    holidays: [2026-01-01, 2026-01-19, 2026-02-16, 2026-04-03, 2026-05-25, 2026-06-19, 2026-07-03, 2026-09-07,
+               2026-11-26, 2026-12-25]
+    early_closes: [2026-11-27, 2026-12-24]
+  2027:
+    holidays: [2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26, 2027-05-31, 2027-06-18, 2027-07-05, 2027-09-06,
+               2027-11-25, 2027-12-24]
+    early_closes: [2027-11-26]

@@ -1,0 +1,743 @@
+# Glossary: quote page tables other than the snapshot and the financial statements,
+# plus insider-trading columns shared with the home page and /insidertrading.
+# Field format and conventions: see quote_snapshot.yaml.
+
+keys:
+  # ------------------------------------------------------------------ "Why is it moving" (Overview)
+  why_moving_datetime:
+    sections: [quote.overview.why_moving]
+    labels: [Date/time]
+    value_type: datetime
+    description_en: Time stamp of the "why is the stock moving" note.
+    aciklama_tr: "\"Hisse neden hareket ediyor\" notunun zaman bilgisi."
+    notes: Format "Oct 02, 1:30 PM". Shown only for tickers with a recent note (absent for TDUP, KOSS).
+  why_moving_headline:
+    sections: [quote.overview.why_moving]
+    labels: [Headline]
+    value_type: text
+    data_category: news
+    description_en: One-line explanation of the stock's recent move.
+    aciklama_tr: Hissenin son fiyat hareketinin tek satırlık açıklaması.
+    notes: The expanded summary behind "More" is masked in fixtures (not shown to free users without interaction); see masking-rules.md.
+
+  # ------------------------------------------------------------------ analyst ratings (Overview)
+  rating_date:
+    sections: [quote.overview.analyst_ratings]
+    labels: [Date]
+    value_type: date
+    description_en: Date of the analyst rating action.
+    aciklama_tr: Analist derecelendirme işleminin tarihi.
+    notes: Format "Sep-30-26".
+  rating_action:
+    sections: [quote.overview.analyst_ratings]
+    labels: [Action]
+    value_type: enum
+    description_en: Type of action, e.g. Upgrade, Downgrade, Reiterated, Initiated.
+    aciklama_tr: İşlem türü; örneğin Upgrade, Downgrade, Reiterated, Initiated.
+  rating_analyst:
+    sections: [quote.overview.analyst_ratings]
+    labels: [Analyst]
+    value_type: text
+    description_en: Brokerage or research firm issuing the rating.
+    aciklama_tr: Derecelendirmeyi yapan aracı kurum veya araştırma şirketi.
+  rating_change:
+    sections: [quote.overview.analyst_ratings]
+    labels: [Rating Change]
+    value_type: text
+    description_en: New rating, or old → new rating when it changed.
+    aciklama_tr: Yeni not; değiştiyse eski → yeni not.
+  rating_price_target_change:
+    sections: [quote.overview.analyst_ratings]
+    labels: [Price Target Change]
+    value_type: change_arrow
+    unit: USD
+    description_en: Old and new price target from this analyst.
+    aciklama_tr: Bu analistin eski ve yeni hedef fiyatı.
+    notes: Format "$550 → $610"; may be a single value or empty.
+
+  # ------------------------------------------------------------------ ticker news (Overview)
+  news_datetime:
+    sections: [quote.overview.news]
+    labels: [Date/time]
+    value_type: datetime
+    description_en: Publication date and time of the news item (ET).
+    aciklama_tr: Haberin yayın tarihi ve saati (ABD Doğu saati).
+    notes: Date printed only on the first item of each day ("Sep-29-26 06:00AM", then "07:30AM"); "Today" for today.
+  news_headline:
+    sections: [quote.overview.news]
+    labels: [Headline]
+    value_type: text
+    description_en: Headline of a news item about the ticker.
+    aciklama_tr: Hisseyle ilgili haberin başlığı.
+    xref_keys: [news_title]
+  news_source:
+    sections: [quote.overview.news]
+    labels: [Source]
+    value_type: text
+    description_en: Publisher of the news item.
+    aciklama_tr: Haberi yayımlayan kaynak.
+  news_link:
+    sections: [quote.overview.news]
+    labels: [Link]
+    value_type: url
+    description_en: Link to the article (external site or a Finviz /news/ page).
+    aciklama_tr: Habere bağlantı (dış site veya Finviz /news/ sayfası).
+    xref_keys: [news_url]
+
+  # ------------------------------------------------------------------ company profile (Overview)
+  company_description:
+    sections: [quote.overview.profile]
+    labels: [Description]
+    value_type: text
+    description_en: Business description of the company.
+    aciklama_tr: Şirketin faaliyet tanımı.
+  officer_title:
+    sections: [quote.overview.profile]
+    labels: [Officer title]
+    value_type: text
+    description_en: Title of a listed company officer.
+    aciklama_tr: Listelenen şirket yöneticisinin unvanı.
+  officer_name:
+    sections: [quote.overview.profile]
+    labels: [Officer name]
+    value_type: text
+    description_en: Name of a listed company officer.
+    aciklama_tr: Listelenen şirket yöneticisinin adı.
+
+  # ------------------------------------------------------------------ top institutional holders (Overview)
+  inst_holder_name:
+    sections: [quote.overview.institutional_ownership]
+    labels: [Holder name]
+    value_type: text
+    description_en: Name of a top institutional holder or fund.
+    aciklama_tr: Büyük kurumsal hissedarın veya fonun adı.
+    notes: Two lists (managers / funds) switched by a toggle; example from the default list.
+  inst_holder_pct:
+    sections: [quote.overview.institutional_ownership]
+    labels: ["% of shares held"]
+    value_type: percent
+    description_en: Share of outstanding shares held by this holder.
+    aciklama_tr: Bu hissedarın elindeki hisse oranı.
+  inst_holder_link:
+    sections: [quote.overview.institutional_ownership]
+    labels: [Holder link]
+    value_type: url
+    description_en: Link to the holder's 13F detail page on Finviz.
+    aciklama_tr: Hissedarın Finviz 13F detay sayfasına bağlantı.
+    notes: Pattern /insidertrading/managers/<slug>-<id> (or /funds/ for funds).
+
+  # ------------------------------------------------------------------ insider transactions (quote Overview, home, /insidertrading)
+  insider_name:
+    labels: [Insider Trading, Latest Insider Trading, Top Insider Trading, Owner]
+    value_type: text
+    description_en: Name of the insider (officer, director or large holder) who traded.
+    aciklama_tr: İşlemi yapan içeriden kişinin (yönetici, direktör, büyük hissedar) adı.
+    notes: The column header differs per table (Insider Trading / Latest Insider Trading / Top Insider Trading / Owner).
+  insider_relationship:
+    labels: [Relationship]
+    value_type: text
+    description_en: Insider's relationship to the company, e.g. CEO, Director, 10% Owner.
+    aciklama_tr: İçeriden kişinin şirketle ilişkisi; örneğin CEO, Direktör, %10 sahip.
+    notes: Truncated on the home page ("Chief Infrastru").
+  insider_trade_date:
+    sections: [quote.overview.insider_trading, home.latest_insider_trading, home.top_insider_trading, insider.latest]
+    labels: [Date]
+    value_type: date
+    description_en: Date of the insider transaction.
+    aciklama_tr: İçeriden işlemin tarihi.
+    notes: Format "Sep 14 '26" (quote, /insidertrading) or "Oct 01" (home).
+  insider_transaction:
+    labels: [Transaction]
+    value_type: enum
+    description_en: Transaction type, e.g. Buy, Sale, Option Exercise, Proposed Sale.
+    aciklama_tr: İşlem türü; örneğin Buy, Sale, Option Exercise, Proposed Sale.
+  insider_cost:
+    labels: [Cost]
+    value_type: decimal
+    unit: USD
+    description_en: Price per share of the transaction.
+    aciklama_tr: İşlemin hisse başı fiyatı.
+  insider_shares:
+    labels: ["#Shares"]
+    value_type: integer
+    unit: shares
+    description_en: Number of shares traded.
+    aciklama_tr: İşlem gören hisse adedi.
+  insider_value:
+    labels: [Value ($), Value($)]
+    value_type: integer
+    unit: USD
+    description_en: Total dollar value of the transaction.
+    aciklama_tr: İşlemin toplam dolar değeri.
+  insider_shares_total:
+    labels: ["#Shares Total"]
+    value_type: integer
+    unit: shares
+    description_en: Shares held by the insider after the transaction.
+    aciklama_tr: İşlem sonrası içeriden kişinin elindeki toplam hisse.
+  insider_sec_form4:
+    labels: [SEC Form 4]
+    value_type: datetime
+    description_en: Filing time of the SEC Form 4, linking to the filing.
+    aciklama_tr: SEC Form 4 bildiriminin zamanı; bildirime bağlantı verir.
+    notes: Format "Sep 15 06:04 PM"; the cell links to sec.gov.
+
+  # ------------------------------------------------------------------ short interest history (/stock?ty=si)
+  si_settlement_date:
+    sections: [quote.short_interest]
+    labels: [Settlement Date]
+    value_type: date
+    description_en: Exchange settlement date of the short-interest report.
+    aciklama_tr: Açık pozisyon raporunun takas tarihi.
+    notes: One row per twice-monthly report; example = latest row.
+  si_short_interest:
+    sections: [quote.short_interest]
+    labels: [Short Interest]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Shares sold short on the settlement date.
+    aciklama_tr: Takas tarihinde açığa satılmış hisse sayısı.
+    xref_keys: [short_interest]
+  si_shares_float:
+    sections: [quote.short_interest]
+    labels: [Shares Float]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Float used for the short-float calculation on that date.
+    aciklama_tr: O tarihteki açık oranı hesabında kullanılan halka açık hisse.
+    xref_keys: [shares_float]
+  si_avg_daily_volume:
+    sections: [quote.short_interest]
+    labels: [Avg. Daily Volume]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Average daily volume used for the short ratio on that date.
+    aciklama_tr: O tarihteki açık oranı hesabında kullanılan ortalama günlük hacim.
+  si_short_float:
+    sections: [quote.short_interest]
+    labels: [Short Float]
+    value_type: percent
+    description_en: Short interest as a percentage of float on the settlement date.
+    aciklama_tr: Takas tarihinde açık pozisyonun halka açık hisselere oranı.
+    xref_keys: [short_float]
+  si_short_ratio:
+    sections: [quote.short_interest]
+    labels: [Short Ratio]
+    value_type: decimal
+    description_en: Days to cover on the settlement date.
+    aciklama_tr: Takas tarihinde açık pozisyonu kapatma gün sayısı.
+    notes: Can differ from the snapshot Short Ratio (MSFT 1.92 vs 2.35), which uses a different average volume.
+    xref_keys: [short_ratio]
+
+  # ------------------------------------------------------------------ earnings / revenue estimates (Financials and Forecast tabs)
+  est_eps_estimate:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [EPS Estimate]
+    value_type: decimal
+    unit: USD
+    description_en: Consensus EPS estimate for the quarter.
+    aciklama_tr: Çeyrek için ortalama hisse başı kâr tahmini.
+  est_eps_analysts:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: ["EPS # of Analysts"]
+    value_type: integer
+    description_en: Number of analysts in the EPS consensus.
+    aciklama_tr: Hisse başı kâr tahminine katılan analist sayısı.
+  est_eps_reported:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [EPS Reported]
+    value_type: decimal
+    unit: USD
+    description_en: Reported (adjusted) EPS for the quarter.
+    aciklama_tr: Çeyrek için açıklanan (düzeltilmiş) hisse başı kâr.
+  est_eps_surprise:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [EPS Surprise]
+    value_type: text
+    description_en: Reported minus estimated EPS, in dollars and percent.
+    aciklama_tr: Açıklanan ile tahmin edilen hisse başı kâr farkı, dolar ve yüzde.
+    notes: Format "0.50 11.81%".
+    xref_keys: [eps_surprise_pct]
+  est_gaap_eps_estimate:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [GAAP EPS Estimate]
+    value_type: decimal
+    unit: USD
+    description_en: Consensus GAAP EPS estimate for the quarter.
+    aciklama_tr: Çeyrek için ortalama GAAP hisse başı kâr tahmini.
+  est_gaap_eps_analysts:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: ["GAAP EPS # of Analysts"]
+    value_type: integer
+    description_en: Number of analysts in the GAAP EPS consensus.
+    aciklama_tr: GAAP hisse başı kâr tahminine katılan analist sayısı.
+  est_gaap_eps_reported:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [GAAP EPS Reported]
+    value_type: decimal
+    unit: USD
+    description_en: Reported GAAP EPS for the quarter.
+    aciklama_tr: Çeyrek için açıklanan GAAP hisse başı kâr.
+  est_gaap_eps_surprise:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [GAAP EPS Surprise]
+    value_type: text
+    description_en: Reported minus estimated GAAP EPS, in dollars and percent.
+    aciklama_tr: Açıklanan ile tahmin edilen GAAP hisse başı kâr farkı.
+    notes: Format "0.57 13.33%".
+  est_revenue_estimate:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [Revenue Estimate]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Consensus revenue estimate for the quarter.
+    aciklama_tr: Çeyrek için ortalama satış geliri tahmini.
+  est_revenue_analysts:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: ["Revenue # of Analysts"]
+    value_type: integer
+    description_en: Number of analysts in the revenue consensus.
+    aciklama_tr: Satış tahminine katılan analist sayısı.
+  est_revenue_reported:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [Revenue Reported]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Reported revenue for the quarter.
+    aciklama_tr: Çeyrek için açıklanan satış geliri.
+  est_revenue_surprise:
+    sections: [quote.financials.earnings_estimates, quote.forecast.estimates]
+    labels: [Revenue Surprise]
+    value_type: text
+    description_en: Reported minus estimated revenue, in dollars and percent.
+    aciklama_tr: Açıklanan ile tahmin edilen satış farkı, dolar ve yüzde.
+    notes: Format "2.39B 2.72%".
+    xref_keys: [revenue_surprise_pct]
+
+  # ------------------------------------------------------------------ "Latest Revisions" box (Financials tab)
+  rev_period:
+    sections: [quote.financials.latest_revisions]
+    labels: [Period]
+    value_type: text
+    description_en: Fiscal period whose EPS estimate revisions are summarised.
+    aciklama_tr: Hisse başı kâr tahmin revizyonlarının özetlendiği mali dönem.
+    notes: Format "Q4 ‘26"; the box sits next to the Estimate Revisions chart (free_visual).
+  rev_estimate:
+    sections: [quote.financials.latest_revisions]
+    labels: [Estimate]
+    value_type: decimal
+    unit: USD
+    description_en: Current consensus EPS estimate for that period.
+    aciklama_tr: O dönem için güncel ortalama hisse başı kâr tahmini.
+    xref_keys: [est_eps_estimate]
+  rev_up:
+    sections: [quote.financials.latest_revisions]
+    labels: [Up revisions]
+    value_type: text
+    description_en: Analysts who raised their estimate, out of all covering analysts.
+    aciklama_tr: Tahminini yükselten analist sayısı / toplam analist sayısı.
+    notes: Format "0 /36".
+  rev_down:
+    sections: [quote.financials.latest_revisions]
+    labels: [Down revisions]
+    value_type: text
+    description_en: Analysts who lowered their estimate, out of all covering analysts.
+    aciklama_tr: Tahminini düşüren analist sayısı / toplam analist sayısı.
+    notes: Format "0 /36".
+  rev_date:
+    sections: [quote.financials.latest_revisions]
+    labels: [Revision date]
+    value_type: date
+    description_en: Date of the latest estimate revision data.
+    aciklama_tr: En son tahmin revizyonu verisinin tarihi.
+
+  # ------------------------------------------------------------------ price reaction to earnings (Financials tab)
+  pr_report_date:
+    sections: [quote.financials.price_reaction]
+    labels: [Report date and timing]
+    value_type: text
+    data_category: calendar
+    description_en: Earnings report date with timing (BMO/AMC).
+    aciklama_tr: Bilanço açıklama tarihi ve zamanı (BMO/AMC).
+    notes: Table has one 3-row group per past report (prices, stock %, benchmark %); example = latest report.
+  pr_fiscal_quarter:
+    sections: [quote.financials.price_reaction]
+    labels: [Fiscal quarter label]
+    value_type: text
+    description_en: Fiscal quarter and period month of the report.
+    aciklama_tr: Raporun mali çeyreği ve dönem ayı.
+    notes: Format "Q4 ‘26 (Jun ‘26) MSFT %" (row caption of the stock % row).
+  pr_rsi:
+    sections: [quote.financials.price_reaction]
+    labels: [RSI]
+    value_type: integer
+    description_en: RSI value printed in the benchmark row caption of the report group.
+    aciklama_tr: Rapor grubunun karşılaştırma satırı başlığında yazan RSI değeri.
+    status: unverified
+    notes: Caption "RSI 50 SPY %"; which day the RSI refers to is not stated on the page.
+  pr_benchmark:
+    sections: [quote.financials.price_reaction]
+    labels: [Benchmark]
+    value_type: ticker
+    description_en: Benchmark ETF whose moves are shown for comparison.
+    aciklama_tr: Karşılaştırma için hareketleri gösterilen endeks fonu.
+    notes: Observed "SPY".
+
+  # ------------------------------------------------------------------ dividends tab (/stock?ty=dv)
+  div_fy_dps:
+    sections: [quote.dividends.annual]
+    labels: [Dividends per share (FY)]
+    value_type: decimal
+    unit: USD
+    description_en: Dividends per share paid in the fiscal year.
+    aciklama_tr: Mali yılda ödenen hisse başı temettü.
+    notes: One column per fiscal year.
+  div_fy_yield:
+    sections: [quote.dividends.annual]
+    labels: ["Dividend yield (FY) %"]
+    value_type: decimal
+    unit: percent
+    description_en: Dividend yield for the fiscal year.
+    aciklama_tr: Mali yıl temettü verimi.
+    notes: Printed without "%".
+  div_fy_payout:
+    sections: [quote.dividends.annual]
+    labels: ["Payout ratio (FY) %"]
+    value_type: decimal
+    unit: percent
+    description_en: Share of fiscal-year earnings paid as dividends.
+    aciklama_tr: Mali yıl kârının temettü olarak dağıtılan oranı.
+    notes: Printed without "%".
+    xref_keys: [payout_ratio]
+  div_ex_date:
+    sections: [quote.dividends.history]
+    labels: [Ex-date]
+    value_type: date
+    data_category: calendar
+    description_en: Ex-dividend date of a past payment.
+    aciklama_tr: Geçmiş bir temettü ödemesinin hak kesim tarihi.
+    notes: One row per payment, newest first.
+    xref_keys: [dividend_ex_date]
+  div_amount:
+    sections: [quote.dividends.history]
+    labels: [Amount]
+    value_type: decimal
+    unit: USD
+    description_en: Regular dividend per share for that ex-date.
+    aciklama_tr: O hak kesim tarihindeki hisse başı olağan temettü.
+  div_special:
+    sections: [quote.dividends.history]
+    labels: [Special]
+    value_type: decimal
+    unit: USD
+    description_en: Special (one-off) dividend per share for that ex-date.
+    aciklama_tr: O hak kesim tarihindeki hisse başı özel (tek seferlik) temettü.
+
+  # ------------------------------------------------------------------ options (/stock?ty=oc / ocv)
+  opt_strike:
+    sections: [quote.options]
+    labels: [Strike]
+    value_type: decimal
+    unit: USD
+    description_en: Option strike price.
+    aciklama_tr: Opsiyonun kullanım fiyatı.
+  opt_expiry:
+    sections: [quote.options.by_strike]
+    labels: [Expiry]
+    value_type: date
+    description_en: Option expiration date (by-strike view lists every expiry).
+    aciklama_tr: Opsiyon vade tarihi (kullanım fiyatı görünümü tüm vadeleri listeler).
+    notes: Format "10/02/2026".
+  opt_call_last:
+    sections: [quote.options.chain_prices, quote.options.chain_greeks, quote.options.by_strike]
+    labels: [Last Close]
+    value_type: decimal
+    unit: USD
+    description_en: Last traded price of the call contract.
+    aciklama_tr: Alım (call) sözleşmesinin son işlem fiyatı.
+    xref_keys: [opt_last]
+  opt_call_change_usd:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Change $]
+    value_type: decimal
+    unit: USD
+    description_en: Call price change versus the previous close, in dollars.
+    aciklama_tr: Alım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.
+  opt_call_change_pct:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Change %]
+    value_type: percent
+    description_en: Call price change versus the previous close, in percent.
+    aciklama_tr: Alım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.
+    notes: Printed with a space before "%" ("+2.14 %").
+  opt_call_bid:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Bid]
+    value_type: decimal
+    unit: USD
+    description_en: Current bid for the call contract.
+    aciklama_tr: Alım opsiyonu için güncel alış teklifi.
+  opt_call_ask:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Ask]
+    value_type: decimal
+    unit: USD
+    description_en: Current ask for the call contract.
+    aciklama_tr: Alım opsiyonu için güncel satış teklifi.
+  opt_call_volume:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Volume]
+    value_type: integer
+    unit: contracts
+    description_en: Call contracts traded today.
+    aciklama_tr: Bugün işlem gören alım opsiyonu sözleşme sayısı.
+  opt_call_open_interest:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Open Int.]
+    value_type: integer
+    unit: contracts
+    description_en: Open call contracts outstanding.
+    aciklama_tr: Açık (kapanmamış) alım opsiyonu sözleşme sayısı.
+  opt_call_iv:
+    sections: [quote.options.chain_greeks]
+    labels: [IV]
+    value_type: percent
+    description_en: Implied volatility of the call contract.
+    aciklama_tr: Alım opsiyonunun zımni oynaklığı.
+  opt_call_delta:
+    sections: [quote.options.chain_greeks]
+    labels: [Delta]
+    value_type: decimal
+    description_en: Call option delta (price sensitivity to the stock).
+    aciklama_tr: Alım opsiyonu deltası (hisse fiyatına duyarlılık).
+  opt_call_gamma:
+    sections: [quote.options.chain_greeks]
+    labels: [Gamma]
+    value_type: decimal
+    description_en: Call option gamma (rate of change of delta).
+    aciklama_tr: Alım opsiyonu gaması (deltanın değişim hızı).
+  opt_call_theta:
+    sections: [quote.options.chain_greeks]
+    labels: [Theta]
+    value_type: decimal
+    description_en: Call option theta (daily time decay).
+    aciklama_tr: Alım opsiyonu tetası (günlük zaman kaybı).
+  opt_call_vega:
+    sections: [quote.options.chain_greeks]
+    labels: [Vega]
+    value_type: decimal
+    description_en: Call option vega (sensitivity to volatility).
+    aciklama_tr: Alım opsiyonu vegası (oynaklığa duyarlılık).
+  opt_call_rho:
+    sections: [quote.options.chain_greeks]
+    labels: [Rho]
+    value_type: decimal
+    description_en: Call option rho (sensitivity to interest rates).
+    aciklama_tr: Alım opsiyonu rhosu (faiz oranına duyarlılık).
+  opt_put_last:
+    sections: [quote.options.chain_prices, quote.options.chain_greeks, quote.options.by_strike]
+    labels: [Last Close (2)]
+    value_type: decimal
+    unit: USD
+    description_en: Last traded price of the put contract.
+    aciklama_tr: Satım (put) sözleşmesinin son işlem fiyatı.
+    xref_keys: [opt_last]
+  opt_put_change_usd:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Change $ (2)]
+    value_type: decimal
+    unit: USD
+    description_en: Put price change versus the previous close, in dollars.
+    aciklama_tr: Satım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.
+  opt_put_change_pct:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Change % (2)]
+    value_type: percent
+    description_en: Put price change versus the previous close, in percent.
+    aciklama_tr: Satım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.
+  opt_put_bid:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Bid (2)]
+    value_type: decimal
+    unit: USD
+    description_en: Current bid for the put contract.
+    aciklama_tr: Satım opsiyonu için güncel alış teklifi.
+  opt_put_ask:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Ask (2)]
+    value_type: decimal
+    unit: USD
+    description_en: Current ask for the put contract.
+    aciklama_tr: Satım opsiyonu için güncel satış teklifi.
+  opt_put_volume:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Volume (2)]
+    value_type: integer
+    unit: contracts
+    description_en: Put contracts traded today.
+    aciklama_tr: Bugün işlem gören satım opsiyonu sözleşme sayısı.
+  opt_put_open_interest:
+    sections: [quote.options.chain_prices, quote.options.by_strike]
+    labels: [Open Int. (2)]
+    value_type: integer
+    unit: contracts
+    description_en: Open put contracts outstanding.
+    aciklama_tr: Açık (kapanmamış) satım opsiyonu sözleşme sayısı.
+  opt_put_iv:
+    sections: [quote.options.chain_greeks]
+    labels: [IV (2)]
+    value_type: percent
+    description_en: Implied volatility of the put contract.
+    aciklama_tr: Satım opsiyonunun zımni oynaklığı.
+  opt_put_delta:
+    sections: [quote.options.chain_greeks]
+    labels: [Delta (2)]
+    value_type: decimal
+    description_en: Put option delta (negative; price sensitivity to the stock).
+    aciklama_tr: Satım opsiyonu deltası (negatif; hisse fiyatına duyarlılık).
+  opt_put_gamma:
+    sections: [quote.options.chain_greeks]
+    labels: [Gamma (2)]
+    value_type: decimal
+    description_en: Put option gamma.
+    aciklama_tr: Satım opsiyonu gaması.
+  opt_put_theta:
+    sections: [quote.options.chain_greeks]
+    labels: [Theta (2)]
+    value_type: decimal
+    description_en: Put option theta (daily time decay).
+    aciklama_tr: Satım opsiyonu tetası (günlük zaman kaybı).
+  opt_put_vega:
+    sections: [quote.options.chain_greeks]
+    labels: [Vega (2)]
+    value_type: decimal
+    description_en: Put option vega.
+    aciklama_tr: Satım opsiyonu vegası.
+  opt_put_rho:
+    sections: [quote.options.chain_greeks]
+    labels: [Rho (2)]
+    value_type: decimal
+    description_en: Put option rho.
+    aciklama_tr: Satım opsiyonu rhosu.
+  opt_contract_name:
+    sections: [quote.options.list]
+    labels: [Contract Name]
+    value_type: text
+    description_en: OCC option symbol (ticker, expiry YYMMDD, C/P, strike x1000).
+    aciklama_tr: OCC opsiyon sembolü (hisse, vade YYAAGG, C/P, kullanım fiyatı x1000).
+    notes: Example MSFT261016C00210000 = MSFT 2026-10-16 call 210.
+  opt_last_trade:
+    sections: [quote.options.list]
+    labels: [Last Trade]
+    value_type: datetime
+    description_en: Date and time of the contract's last trade.
+    aciklama_tr: Sözleşmenin son işlem tarihi ve saati.
+  opt_last:
+    sections: [quote.options.list]
+    labels: [Last Close]
+    value_type: decimal
+    unit: USD
+    description_en: Last traded price of the contract (calls and puts listed together).
+    aciklama_tr: Sözleşmenin son işlem fiyatı (alım ve satım birlikte listelenir).
+  opt_change_usd:
+    sections: [quote.options.list]
+    labels: [Change $]
+    value_type: decimal
+    unit: USD
+    description_en: Contract price change versus the previous close, in dollars.
+    aciklama_tr: Sözleşme fiyatının önceki kapanışa göre değişimi, dolar.
+  opt_change_pct:
+    sections: [quote.options.list]
+    labels: [Change %]
+    value_type: percent
+    description_en: Contract price change versus the previous close, in percent.
+    aciklama_tr: Sözleşme fiyatının önceki kapanışa göre yüzde değişimi.
+  opt_bid:
+    sections: [quote.options.list]
+    labels: [Bid]
+    value_type: decimal
+    unit: USD
+    description_en: Current bid for the contract.
+    aciklama_tr: Sözleşme için güncel alış teklifi.
+  opt_ask:
+    sections: [quote.options.list]
+    labels: [Ask]
+    value_type: decimal
+    unit: USD
+    description_en: Current ask for the contract.
+    aciklama_tr: Sözleşme için güncel satış teklifi.
+  opt_volume:
+    sections: [quote.options.list]
+    labels: [Volume]
+    value_type: integer
+    unit: contracts
+    description_en: Contracts traded today.
+    aciklama_tr: Bugün işlem gören sözleşme sayısı.
+  opt_open_interest:
+    sections: [quote.options.list]
+    labels: [Open Int.]
+    value_type: integer
+    unit: contracts
+    description_en: Open contracts outstanding.
+    aciklama_tr: Açık (kapanmamış) sözleşme sayısı.
+
+  # ------------------------------------------------------------------ SEC filings (/stock?ty=lf)
+  filing_date:
+    sections: [quote.filings]
+    labels: [Filing Date]
+    value_type: date
+    data_category: sec_filings
+    description_en: Date the filing was submitted to the SEC.
+    aciklama_tr: Bildirimin SEC'e sunulduğu tarih.
+  filing_report_date:
+    sections: [quote.filings]
+    labels: [Report Date]
+    value_type: date
+    description_en: Period or event date the filing reports on.
+    aciklama_tr: Bildirimin ilişkin olduğu dönem veya olay tarihi.
+  filing_form:
+    sections: [quote.filings]
+    labels: [Form]
+    value_type: enum
+    description_en: SEC form type, e.g. 10-K, 10-Q, 8-K, 4.
+    aciklama_tr: SEC form türü; örneğin 10-K, 10-Q, 8-K, 4.
+  filing_description:
+    sections: [quote.filings]
+    labels: [Description]
+    value_type: text
+    description_en: Short description of the filing.
+    aciklama_tr: Bildirimin kısa açıklaması.
+  filing_url:
+    sections: [quote.filings]
+    labels: [Filing]
+    value_type: url
+    description_en: Link to the filing index on sec.gov.
+    aciklama_tr: sec.gov üzerindeki bildirim dizinine bağlantı.
+  filing_document_url:
+    sections: [quote.filings]
+    labels: [Document]
+    value_type: url
+    description_en: Link to the main filing document on sec.gov.
+    aciklama_tr: sec.gov üzerindeki ana bildirim belgesine bağlantı.
+
+  # ------------------------------------------------------------------ ETF top holdings (ETF quote page)
+  etf_holding_name:
+    sections: [quote.etf.holdings]
+    labels: [Name]
+    value_type: text
+    description_en: Name of a holding in the ETF.
+    aciklama_tr: ETF'deki bir varlığın adı.
+  etf_holding_weight:
+    sections: [quote.etf.holdings]
+    labels: ["% Holdings"]
+    value_type: percent
+    description_en: Weight of the holding in the ETF's portfolio.
+    aciklama_tr: Varlığın ETF portföyündeki ağırlığı.
+    notes: Printed with a space before "%" ("8.45 %").
+  etf_holding_sector:
+    sections: [quote.etf.holdings]
+    labels: [Sector]
+    value_type: text
+    description_en: Sector of the holding (data-provider classification, not the Finviz sector).
+    aciklama_tr: Varlığın sektörü (veri sağlayıcı sınıflaması, Finviz sektörü değil).
+    notes: Observed "Electronic Technology" for NVIDIA, which Finviz classifies as Technology.

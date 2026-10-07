@@ -1,0 +1,124 @@
+{
+  "section_id": "home.top_insider_trading",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 5,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.top_insider_trading",
+      "label": "Ticker",
+      "key": "ticker",
+      "example_large": null,
+      "example_small": null,
+      "example": "KOD",
+      "value_type": "ticker",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Ticker cells in tables also hold a logo letter (\"M MSFT\"); the extractor drops it"
+    },
+    {
+      "section_id": "home.top_insider_trading",
+      "label": "Top Insider Trading",
+      "key": "insider_name",
+      "example_large": null,
+      "example_small": null,
+      "example": "BAKER BROS. ADVISORS LP",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_name",
+        "insider.latest:insider_name",
+        "quote.overview.insider_trading:insider_name"
+      ],
+      "description_en": "Name of the insider (officer, director or large holder) who traded.",
+      "aciklama_tr": "İşlemi yapan içeriden kişinin (yönetici, direktör, büyük hissedar) adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "The column header differs per table (Insider Trading / Latest Insider Trading / Top Insider Trading / Owner)"
+    },
+    {
+      "section_id": "home.top_insider_trading",
+      "label": "Date",
+      "key": "insider_trade_date",
+      "example_large": null,
+      "example_small": null,
+      "example": "Sep 28",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_trade_date",
+        "insider.latest:insider_trade_date",
+        "quote.overview.insider_trading:insider_trade_date"
+      ],
+      "description_en": "Date of the insider transaction.",
+      "aciklama_tr": "İçeriden işlemin tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Sep 14 '26\" (quote, /insidertrading) or \"Oct 01\" (home)"
+    },
+    {
+      "section_id": "home.top_insider_trading",
+      "label": "Transaction",
+      "key": "insider_transaction",
+      "example_large": null,
+      "example_small": null,
+      "example": "Buy",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_transaction",
+        "insider.latest:insider_transaction",
+        "quote.overview.insider_trading:insider_transaction"
+      ],
+      "description_en": "Transaction type, e.g. Buy, Sale, Option Exercise, Proposed Sale.",
+      "aciklama_tr": "İşlem türü; örneğin Buy, Sale, Option Exercise, Proposed Sale.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "home.top_insider_trading",
+      "label": "Value($)",
+      "key": "insider_value",
+      "example_large": null,
+      "example_small": null,
+      "example": "60,529,354",
+      "value_type": "integer",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_value",
+        "insider.latest:insider_value",
+        "quote.overview.insider_trading:insider_value"
+      ],
+      "description_en": "Total dollar value of the transaction.",
+      "aciklama_tr": "İşlemin toplam dolar değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

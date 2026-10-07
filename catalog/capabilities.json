@@ -1,0 +1,2988 @@
+{
+  "capture_date": "2026-10-05",
+  "generator": "scripts/mapping/build_capabilities.py",
+  "validators": {
+    "ticker": "uppercase symbol, regex ^[A-Z0-9][A-Z0-9.-]{0,9}$ (e.g. MSFT, BRK-B)",
+    "tickers": "1-100 tickers (validator `ticker` each), comma-joined in t=",
+    "date": "YYYY-MM-DD",
+    "manager_path": "regex ^/insidertrading/managers/[a-z0-9-]+-[0-9]+$ (from get_ownership inst_holder_link)",
+    "filter_code": "an option code of catalog/screener/filters.json with availability free"
+  },
+  "count": 28,
+  "capabilities": [
+    {
+      "id": "get_quote",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Current price, classification, key metrics (valuation, growth, ownership, technicals) and company profile of one ticker.",
+      "answers": "What does this stock or ETF look like right now, including its last or next earnings date?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "quote.overview.header:ticker",
+          "quote.overview.header:company",
+          "quote.overview.header:price_label",
+          "quote.overview.header:price",
+          "quote.overview.header:price_datetime",
+          "quote.overview.header:change_usd",
+          "quote.overview.header:change_pct",
+          "quote.overview.header:ext_price_label",
+          "quote.overview.header:ext_price",
+          "quote.overview.header:ext_price_datetime",
+          "quote.overview.header:ext_change_usd",
+          "quote.overview.header:ext_change_pct",
+          "quote.overview.header:sector",
+          "quote.overview.header:industry",
+          "quote.overview.header:country",
+          "quote.overview.header:market_cap_group",
+          "quote.overview.header:exchange",
+          "quote.overview.snapshot:index_membership",
+          "quote.overview.snapshot:market_cap",
+          "quote.overview.snapshot:enterprise_value",
+          "quote.overview.snapshot:income",
+          "quote.overview.snapshot:sales",
+          "quote.overview.snapshot:book_per_share",
+          "quote.overview.snapshot:cash_per_share",
+          "quote.overview.snapshot:dividend_est",
+          "quote.overview.snapshot:dividend_ttm",
+          "quote.overview.snapshot:dividend_ex_date",
+          "quote.overview.snapshot:dividend_growth_3y_5y",
+          "quote.overview.snapshot:payout_ratio",
+          "quote.overview.snapshot:employees",
+          "quote.overview.snapshot:ipo_date",
+          "quote.overview.snapshot:pe",
+          "quote.overview.snapshot:forward_pe",
+          "quote.overview.snapshot:peg",
+          "quote.overview.snapshot:ps",
+          "quote.overview.snapshot:pb",
+          "quote.overview.snapshot:pc",
+          "quote.overview.snapshot:pfcf",
+          "quote.overview.snapshot:ev_ebitda",
+          "quote.overview.snapshot:ev_sales",
+          "quote.overview.snapshot:quick_ratio",
+          "quote.overview.snapshot:current_ratio",
+          "quote.overview.snapshot:debt_eq",
+          "quote.overview.snapshot:lt_debt_eq",
+          "quote.overview.snapshot:option_short",
+          "quote.overview.snapshot:eps_ttm",
+          "quote.overview.snapshot:eps_next_y_estimate",
+          "quote.overview.snapshot:eps_next_q_estimate",
+          "quote.overview.snapshot:eps_growth_this_y",
+          "quote.overview.snapshot:eps_growth_next_y",
+          "quote.overview.snapshot:eps_growth_next_5y",
+          "quote.overview.snapshot:eps_growth_past_3y_5y",
+          "quote.overview.snapshot:sales_growth_past_3y_5y",
+          "quote.overview.snapshot:eps_growth_yoy_ttm",
+          "quote.overview.snapshot:sales_growth_yoy_ttm",
+          "quote.overview.snapshot:eps_growth_qoq",
+          "quote.overview.snapshot:sales_growth_qoq",
+          "quote.overview.snapshot:earnings_date",
+          "quote.overview.snapshot:eps_sales_surprise",
+          "quote.overview.snapshot:insider_own",
+          "quote.overview.snapshot:insider_trans",
+          "quote.overview.snapshot:inst_own",
+          "quote.overview.snapshot:inst_trans",
+          "quote.overview.snapshot:roa",
+          "quote.overview.snapshot:roe",
+          "quote.overview.snapshot:roic",
+          "quote.overview.snapshot:gross_margin",
+          "quote.overview.snapshot:oper_margin",
+          "quote.overview.snapshot:profit_margin",
+          "quote.overview.snapshot:sma20",
+          "quote.overview.snapshot:sma50",
+          "quote.overview.snapshot:sma200",
+          "quote.overview.snapshot:shares_outstanding",
+          "quote.overview.snapshot:shares_float",
+          "quote.overview.snapshot:short_float",
+          "quote.overview.snapshot:short_ratio",
+          "quote.overview.snapshot:short_interest",
+          "quote.overview.snapshot:high_52w",
+          "quote.overview.snapshot:low_52w",
+          "quote.overview.snapshot:volatility_week_month",
+          "quote.overview.snapshot:atr14",
+          "quote.overview.snapshot:rsi14",
+          "quote.overview.snapshot:beta",
+          "quote.overview.snapshot:rel_volume",
+          "quote.overview.snapshot:avg_volume",
+          "quote.overview.snapshot:volume",
+          "quote.overview.snapshot:perf_week",
+          "quote.overview.snapshot:perf_month",
+          "quote.overview.snapshot:perf_quarter",
+          "quote.overview.snapshot:perf_half_y",
+          "quote.overview.snapshot:perf_ytd",
+          "quote.overview.snapshot:perf_year",
+          "quote.overview.snapshot:perf_3y",
+          "quote.overview.snapshot:perf_5y",
+          "quote.overview.snapshot:perf_10y",
+          "quote.overview.snapshot:recom",
+          "quote.overview.snapshot:target_price",
+          "quote.overview.snapshot:prev_close",
+          "quote.overview.snapshot:price",
+          "quote.overview.snapshot:change_pct",
+          "quote.etf.snapshot:etf_category",
+          "quote.etf.snapshot:etf_sponsor",
+          "quote.etf.snapshot:etf_tracked_index",
+          "quote.etf.snapshot:dividend_ttm",
+          "quote.etf.snapshot:dividend_ex_date",
+          "quote.etf.snapshot:dividend_growth_3y_5y",
+          "quote.etf.snapshot:etf_expense_ratio",
+          "quote.etf.snapshot:ipo_date",
+          "quote.etf.snapshot:etf_asset_type",
+          "quote.etf.snapshot:option_short",
+          "quote.etf.snapshot:etf_tag_1",
+          "quote.etf.snapshot:etf_tag_2",
+          "quote.etf.snapshot:etf_tag_3",
+          "quote.etf.snapshot:etf_tag_4",
+          "quote.etf.snapshot:etf_tag_5",
+          "quote.etf.snapshot:etf_tag_6",
+          "quote.etf.snapshot:etf_tag_7",
+          "quote.etf.snapshot:sma20",
+          "quote.etf.snapshot:sma50",
+          "quote.etf.snapshot:sma200",
+          "quote.etf.snapshot:etf_return_1y",
+          "quote.etf.snapshot:etf_return_3y",
+          "quote.etf.snapshot:etf_return_5y",
+          "quote.etf.snapshot:etf_flows_pct_1m",
+          "quote.etf.snapshot:etf_flows_pct_3m",
+          "quote.etf.snapshot:etf_flows_pct_ytd",
+          "quote.etf.snapshot:etf_total_holdings",
+          "quote.etf.snapshot:etf_aum",
+          "quote.etf.snapshot:high_52w",
+          "quote.etf.snapshot:low_52w",
+          "quote.etf.snapshot:volatility_week_month",
+          "quote.etf.snapshot:atr14",
+          "quote.etf.snapshot:rsi14",
+          "quote.etf.snapshot:beta",
+          "quote.etf.snapshot:rel_volume",
+          "quote.etf.snapshot:avg_volume",
+          "quote.etf.snapshot:volume",
+          "quote.etf.snapshot:perf_week",
+          "quote.etf.snapshot:perf_month",
+          "quote.etf.snapshot:perf_quarter",
+          "quote.etf.snapshot:perf_half_y",
+          "quote.etf.snapshot:perf_ytd",
+          "quote.etf.snapshot:perf_year",
+          "quote.etf.snapshot:perf_3y",
+          "quote.etf.snapshot:perf_5y",
+          "quote.etf.snapshot:perf_10y",
+          "quote.etf.snapshot:prev_close",
+          "quote.etf.snapshot:price",
+          "quote.etf.snapshot:change_pct",
+          "quote.overview.profile:company_description",
+          "quote.overview.profile:officer_title",
+          "quote.overview.profile:officer_name"
+        ],
+        "computed": {
+          "price_session": {
+            "attach_to": "quote.overview.header",
+            "part": "fetch_session",
+            "value_type": "enum",
+            "description": "US equity market session when the page was fetched, from the fetch time in America/New_York and the exchange calendar config/finviz_market_calendar.yaml (weekends, NYSE holidays, 13:00 early closes) - premarket before 09:30, intraday 09:30-16:00, after_close from 16:00, closed on non-trading days. Not derived from price_label, which shows \"Last Close\" in every session (owner checks 2026-10-07 at 08:50, 13:27 and 13:35 ET). Owner decision 2026-10-07.",
+            "note": "premarket | intraday | after_close | closed (session at fetch time)."
+          },
+          "earnings_date": {
+            "from": [
+              "quote.overview.snapshot:earnings_date"
+            ],
+            "part": "date",
+            "value_type": "date",
+            "description": "ISO date of the \"Earnings\" cell (\"Jul 29 AMC\" -> 2026-07-29); Finviz prints no year, so the year is the one that puts the date nearest to today (America/New_York).",
+            "note": "ISO date; the last or the next report (see earnings_is_upcoming)."
+          },
+          "earnings_timing": {
+            "from": [
+              "quote.overview.snapshot:earnings_date"
+            ],
+            "part": "timing",
+            "value_type": "enum",
+            "description": "Session of the \"Earnings\" cell - before_open (BMO) or after_close (AMC); null when the cell shows no session.",
+            "note": "before_open | after_close."
+          },
+          "earnings_is_upcoming": {
+            "from": [
+              "quote.overview.snapshot:earnings_date"
+            ],
+            "part": "derived",
+            "value_type": "boolean",
+            "description": "True when earnings_date is today or later in America/New_York (next report), false for the last report.",
+            "note": "true = next report, false = last report."
+          },
+          "dividend_est": {
+            "from": [
+              "quote.overview.snapshot:dividend_est"
+            ],
+            "part": "amount",
+            "value_type": "decimal",
+            "same_as": "screener.custom_column:75",
+            "description": "Estimated annual dividend per share, first value of \"Dividend Est.\" (\"3.90 (0.75%)\" -> 3.90)."
+          },
+          "dividend_yield": {
+            "from": [
+              "quote.overview.snapshot:dividend_est"
+            ],
+            "part": "yield",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:14",
+            "description": "Estimated dividend yield, value in parentheses of \"Dividend Est.\" (\"3.90 (0.75%)\" -> 0.75)."
+          },
+          "dividend_ttm": {
+            "from": [
+              "quote.overview.snapshot:dividend_ttm",
+              "quote.etf.snapshot:dividend_ttm"
+            ],
+            "part": "amount",
+            "value_type": "decimal",
+            "same_as": "screener.custom_column:130",
+            "description": "Trailing twelve months dividend per share, first value of \"Dividend TTM\" (\"3.64 (0.70%)\" -> 3.64)."
+          },
+          "dividend_ttm_yield": {
+            "from": [
+              "quote.overview.snapshot:dividend_ttm",
+              "quote.etf.snapshot:dividend_ttm"
+            ],
+            "part": "yield",
+            "value_type": "percent",
+            "description": "Trailing twelve months dividend yield, value in parentheses of \"Dividend TTM\" (\"3.64 (0.70%)\" -> 0.70)."
+          },
+          "dividend_growth_3y": {
+            "from": [
+              "quote.overview.snapshot:dividend_growth_3y_5y",
+              "quote.etf.snapshot:dividend_growth_3y_5y"
+            ],
+            "part": "first",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:148",
+            "description": "Dividend growth over 3 years, first value of \"Dividend Gr. 3/5Y\"."
+          },
+          "dividend_growth_5y": {
+            "from": [
+              "quote.overview.snapshot:dividend_growth_3y_5y",
+              "quote.etf.snapshot:dividend_growth_3y_5y"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:149",
+            "description": "Dividend growth over 5 years, second value of \"Dividend Gr. 3/5Y\"."
+          },
+          "optionable": {
+            "from": [
+              "quote.overview.snapshot:option_short",
+              "quote.etf.snapshot:option_short"
+            ],
+            "part": "first",
+            "value_type": "boolean",
+            "same_as": "screener.custom_column:80",
+            "description": "Options are listed, first value of \"Option/Short\" (\"Yes / Yes\")."
+          },
+          "shortable": {
+            "from": [
+              "quote.overview.snapshot:option_short",
+              "quote.etf.snapshot:option_short"
+            ],
+            "part": "second",
+            "value_type": "boolean",
+            "same_as": "screener.custom_column:83",
+            "description": "Can be sold short, second value of \"Option/Short\" (\"Yes / Yes\")."
+          },
+          "eps_growth_past_3y": {
+            "from": [
+              "quote.overview.snapshot:eps_growth_past_3y_5y"
+            ],
+            "part": "first",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:142",
+            "description": "EPS growth over the past 3 years, first value of \"EPS past 3/5Y\"."
+          },
+          "eps_growth_past_5y": {
+            "from": [
+              "quote.overview.snapshot:eps_growth_past_3y_5y"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:19",
+            "description": "EPS growth over the past 5 years, second value of \"EPS past 3/5Y\"."
+          },
+          "sales_growth_past_3y": {
+            "from": [
+              "quote.overview.snapshot:sales_growth_past_3y_5y"
+            ],
+            "part": "first",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:143",
+            "description": "Sales growth over the past 3 years, first value of \"Sales past 3/5Y\"."
+          },
+          "sales_growth_past_5y": {
+            "from": [
+              "quote.overview.snapshot:sales_growth_past_3y_5y"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:21",
+            "description": "Sales growth over the past 5 years, second value of \"Sales past 3/5Y\"."
+          },
+          "eps_surprise_pct": {
+            "from": [
+              "quote.overview.snapshot:eps_sales_surprise"
+            ],
+            "part": "first",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:127",
+            "description": "EPS surprise of the last report, first value of \"EPS/Sales Surpr.\"."
+          },
+          "revenue_surprise_pct": {
+            "from": [
+              "quote.overview.snapshot:eps_sales_surprise"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:128",
+            "description": "Revenue surprise of the last report, second value of \"EPS/Sales Surpr.\"."
+          },
+          "high_52w_price": {
+            "from": [
+              "quote.overview.snapshot:high_52w",
+              "quote.etf.snapshot:high_52w"
+            ],
+            "part": "first",
+            "value_type": "decimal",
+            "description": "52-week high price, first value of \"52W High\" (\"553.72 -6.54%\" -> 553.72)."
+          },
+          "high_52w_distance": {
+            "from": [
+              "quote.overview.snapshot:high_52w",
+              "quote.etf.snapshot:high_52w"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:57",
+            "description": "Distance of the price from the 52-week high, second value of \"52W High\" (\"553.72 -6.54%\" -> -6.54)."
+          },
+          "low_52w_price": {
+            "from": [
+              "quote.overview.snapshot:low_52w",
+              "quote.etf.snapshot:low_52w"
+            ],
+            "part": "first",
+            "value_type": "decimal",
+            "description": "52-week low price, first value of \"52W Low\" (\"349.20 48.20%\" -> 349.20)."
+          },
+          "low_52w_distance": {
+            "from": [
+              "quote.overview.snapshot:low_52w",
+              "quote.etf.snapshot:low_52w"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:58",
+            "description": "Distance of the price from the 52-week low, second value of \"52W Low\" (\"349.20 48.20%\" -> 48.20)."
+          },
+          "volatility_week": {
+            "from": [
+              "quote.overview.snapshot:volatility_week_month",
+              "quote.etf.snapshot:volatility_week_month"
+            ],
+            "part": "first",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:50",
+            "description": "Average daily volatility over the week, first value of \"Volatility\"."
+          },
+          "volatility_month": {
+            "from": [
+              "quote.overview.snapshot:volatility_week_month",
+              "quote.etf.snapshot:volatility_week_month"
+            ],
+            "part": "second",
+            "value_type": "percent",
+            "same_as": "screener.custom_column:51",
+            "description": "Average daily volatility over the month, second value of \"Volatility\"."
+          }
+        },
+        "by_input": null,
+        "schema": null,
+        "note": "Stocks return quote.overview.snapshot, ETFs return quote.etf.snapshot (same page, different labels); profile is empty for ETFs."
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.header",
+          "quote.overview.snapshot",
+          "quote.etf.snapshot",
+          "quote.overview.profile",
+          "quote",
+          "quote.chart_variant",
+          "quote.etf",
+          "quote.overview"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_analyst_ratings",
+        "get_etf_holdings",
+        "get_insider",
+        "get_news",
+        "get_ownership"
+      ],
+      "freshness": "Stock quotes delayed 1 minute (site footer); free pages refresh every 3 minutes; fundamentals change with filings.",
+      "limits": "One ticker per call.",
+      "traps": [
+        "While the market is open (price_session intraday) price is a live price delayed about 1 minute; price_label is not reliable (it reads \"Last Close\" in every session).",
+        "earnings_date can be the last or the next report (Finviz prints no year); earnings_is_upcoming tells which.",
+        "Two \"EPS next Y\" cells - eps_next_y_estimate (dollars) and eps_growth_next_y (percent).",
+        "Header has no market-cap group for ETFs; extended-hours fields are absent when there is no extended quote."
+      ],
+      "service_traps": [
+        "earnings_date has no year (\"Jul 29 AMC\"; MSFT showed \"Jul 29\" on 2026-10-05); the year is the one nearest to today.",
+        "Null token \"-\"; K/M/B suffixes; several cells hold two values (\"3.90 (0.75%)\", \"10.20% 10.20%\", \"553.72 -6.54%\", \"Yes / Yes\") - delivered as the computed keys."
+      ],
+      "excluded_fields": [
+        {
+          "ref": "quote.overview.snapshot:trades",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_fund_family",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_index_weighting",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_active_passive",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_inverse_leveraged",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_bond_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_average_maturity",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_commodity_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_quant_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_esg_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_dividend_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_structure_type",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_growth_value",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_market_cap_focus",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_sector_theme",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_region",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_return_10y",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_return_si",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_flows_pct_1y",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_flows_pct_3y",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_flows_pct_5y",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:trades",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "quote.etf.snapshot:etf_nav_per_share",
+          "availability": "elite_only"
+        },
+        {
+          "ref": "visual:quote_price_chart",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "quote",
+        "quote.overview",
+        "quote.etf",
+        "quote.chart_variant"
+      ]
+    },
+    {
+      "id": "get_news",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Latest news headlines about one ticker, with source and link, plus the \"why is it moving\" line.",
+      "answers": "What has been reported about this ticker recently and why is it moving?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "validation": "1-100",
+          "default": 20,
+          "note": "newest headlines to return"
+        },
+        {
+          "name": "since_days",
+          "type": "integer",
+          "required": false,
+          "validation": "1-3650",
+          "note": "only headlines of the last N days (N x 24 h before the page was fetched)"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 100,
+        "fields": [
+          "quote.overview.news:news_datetime",
+          "quote.overview.news:news_headline",
+          "quote.overview.news:news_source",
+          "quote.overview.news:news_link",
+          "quote.overview.why_moving:why_moving_datetime",
+          "quote.overview.why_moving:why_moving_headline"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": "why_moving is always returned (limit and since_days trim the news list only)."
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.why_moving",
+          "quote.overview.news"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_analyst_ratings",
+        "get_etf_holdings",
+        "get_insider",
+        "get_ownership",
+        "get_quote"
+      ],
+      "freshness": "Continuous; newest first.",
+      "limits": "The page holds 100 headlines (MSFT, TDUP and KOSS samples), no pagination or older history; limit and since_days trim after the single page load.",
+      "traps": [
+        "why_moving is absent for many tickers (TDUP, KOSS samples)."
+      ],
+      "service_traps": [
+        "The date is printed only on the first headline of each day (\"Sep-29-26 06:00AM\", then \"07:30AM\"); \"Today\" for today.",
+        "Links are external URLs or relative Finviz article paths (/news/<id>/<slug>)."
+      ],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_analyst_ratings",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Analyst rating actions (upgrades, downgrades, price-target changes) for one ticker, with the consensus recommendation and target price.",
+      "answers": "What do analysts say about this stock and how did their ratings change?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "validation": "1-20",
+          "default": 20,
+          "note": "newest rating rows to return"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 20,
+        "fields": [
+          "quote.overview.analyst_ratings:rating_date",
+          "quote.overview.analyst_ratings:rating_action",
+          "quote.overview.analyst_ratings:rating_analyst",
+          "quote.overview.analyst_ratings:rating_change",
+          "quote.overview.analyst_ratings:rating_price_target_change",
+          "quote.overview.snapshot:recom",
+          "quote.overview.snapshot:target_price"
+        ],
+        "computed": {
+          "rating_change_from": {
+            "from": [
+              "quote.overview.analyst_ratings:rating_change"
+            ],
+            "part": "first",
+            "value_type": "text",
+            "description": "Previous rating of an upgrade or downgrade (\"Hold → Buy\" -> Hold); null when the row shows one rating."
+          },
+          "rating_change_to": {
+            "from": [
+              "quote.overview.analyst_ratings:rating_change"
+            ],
+            "part": "second",
+            "value_type": "text",
+            "description": "New or current rating (\"Hold → Buy\" -> Buy; \"Overweight\" -> Overweight)."
+          },
+          "rating_price_target_from": {
+            "from": [
+              "quote.overview.analyst_ratings:rating_price_target_change"
+            ],
+            "part": "first",
+            "value_type": "currency",
+            "description": "Previous price target in dollars (\"$550 → $610\" -> 550); null when the row shows one target or none."
+          },
+          "rating_price_target_to": {
+            "from": [
+              "quote.overview.analyst_ratings:rating_price_target_change"
+            ],
+            "part": "second",
+            "value_type": "currency",
+            "description": "New or current price target in dollars (\"$550 → $610\" -> 610; \"$575\" -> 575); null when the cell is empty."
+          }
+        },
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.analyst_ratings"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_etf_holdings",
+        "get_insider",
+        "get_news",
+        "get_ownership",
+        "get_quote"
+      ],
+      "freshness": "On rating events.",
+      "limits": "Latest 20 ratings (MSFT and TDUP samples; 10 shown, 10 behind the free \"Show Previous Ratings\" link, all in the page).",
+      "traps": [
+        "rating_change_from and rating_price_target_from are null when the row shows a single value (initiations, reiterations).",
+        "Empty list for stocks without analyst coverage (KOSS sample) and for ETFs."
+      ],
+      "service_traps": [
+        "Date format \"Sep-30-26\" or \"Today\"; price target change \"$550 → $610\", \"$575\" or empty; rating change \"Hold → Buy\" or \"Overweight\".",
+        "Rows behind \"Show Previous Ratings\" carry the CSS class hidden; they are in the page and visible after a free click."
+      ],
+      "excluded_fields": [
+        {
+          "ref": "visual:quote_target_price_chart",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": []
+    },
+    {
+      "id": "get_earnings",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Quarterly EPS and revenue estimates versus reported values, latest estimate revisions and the price reaction to past reports for one ticker.",
+      "answers": "Did the company beat or miss estimates, how are estimates moving, and how did the stock react to earnings?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "quote.financials.earnings_estimates:est_eps_estimate",
+          "quote.financials.earnings_estimates:est_eps_analysts",
+          "quote.financials.earnings_estimates:est_eps_reported",
+          "quote.financials.earnings_estimates:est_eps_surprise",
+          "quote.financials.earnings_estimates:est_gaap_eps_estimate",
+          "quote.financials.earnings_estimates:est_gaap_eps_analysts",
+          "quote.financials.earnings_estimates:est_gaap_eps_reported",
+          "quote.financials.earnings_estimates:est_gaap_eps_surprise",
+          "quote.financials.earnings_estimates:est_revenue_estimate",
+          "quote.financials.earnings_estimates:est_revenue_analysts",
+          "quote.financials.earnings_estimates:est_revenue_reported",
+          "quote.financials.earnings_estimates:est_revenue_surprise",
+          "quote.financials.latest_revisions:rev_period",
+          "quote.financials.latest_revisions:rev_estimate",
+          "quote.financials.latest_revisions:rev_up",
+          "quote.financials.latest_revisions:rev_down",
+          "quote.financials.latest_revisions:rev_date",
+          "quote.financials.price_reaction:pr_report_date",
+          "quote.financials.price_reaction:pr_fiscal_quarter",
+          "quote.financials.price_reaction:pr_rsi",
+          "quote.financials.price_reaction:pr_benchmark",
+          "quote.financials.price_reaction:pr_minus_3d_price",
+          "quote.financials.price_reaction:pr_minus_2d_price",
+          "quote.financials.price_reaction:pr_minus_1d_price",
+          "quote.financials.price_reaction:pr_open_price",
+          "quote.financials.price_reaction:pr_high_price",
+          "quote.financials.price_reaction:pr_low_price",
+          "quote.financials.price_reaction:pr_close_price",
+          "quote.financials.price_reaction:pr_plus_1d_price",
+          "quote.financials.price_reaction:pr_plus_2d_price",
+          "quote.financials.price_reaction:pr_plus_3d_price",
+          "quote.financials.price_reaction:pr_plus_1w_price",
+          "quote.financials.price_reaction:pr_minus_1w_price",
+          "quote.financials.price_reaction:pr_minus_3d_stock_pct",
+          "quote.financials.price_reaction:pr_minus_2d_stock_pct",
+          "quote.financials.price_reaction:pr_minus_1d_stock_pct",
+          "quote.financials.price_reaction:pr_open_stock_pct",
+          "quote.financials.price_reaction:pr_high_stock_pct",
+          "quote.financials.price_reaction:pr_low_stock_pct",
+          "quote.financials.price_reaction:pr_close_stock_pct",
+          "quote.financials.price_reaction:pr_plus_1d_stock_pct",
+          "quote.financials.price_reaction:pr_plus_2d_stock_pct",
+          "quote.financials.price_reaction:pr_plus_3d_stock_pct",
+          "quote.financials.price_reaction:pr_plus_1w_stock_pct",
+          "quote.financials.price_reaction:pr_minus_1w_stock_pct",
+          "quote.financials.price_reaction:pr_minus_3d_spy_pct",
+          "quote.financials.price_reaction:pr_minus_2d_spy_pct",
+          "quote.financials.price_reaction:pr_minus_1d_spy_pct",
+          "quote.financials.price_reaction:pr_open_spy_pct",
+          "quote.financials.price_reaction:pr_high_spy_pct",
+          "quote.financials.price_reaction:pr_low_spy_pct",
+          "quote.financials.price_reaction:pr_close_spy_pct",
+          "quote.financials.price_reaction:pr_plus_1d_spy_pct",
+          "quote.financials.price_reaction:pr_plus_2d_spy_pct",
+          "quote.financials.price_reaction:pr_plus_3d_spy_pct",
+          "quote.financials.price_reaction:pr_plus_1w_spy_pct",
+          "quote.financials.price_reaction:pr_minus_1w_spy_pct"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": "Estimate tables have 12 quarter columns; the price reaction holds one 3-row group per past report."
+      },
+      "sources": {
+        "sections": [
+          "quote.financials.earnings_estimates",
+          "quote.financials.price_reaction",
+          "quote.financials.latest_revisions",
+          "quote.forecast.estimates",
+          "quote.forecast"
+        ],
+        "requests": [
+          {
+            "id": "quote_earnings",
+            "url": "/stock?t={ticker}&p=d&ty=ea",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Estimates change on revisions; reported values after each report.",
+      "limits": "12 quarters around today; price reactions for past reports listed on the page.",
+      "traps": [
+        "Null token \"—\" for quarters not reported yet; surprise cells hold dollars and percent (\"0.50 11.81%\").",
+        "Price reaction windows are relative to the reaction session; +/-1 Week basis unverified."
+      ],
+      "service_traps": [],
+      "excluded_fields": [
+        {
+          "ref": "visual:quote_estimate_revisions_chart",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "quote.forecast",
+        "quote.forecast.estimates"
+      ]
+    },
+    {
+      "id": "get_insider",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Recent insider transactions (Form 4) in one company.",
+      "answers": "Are insiders of this company buying or selling?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "limit",
+          "type": "integer",
+          "required": false,
+          "validation": "1-40",
+          "default": 20,
+          "note": "newest transactions to return"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 40,
+        "fields": [
+          "quote.overview.insider_trading:insider_name",
+          "quote.overview.insider_trading:insider_relationship",
+          "quote.overview.insider_trading:insider_trade_date",
+          "quote.overview.insider_trading:insider_transaction",
+          "quote.overview.insider_trading:insider_cost",
+          "quote.overview.insider_trading:insider_shares",
+          "quote.overview.insider_trading:insider_value",
+          "quote.overview.insider_trading:insider_shares_total",
+          "quote.overview.insider_trading:insider_sec_form4",
+          "quote.overview.snapshot:insider_own",
+          "quote.overview.snapshot:insider_trans"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.insider_trading"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_analyst_ratings",
+        "get_etf_holdings",
+        "get_news",
+        "get_ownership",
+        "get_quote"
+      ],
+      "freshness": "As Form 4 filings arrive (SEC Form 4 time column).",
+      "limits": "Latest transactions only (MSFT 24, TDUP 39, KOSS 1 rows); full history per owner via get_insider_market(owner_id).",
+      "traps": [
+        "Option exercises have cost 0 and value 0; insider_sec_form4 is the filing date-time (year inferred).",
+        "Empty list when the page shows no insider table (ETFs)."
+      ],
+      "service_traps": [
+        "Date format \"Sep 14 '26\"; SEC Form 4 \"Sep 15 06:04 PM\" (no year); values in dollars without suffix (\"20,764,845\")."
+      ],
+      "excluded_fields": [
+        {
+          "ref": "visual:quote_insider_chart",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": []
+    },
+    {
+      "id": "get_insider_market",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Insider transactions across all tickers, filtered by type, size or one insider.",
+      "answers": "Which insiders are buying or selling the most right now, or what has one insider traded?",
+      "inputs": [
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "all",
+            "buys",
+            "sales"
+          ],
+          "default": "all",
+          "service_note": "tc=7|1|2"
+        },
+        {
+          "name": "preset",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "latest",
+            "top_insider",
+            "top_owner"
+          ],
+          "default": "latest",
+          "note": "top_insider = largest insider deals, top_owner = 10% owners",
+          "service_note": "top_insider = or=-10&tv=100000&o=-transactionValue; top_owner = or=10&tv=1000000"
+        },
+        {
+          "name": "owner_id",
+          "type": "integer",
+          "required": false,
+          "validation": "positive integer",
+          "note": "one insider's history",
+          "service_note": "oc="
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 200,
+        "fields": [
+          "insider.latest:ticker",
+          "insider.latest:insider_name",
+          "insider.latest:insider_relationship",
+          "insider.latest:insider_trade_date",
+          "insider.latest:insider_transaction",
+          "insider.latest:insider_cost",
+          "insider.latest:insider_shares",
+          "insider.latest:insider_value",
+          "insider.latest:insider_shares_total",
+          "insider.latest:insider_sec_form4"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "home.latest_insider_trading",
+          "home.top_insider_trading",
+          "insider.latest",
+          "insider.person"
+        ],
+        "requests": [
+          {
+            "id": "insider_page",
+            "url": "/insidertrading?tc={7|1|2}[&or={-10|10}&tv={min_value}&o={order}][&oc={owner_id}]",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "As Form 4 filings arrive.",
+      "limits": "200 rows per page, latest first; same table layout for the owner page (oc=), checked on the fixture.",
+      "traps": [],
+      "service_traps": [
+        "Ticker cells carry a logo letter (\"N NTRA\") that must be dropped."
+      ],
+      "excluded_fields": [],
+      "serves": [
+        "insider.person",
+        "home.latest_insider_trading",
+        "home.top_insider_trading"
+      ]
+    },
+    {
+      "id": "get_ownership",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Top institutional holders (managers or funds) of one ticker with their share of the company.",
+      "answers": "Which institutions own this stock and how much?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "list",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "managers",
+            "funds"
+          ],
+          "default": "managers"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 10,
+        "fields": [
+          "quote.overview.institutional_ownership:inst_holder_name",
+          "quote.overview.institutional_ownership:inst_holder_pct",
+          "quote.overview.institutional_ownership:inst_holder_link",
+          "quote.overview.snapshot:inst_own",
+          "quote.overview.snapshot:inst_trans"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.institutional_ownership"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_analyst_ratings",
+        "get_etf_holdings",
+        "get_insider",
+        "get_news",
+        "get_quote"
+      ],
+      "freshness": "Quarterly (13F / N-PORT filings).",
+      "limits": "Top 10 holders per list.",
+      "traps": [
+        "inst_holder_link is the input of get_manager_holdings."
+      ],
+      "service_traps": [
+        "The funds list is shown after a client-side toggle; the managers list is the default."
+      ],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_manager_holdings",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Portfolio summary and largest buys of one institutional manager (13F).",
+      "answers": "What does this institution hold and what did it buy last quarter?",
+      "inputs": [
+        {
+          "name": "manager_path",
+          "type": "string",
+          "required": true,
+          "validation": "manager_path"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "insider.manager_detail.summary:f13_market_value_this_q",
+          "insider.manager_detail.summary:f13_market_value_prev_q",
+          "insider.manager_detail.summary:f13_holdings_count",
+          "insider.manager_detail.summary:f13_new_purchases",
+          "insider.manager_detail.summary:f13_added_to",
+          "insider.manager_detail.summary:f13_reduced",
+          "insider.manager_detail.summary:f13_top10_pct",
+          "insider.manager_detail.summary:f13_time_held_top10",
+          "insider.manager_detail.summary:f13_time_held_top20",
+          "insider.manager_detail.summary:f13_time_held_all",
+          "insider.manager_detail.top_changes:ticker",
+          "insider.manager_detail.top_changes:f13_change_type",
+          "insider.manager_detail.top_changes:f13_change_value"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "insider.manager_detail.summary",
+          "insider.manager_detail.top_changes",
+          "insider.manager_detail"
+        ],
+        "requests": [
+          {
+            "id": "manager_page",
+            "url": "/insidertrading/managers/{slug}-{id}",
+            "rendering": [
+              "embedded_json"
+            ],
+            "rendering_status": "unverified (rendered fixture only; no plain-HTTP test for this page type)"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Quarterly (13F).",
+      "limits": "Summary statistics and the top 6 buys; top sells have the same columns but are not extracted.",
+      "traps": [
+        "Change values (\"+86.15B\") do not state shares or dollars (unverified)."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "insider.manager_detail"
+      ]
+    },
+    {
+      "id": "get_filings",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "SEC filings of one company with form type, dates and links to sec.gov.",
+      "answers": "What has the company filed with the SEC recently?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "page",
+          "type": "integer",
+          "required": false,
+          "validation": ">= 0",
+          "default": 0
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 30,
+        "fields": [
+          "quote.filings:filing_date",
+          "quote.filings:filing_report_date",
+          "quote.filings:filing_form",
+          "quote.filings:filing_description",
+          "quote.filings:filing_url",
+          "quote.filings:filing_document_url"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.filings"
+        ],
+        "requests": [
+          {
+            "id": "quote_filings",
+            "url": "/stock?t={ticker}&p=d&ty=lf&page={page}",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "As filed with the SEC.",
+      "limits": "30 filings per page, newest first; full history paginated (MSFT 64 pages).",
+      "traps": [],
+      "service_traps": [
+        "Filing and Document are icon links; the values are sec.gov URLs."
+      ],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_financials",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Income statement, balance sheet, cash flow or revenue breakdown of one company for annual or quarterly periods.",
+      "answers": "What are the company's revenues, profits, assets, debts and cash flows over recent periods?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "statement",
+          "type": "enum",
+          "required": true,
+          "validation": [
+            "income",
+            "balance",
+            "cash_flow",
+            "revenue_breakdown"
+          ]
+        },
+        {
+          "name": "period",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "annual",
+            "quarterly"
+          ],
+          "default": "annual",
+          "note": "revenue_breakdown is annual only"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "quote.financials.income_statement:is_period_end_date",
+          "quote.financials.income_statement:is_period_length",
+          "quote.financials.income_statement:is_total_revenue",
+          "quote.financials.income_statement:is_cogs",
+          "quote.financials.income_statement:is_gross_profit",
+          "quote.financials.income_statement:is_sga",
+          "quote.financials.income_statement:is_rnd",
+          "quote.financials.income_statement:is_other_operating_expense",
+          "quote.financials.income_statement:is_operating_income",
+          "quote.financials.income_statement:is_interest_expense",
+          "quote.financials.income_statement:is_unusual_expense",
+          "quote.financials.income_statement:is_pretax_income",
+          "quote.financials.income_statement:is_income_taxes",
+          "quote.financials.income_statement:is_consolidated_net_income",
+          "quote.financials.income_statement:is_net_income_continuing",
+          "quote.financials.income_statement:is_net_income",
+          "quote.financials.income_statement:is_eps_recurring",
+          "quote.financials.income_statement:is_eps_basic",
+          "quote.financials.income_statement:is_eps_diluted",
+          "quote.financials.income_statement:is_ebitda",
+          "quote.financials.income_statement:is_non_operating_income",
+          "quote.financials.income_statement:is_other_after_tax_adjustments",
+          "quote.financials.income_statement:is_stock_option_comp",
+          "quote.financials.income_statement:is_pe_ratio",
+          "quote.financials.income_statement:is_ps_ratio",
+          "quote.financials.income_statement:is_gross_margin",
+          "quote.financials.income_statement:is_operating_margin",
+          "quote.financials.income_statement:is_net_margin",
+          "quote.financials.income_statement:is_shares_outstanding",
+          "quote.financials.income_statement:is_market_cap",
+          "quote.financials.balance_sheet:bs_period_end_date",
+          "quote.financials.balance_sheet:bs_cash_st_investments",
+          "quote.financials.balance_sheet:bs_st_receivables",
+          "quote.financials.balance_sheet:bs_inventories",
+          "quote.financials.balance_sheet:bs_other_current_assets",
+          "quote.financials.balance_sheet:bs_total_current_assets",
+          "quote.financials.balance_sheet:bs_net_ppe",
+          "quote.financials.balance_sheet:bs_total_investments_advances",
+          "quote.financials.balance_sheet:bs_lt_note_receivable",
+          "quote.financials.balance_sheet:bs_intangible_assets",
+          "quote.financials.balance_sheet:bs_deferred_tax_assets",
+          "quote.financials.balance_sheet:bs_other_assets",
+          "quote.financials.balance_sheet:bs_total_assets",
+          "quote.financials.balance_sheet:bs_st_debt",
+          "quote.financials.balance_sheet:bs_accounts_payable",
+          "quote.financials.balance_sheet:bs_income_tax_payable",
+          "quote.financials.balance_sheet:bs_other_current_liabilities",
+          "quote.financials.balance_sheet:bs_total_current_liabilities",
+          "quote.financials.balance_sheet:bs_lt_debt",
+          "quote.financials.balance_sheet:bs_provision_risks_charges",
+          "quote.financials.balance_sheet:bs_deferred_tax_liabilities",
+          "quote.financials.balance_sheet:bs_other_liabilities",
+          "quote.financials.balance_sheet:bs_total_liabilities",
+          "quote.financials.balance_sheet:bs_non_equity_reserves",
+          "quote.financials.balance_sheet:bs_preferred_stock",
+          "quote.financials.balance_sheet:bs_common_equity",
+          "quote.financials.balance_sheet:bs_total_shareholders_equity",
+          "quote.financials.balance_sheet:bs_minority_interest",
+          "quote.financials.balance_sheet:bs_total_equity",
+          "quote.financials.balance_sheet:bs_total_liabilities_equity",
+          "quote.financials.balance_sheet:bs_book_value_per_share",
+          "quote.financials.balance_sheet:bs_tangible_book_per_share",
+          "quote.financials.balance_sheet:bs_full_time_employees",
+          "quote.financials.balance_sheet:bs_pb_ratio",
+          "quote.financials.balance_sheet:bs_roa",
+          "quote.financials.balance_sheet:bs_roe",
+          "quote.financials.balance_sheet:bs_roic",
+          "quote.financials.balance_sheet:bs_quick_ratio",
+          "quote.financials.balance_sheet:bs_current_ratio",
+          "quote.financials.cash_flow:cf_period_end_date",
+          "quote.financials.cash_flow:cf_period_length",
+          "quote.financials.cash_flow:cf_net_income",
+          "quote.financials.cash_flow:cf_depreciation",
+          "quote.financials.cash_flow:cf_other_funds_non_cash",
+          "quote.financials.cash_flow:cf_funds_from_operations",
+          "quote.financials.cash_flow:cf_extraordinary_item",
+          "quote.financials.cash_flow:cf_changes_working_capital",
+          "quote.financials.cash_flow:cf_income_taxes_payable",
+          "quote.financials.cash_flow:cf_operating_cash_flow",
+          "quote.financials.cash_flow:cf_capex",
+          "quote.financials.cash_flow:cf_acquisitions",
+          "quote.financials.cash_flow:cf_sale_fixed_assets",
+          "quote.financials.cash_flow:cf_purchase_sale_investments",
+          "quote.financials.cash_flow:cf_purchase_investments",
+          "quote.financials.cash_flow:cf_sale_investments",
+          "quote.financials.cash_flow:cf_other_uses",
+          "quote.financials.cash_flow:cf_other_sources",
+          "quote.financials.cash_flow:cf_investing_cash_flow",
+          "quote.financials.cash_flow:cf_dividends_paid",
+          "quote.financials.cash_flow:cf_change_capital_stock",
+          "quote.financials.cash_flow:cf_repurchase_stock",
+          "quote.financials.cash_flow:cf_sale_stock",
+          "quote.financials.cash_flow:cf_proceeds_stock_options",
+          "quote.financials.cash_flow:cf_debt_net",
+          "quote.financials.cash_flow:cf_change_lt_debt",
+          "quote.financials.cash_flow:cf_issuance_lt_debt",
+          "quote.financials.cash_flow:cf_reduction_lt_debt",
+          "quote.financials.cash_flow:cf_other_financing_net",
+          "quote.financials.cash_flow:cf_other_financing_uses",
+          "quote.financials.cash_flow:cf_financing_cash_flow",
+          "quote.financials.cash_flow:cf_fx_effect",
+          "quote.financials.cash_flow:cf_net_change_cash",
+          "quote.financials.cash_flow:cf_free_cash_flow",
+          "quote.financials.cash_flow:cf_preferred_dividends",
+          "quote.financials.cash_flow:cf_price_to_fcf",
+          "quote.financials.cash_flow:cf_deferred_taxes",
+          "quote.revenue:rev_by_products_services",
+          "quote.revenue:rev_by_regions",
+          "quote.revenue:rev_by_segment"
+        ],
+        "computed": null,
+        "by_input": {
+          "income": [
+            "quote.financials.income_statement"
+          ],
+          "balance": [
+            "quote.financials.balance_sheet"
+          ],
+          "cash_flow": [
+            "quote.financials.cash_flow"
+          ],
+          "revenue_breakdown": [
+            "quote.revenue"
+          ]
+        },
+        "schema": null,
+        "note": "One statement per call (the `statement` input picks the section)."
+      },
+      "sources": {
+        "sections": [
+          "quote.overview.fundamental_charts",
+          "quote.financials.income_statement",
+          "quote.financials.balance_sheet",
+          "quote.financials.cash_flow",
+          "quote.revenue",
+          "quote.financials",
+          "quote.financials.statements"
+        ],
+        "requests": [
+          {
+            "id": "statement_api",
+            "url": "/api/statement?t={ticker}&so=F&s={I|B|C}{A|Q}",
+            "rendering": [
+              "xhr_json"
+            ],
+            "note": "free UI shows the 3 most recent periods (plus TTM); later periods are hidden and must not be used"
+          },
+          {
+            "id": "quote_revenue",
+            "url": "/stock?t={ticker}&p=d&ty=rv",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Per fiscal period (after each report).",
+      "limits": "The 3 most recent periods plus TTM (income, cash flow); older periods are Elite-only and hidden.",
+      "traps": [
+        "Money values in millions of USD; margins and returns printed without \"%\"; null token \"—\".",
+        "The first value column of income statement and cash flow is TTM (Period End Date \"—\")."
+      ],
+      "service_traps": [
+        "The statement/period choice is stored in a cookie by the site; a fresh session always starts with the default."
+      ],
+      "excluded_fields": [],
+      "serves": [
+        "quote.financials",
+        "quote.financials.statements",
+        "quote.overview.fundamental_charts"
+      ]
+    },
+    {
+      "id": "get_dividends",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Dividend history (ex-dates and amounts) and annual dividend, yield and payout ratio of one ticker.",
+      "answers": "How much does this stock pay and how has the dividend developed?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "quote.dividends.annual:div_fy_dps",
+          "quote.dividends.annual:div_fy_yield",
+          "quote.dividends.annual:div_fy_payout",
+          "quote.dividends.history:div_ex_date",
+          "quote.dividends.history:div_amount",
+          "quote.dividends.history:div_special"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.dividends.annual",
+          "quote.dividends.history"
+        ],
+        "requests": [
+          {
+            "id": "quote_dividends",
+            "url": "/stock?t={ticker}&p=d&ty=dv",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Per payment (history) and per fiscal year (annual).",
+      "limits": "About 40 recent payments (MSFT and SPY); annual columns include estimates for future years.",
+      "traps": [
+        "Non-payers show \"Dividends are not available for this stock\" (TDUP, KOSS).",
+        "Yield and payout are printed without \"%\"."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_short_interest",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Short interest history of one ticker by settlement date.",
+      "answers": "How much of the stock is sold short and is it rising or falling?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 200,
+        "fields": [
+          "quote.short_interest:si_settlement_date",
+          "quote.short_interest:si_short_interest",
+          "quote.short_interest:si_shares_float",
+          "quote.short_interest:si_avg_daily_volume",
+          "quote.short_interest:si_short_float",
+          "quote.short_interest:si_short_ratio",
+          "quote.overview.snapshot:short_float",
+          "quote.overview.snapshot:short_ratio",
+          "quote.overview.snapshot:short_interest"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.short_interest"
+        ],
+        "requests": [
+          {
+            "id": "quote_short_interest",
+            "url": "/stock?t={ticker}&p=d&ty=si",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Twice-monthly exchange settlement dates.",
+      "limits": "Full history in one table (MSFT 161, TDUP 132, KOSS 161 reports).",
+      "traps": [
+        "The table short ratio can differ from the snapshot short ratio (different average volume)."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_options",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Option chain of one ticker for one expiry (prices, open interest, or implied volatility and Greeks), or all expiries of one strike.",
+      "answers": "What are the option prices, volumes and Greeks for this stock?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker"
+        },
+        {
+          "name": "expiry",
+          "type": "string",
+          "required": false,
+          "validation": "date",
+          "note": "default = nearest expiry"
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "chain",
+            "greeks",
+            "list",
+            "by_strike"
+          ],
+          "default": "chain"
+        },
+        {
+          "name": "strike",
+          "type": "number",
+          "required": false,
+          "validation": "> 0; required for view by_strike"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 120,
+        "fields": [
+          "quote.options.chain_prices:opt_call_last",
+          "quote.options.chain_prices:opt_call_change_usd",
+          "quote.options.chain_prices:opt_call_change_pct",
+          "quote.options.chain_prices:opt_call_bid",
+          "quote.options.chain_prices:opt_call_ask",
+          "quote.options.chain_prices:opt_call_volume",
+          "quote.options.chain_prices:opt_call_open_interest",
+          "quote.options.chain_prices:opt_strike",
+          "quote.options.chain_prices:opt_put_last",
+          "quote.options.chain_prices:opt_put_change_usd",
+          "quote.options.chain_prices:opt_put_change_pct",
+          "quote.options.chain_prices:opt_put_bid",
+          "quote.options.chain_prices:opt_put_ask",
+          "quote.options.chain_prices:opt_put_volume",
+          "quote.options.chain_prices:opt_put_open_interest",
+          "quote.options.chain_greeks:opt_call_last",
+          "quote.options.chain_greeks:opt_call_iv",
+          "quote.options.chain_greeks:opt_call_delta",
+          "quote.options.chain_greeks:opt_call_gamma",
+          "quote.options.chain_greeks:opt_call_theta",
+          "quote.options.chain_greeks:opt_call_vega",
+          "quote.options.chain_greeks:opt_call_rho",
+          "quote.options.chain_greeks:opt_strike",
+          "quote.options.chain_greeks:opt_put_last",
+          "quote.options.chain_greeks:opt_put_iv",
+          "quote.options.chain_greeks:opt_put_delta",
+          "quote.options.chain_greeks:opt_put_gamma",
+          "quote.options.chain_greeks:opt_put_theta",
+          "quote.options.chain_greeks:opt_put_vega",
+          "quote.options.chain_greeks:opt_put_rho",
+          "quote.options.list:opt_contract_name",
+          "quote.options.list:opt_last_trade",
+          "quote.options.list:opt_strike",
+          "quote.options.list:opt_last",
+          "quote.options.list:opt_bid",
+          "quote.options.list:opt_ask",
+          "quote.options.list:opt_change_usd",
+          "quote.options.list:opt_change_pct",
+          "quote.options.list:opt_volume",
+          "quote.options.list:opt_open_interest",
+          "quote.options.by_strike:opt_call_last",
+          "quote.options.by_strike:opt_call_change_usd",
+          "quote.options.by_strike:opt_call_change_pct",
+          "quote.options.by_strike:opt_call_bid",
+          "quote.options.by_strike:opt_call_ask",
+          "quote.options.by_strike:opt_call_volume",
+          "quote.options.by_strike:opt_call_open_interest",
+          "quote.options.by_strike:opt_expiry",
+          "quote.options.by_strike:opt_put_last",
+          "quote.options.by_strike:opt_put_change_usd",
+          "quote.options.by_strike:opt_put_change_pct",
+          "quote.options.by_strike:opt_put_bid",
+          "quote.options.by_strike:opt_put_ask",
+          "quote.options.by_strike:opt_put_volume",
+          "quote.options.by_strike:opt_put_open_interest"
+        ],
+        "computed": null,
+        "by_input": {
+          "chain": [
+            "quote.options.chain_prices"
+          ],
+          "greeks": [
+            "quote.options.chain_greeks"
+          ],
+          "list": [
+            "quote.options.list"
+          ],
+          "by_strike": [
+            "quote.options.by_strike"
+          ]
+        },
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.options.chain_prices",
+          "quote.options.chain_greeks",
+          "quote.options.list",
+          "quote.options.by_strike",
+          "quote.options",
+          "quote.options_volatility"
+        ],
+        "requests": [
+          {
+            "id": "quote_options",
+            "url": "/stock?t={ticker}&p=d&ty=oc|ocv&e={expiry}[&ov=list_date|chain_strike&s={strike}]",
+            "rendering": [
+              "embedded_json",
+              "xhr_json"
+            ],
+            "note": "default expiry in route-init-data; other expiries via /api/options/{ticker}?expiry=; expiry list /api/options/{ticker}/expiries"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Options delayed 15 minutes (site footer).",
+      "limits": "One expiry per call (MSFT 25 expiries); all strikes of the expiry in one table.",
+      "traps": [
+        "Put-side fields are opt_put_*, call-side opt_call_*; bid \"-\" means no bid.",
+        "No options for some stocks (\"Options are not available for this stock\", KOSS)."
+      ],
+      "service_traps": [
+        "Put columns carry \"(2)\" labels on the page; \"Change %\" has a space before \"%\"."
+      ],
+      "excluded_fields": [
+        {
+          "ref": "visual:quote_options_plot",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "quote.options",
+        "quote.options_volatility"
+      ]
+    },
+    {
+      "id": "get_etf_holdings",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Top 10 holdings of an ETF with weights and sectors.",
+      "answers": "What does this ETF hold?",
+      "inputs": [
+        {
+          "name": "ticker",
+          "type": "string",
+          "required": true,
+          "validation": "ticker",
+          "note": "ETF tickers only"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 10,
+        "fields": [
+          "quote.etf.holdings:etf_holding_name",
+          "quote.etf.holdings:etf_holding_weight",
+          "quote.etf.holdings:etf_holding_sector",
+          "quote.etf.snapshot:etf_total_holdings"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "quote.etf.holdings"
+        ],
+        "requests": [
+          {
+            "id": "quote_overview",
+            "url": "/stock?t={ticker}&p=d",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ],
+            "note": "snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON"
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [
+        "get_analyst_ratings",
+        "get_insider",
+        "get_news",
+        "get_ownership",
+        "get_quote"
+      ],
+      "freshness": "As published by the ETF sponsor.",
+      "limits": "Top 10 holdings only.",
+      "traps": [],
+      "service_traps": [
+        "The last table row is a summary (\"Percent of Portfolio in Top 10 Holdings\"), not a holding; weights have a space before \"%\"."
+      ],
+      "excluded_fields": [
+        {
+          "ref": "visual:etf_fund_flows_chart",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": []
+    },
+    {
+      "id": "get_market_news",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Market-wide news headlines from major outlets and finance blogs.",
+      "answers": "What is the market talking about right now?",
+      "inputs": [],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 180,
+        "fields": [
+          "news.market:market_news_time",
+          "news.market:market_news_headline",
+          "news.market:market_news_link",
+          "news.market:blog_time",
+          "news.market:blog_headline",
+          "news.market:blog_link"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "news.market"
+        ],
+        "requests": [
+          {
+            "id": "news_page",
+            "url": "/news",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Continuous; newest first.",
+      "limits": "90 news and 90 blog rows; no pagination. Only the default feed (/news) is supported.",
+      "traps": [
+        "Today's rows show a time, older rows a date; links are external."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": []
+    },
+    {
+      "id": "get_market_overview",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Market snapshot - breadth (advancing/declining, new highs/lows, above/below SMA50 and SMA200), signal leaders, chart-pattern tickers, major-news movers, futures, forex and bonds.",
+      "answers": "What is moving in the market right now?",
+      "inputs": [],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [
+          "home.market_breadth:breadth_advancing_pct",
+          "home.market_breadth:breadth_advancing_count",
+          "home.market_breadth:breadth_declining_pct",
+          "home.market_breadth:breadth_declining_count",
+          "home.market_breadth:breadth_new_high_pct",
+          "home.market_breadth:breadth_new_high_count",
+          "home.market_breadth:breadth_new_low_pct",
+          "home.market_breadth:breadth_new_low_count",
+          "home.market_breadth:breadth_above_sma50_pct",
+          "home.market_breadth:breadth_above_sma50_count",
+          "home.market_breadth:breadth_below_sma50_pct",
+          "home.market_breadth:breadth_below_sma50_count",
+          "home.market_breadth:breadth_above_sma200_pct",
+          "home.market_breadth:breadth_above_sma200_count",
+          "home.market_breadth:breadth_below_sma200_pct",
+          "home.market_breadth:breadth_below_sma200_count",
+          "home.signals:ticker",
+          "home.signals:price",
+          "home.signals:change_pct",
+          "home.signals:volume",
+          "home.signals:signal",
+          "home.pattern_signals:pattern_tickers",
+          "home.pattern_signals:signal",
+          "home.major_news:major_news_item",
+          "home.futures:futures_name",
+          "home.futures:futures_last",
+          "home.futures:futures_change",
+          "home.futures:futures_change_pct",
+          "home.forex_bonds:fx_bond_name",
+          "home.forex_bonds:fx_bond_last",
+          "home.forex_bonds:fx_bond_change",
+          "home.forex_bonds:fx_bond_change_pct"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "home.market_breadth",
+          "home.signals",
+          "home.pattern_signals",
+          "home.major_news",
+          "home.futures",
+          "home.forex_bonds",
+          "home"
+        ],
+        "requests": [
+          {
+            "id": "home_page",
+            "url": "/",
+            "rendering": [
+              "static_html",
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Intraday; quotes delayed 1 minute, futures 15 minutes.",
+      "limits": "Short lists (a handful of rows per table). Full signal lists come from run_preset_screen. Breadth covers NYSE, Nasdaq and AMEX issues; the bull/bear sentiment gauge is a chart only.",
+      "traps": [
+        "Signal names equal screener signals (catalog/screener/signals.json).",
+        "Breadth percentages have different bases - advancing/declining of all issues (unchanged issues make up the rest), new high/low and above/below SMA of the pair."
+      ],
+      "service_traps": [],
+      "excluded_fields": [
+        {
+          "ref": "visual:home_index_charts",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        },
+        {
+          "ref": "visual:heat_maps",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "home"
+      ]
+    },
+    {
+      "id": "get_futures",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Performance of futures contracts over windows from 5 minutes to one year.",
+      "answers": "How are commodities, indices, rates and currencies futures performing?",
+      "inputs": [],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 80,
+        "fields": [
+          "futures.performance:row_number",
+          "futures.performance:futures_symbol",
+          "futures.performance:futures_name",
+          "futures.performance:futures_last",
+          "futures.performance:futures_perf_5min",
+          "futures.performance:futures_perf_hour",
+          "futures.performance:futures_perf_day",
+          "futures.performance:futures_perf_week",
+          "futures.performance:futures_perf_month",
+          "futures.performance:futures_perf_mtd",
+          "futures.performance:futures_perf_quarter",
+          "futures.performance:futures_perf_half_y",
+          "futures.performance:futures_perf_ytd",
+          "futures.performance:futures_perf_year"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "futures.performance",
+          "futures"
+        ],
+        "requests": [
+          {
+            "id": "futures_performance",
+            "url": "/futures_performance",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Intraday; futures delayed 15 minutes.",
+      "limits": "All contracts on one page (59 rows in the sample).",
+      "traps": [
+        "Symbols carry an \"@\" prefix (e.g. \"@JO\")."
+      ],
+      "service_traps": [],
+      "excluded_fields": [
+        {
+          "ref": "visual:tiles_sparklines",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "futures"
+      ]
+    },
+    {
+      "id": "get_groups",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Aggregated valuation, financial and performance metrics of sectors, industries, countries or market-cap classes.",
+      "answers": "Which sectors or industries are strong or cheap?",
+      "inputs": [
+        {
+          "name": "grouping",
+          "type": "enum",
+          "required": true,
+          "validation": [
+            "sector",
+            "industry",
+            "country",
+            "capitalization"
+          ]
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "overview",
+            "valuation",
+            "financial",
+            "performance",
+            "custom"
+          ],
+          "default": "overview",
+          "service_note": "v=110|120|160|140|150"
+        },
+        {
+          "name": "sector",
+          "type": "string",
+          "required": false,
+          "validation": "a sector name",
+          "note": "industries of that sector only",
+          "service_note": "sg="
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 200,
+        "fields": [
+          "groups.overview:row_number",
+          "groups.overview:group_name",
+          "groups.overview:group_stock_count",
+          "groups.overview:group_market_cap",
+          "groups.overview:group_dividend_yield",
+          "groups.overview:group_pe",
+          "groups.overview:group_forward_pe",
+          "groups.overview:group_peg",
+          "groups.overview:group_lt_debt_eq",
+          "groups.overview:group_debt_eq",
+          "groups.overview:group_short_float",
+          "groups.overview:group_recom",
+          "groups.overview:group_change_pct",
+          "groups.overview:group_volume",
+          "groups.valuation:row_number",
+          "groups.valuation:group_name",
+          "groups.valuation:group_market_cap",
+          "groups.valuation:group_pe",
+          "groups.valuation:group_forward_pe",
+          "groups.valuation:group_peg",
+          "groups.valuation:group_ps",
+          "groups.valuation:group_pb",
+          "groups.valuation:group_pc",
+          "groups.valuation:group_pfcf",
+          "groups.valuation:group_eps_growth_past_5y",
+          "groups.valuation:group_eps_growth_next_5y",
+          "groups.valuation:group_sales_growth_past_5y",
+          "groups.valuation:group_change_pct",
+          "groups.valuation:group_volume",
+          "groups.financial:row_number",
+          "groups.financial:group_name",
+          "groups.financial:group_market_cap",
+          "groups.financial:group_roa",
+          "groups.financial:group_roe",
+          "groups.financial:group_roic",
+          "groups.financial:group_current_ratio",
+          "groups.financial:group_quick_ratio",
+          "groups.financial:group_lt_debt_eq",
+          "groups.financial:group_debt_eq",
+          "groups.financial:group_gross_margin",
+          "groups.financial:group_oper_margin",
+          "groups.financial:group_profit_margin",
+          "groups.financial:group_change_pct",
+          "groups.financial:group_volume",
+          "groups.performance:row_number",
+          "groups.performance:group_name",
+          "groups.performance:group_perf_week",
+          "groups.performance:group_perf_month",
+          "groups.performance:group_perf_quarter",
+          "groups.performance:group_perf_half_y",
+          "groups.performance:group_perf_year",
+          "groups.performance:group_perf_ytd",
+          "groups.performance:group_avg_volume",
+          "groups.performance:group_rel_volume",
+          "groups.performance:group_change_pct",
+          "groups.performance:group_volume",
+          "groups.custom:row_number",
+          "groups.custom:group_name",
+          "groups.custom:group_market_cap",
+          "groups.custom:group_pe",
+          "groups.custom:group_dividend_yield",
+          "groups.custom:group_avg_volume",
+          "groups.custom:group_change_pct",
+          "groups.custom:group_volume",
+          "groups.custom:group_stock_count"
+        ],
+        "computed": null,
+        "by_input": {
+          "overview": [
+            "groups.overview"
+          ],
+          "valuation": [
+            "groups.valuation"
+          ],
+          "financial": [
+            "groups.financial"
+          ],
+          "performance": [
+            "groups.performance"
+          ],
+          "custom": [
+            "groups.custom"
+          ]
+        },
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "groups.overview",
+          "groups.valuation",
+          "groups.financial",
+          "groups.performance",
+          "groups.custom",
+          "groups"
+        ],
+        "requests": [
+          {
+            "id": "groups_page",
+            "url": "/groups?g={grouping}[&sg={sector}]&v={110|120|140|150|160}[&o={order}]",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Intraday (change and volume); fundamentals daily.",
+      "limits": "All groups of the grouping in one table (11 sectors).",
+      "traps": [
+        "Values are group aggregates, not per stock; keys are group_* (no cross-reference to stock fields)."
+      ],
+      "service_traps": [],
+      "excluded_fields": [
+        {
+          "ref": "visual:groups_charts",
+          "availability": "free_visual",
+          "usage_status": "deferred"
+        }
+      ],
+      "serves": [
+        "groups"
+      ]
+    },
+    {
+      "id": "get_calendar",
+      "kind": "fixed",
+      "v0": false,
+      "purpose": "Earnings, dividend or economic events for a date.",
+      "answers": "Who reports earnings, who goes ex-dividend, or which economic data is released on this date?",
+      "inputs": [
+        {
+          "name": "type",
+          "type": "enum",
+          "required": true,
+          "validation": [
+            "earnings",
+            "dividends",
+            "economic"
+          ]
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "validation": "date",
+          "note": "default = today"
+        },
+        {
+          "name": "page",
+          "type": "integer",
+          "required": false,
+          "validation": ">= 0 (dividends only)"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 200,
+        "fields": [
+          "calendar.earnings:ticker",
+          "calendar.earnings:company",
+          "calendar.earnings:cal_earnings_time",
+          "calendar.earnings:market_cap",
+          "calendar.earnings:cal_eps_est",
+          "calendar.earnings:cal_eps_act",
+          "calendar.earnings:cal_eps_surprise",
+          "calendar.earnings:cal_gaap_eps_est",
+          "calendar.earnings:cal_gaap_eps_act",
+          "calendar.earnings:cal_gaap_eps_surprise",
+          "calendar.earnings:cal_revenue_est",
+          "calendar.earnings:cal_revenue_act",
+          "calendar.earnings:cal_revenue_surprise",
+          "calendar.earnings:cal_1day_change",
+          "calendar.dividends:ticker",
+          "calendar.dividends:company",
+          "calendar.dividends:cal_div_ex_date",
+          "calendar.dividends:cal_div_amount",
+          "calendar.dividends:cal_div_special",
+          "calendar.dividends:cal_div_est_yield",
+          "calendar.economic:econ_time",
+          "calendar.economic:econ_release",
+          "calendar.economic:econ_impact",
+          "calendar.economic:econ_for",
+          "calendar.economic:econ_actual",
+          "calendar.economic:econ_expected",
+          "calendar.economic:econ_prior",
+          "calendar.economic:econ_alert"
+        ],
+        "computed": null,
+        "by_input": {
+          "earnings": [
+            "calendar.earnings"
+          ],
+          "dividends": [
+            "calendar.dividends"
+          ],
+          "economic": [
+            "calendar.economic"
+          ]
+        },
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "home.economic_releases",
+          "home.earnings_release",
+          "calendar.earnings",
+          "calendar.dividends",
+          "calendar.economic"
+        ],
+        "requests": [
+          {
+            "id": "calendar_page",
+            "url": "/calendar/{earnings|dividends|economic}?dateFrom={date}[&page={page}]",
+            "rendering": [
+              "embedded_json"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": 1,
+      "shares_request_with": [],
+      "freshness": "Daily; actual values after each release or report.",
+      "limits": "Earnings one day per page, economic one week per page, dividends paginated.",
+      "traps": [
+        "An earnings day can be empty (\"No results match your selected date\"); actual and surprise cells are \"—\" until reported.",
+        "Economic impact is an icon (icon:impactDark1..3); the time column header is the day."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "home.economic_releases",
+        "home.earnings_release"
+      ]
+    },
+    {
+      "id": "track_prices",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Price, change and volume of many tickers in one or few requests.",
+      "answers": "How are these tickers trading right now?",
+      "inputs": [
+        {
+          "name": "tickers",
+          "type": "list",
+          "required": true,
+          "validation": "tickers"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 100,
+        "fields": [
+          "screener.custom_column:1",
+          "screener.custom_column:65",
+          "screener.custom_column:66",
+          "screener.custom_column:67"
+        ],
+        "computed": {
+          "missing_tickers": "Requested tickers that are not in the result (requested minus returned); always present, empty when all were found. Never a silent skip."
+        },
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [],
+        "requests": [
+          {
+            "id": "screener_page",
+            "url": "/screener?v={view}[&f={codes}][&s={signal}][&o={order}][&t={tickers}][&c={column ids}][&r={first row}]",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": "ceil(len(tickers) / 20)",
+      "shares_request_with": [
+        "run_preset_screen",
+        "run_screen"
+      ],
+      "freshness": "Quotes delayed 1 minute.",
+      "limits": "20 rows per page (r=1,21,...); up to 100 tickers per call (5 requests).",
+      "traps": [
+        "Results are sorted by ticker, not in input order.",
+        "Finviz drops unknown tickers silently (verified 2026-10-06: MSFT,ZZZZQ returned '#1 / 1 Total', HTTP 200, no error); check missing_tickers before using the result."
+      ],
+      "service_traps": [
+        "Compare requested and returned tickers on every call and fill missing_tickers; always request column 1 (Ticker). The result header may lack the No. column (c= without 0)."
+      ],
+      "excluded_fields": [],
+      "serves": [],
+      "url_example": "/screener?v=151&t=MSFT,TDUP&c=1,65,66,67"
+    },
+    {
+      "id": "run_preset_screen",
+      "kind": "fixed",
+      "v0": true,
+      "purpose": "Run a named screen from config (signal plus optional filters) and return the matching tickers with price data.",
+      "answers": "Which stocks are top gainers, new highs, oversold, insider buys ... right now?",
+      "inputs": [
+        {
+          "name": "name",
+          "type": "enum",
+          "required": true,
+          "validation": [
+            "downgrades",
+            "earnings_after_close",
+            "earnings_before_open",
+            "insider_buying",
+            "insider_selling",
+            "large_cap_gainers",
+            "major_news",
+            "most_active",
+            "most_volatile",
+            "new_highs",
+            "new_lows",
+            "overbought",
+            "oversold",
+            "top_gainers",
+            "top_losers",
+            "unusual_volume",
+            "upgrades"
+          ]
+        },
+        {
+          "name": "pages",
+          "type": "integer",
+          "required": false,
+          "validation": "1-5",
+          "default": 1
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 100,
+        "fields": [
+          "screener.custom_column:1",
+          "screener.custom_column:2",
+          "screener.custom_column:3",
+          "screener.custom_column:4",
+          "screener.custom_column:6",
+          "screener.custom_column:65",
+          "screener.custom_column:66",
+          "screener.custom_column:67",
+          "screener.custom_column:64"
+        ],
+        "computed": null,
+        "by_input": null,
+        "schema": null,
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "home.signals",
+          "home.pattern_signals",
+          "home.major_news"
+        ],
+        "requests": [
+          {
+            "id": "screener_page",
+            "url": "/screener?v={view}[&f={codes}][&s={signal}][&o={order}][&t={tickers}][&c={column ids}][&r={first row}]",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": "pages",
+      "shares_request_with": [
+        "run_screen",
+        "track_prices"
+      ],
+      "freshness": "Intraday; quotes delayed 1 minute.",
+      "limits": "20 rows per page; total count in \"#1 / N Total\".",
+      "traps": [],
+      "service_traps": [
+        "Every preset code is validated against the catalog when the catalog is built (unknown codes would be ignored silently by Finviz)."
+      ],
+      "excluded_fields": [],
+      "serves": [
+        "home.signals",
+        "home.pattern_signals",
+        "home.major_news"
+      ],
+      "presets": [
+        {
+          "name": "top_gainers",
+          "description": "Biggest percentage gainers today",
+          "url": "/screener?v=151&s=ta_topgainers&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "top_losers",
+          "description": "Biggest percentage losers today",
+          "url": "/screener?v=151&s=ta_toplosers&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "new_highs",
+          "description": "Stocks at a new 52-week high",
+          "url": "/screener?v=151&s=ta_newhigh&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "new_lows",
+          "description": "Stocks at a new 52-week low",
+          "url": "/screener?v=151&s=ta_newlow&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "most_active",
+          "description": "Highest volume today",
+          "url": "/screener?v=151&s=ta_mostactive&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "most_volatile",
+          "description": "Largest price swings",
+          "url": "/screener?v=151&s=ta_mostvolatile&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "unusual_volume",
+          "description": "Volume far above average",
+          "url": "/screener?v=151&s=ta_unusualvolume&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "overbought",
+          "description": "Overbought by RSI",
+          "url": "/screener?v=151&s=ta_overbought&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "oversold",
+          "description": "Oversold by RSI",
+          "url": "/screener?v=151&s=ta_oversold&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "upgrades",
+          "description": "Analyst upgrades today",
+          "url": "/screener?v=151&s=n_upgrades&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "downgrades",
+          "description": "Analyst downgrades today",
+          "url": "/screener?v=151&s=n_downgrades&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "earnings_before_open",
+          "description": "Reporting earnings before the open",
+          "url": "/screener?v=151&s=n_earningsbefore&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "earnings_after_close",
+          "description": "Reporting earnings after the close",
+          "url": "/screener?v=151&s=n_earningsafter&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "insider_buying",
+          "description": "Recent insider buying",
+          "url": "/screener?v=151&s=it_latestbuys&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "insider_selling",
+          "description": "Recent insider selling",
+          "url": "/screener?v=151&s=it_latestsales&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "major_news",
+          "description": "Stocks with major news",
+          "url": "/screener?v=151&s=n_majornews&c=1,2,3,4,6,65,66,67,64"
+        },
+        {
+          "name": "large_cap_gainers",
+          "description": "Top gainers with market cap over $10B",
+          "url": "/screener?v=151&s=ta_topgainers&f=cap_largeover&c=1,2,3,4,6,65,66,67,64"
+        }
+      ]
+    },
+    {
+      "id": "list_filters",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "List screener filters (name, code prefix, one-line description, number of options).",
+      "answers": "Which screener filters exist for stocks (or ETFs)?",
+      "inputs": [
+        {
+          "name": "tab",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "Descriptive",
+            "Fundamental",
+            "Technical",
+            "News",
+            "ETF"
+          ]
+        },
+        {
+          "name": "applies_to",
+          "type": "enum",
+          "required": false,
+          "validation": [
+            "stock",
+            "etf",
+            "all"
+          ],
+          "default": "stock"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "name": "catalog/screener_tree.json#tabs[].filters[].name",
+          "code_prefix": "catalog/screener_tree.json#tabs[].filters[].code_prefix",
+          "description": "catalog/screener_tree.json#tabs[].filters[].description",
+          "option_count": "catalog/screener_tree.json#tabs[].filters[].option_count"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener.filters"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "Options are not listed here; use describe_filter.",
+      "traps": [],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener.filters"
+      ]
+    },
+    {
+      "id": "describe_filter",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "Show one filter's description and its free options with codes and structured meaning.",
+      "answers": "Which options does this filter offer and what does each mean?",
+      "inputs": [
+        {
+          "name": "code_prefix",
+          "type": "string",
+          "required": true,
+          "validation": "a code_prefix of catalog/screener/filters.json"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "description": "catalog/screener/filters.json#filters[].description_en",
+          "options_label": "catalog/screener/filters.json#filters[].options[].label",
+          "options_code": "catalog/screener/filters.json#filters[].options[].code",
+          "options_semantics": "catalog/screener/filters.json#filters[].options[].semantics"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener.filters"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "Free options only; Elite placeholders and custom ranges are reported as not available.",
+      "traps": [
+        "Semantics with basis \"inferred\" are readings of the label (accepted by the owner)."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener.filters"
+      ]
+    },
+    {
+      "id": "find_option",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "Turn an intent such as {operator \"<\", value 300, unit \"M$\"} into the matching option code of a filter.",
+      "answers": "Which option code means \"market cap under $300M\"?",
+      "inputs": [
+        {
+          "name": "code_prefix",
+          "type": "string",
+          "required": true,
+          "validation": "a code_prefix of catalog/screener/filters.json"
+        },
+        {
+          "name": "intent",
+          "type": "object",
+          "required": true,
+          "validation": "{operator, value | min/max, unit [, measure, period]}; units %, USD, K$/M$/B$, shares, K/M (shares), ratio, index, days, years"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "code": "catalog/screener/filters.json#filters[].options[].code",
+          "label": "catalog/screener/filters.json#filters[].options[].label",
+          "semantics": "catalog/screener/filters.json#filters[].options[].semantics"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener.filters"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "Exact match on operator, value, unit (and measure/period when given) after unit normalisation; otherwise an error with the nearest options.",
+      "traps": [
+        "List filters (sector, industry, ...) have no semantics; match them by label."
+      ],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener.filters"
+      ]
+    },
+    {
+      "id": "list_signals",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "List screener signals (name and code).",
+      "answers": "Which predefined signals (top gainers, new high, ...) exist?",
+      "inputs": [],
+      "outputs": {
+        "shape": "list",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "name": "catalog/screener_tree.json#signals[].name",
+          "code": "catalog/screener_tree.json#signals[].code"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener.signals"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "33 signals plus \"None\".",
+      "traps": [],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener.signals"
+      ]
+    },
+    {
+      "id": "list_columns",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "List custom-view columns (id, header, group, field key) for choosing result columns.",
+      "answers": "Which columns can a screen return?",
+      "inputs": [
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "validation": "a column group of catalog/screener_tree.json"
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "id": "catalog/screener/columns.json#columns[].id",
+          "header": "catalog/screener/columns.json#columns[].header_label",
+          "group": "catalog/screener/columns.json#columns[].group",
+          "key": "catalog/screener/columns.json#columns[].key"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener.custom_columns"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "130 columns offered to free users.",
+      "traps": [],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener.custom_columns"
+      ]
+    },
+    {
+      "id": "build_screen",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "Validate filter, signal, sort, view, column and ticker choices against the catalog and return the screener URL or a precise error.",
+      "answers": "Is this screen valid, and what is its URL?",
+      "inputs": [
+        {
+          "name": "filters",
+          "type": "list",
+          "required": false,
+          "validation": "filter_code",
+          "note": "at most one option per filter"
+        },
+        {
+          "name": "signal",
+          "type": "string",
+          "required": false,
+          "validation": "a code of catalog/screener/signals.json"
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "required": false,
+          "validation": "a code of catalog/screener/sort_options.json"
+        },
+        {
+          "name": "descending",
+          "type": "boolean",
+          "required": false,
+          "default": false
+        },
+        {
+          "name": "view",
+          "type": "string",
+          "required": false,
+          "validation": "a free view code of catalog/screener/views.json",
+          "default": "151"
+        },
+        {
+          "name": "columns",
+          "type": "list",
+          "required": false,
+          "validation": "ids of catalog/screener/columns.json (view 151 only)"
+        },
+        {
+          "name": "tickers",
+          "type": "list",
+          "required": false,
+          "validation": "tickers"
+        }
+      ],
+      "outputs": {
+        "shape": "record",
+        "max_rows": null,
+        "fields": [],
+        "computed": null,
+        "by_input": null,
+        "schema": {
+          "url": "catalog/screener/url.json#parameters",
+          "error": "{input, value, problem}: unknown code | Elite-only option | two options of one filter | unknown signal/sort/view/column | bad ticker"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener",
+          "screener.sort",
+          "screener.views"
+        ],
+        "requests": []
+      },
+      "requests_per_call": 0,
+      "shares_request_with": [],
+      "freshness": "Catalog (capture 2026-10-05).",
+      "limits": "Free options only; Finviz ignores unknown codes silently, so nothing unvalidated is ever sent.",
+      "traps": [],
+      "service_traps": [],
+      "excluded_fields": [],
+      "serves": [
+        "screener",
+        "screener.sort",
+        "screener.views"
+      ]
+    },
+    {
+      "id": "run_screen",
+      "kind": "screener",
+      "v0": true,
+      "purpose": "Load a screen built by build_screen and return its rows and total count.",
+      "answers": "Which tickers match this screen?",
+      "inputs": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "validation": "a URL returned by build_screen"
+        },
+        {
+          "name": "pages",
+          "type": "integer",
+          "required": false,
+          "validation": "1-10",
+          "default": 1
+        }
+      ],
+      "outputs": {
+        "shape": "list",
+        "max_rows": 200,
+        "fields": [],
+        "computed": {
+          "earnings_date": {
+            "from": [
+              "screener.custom_column:68"
+            ],
+            "part": "date",
+            "value_type": "date",
+            "description": "ISO date of the \"Earnings\" column (\"Jul 29/a\" -> 2026-07-29); Finviz prints no year, so the year is the one that puts the date nearest to today (America/New_York).",
+            "note": "ISO date; the last or the next report (see earnings_is_upcoming)."
+          },
+          "earnings_timing": {
+            "from": [
+              "screener.custom_column:68"
+            ],
+            "part": "timing",
+            "value_type": "enum",
+            "description": "Session of the \"Earnings\" column - before_open (\"/b\") or after_close (\"/a\").",
+            "note": "before_open | after_close."
+          },
+          "earnings_is_upcoming": {
+            "from": [
+              "screener.custom_column:68"
+            ],
+            "part": "derived",
+            "value_type": "boolean",
+            "description": "True when earnings_date is today or later in America/New_York (next report), false for the last report.",
+            "note": "true = next report, false = last report."
+          },
+          "low_52w_price": {
+            "from": [
+              "screener.custom_column:134"
+            ],
+            "part": "first",
+            "value_type": "decimal",
+            "description": "52-week low price, first value of \"52W Range\" (\"349.20 - 553.72\" -> 349.20)."
+          },
+          "high_52w_price": {
+            "from": [
+              "screener.custom_column:134"
+            ],
+            "part": "second",
+            "value_type": "decimal",
+            "description": "52-week high price, second value of \"52W Range\" (\"349.20 - 553.72\" -> 553.72)."
+          }
+        },
+        "by_input": null,
+        "schema": {
+          "rows": "screener.custom_column:<id> for each chosen column (catalog/screener/columns.json#columns[].id)",
+          "total": "catalog/screener/url.json#total_count"
+        },
+        "note": null
+      },
+      "sources": {
+        "sections": [
+          "screener",
+          "screener.views"
+        ],
+        "requests": [
+          {
+            "id": "screener_page",
+            "url": "/screener?v={view}[&f={codes}][&s={signal}][&o={order}][&t={tickers}][&c={column ids}][&r={first row}]",
+            "rendering": [
+              "static_html"
+            ]
+          }
+        ]
+      },
+      "requests_per_call": "pages",
+      "shares_request_with": [
+        "run_preset_screen",
+        "track_prices"
+      ],
+      "freshness": "Intraday; quotes delayed 1 minute.",
+      "limits": "20 rows per page.",
+      "traps": [],
+      "service_traps": [
+        "Read the total from \"#1 / N Total\"; an unknown code would return the whole universe (validation run 2026-10-05)."
+      ],
+      "excluded_fields": [],
+      "serves": [
+        "screener",
+        "screener.views"
+      ]
+    }
+  ]
+}

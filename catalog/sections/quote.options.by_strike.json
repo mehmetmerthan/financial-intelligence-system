@@ -1,0 +1,315 @@
+{
+  "section_id": "quote.options.by_strike",
+  "page": "quote.options",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html"
+  ],
+  "field_count": 15,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Last Close",
+      "key": "opt_call_last",
+      "example_large": "0.01",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_greeks:opt_call_last",
+        "quote.options.chain_prices:opt_call_last",
+        "quote.options.list:opt_last"
+      ],
+      "description_en": "Last traded price of the call contract.",
+      "aciklama_tr": "Alım (call) sözleşmesinin son işlem fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Change $",
+      "key": "opt_call_change_usd",
+      "example_large": "0.00",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_change_usd"
+      ],
+      "description_en": "Call price change versus the previous close, in dollars.",
+      "aciklama_tr": "Alım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Change %",
+      "key": "opt_call_change_pct",
+      "example_large": "0.00 %",
+      "example_small": null,
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_change_pct"
+      ],
+      "description_en": "Call price change versus the previous close, in percent.",
+      "aciklama_tr": "Alım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed with a space before \"%\" (\"+2.14 %\"); By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Bid",
+      "key": "opt_call_bid",
+      "example_large": "-",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_bid"
+      ],
+      "description_en": "Current bid for the call contract.",
+      "aciklama_tr": "Alım opsiyonu için güncel alış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Ask",
+      "key": "opt_call_ask",
+      "example_large": "-",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_ask"
+      ],
+      "description_en": "Current ask for the call contract.",
+      "aciklama_tr": "Alım opsiyonu için güncel satış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Volume",
+      "key": "opt_call_volume",
+      "example_large": "0",
+      "example_small": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_volume"
+      ],
+      "description_en": "Call contracts traded today.",
+      "aciklama_tr": "Bugün işlem gören alım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Open Int.",
+      "key": "opt_call_open_interest",
+      "example_large": "8,027",
+      "example_small": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_call_open_interest"
+      ],
+      "description_en": "Open call contracts outstanding.",
+      "aciklama_tr": "Açık (kapanmamış) alım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Expiry",
+      "key": "opt_expiry",
+      "example_large": "10/02/2026",
+      "example_small": null,
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Option expiration date (by-strike view lists every expiry).",
+      "aciklama_tr": "Opsiyon vade tarihi (kullanım fiyatı görünümü tüm vadeleri listeler).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"10/02/2026\"; By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Last Close (2)",
+      "key": "opt_put_last",
+      "example_large": "2.55",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_greeks:opt_put_last",
+        "quote.options.chain_prices:opt_put_last",
+        "quote.options.list:opt_last"
+      ],
+      "description_en": "Last traded price of the put contract.",
+      "aciklama_tr": "Satım (put) sözleşmesinin son işlem fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Change $ (2)",
+      "key": "opt_put_change_usd",
+      "example_large": "0.00",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_change_usd"
+      ],
+      "description_en": "Put price change versus the previous close, in dollars.",
+      "aciklama_tr": "Satım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Change % (2)",
+      "key": "opt_put_change_pct",
+      "example_large": "0.00 %",
+      "example_small": null,
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_change_pct"
+      ],
+      "description_en": "Put price change versus the previous close, in percent.",
+      "aciklama_tr": "Satım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Bid (2)",
+      "key": "opt_put_bid",
+      "example_large": "-",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_bid"
+      ],
+      "description_en": "Current bid for the put contract.",
+      "aciklama_tr": "Satım opsiyonu için güncel alış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Ask (2)",
+      "key": "opt_put_ask",
+      "example_large": "-",
+      "example_small": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_ask"
+      ],
+      "description_en": "Current ask for the put contract.",
+      "aciklama_tr": "Satım opsiyonu için güncel satış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Volume (2)",
+      "key": "opt_put_volume",
+      "example_large": "0",
+      "example_small": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_volume"
+      ],
+      "description_en": "Put contracts traded today.",
+      "aciklama_tr": "Bugün işlem gören satım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    },
+    {
+      "section_id": "quote.options.by_strike",
+      "label": "Open Int. (2)",
+      "key": "opt_put_open_interest",
+      "example_large": "894",
+      "example_small": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_prices:opt_put_open_interest"
+      ],
+      "description_en": "Open put contracts outstanding.",
+      "aciklama_tr": "Açık (kapanmamış) satım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "By-strike view (one strike, all expiries): call columns left of Expiry, put columns (\"(2)\") right"
+    }
+  ]
+}

@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en" class="is-calendar dark" style="--fv-scrollbar-width: 0px;"><head>
+<title>Earnings Calendar</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=1024"><meta name="description" content="Stock screener for investors and traders, financial visualizations.">
+
+            <link rel="preload" href="/fonts/ibm-plex-sans-latin-normal.woff2" as="font" type="font/woff2" crossorigin="">
+            <link rel="preload" href="/fonts/ibm-plex-sans-latin-italic.woff2" as="font" type="font/woff2" crossorigin="">
+            <script src="https://connect.facebook.net/signals/config/1307438174199790?v=2.9.414&amp;r=stable&amp;domain=finviz.com&amp;hme=a4c28c8787325ac3f8f9eac68364f47df2a8c4266e43177443e5d7f6289c9774&amp;ex_m=117%2C240%2C170%2C27%2C81%2C82%2C161%2C77%2C76%2C11%2C180%2C101%2C20%2C152%2C140%2C46%2C84%2C89%2C148%2C175%2C182%2C8%2C4%2C5%2C7%2C6%2C3%2C102%2C114%2C32%2C17%2C31%2C18%2C33%2C34%2C35%2C37%2C55%2C162%2C86%2C125%2C22%2C24%2C51%2C47%2C49%2C48%2C94%2C103%2C107%2C123%2C159%2C163%2C53%2C124%2C29%2C26%2C132%2C78%2C43%2C165%2C164%2C166%2C156%2C154%2C30%2C42%2C66%2C122%2C177%2C79%2C21%2C127%2C92%2C75%2C23%2C96%2C97%2C129%2C95%2C150%2C149%2C153%2C108%2C176%2C179%2C41%2C56%2C126%2C54%2C160%2C71%2C184%2C109%2C183%2C209%2C254%2C83%2C273%2C272%2C271%2C14%2C25%2C28%2C40%2C62%2C116%2C68%2C10%2C72%2C110%2C111%2C112%2C118%2C143%2C38%2C36%2C145%2C146%2C147%2C142%2C141%2C171%2C85%2C174%2C172%2C173%2C57%2C67%2C136%2C19%2C178%2C52%2C322%2C323%2C324%2C321%2C337%2C359%2C247%2C236%2C69%2C237%2C235%2C362%2C353%2C59%2C248%2C120%2C144%2C91%2C134%2C61%2C133%2C139%2C138%2C65%2C73%2C167%2C87%2C88%2C128%2C44%2C39%2C60%2C63%2C113%2C181%2C1%2C137%2C16%2C135%2C12%2C2%2C64%2C104%2C15%2C74%2C70%2C131%2C100%2C99%2C186%2C187%2C105%2C106%2C9%2C115%2C185%2C58%2C157%2C98%2C90%2C80%2C130%2C119%2C168%2C50%2C158%2C0%2C93%2C151%2C155%2C169%2C45%2C121%2C13%2C188" async=""></script><script type="text/javascript" async="" src="https://connect.facebook.net/en_US/fbevents.js"></script><script src="https://rules.quantcount.com/rules-p-c2W8esUZ6Q8oA.js" async=""></script><script async="" src="https://scripts.clarity.ms/0.8.72-beta/clarity.js"></script><script src="https://secure.quantserve.com/quant.js" async="" type="text/javascript"></script><script async="" src="https://www.clarity.ms/tag/unkwe89mcc"></script><script async="" src="https://urbanlaurel.com/assets/js/q2o3um29vhadcznq.vendor.js"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-537M973G"></script><script>
+        window.notificationsArray = [];
+        window.renderScriptNotLoaded = function () {};
+        window.handleScriptNotLoaded = function (element) {
+            window.notificationsArray.push(element);
+            window.sentryDisabled = true;
+            window.handleScriptNotLoaded = function () {};
+        };
+        // window.openEliteFeaturesDialog ... MUST NOT HAVE FALLBACK!
+        window.openGenericAlertDialog ??= (message) => new Promise(resolve => resolve(alert(message)));
+        window.openGenericConfirmDialog ??= (message) => new Promise(resolve => resolve(confirm(message) || undefined));
+        window.openGenericDeleteDialog ??= (message) => new Promise(resolve => resolve(confirm(message) || undefined));
+        window.openGenericPromptDialog ??= (message, value = "") => new Promise(resolve => resolve(prompt(message, value) ?? undefined));
+        window.showFailureNotification ??= (message) => alert(message);
+        window.showSuccessNotification ??= (message) => alert(message);
+        window.showDefaultNotification ??= (message) => alert(message);
+    </script><link rel="stylesheet" href="/assets/dist/redesign.9aaa3c9c.css" type="text/css" onerror="window.handleScriptNotLoaded(this)">
+<link rel="stylesheet" href="/assets/dist/main.f8430cf8.css" type="text/css" onerror="window.handleScriptNotLoaded(this)">
+<script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/finviz_t.v1.ab7ec1f0.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-537M973G');</script>
+
+<script>
+    window.dataLayer = window.dataLayer || [];
+
+    function getFvt() {
+        var cookie = document.cookie.split('; ').find(function(row) { return row.startsWith('finviz_t='); });
+        if (cookie) return decodeURIComponent(cookie.split('=')[1]);
+        try { return localStorage.getItem('finviz_t'); } catch (e) { return null; }
+    }
+
+    function gtag(command, key, value) {
+        var fvt = getFvt();
+        if (command === 'set' && key === 'page_path') {
+            var pageviewData = {
+                event: 'virtual_pageview',
+                page_path: value,
+                ...(fvt && { anon_id: fvt })
+            };
+            dataLayer.push(pageviewData);
+            return;
+        }
+
+        if (command === 'event') {
+            var eventData = {
+                event: key,
+                ...(value || {}),
+                ...(fvt && { anon_id: fvt })
+            };
+            dataLayer.push(eventData);
+            return;
+        }
+
+        dataLayer.push(arguments);
+    }
+</script><link rel="icon" type="image/png" href="/favicon_2x.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon.png" sizes="16x16">
+<script async="true">
+    !(function(q,_name){q[_name]=q[_name]||function k(){(k.q=k.q||[]).push(arguments)},q[_name].v=q[_name].v||2,q[_name].s="1";!(function(q,k,F,H){function m(F,H){try{m=q.localStorage,(F=JSON.parse(m[decodeURI(decodeURI('%67%25%365%25%37%34I%257%34e%6d'))]("_aQS01OUU2MkU1RURCQzRDMzUyMTIwQkM4ODYtMTE0")).lgk||[])&&(H=q[k].pubads())&&F.forEach((function(q){q&&q[0]&&H.setTargeting(q[0],q[1]||"")}))}catch(N){}var m}try{(H=q[k]=q[k]||{}).cmd=H.cmd||[],typeof H.pubads===F?m():typeof H.cmd.unshift===F?H.cmd.unshift(m):H.cmd.push(m)}catch(N){}})(window,decodeURI(decodeURI('%25%367o%25%36fg%256c%25%36%35%2574%256%31%25%36%37')),"function");;!(function(q){q.__admiral_getConsentForGTM=function(k){function F(q,F){k((function(q,k){const F=q&&q.purpose&&q.purpose.consents||{};return{adConsentGranted:k||!!F[1],adUserData:k||!!F[7],adPersonalization:k||!!F[3],analyticsConsentGranted:k||!!F[1],personalizationConsentGranted:k||!!F[5],functionalityConsentGranted:k||!1,securityConsentGranted:k||!0}})(q,!F))}q[_name]("after","cmp.loaded",(function(k){k&&k.tcData&&k.tcData.gdprApplies?(k.consentKnown&&F(k.tcData,!0),q[_name]("after","cmp.updated",(function(q){F(q.tcData,!0)}))):F({},!1)}))}})(window);})(window,decodeURI(decodeURI('a%256%34m%25%369%25%37%32%256%31l')));!(function(q,k,F,H){F=q.createElement(k),q=q.getElementsByTagName(k)[0],F.async=1,F.src="https://urbanlaurel.com/assets/js/q2o3um29vhadcznq.vendor.js",(H=0)&&H(F),q.parentNode.insertBefore(F,q)})(document,"script");;;!(function(q,k,F,H,m){function N(){for(var q=[],F=0;F<arguments.length;F++)q.push(arguments[F]);if(!q.length)return m;"ping"===q[0]?q[2]({gdprAppliesGlobally:!!k[decodeURI(decodeURI('_%25%35%66c%6d%25%37%30%254%37%25%364%25%370%257%32A%2570%25%370%256%63%2569%65%73%2547%256%63o%25%36%32%25%361%25%36%63%6c%79'))],cmpLoaded:!1,cmpStatus:"stub"}):q.length>0&&m.push(q)}function L(q){if(q&&q.data&&q.source){var H,m=q.source,N="__tcfapiCall",L="string"==typeof q.data&&q.data.indexOf(N)>=0;(H=L?((function(q){try{return JSON.parse(q)}catch(k){}})(q.data)||{})[N]:(q.data||{})[N])&&k[F](H.command,H.version,(function(q,k){var F={__tcfapiReturn:{returnValue:q,success:k,callId:H.callId}};m&&m.postMessage(L?JSON.stringify(F):F,"*")}),H.parameter)}}!(function t(){if(!k.frames[H]){var F=q.body;if(F){var m=q.createElement("iframe");m.style.display="none",m.name=H,F.appendChild(m)}else setTimeout(t,5)}})(),N.v=1,"function"!=typeof k[F]&&(k[F]=k[F]||N,k.addEventListener?k.addEventListener("message",L,!1):k.attachEvent&&k.attachEvent("onmessage",L))})(document,window,"__tcfapi","__tcfapiLocator",[]);;;!(function(q,k,F,H,m,N,L,t,A,K,R){function Y(){for(var q=[],k=arguments.length,F=0;F<k;F++)q.push(arguments[F]);var H,m=q[1],N=typeof m===L,t=q[2],Y={gppVersion:"1.1",cmpStatus:"stub",cmpDisplayStatus:"hidden",signalStatus:"not ready",supportedAPIs:["7:usnat"].reduce((function(q,k){return k&&q.push(k),q}),[]),cmpId:9,sectionList:[],applicableSections:[0],gppString:"",parsedSections:{}};function v(q){N&&m(q,!0)}switch(q[0]){case"ping":return v(Y);case"queue":return A;case"events":return K;case"addEventListener":return N&&(H=++R,K.push({id:H,callback:m,parameter:t})),v({eventName:"listenerRegistered",listenerId:H,data:!0,pingData:Y});case"removeEventListener":for(H=!1,F=0;F<K.length;F++)if(K[F].id===t){K.splice(F,1),H=!0;break}return v(H);case"hasSection":case"getSection":case"getField":return v(null);default:return void A.push(q)}}Y.v=2,typeof k[F]!==L&&(k[F]=k[F]||Y,k[t]&&k[t]("message",(function(q,H){var L="string"==typeof q.data;(H=L?((function(q){try{return JSON.parse(q)}catch(k){}})(q.data)||{})[m]:(q.data||{})[m])&&k[F](H.command,(function(k,F){var m={__gppReturn:{returnValue:k,success:F,callId:H.callId}};q.source&&q.source.postMessage(L?JSON.stringify(m):m,"*")}),N in H?H[N]:null,H.version||1)}),!1),(function v(){if(!k.frames[H]){var F=q.body;if(F){var m=q.createElement("iframe");m.style.display="none",m.name=H,F.appendChild(m)}else setTimeout(v,5)}})())})(document,window,"__gpp","__gppLocator","__gppCall","parameter","function","addEventListener",[],[],0);
+    ;(function () {
+        window.ic_privacySelectorLoaded = false;
+
+        function checkBanners() {
+            if (window.checkBannersLoaded) checkBannersLoaded();
+        }
+
+        window.admiral("after", "candidate.dismissed", checkBanners);
+
+        // A blocked consent script means neither the dialog nor the ads will ever
+        // show up, so empty slots can be filled right away.
+        var consentScript = document.querySelector('script[src*="urbanlaurel.com"]');
+        if (consentScript) consentScript.addEventListener('error', checkBanners);
+
+        window.admiral("after", "cmp.loaded", function (eventArg) {
+            console.log("Admiral CMP Loaded ", eventArg);
+            if (eventArg.euVisitor) return;
+            // Users outside EU don't get a consent dialog. Don't wait for it.
+            checkBanners();
+            try {
+                __gpp("addEventListener", function (tcData) {
+                    window.ic_privacySelectorLoaded = true;
+                });
+            } catch (e) {
+                console.error(e)
+            }
+        });
+    })();
+
+    function openCCPADialog() {
+        document.querySelector('#ic_us_privacy a')?.click()
+    }
+</script><script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "unkwe89mcc");
+</script><script>
+            FinvizSettings = {
+                versionImages: 1878447043,
+                iconSprites: {"icons":"icons.c9d82eb8.svg","icons_blogs":"icons_blogs.37b5403f.svg","icons_calendar":"icons_calendar.5a6f733b.svg","icons_careers":"icons_careers.8c558ad5.svg","icons_chart-layouts":"icons_chart-layouts.6d5730f1.svg","icons_chart-tools":"icons_chart-tools.7c4a77ba.svg","icons_chart-types":"icons_chart-types.68df96b3.svg","icons_companies":"icons_companies.d6ef954b.svg","icons_crypto":"icons_crypto.3f55894f.svg","icons_news-content":"icons_news-content.5b347035.svg","icons_news":"icons_news.fb0c0a33.svg","icons_screener":"icons_screener.e3e3b175.svg","icons_signals":"icons_signals.0e727212.svg","icons_social":"icons_social.629cf97e.svg"},
+                versionLogo: "53b44e68",
+                hasUserPremium: false,
+                trialLength: null,
+                isTrialWithCC: true,
+                isUserInternal: false,
+                userId: null,
+                name: "",
+                email: "",
+                nodeChartsDomain: "https://charts2-node.finviz.com",
+                hasUserStickyHeader: false,
+                adsProvider: 1,
+                hasRedesignEnabled: true,
+                hasRedesignPortfolio: false,
+                hasDarkTheme: true,
+                quoteSearchExt: '',
+                isJoinBannerVisible: false,
+                hasKnowledgeBase: true,
+                showTickerLogos: true,
+                hasDiscountCampaign: false,
+                discountCampaign: null,
+                featureFlags: {"knowledgebase":true,"googleonetap":true,"subscriptionredesign":true,"stockswhymoving":true,"redesign":true},
+                featureDiscovery: [{"id":"futures-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["futures.performance"],"tooltipTitle":"New: Futures Performance","tooltipDescription":"Performance table and chart for futures.","analyticsName":"futures_performance"},{"id":"forex-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["forex.performance"],"tooltipTitle":"New: Forex Performance","tooltipDescription":"Performance table and chart for forex.","analyticsName":"forex_performance"},{"id":"crypto-performance","label":"New","tier":"standard","variant":"badge","hideStrategy":"timeInteraction","releasedAt":"2026-09-15","durationDays":28,"maxSessions":null,"targets":["crypto.performance"],"tooltipTitle":"New: Crypto Performance","tooltipDescription":"Performance table and chart for crypto.","analyticsName":"crypto_performance"}]
+            };
+        
+FinvizSettings.hoverCharts = { stock: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 1, barMargin: 1, borderWidth: 1 }, forex: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 2, barMargin: 1, borderWidth: 1 }, futures: { timeframe: 'd', dateRange: null, width: 466, height: 219, barWidth: 2, barMargin: 1, borderWidth: 1 } }</script><script src="/assets/dist/script/browser_check.v1.1605ca48.js?v=4"></script><script src="/assets/dist/script/notice.v1.f13b0329.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/runtime.v1.5393cd79.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/libs_init.v1.d98747df.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2019.v1.cd1c972b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/3207.v1.09a9343e.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/7197.v1.9647f92c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2347.v1.be8f3cf1.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/header.v1.ee853b99.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><link rel="preload" as="script" href="/assets/dist/3936.v1.49edfe15.js" data-chunk-id="calendar-earnings"><link rel="preload" as="script" href="/assets/dist/5315.v1.46b3ddb5.js" data-chunk-id="calendar-earnings"><script type="text/javascript" async="" src="https://u5.investingchannel.com/static/uat.js"></script><script type="text/javascript" async="" src="/assets/dist/script/finviz_b.v1.66b6f4ed.js"></script><script src="https://accounts.google.com/gsi/client" async="" defer=""></script><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{-webkit-transition:height .2s linear;transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;-webkit-transition:width .3s linear;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:-webkit-gradient(linear,left top,right top,from(rgba(255,255,255,.7)),to(rgba(255,255,255,.7))),-webkit-gradient(linear,left top,right top,from(#1a73e8),to(#1a73e8))!important;background-image:-webkit-linear-gradient(left,rgba(255,255,255,.7),rgba(255,255,255,.7)),-webkit-linear-gradient(left,#1a73e8,#1a73e8)!important;background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:-webkit-gradient(linear,left top,right top,from(rgba(255,255,255,.7)),to(rgba(255,255,255,.7))),-webkit-gradient(linear,left top,right top,from(#1a73e8),to(#1a73e8))!important;background-image:-webkit-linear-gradient(left,rgba(255,255,255,.7),rgba(255,255,255,.7)),-webkit-linear-gradient(left,#1a73e8,#1a73e8)!important;background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;-webkit-transition:background-color .218s,border-color .218s;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;-webkit-box-align:center;-webkit-align-items:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-box-align:center;align-items:center;-webkit-flex-direction:row;-webkit-box-orient:horizontal;-webkit-box-direction:normal;flex-direction:row;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;-webkit-flex-wrap:nowrap;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{-webkit-flex-grow:1;-webkit-box-flex:1;flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{-webkit-flex-grow:0;-webkit-box-flex:0;flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{-webkit-transition:background-color .218s;transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:-webkit-box;display:-webkit-flex;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;-webkit-box-align:center;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style><link id="googleidentityservice" type="text/css" media="all" href="https://accounts.google.com/gsi/style" rel="stylesheet"></head>
+
+<body class="m-0 ">    <div class="flex w-full items-center justify-center overflow-hidden py-2.5">
+        <div id="banner_position" class="flex items-center justify-center">
+            <div id="IC_D_728x90_1" class="relative overflow-hidden flex items-center justify-center w-full mx-auto" style="width:728px;height:90px;max-height:90px" data-fv-banner="true"><a href="/elite?utm_source=finviz&amp;utm_medium=banner&amp;utm_campaign=real-time-quotes-1"><picture><source srcset="/img/a/real-time-quotes-1.webp 1x,/img/a/real-time-quotes-1@2x.webp 2x" type="image/webp"><img width="728" height="90" src="/img/a/real-time-quotes-1.png" srcset="/img/a/real-time-quotes-1.png 1x,/img/a/real-time-quotes-1@2x.png 2x"></picture></a></div>
+        </div>
+    </div>    <script src="/assets/dist/script/notice.v1.f13b0329.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script>
+    <div class="flex w-full items-start border-y border-violet-500/16 bg-violet-500/12 px-4 py-2 font-sans text-sm text-violet-500 dark:text-violet-300 sm:items-center sm:py-1.5" data-fv-notice="elite-top-banner-anonymous" data-nosnippet="">
+        <div class="flex flex-1 flex-col items-center justify-center gap-2 text-center sm:flex-row sm:text-left">
+            <div class="flex items-center gap-2">
+                <svg width="16" height="16" class="shrink-0 fill-current">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#starOutlined"></use>
+</svg>
+                <span><strong class="font-medium">Elite members</strong> get real-time data, technical charting, alerts, and no ads - starting at $24.96/mo.</span>
+            </div>
+            <a href="/register?poster=trial&amp;utm_source=finviz&amp;utm_medium=banner&amp;utm_campaign=elite-top-banner" onclick="window.TrackPromotionEvent &amp;&amp; window.TrackPromotionEvent('select_promotion', { creative_slot: 'top-banner', creative_name: 'bannerEliteTopAnonymous', promotion_id: 'elite_top_banner', promotion_name: 'Elite Top Banner' });" class="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md border-none bg-violet-500 px-3 text-2xs font-medium text-white outline-none ring-gray-200 hover:bg-violet-600 active:bg-violet-700 focus-visible:ring-2 dark:ring-gray-500 dark:hover:bg-violet-400">
+                Try Elite for Free
+                <svg width="16" height="16" class="shrink-0 fill-current">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowLongRight"></use>
+</svg>
+            </a>
+        </div>
+            <a title="Close" class="ml-2 flex size-5 shrink-0 items-center justify-center rounded-full hover:bg-violet-500/20 max-lg:size-7" href="javascript:void(0)" onclick="window.FinvizCloseNotice('elite-top-banner-anonymous')">
+        <svg width="16" height="16" class="shrink-0 max-lg:size-5">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+    </a>
+    </div>
+    <script>window.TrackPromotionEvent && window.TrackPromotionEvent('view_promotion', { creative_slot: 'top-banner', creative_name: 'bannerEliteTopAnonymous', promotion_id: 'elite_top_banner', promotion_name: 'Elite Top Banner' });</script><div id="js-elite-features-root"></div><span class="absolute invisible size-0 overflow-hidden"><span id="ic_us_privacy"></span></span>
+            <script>
+                window.adLayoutVersion = 'control';
+                window.adLoggedIn = 'NotLoggedIn';
+
+                var cookieName = 'fv_block';
+                var selector = '[data-google-query-id]';
+                var selectorFrame = selector + ' iframe, ' + selector + ' [id*=aax]';
+                var cookieExpiry = 5 * 60 * 1000; // 5min
+                var checkTimeout = 20 * 1000; // 20sec
+
+                function getCookie(value) {
+                    var expiration = +new Date() + cookieExpiry;
+                    return cookieName + '=' + value + '; expires=' + (new Date(expiration)).toUTCString() + '; path=/';
+                }
+
+                var finvizBannersLoaded = false;
+                function loadFinvizBanners(setCookie) {
+                    
+                    if (setCookie) document.cookie = getCookie('block');
+                    if (finvizBannersLoaded) return;
+                    finvizBannersLoaded = true;
+                    var s = document.createElement('script');
+                    s.type = 'text/javascript';
+                    s.async = true;
+                    s.src = '/assets/dist/script/finviz_b.v1.66b6f4ed.js';
+                    document.head.appendChild(s);
+                }
+
+                function checkBannersLoaded() {
+                    var checkEnd = +new Date() + checkTimeout;
+                    function asyncCheckIfExists(selector, resolve) {
+                        var now = +new Date();
+                        var container = document.querySelector(selector);
+                        if (!container && checkEnd > now) return setTimeout(function () { asyncCheckIfExists(selector, resolve) }, 1000)
+                        resolve(!!container);
+                    }
+
+                    asyncCheckIfExists(selector, function (exists) {
+                        if (!exists) return loadFinvizBanners(true);
+
+                        asyncCheckIfExists(selectorFrame, function (hasIframe) {
+                            if (!hasIframe) return loadFinvizBanners(true);
+                        })
+                    })
+                }
+
+                if (document.cookie.indexOf(cookieName) >= 0) {
+                    loadFinvizBanners(false);
+                } else {
+                    var s = document.createElement('script');
+                    s.type = 'text/javascript';
+                    s.async = true;
+                    s.onerror = loadFinvizBanners;
+                    s.src = 'https://u5.investingchannel.com/static/uat.js';
+                    document.head.appendChild(s);
+
+                    InvestingChannelQueue = window.InvestingChannelQueue || [];
+                    var ic_page;
+
+                    function refreshAd(container, refreshes) {
+                        var placementTag, adslot;
+                        window.InvestingChannelQueue.push(function () {
+                            var pubTags = ic_page.getPubTag.call(ic_page, container.id);
+                            if (!pubTags) return;
+                            var pubTag = pubTags[0];
+                            placementTag = pubTag.mPlacements[0].mTagToRender;
+                            adslot = pubTag.mPlacements[0].mPublisherKval.adslot[0];
+                            // Update div ID
+                            var id = container.id.split('_');
+                            var numberOfDivs = document.querySelectorAll('[id*=' + id.slice(0, id.length - 1).join('_') + ']').length;
+                            var newDivNumber = Number(id.pop()) + numberOfDivs * refreshes;
+                            container.setAttribute('id', id.join('_') + '_' + newDivNumber);
+                            // Destroy previous pubtag & reset container html (loading span)
+                            pubTag.destroy();
+                            container.innerHTML = '';
+                        });
+                        window.InvestingChannelQueue.push(function () {
+                            if (!placementTag || !adslot) return
+                            // Create new pub tag
+                            var newTag;
+                            var layoutId = placementTag.mNativeLayout ? placementTag.mNativeLayout.nativelayoutid : null;
+                            if (layoutId) {
+                                newTag = ic_page.defineNativeTag('finviz/' + placementTag.mTarget.dfpkeyname, placementTag.mAdSize, container.id, layoutId);
+                                var nativeLayout, layoutData
+
+                                try {
+                                  nativeLayout = newTag.mPlacements[0].mTags[0].mNativeLayout;
+                                } catch (e) {
+                                    console.log(e.message)
+                                }
+
+                                try {
+                                  layoutData = newTag.mTemplate.mNativeLayout[layoutId].Data
+                                  if (layoutData && nativeLayout && !nativeLayout.layout) {
+                                    newTag.mPlacements[0].mTags[0].mNativeLayout = layoutData
+                                  }
+                                } catch (e) {
+                                    console.log(e.message)
+                                }
+                            } else {
+                                newTag = ic_page.defineTag('finviz/' + placementTag.mTarget.dfpkeyname, placementTag.mAdSize, container.id);
+                            }
+                            // Set adslot param
+                            newTag.setKval({ adslot: adslot });
+                            newTag.setKval({ kw: 'ajax' });
+                            newTag.render();
+                        });
+                    }
+
+                    var refreshCount = 1;
+                    function refreshAds(selectors) {
+                        if (window.ic_page) {
+                            document.querySelectorAll(selectors).forEach(function (element) {
+                                try {
+                                    refreshAd(element, refreshCount);
+                                } catch (e) {
+                                    console.log('Ad refresh error for:', element, e);
+                                }
+                            });
+                            window.ic_page.loadMore();
+                            refreshCount++;
+                        }
+                    }
+
+
+                    InvestingChannelQueue.push(function() {
+                        var icConfig = window['FINVIZ_IC_UAT_CONFIG'] = {};
+                        
+                        ic_page = InvestingChannel.UAT.Run('df0d0d52-cc7f-11e8-82a5-0abbb61c4a6a', icConfig);
+                    });
+
+                    var hash = null;
+                    if (typeof hash === 'string') {
+                      InvestingChannelQueue.push(function() {
+                          if (ic_page) {
+                              ic_page.setUser({'SHA256': hash}, 'hash', '');
+                          }
+                      });
+                    }
+                }
+            </script>
+            <script>
+                (function () {
+                    var detectionEl = document.createElement('div');
+                    detectionEl.style.position='absolute';
+                    detectionEl.style.top='-9999px';
+                    detectionEl.style.width='100px';
+                    detectionEl.style.height='100px';
+                    detectionEl.style.overflow='scroll';
+                    document.body.appendChild(detectionEl);
+                    document.documentElement.style.setProperty('--fv-scrollbar-width', (detectionEl.offsetWidth - detectionEl.clientWidth) + 'px');
+                    document.body.removeChild(detectionEl);
+                })()
+            </script>
+        <div id="notifications-container"></div><div id="notifications-react-root"></div><div id="dialogs-react-root"></div><div id="dialog-portal-root" style="display:contents"></div>
+
+<div class="header  flex items-center">
+    <div class="header-container flex items-center">
+        <div class="pr-6.75">
+            <a href="/" class="flex items-center gap-2.5">
+<svg width="213" height="32" class="block">
+    
+<use href="/img/logo.svg?rev=53b44e68#free-v2" class="dark:hidden"></use>
+<use href="/img/logo.svg?rev=53b44e68#free-v2-dark" class="hidden dark:block"></use>
+</svg>            </a>
+        </div>
+        <div class="flex items-center">
+            <div id="search" class="w-95"><div class="w-full"><label class="flex grow flex-col"><div class="group relative flex"><span class="pointer-events-none top-0 h-full flex w-3 absolute items-center justify-center z-10 left-2.5"><svg class="pointer-events-none block shrink-0 fill-current text-muted-2 dark:text-gray-500" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#search"></use></svg></span><input autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="100" placeholder="Search ticker, company or profile" enterkeyhint="go" aria-label="Search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" data-active-item="true" id="_r_1_" class="border bg-white font-normal placeholder:text-gray-400 dark:bg-gray-750 dark:placeholder:text-gray-500/90 disabled:border-gray-700 disabled:bg-gray-700 disabled:text-gray-400 border-gray-200/30 dark:border-gray-500/30 text-gray-750 dark:text-gray-50 h-8 text-sm rounded-md max-w-95 w-full grow appearance-none outline-none select-text mobile:h-8 mobile:text-base px-2.5 pl-7.5" value=""></div></label></div></div>
+            <div id="microbar_position" class="flex items-center pl-2"><div><div id="IC_D_88x31_1" class="relative overflow-hidden flex items-center justify-center w-full mx-auto" style="width:88px;height:31px;max-height:31px" data-fv-banner="true"></div></div></div>
+        </div>
+        <div class="flex-1"></div>
+        <div class="flex items-center gap-2.5">
+                <div class="relative">
+        <a data-testid="chart-layout-theme" href="#" class="!flex !bg-transparent !border-b-0 !p-0" title="Toggle Light/Dark mode" onclick="setChartThemeCookie('light', true)">
+            <div class="relative box-content flex rounded-full w-10 h-5 border border-white text-default bg-primary dark:border-gray-750 justify-end">
+                <div class="box-border w-1/2 rounded-full p-px border border-white bg-gray-100 dark:border-gray-800 dark:bg-gray-600 flex justify-center items-center">
+                    <svg width="16" height="16" class="fill-current inline-block -ml-px">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#moonOutlined"></use>
+</svg>
+                </div>
+            </div>
+        </a>
+    </div>
+
+            <div class="flex items-center gap-4">
+                    <a href="/login" class="flex items-center gap-1 rounded px-2 py-1.5 text-2xs leading-4 font-medium whitespace-nowrap hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 hover:text-gray-900 dark:text-gray-50 dark:hover:text-white">
+                        <svg width="16" height="16" class="shrink-0 fill-current text-muted-2">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#userBig"></use>
+</svg>
+                        Login
+                    </a>
+                    <a href="/register" class="inline-flex h-7 items-center justify-center rounded-md bg-blue-400 px-3 text-2xs leading-4 font-medium whitespace-nowrap text-white hover:bg-blue-500 active:bg-blue-600">Sign up free</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="navbar  flex items-center min-h-8.5">
+    <div class="header-container flex items-center">
+                <a class="nav-link is-first" href="/">Home</a>
+                <a class="nav-link" href="/screener">Screener</a>
+                <a class="nav-link" href="/map">Maps</a>
+                <a class="nav-link" href="javascript:window.openEliteFeaturesDialog?.('multi-charts', event)">Charts</a>
+                <a class="nav-link" href="/news">News</a>
+                <a class="nav-link" href="/groups">Groups</a>
+                <a class="nav-link" href="/insidertrading">Insider</a>
+                <a class="nav-link" href="/futures">Futures</a>
+                <a class="nav-link" href="/forex">Forex</a>
+                <a class="nav-link" href="/crypto">Crypto</a>
+                <a class="nav-link" href="/portfolio">Portfolio</a>
+                <a class="nav-link is-active" href="/calendar/earnings/season-preview">Calendar</a>
+        <div class="relative flex-1">
+            <div class="absolute inset-0 flex items-center justify-end">
+                <div id="time" class="w-full"><div class="w-full text-2xs text-muted-2"><div class="flex items-center justify-end overflow-hidden whitespace-nowrap"><div class="h-1.5 w-1.5 shrink-0 rounded-full mr-2 bg-green-400"></div><span>Markets Open</span><span class="mx-2 h-3.5 w-px shrink-0 bg-gray-200/30 dark:bg-gray-500/30"></span><span>Mon OCT 05, 10:27 AM ET</span></div></div></div>
+            </div>
+        </div>
+        <div class="mx-2 h-3.5 w-px bg-gray-200/30 dark:bg-gray-500/30"></div>
+            <a class="nav-link is-elite" href="/elite">Pricing</a>
+        <div id="js-knowledge-base-static" class="hidden">
+            <a href="/knowledge-base" class="nav-link is-help px-4">Help</a>
+        </div>
+            <div id="js-knowledge-base-root" class=""><a href="/knowledge-base" class="is-help nav-link px-4">Help</a></div>
+        
+
+    </div>
+</div>
+
+          <script>
+            // Dropping the published-page theme pin lets an explicit toggle win over it.
+            function reloadPage () {
+              var url = new URL(location.href)
+              if (!url.searchParams.has('th')) { location.reload(); return }
+              url.searchParams.delete('th')
+              location.replace(url.toString())
+            }
+            function setChartThemeCookie(chartsTheme) {
+              fetch('/api/set_cookie?cookie=chartsTheme&value=' + chartsTheme ).catch(function(){}).then(function(){
+                window.gtag && window.gtag('event', 'click', { event_category: 'theme', event_label: 'toggle', value: chartsTheme, eventCallback: reloadPage });
+                setTimeout(reloadPage,1000);
+              })
+            }
+          </script><div id="js-feature-discovery-root"></div>    <div class="w-full flex justify-center dark:bg-violet-800 bg-violet-600 font-sans" data-fv-notice="promo-instant-earnings" data-nosnippet="">
+        <div class="h-10 relative flex gap-2.5 items-center dark:text-violet-200 text-white">
+            <div class="py-3 text-sm font-medium dark:text-violet-200 text-violet-100">
+                    <p><span class="text-white">New Feature:</span>&nbsp;&nbsp;&nbsp;All Finviz Members Now Get Real-Time Earnings Data</p>
+            </div>
+            <a title="Read More" href="/blog/introducing-real-time-earnings-on-finviz-results-as-they-arrive/" class="inline-flex items-center justify-center rounded-md border-none outline-none ring-gray-200 font-medium focus-visible:ring-2 dark:ring-gray-500 bg-violet-500 hover:bg-gray-200/50 dark:bg-gray-500/30 dark:text-gray-50 text-white dark:hover:bg-gray-500/50 h-7 min-w-8 px-2.5 text-2xs" onclick="window.FinvizCloseNoticeRedirect(event, 'promo-instant-earnings', this.href)">Read More</a>
+            <a title="Close" class="flex h-6 w-6 items-center justify-center" style="filter: drop-shadow(0.5px 0.5px 0px rgba(34, 38, 47, 0.8));" href="javascript:void(0)" onclick="window.FinvizCloseNotice('promo-instant-earnings');">
+                <svg width="20" height="20" class="shrink-0">
+    <use href="/assets/dist-icons/icons.c9d82eb8.svg#clear"></use>
+</svg>
+            </a>
+        </div>
+    </div>
+<div class="content ">
+
+
+
+<div id="root" class="flex-grow" style="--root-min-height: 527px"><div class="border-b border-gray-100 bg-primary dark:border-gray-700"><div class="fv-container has-responsive-padding flex items-center justify-between space-x-2.5"><div class="flex items-center mr-2.5"><div class="-mb-px flex w-full items-center"><a class="group/button flex items-center justify-center font-medium focus:outline-none border-b border-b-gray-100 text-default dark:border-b-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 dark:hover:border-b-gray-600 px-3.5 text-sm h-11 min-w-9 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500" href="/calendar/earnings/season-preview?dateFrom=2026-10-06" data-discover="true"><span class="grow text-center">Earnings Preview</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border-b text-blue-500 border-b-blue-400 shadow-blue-400 dark:text-blue-300 shadow-[inset_0_-3px_0] px-3.5 text-sm h-11 min-w-9 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500" href="/calendar/earnings?dateFrom=2026-10-06" data-discover="true"><span class="grow text-center">Earnings</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border-b border-b-gray-100 text-default dark:border-b-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 dark:hover:border-b-gray-600 px-3.5 text-sm h-11 min-w-9 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500" href="/calendar/dividends?dateFrom=2026-10-06" data-discover="true"><span class="grow text-center">Dividends</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border-b border-b-gray-100 text-default dark:border-b-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 dark:hover:border-b-gray-600 px-3.5 text-sm h-11 min-w-9 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500" href="/calendar/economic?dateFrom=2026-10-06" data-discover="true"><span class="grow text-center">Economic</span></a></div></div><div class="flex items-center"></div></div></div><div class="fv-container"><div class="mt-6"><h2 class="mb-6 font-semibold text-2xl">Earnings Calendar</h2><div class="flex flex-wrap items-center justify-between gap-2"><div><div role="group" class="relative z-0 inline-flex items-center overflow-hidden bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 rounded-md -space-x-px"><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 px-2 text-2xs h-7 min-w-7 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1 rounded-r-none" href="/calendar/earnings?dateFrom=2026-09-28" data-discover="true"><span class="grow text-center">Last Week</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary text-default border-blue-400 bg-blue-50 dark:bg-blue-700 dark:text-white px-2 text-2xs h-7 min-w-7 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1 relative" href="/calendar/earnings?dateFrom=2026-10-05" data-discover="true"><span class="grow text-center">This Week</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 px-2 text-2xs h-7 min-w-7 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1" href="/calendar/earnings?dateFrom=2026-10-12" data-discover="true"><span class="grow text-center">Next Week</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 px-2 text-2xs h-7 min-w-7 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1" href="/calendar/earnings?dateFrom=2026-10-19" data-discover="true"><span class="grow text-center">Oct 19–23</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 px-2 text-2xs h-7 min-w-7 shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1" href="/calendar/earnings?dateFrom=2026-10-26" data-discover="true"><span class="grow text-center">Oct 26–30</span></a><a class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 px-2 text-2xs h-7 min-w-7 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 hover:relative hover:z-1 rounded-l-none" href="/calendar/earnings?dateFrom=2026-11-02" data-discover="true"><span class="grow text-center">Nov 2–6</span></a></div></div><a class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent active:bg-gray-200/90 disabled:bg-gray-200/30 disabled:text-gray-400 disabled:hover:bg-gray-200/30 disabled:hover:text-gray-400 dark:active:bg-gray-500/90 dark:disabled:bg-gray-500/30 dark:disabled:text-gray-300 dark:disabled:hover:bg-gray-500/30 dark:disabled:hover:text-gray-300 bg-gray-200/30 hover:bg-gray-200/50 dark:bg-gray-500/30 dark:hover:bg-gray-500/50 px-2 text-2xs h-7 min-w-7 rounded shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500" href="/calendar/earnings/season-preview?dateFrom=2026-10-06" data-discover="true"><span class="flex items-center justify-center grow text-center">Earnings Season Preview</span></a></div><div class="my-2 flex gap-2"><div class="relative flex-grow"><div class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 group relative h-13 w-full flex-grow px-2 py-1.5"><span class="grow text-left"><a class="absolute inset-0 flex flex-col justify-start px-2 py-1.5" aria-label="Calendar day Oct 05, 2026" href="/calendar/earnings?dateFrom=2026-10-05" data-discover="true"><span class="text-mute text-2xs font-normal">Monday</span><p class="text-left text-sm font-semibold tabular-nums">Oct 05, 2026</p></a><div class="absolute top-2 right-2 opacity-0 transition-opacity duration-50 group-hover:opacity-100"><a title="Screener link" target="_blank" rel="nofollow" href="/screener?f=earningsdate_10-05-2026x10-05-2026" class="group/button flex items-center justify-center font-medium focus:outline-none text-inherit font-normal hover:text-blue-600 dark:hover:text-blue-200 no-underline hover:underline disabled:opacity-50 disabled:hover:opacity-50 px-0.5 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 inline-flex text-2xs leading-none"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current text-disabled group-hover/button:text-inherit" width="1.125rem" height="1.125rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#openInNew"></use></svg></span></a></div></span></div></div><div class="relative flex-grow"><div class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary text-default border-blue-400 bg-blue-50 dark:bg-blue-700 dark:text-white rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 group relative h-13 w-full flex-grow px-2 py-1.5"><span class="grow text-left"><a class="absolute inset-0 flex flex-col justify-start px-2 py-1.5" aria-label="Calendar day Oct 06, 2026" href="/calendar/earnings?dateFrom=2026-10-06" data-discover="true"><span class="text-mute text-2xs font-normal">Tuesday</span><p class="text-left text-sm font-semibold tabular-nums">Oct 06, 2026</p></a><div class="absolute top-2 right-2 opacity-0 transition-opacity duration-50 group-hover:opacity-100"><a title="Screener link" target="_blank" rel="nofollow" href="/screener?f=earningsdate_10-06-2026x10-06-2026" class="group/button flex items-center justify-center font-medium focus:outline-none text-inherit font-normal hover:text-blue-600 dark:hover:text-blue-200 no-underline hover:underline disabled:opacity-50 disabled:hover:opacity-50 px-0.5 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 inline-flex text-2xs leading-none"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current text-disabled group-hover/button:text-inherit" width="1.125rem" height="1.125rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#openInNew"></use></svg></span></a></div></span></div></div><div class="relative flex-grow"><div class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 group relative h-13 w-full flex-grow px-2 py-1.5"><span class="grow text-left"><a class="absolute inset-0 flex flex-col justify-start px-2 py-1.5" aria-label="Calendar day Oct 07, 2026" href="/calendar/earnings?dateFrom=2026-10-07" data-discover="true"><span class="text-mute text-2xs font-normal">Wednesday</span><p class="text-left text-sm font-semibold tabular-nums">Oct 07, 2026</p></a><div class="absolute top-2 right-2 opacity-0 transition-opacity duration-50 group-hover:opacity-100"><a title="Screener link" target="_blank" rel="nofollow" href="/screener?f=earningsdate_10-07-2026x10-07-2026" class="group/button flex items-center justify-center font-medium focus:outline-none text-inherit font-normal hover:text-blue-600 dark:hover:text-blue-200 no-underline hover:underline disabled:opacity-50 disabled:hover:opacity-50 px-0.5 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 inline-flex text-2xs leading-none"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current text-disabled group-hover/button:text-inherit" width="1.125rem" height="1.125rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#openInNew"></use></svg></span></a></div></span></div></div><div class="relative flex-grow"><div class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 group relative h-13 w-full flex-grow px-2 py-1.5"><span class="grow text-left"><a class="absolute inset-0 flex flex-col justify-start px-2 py-1.5" aria-label="Calendar day Oct 08, 2026" href="/calendar/earnings?dateFrom=2026-10-08" data-discover="true"><span class="text-mute text-2xs font-normal">Thursday</span><p class="text-left text-sm font-semibold tabular-nums">Oct 08, 2026</p></a><div class="absolute top-2 right-2 opacity-0 transition-opacity duration-50 group-hover:opacity-100"><a title="Screener link" target="_blank" rel="nofollow" href="/screener?f=earningsdate_10-08-2026x10-08-2026" class="group/button flex items-center justify-center font-medium focus:outline-none text-inherit font-normal hover:text-blue-600 dark:hover:text-blue-200 no-underline hover:underline disabled:opacity-50 disabled:hover:opacity-50 px-0.5 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 inline-flex text-2xs leading-none"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current text-disabled group-hover/button:text-inherit" width="1.125rem" height="1.125rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#openInNew"></use></svg></span></a></div></span></div></div><div class="relative flex-grow"><div class="group/button flex items-center justify-center font-medium focus:outline-none border text-gray-600 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-primary disabled:hover:text-gray-400 dark:text-gray-200 dark:disabled:text-gray-400 dark:disabled:hover:text-gray-400 dark:disabled:hover:border-gray-600 dark:disabled:hover:bg-primary bg-primary border-gray-200 dark:border-primary hover:text-default hover:border-gray-300 hover:bg-gray-50 dark:hover:text-default dark:hover:bg-gray-900 dark:hover:border-gray-400 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 group relative h-13 w-full flex-grow px-2 py-1.5"><span class="grow text-left"><a class="absolute inset-0 flex flex-col justify-start px-2 py-1.5" aria-label="Calendar day Oct 09, 2026" href="/calendar/earnings?dateFrom=2026-10-09" data-discover="true"><span class="text-mute text-2xs font-normal">Friday</span><p class="text-left text-sm font-semibold tabular-nums">Oct 09, 2026</p></a><div class="absolute top-2 right-2 opacity-0 transition-opacity duration-50 group-hover:opacity-100"><a title="Screener link" target="_blank" rel="nofollow" href="/screener?f=earningsdate_10-09-2026x10-09-2026" class="group/button flex items-center justify-center font-medium focus:outline-none text-inherit font-normal hover:text-blue-600 dark:hover:text-blue-200 no-underline hover:underline disabled:opacity-50 disabled:hover:opacity-50 px-0.5 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 inline-flex text-2xs leading-none"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current text-disabled group-hover/button:text-inherit" width="1.125rem" height="1.125rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#openInNew"></use></svg></span></a></div></span></div></div></div><div class="flex flex-col"><table class="styled-table-new mt-4 w-full border-separate border-spacing-0 font-sans text-2xs text-gray-800 tabular-nums dark:text-gray-100 w-full" cellpadding="0"><thead><tr class="bg-inherit"><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pr-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-left px-1"><div class="relative flex items-center xl:inline-flex">Ticker<svg class="pointer-events-none block shrink-0 fill-current left-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg></div></th><th class="max-w-40 hover:text-gray-800 dark:hover:text-gray-50 xl:pr-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-left px-1"><div class="relative flex items-center xl:inline-flex">Company<svg class="pointer-events-none block shrink-0 fill-current left-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg></div></th><th class="xl:pr-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 font-medium text-gray-800 dark:text-gray-50 text-left px-1"><div class="relative flex items-center xl:inline-flex">Time<svg class="pointer-events-none block shrink-0 fill-current left-full top-1/2 xl:absolute xl:-mt-2 rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg></div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>Market Cap</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS Est</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS Act</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS Sur</div></th><th class="hidden xl:table-cell hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS GAAP Est</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS GAAP Act</div></th><th class="hidden xl:table-cell hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>EPS GAAP Sur</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>Revenue Est</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>Revenue Act</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>Revenue Sur</div></th><th class="hover:text-gray-800 dark:hover:text-gray-50 xl:pl-4 h-5 hover:first:rounded-l-md hover:last:rounded-r-md font-normal cursor-pointer hover:select-none hover:bg-gray-200/30 dark:hover:bg-gray-500/30 text-gray-600 dark:text-gray-200 text-right px-1"><div class="relative flex items-center xl:inline-flex justify-end"><svg class="pointer-events-none block shrink-0 fill-current right-full top-1/2 xl:absolute xl:-mt-2 hidden xl:invisible xl:block rotate-180" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowDownLong"></use></svg>1-Day Change</div></th></tr></thead><tbody class=""><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #F0F3FA; --logo-url: url(&quot;https://logo.finviz.com/APOG.svg&quot;);"><img alt="APOG logo" crossorigin="anonymous" src="https://logo.finviz.com/APOG.svg" class="is-loaded"><span>A</span></span><a href="/stock?t=APOG" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">APOG</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Apogee Enterprises Inc</div></td><td class="!py-1  px-1 leading-tight">BMO</td><td class="!py-1  px-1 leading-tight text-right">$753.68M</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-eps">$0.63</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-gaap-eps">$0.62</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-revenue">$359.46M</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=APOG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #003764; --logo-url: url(&quot;https://logo.finviz.com/LW.svg&quot;);"><img alt="LW logo" crossorigin="anonymous" src="https://logo.finviz.com/LW.svg" class="is-loaded"><span>L</span></span><a href="/stock?t=LW" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">LW</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Lamb Weston Holdings Inc</div></td><td class="!py-1  px-1 leading-tight">BMO</td><td class="!py-1  px-1 leading-tight text-right">$5.99B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-eps">$0.59</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-gaap-eps">$0.53</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-revenue">$1.65B</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=LW&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #003F7E; --logo-url: url(&quot;https://logo.finviz.com/RPM.svg&quot;);"><img alt="RPM logo" crossorigin="anonymous" src="https://logo.finviz.com/RPM.svg" class="is-loaded"><span>R</span></span><a href="/stock?t=RPM" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">RPM</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">RPM International Inc</div></td><td class="!py-1  px-1 leading-tight">BMO</td><td class="!py-1  px-1 leading-tight text-right">$12.65B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-eps">$1.95</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-gaap-eps">$1.95</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-revenue">$2.22B</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=RPM&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #F0F3FA; --logo-url: url(&quot;https://logo.finviz.com/AXIL.svg&quot;);"><img alt="AXIL logo" crossorigin="anonymous" src="https://logo.finviz.com/AXIL.svg" class="is-loaded"><span>A</span></span><a href="/stock?t=AXIL" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">AXIL</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">AXIL Brands Inc</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$41.69M</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-eps">$0.13</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-revenue">$8.12M</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=AXIL&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #006F51; --logo-url: url(&quot;https://logo.finviz.com/NEOG.svg&quot;);"><img alt="NEOG logo" crossorigin="anonymous" src="https://logo.finviz.com/NEOG.svg" class="is-loaded"><span>N</span></span><a href="/stock?t=NEOG" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">NEOG</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Neogen Corp</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$2.69B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-eps">$0.05</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-gaap-eps">-$0.07</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-revenue">$208.18M</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=NEOG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #30A5A7; --logo-url: url(&quot;https://logo.finviz.com/PENG.svg&quot;);"><img alt="PENG logo" crossorigin="anonymous" src="https://logo.finviz.com/PENG.svg" class="is-loaded"><span>P</span></span><a href="/stock?t=PENG" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">PENG</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Penguin Solutions Inc</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$3.12B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-eps">$0.77</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-gaap-eps">$0.38</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-revenue">$520.99M</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=PENG&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker" style="--hover-color: #F0F3FA; --logo-url: url(&quot;https://logo.finviz.com/SAR.svg&quot;);"><img alt="SAR logo" crossorigin="anonymous" src="https://logo.finviz.com/SAR.svg"><span>S</span></span><a href="/stock?t=SAR" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">SAR</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Saratoga Investment Corp</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$265.27M</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-eps">$0.49</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-gaap-eps">$0.49</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-revenue">$31.47M</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=SAR&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #022C6C; --logo-url: url(&quot;https://logo.finviz.com/STZ.svg&quot;);"><img alt="STZ logo" crossorigin="anonymous" src="https://logo.finviz.com/STZ.svg" class="is-loaded"><span>S</span></span><a href="/stock?t=STZ" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">STZ</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Constellation Brands Inc</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$18.97B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-eps">$3.55</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-gaap-eps">$3.53</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-revenue">$2.54B</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=STZ&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr><tr class="styled-row is-bordered is-hover-borders is-rounded group is-hoverable is-rounded"><td class="!py-1  px-1 leading-tight"><span class="flex w-full items-center gap-1"><span class="company-ticker is-logo-loaded" style="--hover-color: #0069FF; --logo-url: url(&quot;https://logo.finviz.com/WS.svg&quot;);"><img alt="WS logo" crossorigin="anonymous" src="https://logo.finviz.com/WS.svg" class="is-loaded"><span>W</span></span><a href="/stock?t=WS" class="group/button flex items-center justify-center font-medium focus:outline-none border border-transparent disabled:text-blue-500/50 disabled:hover:text-blue-500/50 dark:disabled:text-blue-300/50 dark:disabled:hover:text-blue-300/50 text-blue-500 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500"><span class="grow text-left">WS</span></a></span></td><td class="!py-1 max-w-40 px-1 leading-tight"><div class="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap" tabindex="0">Worthington Steel Inc</div></td><td class="!py-1  px-1 leading-tight">AMC</td><td class="!py-1  px-1 leading-tight text-right">$1.93B</td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-eps">$0.92</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1 hidden xl:table-cell px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-gaap-eps"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-revenue">$3.14B</a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><a href="/stock?t=WS&amp;ty=ea&amp;scroll#earnings-revenue"><span class="text-gray-400">—</span></a></td><td class="!py-1  px-1 leading-tight text-right"><span class="text-gray-400">—</span></td></tr></tbody></table><div class="flex justify-end text-2xs"><a href="/export/calendar/earnings?dateFrom=2026-10-06" class="tab-link" target="_blank" rel="noreferrer">Export</a></div><div class="flex w-full items-center justify-center"><div class="flex gap-1"><div class="flex w-full justify-end"><a title="Go to previous page" disabled="" class="group/button flex items-center justify-center font-medium focus:outline-none border dark:disabled:hover:bg-transparent disabled:hover:bg-transparent dark:disabled:hover:text-gray-400 disabled:hover:text-gray-500 border-transparent text-gray-500 hover:bg-gray-200/30 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-500/30 dark:hover:text-gray-200 text-2xs h-6 min-w-6 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 text-link dark:text-link hover:text-link dark:hover:text-white pointer-events-none invisible opacity-0" href="/calendar/earnings?dateFrom=2026-10-06&amp;page=0" data-discover="true"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowBackward"></use></svg></span></a></div><div class="flex shrink-0 items-center gap-1"><a title="Go to page 1" class="group/button flex items-center justify-center font-medium focus:outline-none border dark:disabled:hover:bg-transparent disabled:hover:bg-transparent dark:disabled:hover:text-gray-400 disabled:hover:text-gray-500 border-blue-400 bg-blue-50 text-gray-900 dark:bg-gray-500/30 dark:text-white px-1.5 text-2xs h-6 min-w-6 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 relative" href="/calendar/earnings?dateFrom=2026-10-06&amp;page=1" data-discover="true"><span class="grow text-center"><span class="">1</span></span></a></div><div class="w-full"><a title="Go to next page" disabled="" class="group/button flex items-center justify-center font-medium focus:outline-none border dark:disabled:hover:bg-transparent disabled:hover:bg-transparent dark:disabled:hover:text-gray-400 disabled:hover:text-gray-500 border-transparent text-gray-500 hover:bg-gray-200/30 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-500/30 dark:hover:text-gray-200 text-2xs h-6 min-w-6 rounded-md shrink-0 whitespace-nowrap focus-visible:ring-2 ring-gray-200 dark:ring-gray-500 text-link dark:text-link hover:text-link dark:hover:text-white pointer-events-none invisible opacity-0" href="/calendar/earnings?dateFrom=2026-10-06&amp;page=2" data-discover="true"><span class="flex w-3 items-center justify-center"><svg class="pointer-events-none block shrink-0 fill-current" width="1rem" height="1rem"><use href="/assets/dist-icons/icons.c9d82eb8.svg#arrowForward"></use></svg></span></a></div></div></div></div></div></div></div>
+
+
+</div>
+
+            <div class="footer" style="margin-top: 15px;padding-bottom: 115px">
+                <div class="footer_links">
+                    <a class="tab-link" href="/affiliate">Affiliate</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/advertise">Advertise</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/api-and-exports">API and Exports</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/careers">Careers</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/contact">Contact</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/blog">Blog</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/knowledge-base">Help</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="/privacy">Privacy</a>
+                    <span class="footer_dot"> • </span>
+                    <a class="tab-link" href="https://x.com/finviz_com" target="_blank">Follow us on X</a>    </div>
+    Stock quotes delayed by 1 minute. Futures and options delayed by 15 minutes.
+    <br>
+    Copyright © 2007-2026 Finviz.com. All Rights Reserved.
+    
+    <a href="/api/v1/screener-export-csv" class="internal-data-link" rel="nofollow">Export All Screener Data (CSV)</a>
+</div><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-537M973G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+                
+                <script src="/assets/dist/5179.v1.e720eeb0.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5432.v1.8ec85a5c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2019.v1.cd1c972b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/7171.v1.bdce58e8.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/3207.v1.09a9343e.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/9864.v1.d0f57a33.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/9738.v1.31379471.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/7197.v1.9647f92c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4482.v1.2ee0815c.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4564.v1.5222ca18.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/33.v1.e109e9bd.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/2347.v1.be8f3cf1.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/main.v1.e11c0a7b.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script>
+            <script>window.GoogleOneTapConfig={clientId:'1033214272054-5de9gp5rii5o7cuv4qf1ephgaic4r1e3.apps.googleusercontent.com',autoSelect:true};</script>
+<script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/google_one_tap.v1.b37948f3.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script>    <script>
+      function getSystemTheme() {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'Dark';
+        }
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          return 'Light';
+        }
+        return 'No Preference';
+      }
+
+      var systemTheme = getSystemTheme()
+
+      const webdriver = navigator.webdriver === true
+      const isBotFlagHeadlessChrome = navigator.userAgent.includes('HeadlessChrome')
+      const isBotFlagFvSegmentAudit = document.cookie.includes('fv_segment_audit=true')
+      const isBotFlagNoLanguages = navigator.languages.length === 0
+      const isChrome = navigator.userAgent.includes('Chrome')
+      const isBotFlagChromeWithoutRuntime = isChrome && typeof window.chrome === 'undefined'
+      const isBotFlagChromeWithoutPlugins = isChrome && navigator.plugins.length === 0
+      const isBotFlagChromeWithoutDeviceMemory = isChrome && navigator.deviceMemory === undefined
+      const isBotFlagNoOuterSize = window.outerWidth === 0 && window.innerWidth > 0
+      const isBotFlagAutomationGlobals = (
+        ['__playwright__', '__pw_manual', '__PW_inspect', '_phantom', 'callPhantom', '__nightmare', 'domAutomation', 'domAutomationController', 'Cypress', '__selenium_unwrapped', '__selenium_evaluate', '__webdriver_evaluate', '__webdriver_script_function', '__webdriver_script_func', '__webdriver_script_fn', '__webdriver_unwrapped', '__driver_evaluate', '__driver_unwrapped', '__fxdriver_evaluate', '__fxdriver_unwrapped'].some(function(n) { return n in window }) ||
+        Object.getOwnPropertyNames(document).some(function(n) { return n.indexOf('$cdc_') === 0 || n.indexOf('$chrome_asyncScriptInfo') === 0 })
+      )
+      const fvt = window.getFvt?.()
+
+      dataLayer.push({
+            event: 'ga_context',
+            
+            dimension1: 'NotLoggedIn',
+            dimension3: window.devicePixelRatio,
+            layoutTheme: 'dark',
+            systemTheme: systemTheme,
+            bundle: 'modern',
+            prefTheme: 'dark',
+            themeFlag: 'modern',
+            innerWidth: window.innerWidth,
+            innerHeight: window.innerHeight,
+            webdriver: webdriver,
+            isBotFlagHeadlessChrome: isBotFlagHeadlessChrome,
+            isBotFlagNoLanguages: isBotFlagNoLanguages,
+            isBotFlagChromeWithoutRuntime: isBotFlagChromeWithoutRuntime,
+            isBotFlagChromeWithoutPlugins: isBotFlagChromeWithoutPlugins,
+            isBotFlagChromeWithoutDeviceMemory: isBotFlagChromeWithoutDeviceMemory,
+            isBotFlagNoOuterSize: isBotFlagNoOuterSize,
+            isBotFlagFvSegmentAudit: isBotFlagFvSegmentAudit,
+            isBotFlagAutomationGlobals: isBotFlagAutomationGlobals,
+            isBot: isBotFlagHeadlessChrome || webdriver || isBotFlagFvSegmentAudit,
+            icAdsVariant: 'control',
+            ...(fvt && { anon_id: fvt })
+          });
+
+      if(window.__fv_deferred_gtag){
+        window.__fv_deferred_gtag.forEach(function(e){
+          if(window.gtag){ window.gtag('event',e[0],e[1]); }
+        });
+      }
+
+    </script>    <script type="text/javascript">
+        window._qevents = window._qevents || [];
+
+        (function() {
+            var elem = document.createElement('script');
+            elem.src = (document.location.protocol == "https:" ? "https://secure" : "http://edge") + ".quantserve.com/quant.js";
+            elem.async = true;
+            elem.type = "text/javascript";
+            var scpt = document.getElementsByTagName('script')[0];
+            scpt.parentNode.insertBefore(elem, scpt);
+        })();
+
+        window._qevents.push({
+            qacct:"p-c2W8esUZ6Q8oA"
+        });
+    </script>
+    <noscript>
+        <div style="display:none;">
+            <img src="//pixel.quantserve.com/pixel/p-c2W8esUZ6Q8oA.gif" border="0" height="1" width="1" alt="Quantcast"/>
+        </div>
+    </noscript><div id="IC_D_1x1_1" class="relative overflow-hidden flex items-center justify-center w-full mx-auto" data-fv-banner="true"></div><div id="modal-elite-ad" class="modal-elite-ad">
+                            <div id="modal-elite-ad_content" class="modal-elite-ad_content">
+			                    <button id="modal-elite-ad-close" type="button" class="modal-elite-ad_close">×</button>
+
+                                <!--<div id="modal-elite-ad-content-0" style="display: none">
+			                        <h2>Ever heard of Finviz Elite?</h2>
+                                    <p>
+                                        Our premium service offers you real-time quotes, advanced visualizations, technical studies, and much more.<br>
+                                        Become Elite and make informed financial decisions.
+                                    </p>
+                                    <a href="/elite?utm_source=finviz&utm_medium=banner&utm_campaign=modal-0" id="modal-elite-ad-btn-0" class="" target="_blank">Find out more</a>
+                                </div>-->
+
+                                <div id="modal-elite-ad-content-1" style="display: block">
+			                        <h2>Upgrade your Finviz experience</h2>
+                                    <p>
+                                        Join thousands of traders who make more informed decisions with&nbsp;our&nbsp;premium features.
+                                        Real-time quotes, advanced&nbsp;visualizations, alerts, and much more.
+                                    </p>
+                                    <a href="/elite?utm_source=finviz&amp;utm_medium=banner&amp;utm_campaign=modal-1" id="modal-elite-ad-btn-1" class="modal-elite_button" target="_blank">Learn more about Finviz Elite</a>
+                                </div>
+                            </div>
+                         </div><script src="/assets/dist/script/pv.v1.b5e0f9bc.js" async=""></script><script>window.renderScriptNotLoaded();</script>
+<script src="/assets/dist/5026.v1.28906057.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/8596.v1.26f86dcf.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/1571.v1.726c45ac.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/4647.v1.fa34fd75.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script src="/assets/dist/elite_features_dialog.v1.320de5c2.js" onerror="window.handleScriptNotLoaded(this)" defer=""></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;e53f08f6c9e04bfd9760701085ec93b4&quot;,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+
+
+<iframe name="__tcfapiLocator" style="display: none;"></iframe><iframe name="__gppLocator" style="display: none;"></iframe><div></div></body></html>

@@ -1,0 +1,341 @@
+{
+  "section_id": "quote.options.chain_prices",
+  "page": "quote.options",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.options/koss__2026-10-05.html",
+    "fixtures/finviz/quote.options/msft__2026-10-05.html",
+    "fixtures/finviz/quote.options/tdup__2026-10-05.html"
+  ],
+  "field_count": 15,
+  "empty_states": [
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.options/koss__2026-10-05.html",
+      "message": "Options are not available for this stock"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Last Close",
+      "key": "opt_call_last",
+      "example_large": "95.42",
+      "example_small": "0.05",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_last",
+        "quote.options.chain_greeks:opt_call_last",
+        "quote.options.list:opt_last"
+      ],
+      "description_en": "Last traded price of the call contract.",
+      "aciklama_tr": "Alım (call) sözleşmesinin son işlem fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Change $",
+      "key": "opt_call_change_usd",
+      "example_large": "+2.00",
+      "example_small": "0.00",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_change_usd"
+      ],
+      "description_en": "Call price change versus the previous close, in dollars.",
+      "aciklama_tr": "Alım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Change %",
+      "key": "opt_call_change_pct",
+      "example_large": "+2.14 %",
+      "example_small": "0.00 %",
+      "example_nano": null,
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_change_pct"
+      ],
+      "description_en": "Call price change versus the previous close, in percent.",
+      "aciklama_tr": "Alım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Printed with a space before \"%\" (\"+2.14 %\"); Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Bid",
+      "key": "opt_call_bid",
+      "example_large": "95.70",
+      "example_small": "-",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_bid"
+      ],
+      "description_en": "Current bid for the call contract.",
+      "aciklama_tr": "Alım opsiyonu için güncel alış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Ask",
+      "key": "opt_call_ask",
+      "example_large": "99.30",
+      "example_small": "0.10",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_ask"
+      ],
+      "description_en": "Current ask for the call contract.",
+      "aciklama_tr": "Alım opsiyonu için güncel satış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Volume",
+      "key": "opt_call_volume",
+      "example_large": "35",
+      "example_small": "0",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_volume"
+      ],
+      "description_en": "Call contracts traded today.",
+      "aciklama_tr": "Bugün işlem gören alım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Open Int.",
+      "key": "opt_call_open_interest",
+      "example_large": "67",
+      "example_small": "143",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_call_open_interest"
+      ],
+      "description_en": "Open call contracts outstanding.",
+      "aciklama_tr": "Açık (kapanmamış) alım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Strike",
+      "key": "opt_strike",
+      "example_large": "420.00",
+      "example_small": "2.50",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.chain_greeks:opt_strike",
+        "quote.options.list:opt_strike"
+      ],
+      "description_en": "Option strike price.",
+      "aciklama_tr": "Opsiyonun kullanım fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Last Close (2)",
+      "key": "opt_put_last",
+      "example_large": "0.01",
+      "example_small": "0.35",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_last",
+        "quote.options.chain_greeks:opt_put_last",
+        "quote.options.list:opt_last"
+      ],
+      "description_en": "Last traded price of the put contract.",
+      "aciklama_tr": "Satım (put) sözleşmesinin son işlem fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Change $ (2)",
+      "key": "opt_put_change_usd",
+      "example_large": "0.00",
+      "example_small": "0.00",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_change_usd"
+      ],
+      "description_en": "Put price change versus the previous close, in dollars.",
+      "aciklama_tr": "Satım opsiyonu fiyatının önceki kapanışa göre değişimi, dolar.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Change % (2)",
+      "key": "opt_put_change_pct",
+      "example_large": "0.00 %",
+      "example_small": "0.00 %",
+      "example_nano": null,
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_change_pct"
+      ],
+      "description_en": "Put price change versus the previous close, in percent.",
+      "aciklama_tr": "Satım opsiyonu fiyatının önceki kapanışa göre yüzde değişimi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Bid (2)",
+      "key": "opt_put_bid",
+      "example_large": "-",
+      "example_small": "0.25",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_bid"
+      ],
+      "description_en": "Current bid for the put contract.",
+      "aciklama_tr": "Satım opsiyonu için güncel alış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Ask (2)",
+      "key": "opt_put_ask",
+      "example_large": "2.13",
+      "example_small": "0.45",
+      "example_nano": null,
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_ask"
+      ],
+      "description_en": "Current ask for the put contract.",
+      "aciklama_tr": "Satım opsiyonu için güncel satış teklifi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Volume (2)",
+      "key": "opt_put_volume",
+      "example_large": "0",
+      "example_small": "0",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_volume"
+      ],
+      "description_en": "Put contracts traded today.",
+      "aciklama_tr": "Bugün işlem gören satım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    },
+    {
+      "section_id": "quote.options.chain_prices",
+      "label": "Open Int. (2)",
+      "key": "opt_put_open_interest",
+      "example_large": "7",
+      "example_small": "956",
+      "example_nano": null,
+      "value_type": "integer",
+      "unit": "contracts",
+      "null_token": "-",
+      "data_category": "options",
+      "availability": "free",
+      "also_available_in": [
+        "quote.options.by_strike:opt_put_open_interest"
+      ],
+      "description_en": "Open put contracts outstanding.",
+      "aciklama_tr": "Açık (kapanmamış) satım opsiyonu sözleşme sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Chain table: call columns left of Strike, put columns (labels with \"(2)\") right of it. Example = first row of the default expiry"
+    }
+  ]
+}

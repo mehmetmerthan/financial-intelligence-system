@@ -1,0 +1,1208 @@
+{
+  "capture_date": "2026-10-06",
+  "generator": "scripts/mapping/extract_screener_catalog.py",
+  "count": 133,
+  "direction_select": {
+    "Asc": "screener?v=111",
+    "Desc": "screener?v=111&o=-"
+  },
+  "sort_options": [
+    {
+      "position": 1,
+      "label": "Ticker",
+      "code": "ticker",
+      "ascending": "o=ticker",
+      "descending": "o=-ticker",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 2,
+      "label": "Tickers Input Filter",
+      "code": "tickersfilter",
+      "ascending": "o=tickersfilter",
+      "descending": "o=-tickersfilter",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 3,
+      "label": "Company",
+      "code": "company",
+      "ascending": "o=company",
+      "descending": "o=-company",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 4,
+      "label": "Sector",
+      "code": "sector",
+      "ascending": "o=sector",
+      "descending": "o=-sector",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 5,
+      "label": "Industry",
+      "code": "industry",
+      "ascending": "o=industry",
+      "descending": "o=-industry",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 6,
+      "label": "Country",
+      "code": "country",
+      "ascending": "o=country",
+      "descending": "o=-country",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 7,
+      "label": "Index",
+      "code": "index",
+      "ascending": "o=index",
+      "descending": "o=-index",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 8,
+      "label": "Exchange",
+      "code": "exchange",
+      "ascending": "o=exchange",
+      "descending": "o=-exchange",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 9,
+      "label": "Market Cap.",
+      "code": "marketcap",
+      "ascending": "o=marketcap",
+      "descending": "o=-marketcap",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 10,
+      "label": "Price/Earnings",
+      "code": "pe",
+      "ascending": "o=pe",
+      "descending": "o=-pe",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 11,
+      "label": "Forward Price/Earnings",
+      "code": "forwardpe",
+      "ascending": "o=forwardpe",
+      "descending": "o=-forwardpe",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 12,
+      "label": "PEG (Price/Earnings/Growth)",
+      "code": "peg",
+      "ascending": "o=peg",
+      "descending": "o=-peg",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 13,
+      "label": "Price/Sales",
+      "code": "ps",
+      "ascending": "o=ps",
+      "descending": "o=-ps",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 14,
+      "label": "Price/Book",
+      "code": "pb",
+      "ascending": "o=pb",
+      "descending": "o=-pb",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 15,
+      "label": "Price/Cash",
+      "code": "pc",
+      "ascending": "o=pc",
+      "descending": "o=-pc",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 16,
+      "label": "Price/Free Cash Flow",
+      "code": "pfcf",
+      "ascending": "o=pfcf",
+      "descending": "o=-pfcf",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 17,
+      "label": "Dividend Yield",
+      "code": "dividendyield",
+      "ascending": "o=dividendyield",
+      "descending": "o=-dividendyield",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 18,
+      "label": "Payout Ratio",
+      "code": "payoutratio",
+      "ascending": "o=payoutratio",
+      "descending": "o=-payoutratio",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 19,
+      "label": "EPS (TTM)",
+      "code": "eps",
+      "ascending": "o=eps",
+      "descending": "o=-eps",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 20,
+      "label": "EPS Estimate Next Quarter",
+      "code": "estq1",
+      "ascending": "o=estq1",
+      "descending": "o=-estq1",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 21,
+      "label": "EPS Growth This Year",
+      "code": "epsyoy",
+      "ascending": "o=epsyoy",
+      "descending": "o=-epsyoy",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 22,
+      "label": "EPS Growth Next Year",
+      "code": "epsyoy1",
+      "ascending": "o=epsyoy1",
+      "descending": "o=-epsyoy1",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 23,
+      "label": "EPS Growth Past 3 Years",
+      "code": "eps3years",
+      "ascending": "o=eps3years",
+      "descending": "o=-eps3years",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 24,
+      "label": "EPS Growth Past 5 Years",
+      "code": "eps5years",
+      "ascending": "o=eps5years",
+      "descending": "o=-eps5years",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 25,
+      "label": "EPS Growth Next 5 Years",
+      "code": "estltgrowth",
+      "ascending": "o=estltgrowth",
+      "descending": "o=-estltgrowth",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 26,
+      "label": "EPS Growth Qtr Over Qtr",
+      "code": "epsqoq",
+      "ascending": "o=epsqoq",
+      "descending": "o=-epsqoq",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 27,
+      "label": "EPS Year Over Year TTM",
+      "code": "epsyoyttm",
+      "ascending": "o=epsyoyttm",
+      "descending": "o=-epsyoyttm",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 28,
+      "label": "Sales Growth Past 3 Years",
+      "code": "sales3years",
+      "ascending": "o=sales3years",
+      "descending": "o=-sales3years",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 29,
+      "label": "Sales Growth Past 5 Years",
+      "code": "sales5years",
+      "ascending": "o=sales5years",
+      "descending": "o=-sales5years",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 30,
+      "label": "Sales Growth Qtr Over Qtr",
+      "code": "salesqoq",
+      "ascending": "o=salesqoq",
+      "descending": "o=-salesqoq",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 31,
+      "label": "Sales Year Over Year TTM",
+      "code": "salesyoyttm",
+      "ascending": "o=salesyoyttm",
+      "descending": "o=-salesyoyttm",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 32,
+      "label": "EPS Surprise",
+      "code": "epssurprise",
+      "ascending": "o=epssurprise",
+      "descending": "o=-epssurprise",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 33,
+      "label": "Revenue Surprise",
+      "code": "revenuesurprise",
+      "ascending": "o=revenuesurprise",
+      "descending": "o=-revenuesurprise",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 34,
+      "label": "Shares Outstanding",
+      "code": "sharesoutstanding2",
+      "ascending": "o=sharesoutstanding2",
+      "descending": "o=-sharesoutstanding2",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 35,
+      "label": "Shares Float",
+      "code": "sharesfloat",
+      "ascending": "o=sharesfloat",
+      "descending": "o=-sharesfloat",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 36,
+      "label": "Float/Outstanding",
+      "code": "floatoutstandingpct",
+      "ascending": "o=floatoutstandingpct",
+      "descending": "o=-floatoutstandingpct",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 37,
+      "label": "Insider Ownership",
+      "code": "insiderown",
+      "ascending": "o=insiderown",
+      "descending": "o=-insiderown",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 38,
+      "label": "Insider Transactions",
+      "code": "insidertrans",
+      "ascending": "o=insidertrans",
+      "descending": "o=-insidertrans",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 39,
+      "label": "Institutional Ownership",
+      "code": "instown",
+      "ascending": "o=instown",
+      "descending": "o=-instown",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 40,
+      "label": "Institutional Transactions",
+      "code": "insttrans",
+      "ascending": "o=insttrans",
+      "descending": "o=-insttrans",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 41,
+      "label": "Short Interest Share",
+      "code": "shortinterestshare",
+      "ascending": "o=shortinterestshare",
+      "descending": "o=-shortinterestshare",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 42,
+      "label": "Short Interest Ratio",
+      "code": "shortinterestratio",
+      "ascending": "o=shortinterestratio",
+      "descending": "o=-shortinterestratio",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 43,
+      "label": "Short Interest",
+      "code": "shortinterest",
+      "ascending": "o=shortinterest",
+      "descending": "o=-shortinterest",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 44,
+      "label": "Earnings Date",
+      "code": "earningsdate",
+      "ascending": "o=earningsdate",
+      "descending": "o=-earningsdate",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 45,
+      "label": "Latest News",
+      "code": "news_date",
+      "ascending": "o=news_date",
+      "descending": "o=-news_date",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 46,
+      "label": "Return on Assets",
+      "code": "roa",
+      "ascending": "o=roa",
+      "descending": "o=-roa",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 47,
+      "label": "Return on Equity",
+      "code": "roe",
+      "ascending": "o=roe",
+      "descending": "o=-roe",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 48,
+      "label": "Return on Invested Capital",
+      "code": "roi",
+      "ascending": "o=roi",
+      "descending": "o=-roi",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 49,
+      "label": "Current Ratio",
+      "code": "curratio",
+      "ascending": "o=curratio",
+      "descending": "o=-curratio",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 50,
+      "label": "Quick Ratio",
+      "code": "quickratio",
+      "ascending": "o=quickratio",
+      "descending": "o=-quickratio",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 51,
+      "label": "LT Debt/Equity",
+      "code": "ltdebteq",
+      "ascending": "o=ltdebteq",
+      "descending": "o=-ltdebteq",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 52,
+      "label": "Total Debt/Equity",
+      "code": "debteq",
+      "ascending": "o=debteq",
+      "descending": "o=-debteq",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 53,
+      "label": "Gross Margin",
+      "code": "grossmargin",
+      "ascending": "o=grossmargin",
+      "descending": "o=-grossmargin",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 54,
+      "label": "Operating Margin",
+      "code": "opermargin",
+      "ascending": "o=opermargin",
+      "descending": "o=-opermargin",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 55,
+      "label": "Net Profit Margin",
+      "code": "netmargin",
+      "ascending": "o=netmargin",
+      "descending": "o=-netmargin",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 56,
+      "label": "Analyst Recommendation",
+      "code": "recom",
+      "ascending": "o=recom",
+      "descending": "o=-recom",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 57,
+      "label": "Performance (Week)",
+      "code": "perf1w",
+      "ascending": "o=perf1w",
+      "descending": "o=-perf1w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 58,
+      "label": "Performance (Month)",
+      "code": "perf4w",
+      "ascending": "o=perf4w",
+      "descending": "o=-perf4w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 59,
+      "label": "Performance (Quarter)",
+      "code": "perf13w",
+      "ascending": "o=perf13w",
+      "descending": "o=-perf13w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 60,
+      "label": "Performance (Half Year)",
+      "code": "perf26w",
+      "ascending": "o=perf26w",
+      "descending": "o=-perf26w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 61,
+      "label": "Performance (Year To Date)",
+      "code": "perfytd",
+      "ascending": "o=perfytd",
+      "descending": "o=-perfytd",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 62,
+      "label": "Performance (Year)",
+      "code": "perf52w",
+      "ascending": "o=perf52w",
+      "descending": "o=-perf52w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 63,
+      "label": "Performance (3 Years)",
+      "code": "perf3y",
+      "ascending": "o=perf3y",
+      "descending": "o=-perf3y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 64,
+      "label": "Performance (5 Years)",
+      "code": "perf5y",
+      "ascending": "o=perf5y",
+      "descending": "o=-perf5y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 65,
+      "label": "Performance (10 Years)",
+      "code": "perf10y",
+      "ascending": "o=perf10y",
+      "descending": "o=-perf10y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 66,
+      "label": "Beta",
+      "code": "beta",
+      "ascending": "o=beta",
+      "descending": "o=-beta",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 67,
+      "label": "Average True Range",
+      "code": "averagetruerange",
+      "ascending": "o=averagetruerange",
+      "descending": "o=-averagetruerange",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 68,
+      "label": "Volatility (Week)",
+      "code": "volatility1w",
+      "ascending": "o=volatility1w",
+      "descending": "o=-volatility1w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 69,
+      "label": "Volatility (Month)",
+      "code": "volatility4w",
+      "ascending": "o=volatility4w",
+      "descending": "o=-volatility4w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 70,
+      "label": "20-Day SMA (Relative)",
+      "code": "sma20",
+      "ascending": "o=sma20",
+      "descending": "o=-sma20",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 71,
+      "label": "50-Day SMA (Relative)",
+      "code": "sma50",
+      "ascending": "o=sma50",
+      "descending": "o=-sma50",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 72,
+      "label": "200-Day SMA (Relative)",
+      "code": "sma200",
+      "ascending": "o=sma200",
+      "descending": "o=-sma200",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 73,
+      "label": "50-Day High (Relative)",
+      "code": "high50d",
+      "ascending": "o=high50d",
+      "descending": "o=-high50d",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 74,
+      "label": "50-Day Low (Relative)",
+      "code": "low50d",
+      "ascending": "o=low50d",
+      "descending": "o=-low50d",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 75,
+      "label": "52-Week High (Relative)",
+      "code": "high52w",
+      "ascending": "o=high52w",
+      "descending": "o=-high52w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 76,
+      "label": "52-Week Low (Relative)",
+      "code": "low52w",
+      "ascending": "o=low52w",
+      "descending": "o=-low52w",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 77,
+      "label": "52-Week Range",
+      "code": "52wrange",
+      "ascending": "o=52wrange",
+      "descending": "o=-52wrange",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 78,
+      "label": "All-Time High (Relative)",
+      "code": "highat",
+      "ascending": "o=highat",
+      "descending": "o=-highat",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 79,
+      "label": "All-Time Low (Relative)",
+      "code": "lowat",
+      "ascending": "o=lowat",
+      "descending": "o=-lowat",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 80,
+      "label": "Relative Strength Index (14)",
+      "code": "rsi",
+      "ascending": "o=rsi",
+      "descending": "o=-rsi",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 81,
+      "label": "Average Volume (3 Month)",
+      "code": "averagevolume",
+      "ascending": "o=averagevolume",
+      "descending": "o=-averagevolume",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 82,
+      "label": "Relative Volume",
+      "code": "relativevolume",
+      "ascending": "o=relativevolume",
+      "descending": "o=-relativevolume",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 83,
+      "label": "Change %",
+      "code": "change",
+      "ascending": "o=change",
+      "descending": "o=-change",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 84,
+      "label": "Change from Open %",
+      "code": "changeopen",
+      "ascending": "o=changeopen",
+      "descending": "o=-changeopen",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 85,
+      "label": "Gap",
+      "code": "gap",
+      "ascending": "o=gap",
+      "descending": "o=-gap",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 86,
+      "label": "Volume",
+      "code": "volume",
+      "ascending": "o=volume",
+      "descending": "o=-volume",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 87,
+      "label": "Candlestick",
+      "code": "candlestick",
+      "ascending": "o=candlestick",
+      "descending": "o=-candlestick",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 88,
+      "label": "Open",
+      "code": "open",
+      "ascending": "o=open",
+      "descending": "o=-open",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 89,
+      "label": "High",
+      "code": "high",
+      "ascending": "o=high",
+      "descending": "o=-high",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 90,
+      "label": "Low",
+      "code": "low",
+      "ascending": "o=low",
+      "descending": "o=-low",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 91,
+      "label": "Price",
+      "code": "price",
+      "ascending": "o=price",
+      "descending": "o=-price",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 92,
+      "label": "Previous Close",
+      "code": "prevclose",
+      "ascending": "o=prevclose",
+      "descending": "o=-prevclose",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 93,
+      "label": "Target Price",
+      "code": "targetprice",
+      "ascending": "o=targetprice",
+      "descending": "o=-targetprice",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 94,
+      "label": "IPO Date",
+      "code": "ipodate",
+      "ascending": "o=ipodate",
+      "descending": "o=-ipodate",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 95,
+      "label": "Book Value per Share",
+      "code": "book",
+      "ascending": "o=book",
+      "descending": "o=-book",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 96,
+      "label": "Cash per Share",
+      "code": "cashpershare",
+      "ascending": "o=cashpershare",
+      "descending": "o=-cashpershare",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 97,
+      "label": "Dividend",
+      "code": "dividend",
+      "ascending": "o=dividend",
+      "descending": "o=-dividend",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 98,
+      "label": "Dividend Ex-Date",
+      "code": "dividendexdate",
+      "ascending": "o=dividendexdate",
+      "descending": "o=-dividendexdate",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 99,
+      "label": "Dividend TTM",
+      "code": "dividendttm",
+      "ascending": "o=dividendttm",
+      "descending": "o=-dividendttm",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 100,
+      "label": "Dividend Growth (1 Year)",
+      "code": "dividend1y",
+      "ascending": "o=dividend1y",
+      "descending": "o=-dividend1y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 101,
+      "label": "Dividend Growth (3 Year)",
+      "code": "dividend3y",
+      "ascending": "o=dividend3y",
+      "descending": "o=-dividend3y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 102,
+      "label": "Dividend Growth (5 Year)",
+      "code": "dividend5y",
+      "ascending": "o=dividend5y",
+      "descending": "o=-dividend5y",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 103,
+      "label": "Employees",
+      "code": "employees",
+      "ascending": "o=employees",
+      "descending": "o=-employees",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 104,
+      "label": "Income",
+      "code": "income",
+      "ascending": "o=income",
+      "descending": "o=-income",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 105,
+      "label": "Sales",
+      "code": "sales",
+      "ascending": "o=sales",
+      "descending": "o=-sales",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 106,
+      "label": "Enterprise Value",
+      "code": "enterpriseValue",
+      "ascending": "o=enterpriseValue",
+      "descending": "o=-enterpriseValue",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 107,
+      "label": "EV/EBITDA",
+      "code": "evebitda",
+      "ascending": "o=evebitda",
+      "descending": "o=-evebitda",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 108,
+      "label": "EV/Sales",
+      "code": "evsales",
+      "ascending": "o=evsales",
+      "descending": "o=-evsales",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 109,
+      "label": "Optionable",
+      "code": "optionable",
+      "ascending": "o=optionable",
+      "descending": "o=-optionable",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 110,
+      "label": "Shortable",
+      "code": "shortable",
+      "ascending": "o=shortable",
+      "descending": "o=-shortable",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 111,
+      "label": "News URL",
+      "code": "newsurl",
+      "ascending": "o=newsurl",
+      "descending": "o=-newsurl",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 112,
+      "label": "News Title",
+      "code": "newstitle",
+      "ascending": "o=newstitle",
+      "descending": "o=-newstitle",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 113,
+      "label": "News Time",
+      "code": "newstime",
+      "ascending": "o=newstime",
+      "descending": "o=-newstime",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 114,
+      "label": "Daily Digest",
+      "code": "wiimdailydigest",
+      "ascending": "o=wiimdailydigest",
+      "descending": "o=-wiimdailydigest",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 115,
+      "label": "ETF - Single Category",
+      "code": "e.category",
+      "ascending": "o=e.category",
+      "descending": "o=-e.category",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 116,
+      "label": "ETF - Tags",
+      "code": "e.tags",
+      "ascending": "o=e.tags",
+      "descending": "o=-e.tags",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 117,
+      "label": "ETF - Total Holdings",
+      "code": "e.totalholdings",
+      "ascending": "o=e.totalholdings",
+      "descending": "o=-e.totalholdings",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 118,
+      "label": "ETF - Assets Under Management",
+      "code": "e.assetsundermanagement",
+      "ascending": "o=e.assetsundermanagement",
+      "descending": "o=-e.assetsundermanagement",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 119,
+      "label": "ETF - Net Fund Flows (1 Month)",
+      "code": "e.netflows1month",
+      "ascending": "o=e.netflows1month",
+      "descending": "o=-e.netflows1month",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 120,
+      "label": "ETF - Net Fund Flows% (1 Month)",
+      "code": "e.netflows1monthpct",
+      "ascending": "o=e.netflows1monthpct",
+      "descending": "o=-e.netflows1monthpct",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 121,
+      "label": "ETF - Net Fund Flows (3 Month)",
+      "code": "e.netflows3month",
+      "ascending": "o=e.netflows3month",
+      "descending": "o=-e.netflows3month",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 122,
+      "label": "ETF - Net Fund Flows% (3 Month)",
+      "code": "e.netflows3monthpct",
+      "ascending": "o=e.netflows3monthpct",
+      "descending": "o=-e.netflows3monthpct",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 123,
+      "label": "ETF - Net Fund Flows (YTD)",
+      "code": "e.netflowsytd",
+      "ascending": "o=e.netflowsytd",
+      "descending": "o=-e.netflowsytd",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 124,
+      "label": "ETF - Net Fund Flows% (YTD)",
+      "code": "e.netflowsytdpct",
+      "ascending": "o=e.netflowsytdpct",
+      "descending": "o=-e.netflowsytdpct",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 125,
+      "label": "ETF - Annualized Return (1 Year)",
+      "code": "e.return1year",
+      "ascending": "o=e.return1year",
+      "descending": "o=-e.return1year",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 126,
+      "label": "ETF - Annualized Return (3 Year)",
+      "code": "e.return3year",
+      "ascending": "o=e.return3year",
+      "descending": "o=-e.return3year",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 127,
+      "label": "ETF - Annualized Return (5 Year)",
+      "code": "e.return5year",
+      "ascending": "o=e.return5year",
+      "descending": "o=-e.return5year",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 128,
+      "label": "ETF - Net Expense Ratio",
+      "code": "e.netexpenseratio",
+      "ascending": "o=e.netexpenseratio",
+      "descending": "o=-e.netexpenseratio",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 129,
+      "label": "ETF - Active Passive",
+      "code": "e.activepassive",
+      "ascending": "o=e.activepassive",
+      "descending": "o=-e.activepassive",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 130,
+      "label": "ETF - Asset Type",
+      "code": "e.assettype",
+      "ascending": "o=e.assettype",
+      "descending": "o=-e.assettype",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 131,
+      "label": "ETF - Type",
+      "code": "e.etftype",
+      "ascending": "o=e.etftype",
+      "descending": "o=-e.etftype",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 132,
+      "label": "ETF - Sector/Theme",
+      "code": "e.sectortheme",
+      "ascending": "o=e.sectortheme",
+      "descending": "o=-e.sectortheme",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "position": 133,
+      "label": "ETF - Tracked Index",
+      "code": "e.linkedindexname",
+      "ascending": "o=e.linkedindexname",
+      "descending": "o=-e.linkedindexname",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    }
+  ]
+}

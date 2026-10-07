@@ -1,0 +1,102 @@
+"""Quote parser on the fixtures. Oracle: the catalog examples (raw display strings) of each sample ticker."""
+from __future__ import annotations
+
+import pytest
+
+from company.services.finviz.errors import ParseError
+from company.services.finviz.parsers.quote import ETF, STOCK, parse_quote_page
+
+from .conftest import QUOTE_FIXTURES, RAW_MSFT, html
+
+TRUNCATED = {"company_description": 100, "news_headline": 120, "news_link": 120, "why_moving_headline": 120}
+
+
+def same(key: str, example, got) -> bool:
+    if example is None:
+        return got is None
+    if key in TRUNCATED and isinstance(example, str) and example.endswith("…"):
+        return got is not None and got.startswith(example[:-1])
+    if key in TRUNCATED:
+        return got is not None and got[:TRUNCATED[key]] == example
+    return example == got
+
+
+@pytest.mark.parametrize("ticker", list(QUOTE_FIXTURES))
+def test_raw_values_equal_catalog_examples(catalog, ticker):
+    rel, role = QUOTE_FIXTURES[ticker]
+    raw = parse_quote_page(html(rel), catalog)
+    assert raw["ticker"] == ticker
+    assert raw["snapshot_section"] == (ETF if ticker == "SPY" else STOCK)
+    blocks = [("quote.overview.header", raw["header"]), (raw["snapshot_section"], raw["snapshot"])]
+    if raw["profile"]:
+        blocks.append(("quote.overview.profile", raw["profile"]))
+    blocks.append(("quote.overview.news", raw["news"][0]))
+    bad = []
+    for sid, rec in blocks:
+        for f in catalog.free_fields(sid):
+            if role not in f and "example" not in f:
+                continue  # no example of this sample in the catalog (e.g. ETF news)
+            ex = f.get(role) if role in f else f.get("example")
+            if not same(f["key"], ex, rec.get(f["key"])):
+                bad.append((sid, f["key"], ex, rec.get(f["key"])))
+    assert not bad
+    assert len(raw["news"]) == 100
+
+
+@pytest.mark.parametrize("ticker", list(QUOTE_FIXTURES))
+def test_why_moving_matches_catalog_or_documented_empty_state(catalog, ticker):
+    rel, role = QUOTE_FIXTURES[ticker]
+    raw = parse_quote_page(html(rel), catalog)
+    fields = {f["key"]: f for f in catalog.free_fields("quote.overview.why_moving")}
+    ex_dt = fields["why_moving_datetime"].get(role)
+    if ex_dt is None:
+        assert raw["why_moving"] is None
+    else:
+        assert raw["why_moving"]["why_moving_datetime"] == ex_dt
+        assert same("why_moving_headline", fields["why_moving_headline"][role], raw["why_moving"]["why_moving_headline"])
+
+
+def test_etf_has_no_profile(catalog):
+    raw = parse_quote_page(html(QUOTE_FIXTURES["SPY"][0]), catalog)
+    assert raw["profile"] is None and raw["header"]["market_cap_group"] is None
+
+
+def test_raw_http_page_parses_every_key(catalog):
+    """The live gateway reads raw HTTP pages: same blocks, why_moving only in the init-data script."""
+    raw = parse_quote_page(html(RAW_MSFT), catalog)
+    assert set(raw["snapshot"]) == {f["key"] for f in catalog.free_fields(STOCK)}
+    assert all(raw["snapshot"][k] for k in raw["snapshot"])
+    assert len(raw["news"]) == 100 and raw["news"][0]["news_datetime"].startswith("Today ")
+    assert raw["profile"]["company_description"]
+
+
+def test_why_moving_from_init_data_equals_displayed_line(catalog):
+    rendered = parse_quote_page(html(QUOTE_FIXTURES["MSFT"][0]), catalog)["why_moving"]
+    raw = parse_quote_page(html(RAW_MSFT), catalog)["why_moving"]
+    assert raw == rendered
+
+
+def test_unknown_snapshot_label_raises(catalog):
+    page = html(QUOTE_FIXTURES["MSFT"][0]).replace(">Shs Outstand<", ">Shares Out (new)<", 1)
+    with pytest.raises(ParseError, match="snapshot labels"):
+        parse_quote_page(page, catalog)
+
+
+def test_missing_snapshot_raises(catalog):
+    page = html(QUOTE_FIXTURES["MSFT"][0]).replace("snapshot-table2", "snapshot-tableX")
+    with pytest.raises(ParseError, match="snapshot table"):
+        parse_quote_page(page, catalog)
+
+
+def test_locked_free_cell_raises(catalog):
+    lock = '<a href="/elite"><svg><use href="/x.svg#lockOutline"></use></svg></a>'
+    page = html(QUOTE_FIXTURES["MSFT"][0]).replace("<b><small class=\"text-2xs\">Yes / Yes</small></b>", lock, 1)
+    assert page != html(QUOTE_FIXTURES["MSFT"][0])
+    with pytest.raises(ParseError, match="locked"):
+        parse_quote_page(page, catalog)
+
+
+def test_missing_header_raises(catalog):
+    page = html(QUOTE_FIXTURES["MSFT"][0]).replace("quote-header-wrapper", "quote-header-gone")
+    with pytest.raises(ParseError, match="quote header"):
+        parse_quote_page(page, catalog)

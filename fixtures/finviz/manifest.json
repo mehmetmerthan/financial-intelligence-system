@@ -1,0 +1,4239 @@
+{
+  "https://finviz.com/": {
+    "url": "https://finviz.com/",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "home",
+    "name": "home",
+    "html": "fixtures/finviz/home/home__2026-10-05.html",
+    "png": "fixtures/finviz/home/home__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:13:53+03:00",
+    "final_url": "https://finviz.com/",
+    "http_status": 200,
+    "title": "Finviz - Stock Screener",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "refresh-init",
+        "rule": "config.refresh_init",
+        "kept": 4,
+        "masked": 0
+      },
+      {
+        "block": "js-home-signal-settings",
+        "rule": "config.home_signal_settings",
+        "kept": 23,
+        "masked": 0
+      },
+      {
+        "block": "js-home-heatmap-settings",
+        "rule": "config.home_heatmap_settings",
+        "kept": 14,
+        "masked": 0
+      },
+      {
+        "block": "why-stock-moving-init-data",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "js-indices",
+        "rule": "home.js_indices",
+        "kept": 18,
+        "masked": 626
+      },
+      {
+        "block": "map-data",
+        "rule": "home.map_data",
+        "kept": 14,
+        "masked": 1518
+      }
+    ]
+  },
+  "https://finviz.com/#raw_http": {
+    "url": "https://finviz.com/",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "home",
+    "name": "home__raw_http",
+    "html": "fixtures/finviz/home/home__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:17+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "refresh-init",
+        "rule": "config.refresh_init",
+        "kept": 4,
+        "masked": 0
+      },
+      {
+        "block": "js-home-signal-settings",
+        "rule": "config.home_signal_settings",
+        "kept": 23,
+        "masked": 0
+      },
+      {
+        "block": "js-home-heatmap-settings",
+        "rule": "config.home_heatmap_settings",
+        "kept": 14,
+        "masked": 0
+      },
+      {
+        "block": "why-stock-moving-init-data",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "js-indices",
+        "rule": "home.js_indices",
+        "kept": 20,
+        "masked": 1008
+      },
+      {
+        "block": "map-data",
+        "rule": "home.map_data",
+        "kept": 14,
+        "masked": 1518
+      }
+    ]
+  },
+  "https://finviz.com/api-and-exports": {
+    "url": "https://finviz.com/api-and-exports",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "api_and_exports",
+    "name": "api_and_exports",
+    "html": "fixtures/finviz/api_and_exports/api_and_exports__2026-10-05.html",
+    "png": "fixtures/finviz/api_and_exports/api_and_exports__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:30:10+03:00",
+    "final_url": "https://finviz.com/elite?utm_source=finviz&utm_medium=banner&utm_campaign=api-and-exports",
+    "http_status": 200,
+    "title": "Finviz Elite",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/api/map_perf?t=sec_all&st=d1#raw_http": {
+    "url": "https://finviz.com/api/map_perf?t=sec_all&st=d1",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "map_perf_sec_all_d1__raw_http",
+    "html": "fixtures/finviz/api/map_perf_sec_all_d1__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:17+03:00",
+    "counterpart": "fixtures/finviz/maps/matrix__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/map_perf",
+        "rule": "api.map_perf",
+        "kept": 2,
+        "masked": 5904
+      }
+    ],
+    "http_status": 200,
+    "http_status_source": "MCP network listing shown in the session on 2026-10-05 (request #760 map_perf, #3132 expiries: [200]); listing not saved to a file"
+  },
+  "https://finviz.com/api/maps/counts#raw_http": {
+    "url": "https://finviz.com/api/maps/counts",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "maps_counts__raw_http",
+    "html": "fixtures/finviz/api/maps_counts__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:17+03:00",
+    "counterpart": "fixtures/finviz/maps/matrix__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/maps/counts",
+        "rule": "api.maps_counts",
+        "kept": 0,
+        "masked": 2
+      }
+    ]
+  },
+  "https://finviz.com/api/news/quote/KOSS#raw_http": {
+    "url": "https://finviz.com/api/news/quote/KOSS",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "news_quote_koss__raw_http",
+    "html": "fixtures/finviz/api/news_quote_koss__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:16+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/news/quote/KOSS",
+        "rule": "api.news_quote",
+        "kept": 1,
+        "masked": 1
+      }
+    ]
+  },
+  "https://finviz.com/api/options/TDUP/expiries#raw_http": {
+    "url": "https://finviz.com/api/options/TDUP/expiries",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "options_tdup_expiries__raw_http",
+    "html": "fixtures/finviz/api/options_tdup_expiries__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:16+03:00",
+    "counterpart": "fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/options/TDUP/expiries",
+        "rule": "api.options_expiries",
+        "kept": 5,
+        "masked": 0
+      }
+    ],
+    "http_status": 200,
+    "http_status_source": "MCP network listing shown in the session on 2026-10-05 (request #760 map_perf, #3132 expiries: [200]); listing not saved to a file"
+  },
+  "https://finviz.com/api/options/TDUP?expiry=2026-11-20#raw_http": {
+    "url": "https://finviz.com/api/options/TDUP?expiry=2026-11-20",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "options_tdup_chain_2026-11-20__raw_http",
+    "html": "fixtures/finviz/api/options_tdup_chain_2026-11-20__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:16+03:00",
+    "counterpart": "fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/options/TDUP",
+        "rule": "api.options_chain",
+        "kept": 98,
+        "masked": 31
+      }
+    ]
+  },
+  "https://finviz.com/api/quote?aftermarket=0&chartEventsVersion=2&dataId=1291044%7C2.17&dateFrom=1790859600&events=true&financialAttachments=&instrument=stock&patterns=true&premarket=0&rev=1791186097696&ticker=TDUP&timeframe=d#raw_http": {
+    "url": "https://finviz.com/api/quote?aftermarket=0&chartEventsVersion=2&dataId=1291044%7C2.17&dateFrom=1790859600&events=true&financialAttachments=&instrument=stock&patterns=true&premarket=0&rev=1791186097696&ticker=TDUP&timeframe=d",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "quote_chart_tdup_update__raw_http",
+    "html": "fixtures/finviz/api/quote_chart_tdup_update__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:17+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/tdup__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/quote",
+        "rule": "api.quote_chart",
+        "kept": 4,
+        "masked": 14
+      }
+    ]
+  },
+  "https://finviz.com/api/quote?aftermarket=0&chartEventsVersion=2&dateFrom=1759240800&dateTo=1793455199&events=false&financialAttachments=&instrument=stock&patterns=false&premarket=0&rev=1791186067489&ticker=TDUP&timeframe=d#raw_http": {
+    "url": "https://finviz.com/api/quote?aftermarket=0&chartEventsVersion=2&dateFrom=1759240800&dateTo=1793455199&events=false&financialAttachments=&instrument=stock&patterns=false&premarket=0&rev=1791186067489&ticker=TDUP&timeframe=d",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "quote_chart_tdup_initial__raw_http",
+    "html": "fixtures/finviz/api/quote_chart_tdup_initial__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:17+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/tdup__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/quote",
+        "rule": "api.quote_chart",
+        "kept": 3,
+        "masked": 1533
+      }
+    ]
+  },
+  "https://finviz.com/api/statement?t=KOSS&so=F&s=IA#raw_http": {
+    "url": "https://finviz.com/api/statement?t=KOSS&so=F&s=IA",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "statement_koss_IA__raw_http",
+    "html": "fixtures/finviz/api/statement_koss_IA__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:15+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/statement",
+        "rule": "api.statement",
+        "kept": 104,
+        "masked": 176
+      }
+    ]
+  },
+  "https://finviz.com/api/statement?t=TDUP&so=F&s=IA#raw_http": {
+    "url": "https://finviz.com/api/statement?t=TDUP&so=F&s=IA",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "statement_tdup_IA__raw_http",
+    "html": "fixtures/finviz/api/statement_tdup_IA__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:15+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/tdup__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/statement",
+        "rule": "api.statement",
+        "kept": 104,
+        "masked": 176
+      }
+    ]
+  },
+  "https://finviz.com/api/statement?t=TDUP&so=F&s=IQ#raw_http": {
+    "url": "https://finviz.com/api/statement?t=TDUP&so=F&s=IQ",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "api",
+    "name": "statement_tdup_IQ__raw_http",
+    "html": "fixtures/finviz/api/statement_tdup_IQ__raw_http__2026-10-05.json",
+    "png": null,
+    "source": "mcp",
+    "captured_at": "2026-10-05T16:53:16+03:00",
+    "counterpart": "fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.html",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "api:/api/statement",
+        "rule": "api.statement",
+        "kept": 104,
+        "masked": 269
+      }
+    ]
+  },
+  "https://finviz.com/api/v1/screener-export-csv": {
+    "url": "https://finviz.com/api/v1/screener-export-csv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.export_csv",
+    "name": "export_csv",
+    "html": "fixtures/finviz/screener.export_csv/export_csv__2026-10-05.html",
+    "png": "fixtures/finviz/screener.export_csv/export_csv__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:18:40+03:00",
+    "final_url": "https://finviz.com/api/v1/screener-export-csv",
+    "http_status": 200,
+    "title": "",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/bubbles?idx=sp500": {
+    "url": "https://finviz.com/bubbles?idx=sp500",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "maps.bubbles",
+    "name": "sp500",
+    "html": "fixtures/finviz/maps.bubbles/sp500__2026-10-05.html",
+    "png": "fixtures/finviz/maps.bubbles/sp500__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:28:43+03:00",
+    "final_url": "https://finviz.com/bubbles?idx=sp500",
+    "http_status": 200,
+    "title": "Stock Market Bubbles",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/dividends": {
+    "url": "https://finviz.com/calendar/dividends",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.dividends",
+    "name": "dividends",
+    "html": "fixtures/finviz/calendar.dividends/dividends__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.dividends/dividends__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:04:24+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/dividends#raw_http": {
+    "url": "https://finviz.com/calendar/dividends",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "calendar.dividends",
+    "name": "dividends__raw_http",
+    "html": "fixtures/finviz/calendar.dividends/dividends__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:41+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/calendar/dividends",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "calendar.dividends",
+        "kept": 40,
+        "masked": 518
+      }
+    ]
+  },
+  "https://finviz.com/calendar/earnings": {
+    "url": "https://finviz.com/calendar/earnings",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.earnings",
+    "name": "earnings",
+    "html": "fixtures/finviz/calendar.earnings/earnings__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.earnings/earnings__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:03:49+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/earnings#raw_http": {
+    "url": "https://finviz.com/calendar/earnings",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "calendar.earnings",
+    "name": "earnings__raw_http",
+    "html": "fixtures/finviz/calendar.earnings/earnings__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:37+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/calendar/earnings",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "calendar.earnings",
+        "kept": 7,
+        "masked": 1
+      }
+    ]
+  },
+  "https://finviz.com/calendar/earnings/season-preview": {
+    "url": "https://finviz.com/calendar/earnings/season-preview",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.earnings_season_preview",
+    "name": "season_preview",
+    "html": "fixtures/finviz/calendar.earnings_season_preview/season_preview__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.earnings_season_preview/season_preview__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:03:23+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/earnings/season-preview#raw_http": {
+    "url": "https://finviz.com/calendar/earnings/season-preview",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "calendar.earnings_season_preview",
+    "name": "season_preview__raw_http",
+    "html": "fixtures/finviz/calendar.earnings_season_preview/season_preview__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:33+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/calendar/earnings/season-preview",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "calendar.season_preview",
+        "kept": 1082,
+        "masked": 1498
+      }
+    ]
+  },
+  "https://finviz.com/calendar/earnings?dateFrom=2026-09-21": {
+    "url": "https://finviz.com/calendar/earnings?dateFrom=2026-09-21",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.earnings",
+    "name": "last_week",
+    "html": "fixtures/finviz/calendar.earnings/last_week__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.earnings/last_week__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:28:09+03:00",
+    "final_url": "https://finviz.com/calendar/earnings?dateFrom=2026-09-21",
+    "http_status": 200,
+    "title": "Earnings Calendar",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/earnings?dateFrom=2026-10-06": {
+    "url": "https://finviz.com/calendar/earnings?dateFrom=2026-10-06",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.earnings",
+    "name": "day_2026-10-06",
+    "html": "fixtures/finviz/calendar.earnings/day_2026-10-06__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.earnings/day_2026-10-06__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:27:35+03:00",
+    "final_url": "https://finviz.com/calendar/earnings?dateFrom=2026-10-06",
+    "http_status": 200,
+    "title": "Earnings Calendar",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/economic": {
+    "url": "https://finviz.com/calendar/economic",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.economic",
+    "name": "economic",
+    "html": "fixtures/finviz/calendar.economic/economic__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.economic/economic__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:04:46+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/calendar/economic#raw_http": {
+    "url": "https://finviz.com/calendar/economic",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "calendar.economic",
+    "name": "economic__raw_http",
+    "html": "fixtures/finviz/calendar.economic/economic__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:45+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/calendar/economic",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "calendar.economic",
+        "kept": 457,
+        "masked": 650
+      }
+    ]
+  },
+  "https://finviz.com/charts?t=MSFT": {
+    "url": "https://finviz.com/charts?t=MSFT",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "charts",
+    "name": "charts_msft",
+    "html": "fixtures/finviz/charts/charts_msft__2026-10-05.html",
+    "png": "fixtures/finviz/charts/charts_msft__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:30:50+03:00",
+    "final_url": "https://finviz.com/elite",
+    "http_status": 200,
+    "title": "Finviz Elite",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/crypto": {
+    "url": "https://finviz.com/crypto",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "crypto",
+    "name": "crypto",
+    "html": "fixtures/finviz/crypto/crypto__2026-10-05.html",
+    "png": "fixtures/finviz/crypto/crypto__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:06:45+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "crypto-init-data",
+        "rule": "tiles",
+        "kept": 280,
+        "masked": 12240
+      }
+    ]
+  },
+  "https://finviz.com/crypto#raw_http": {
+    "url": "https://finviz.com/crypto",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "crypto",
+    "name": "crypto__raw_http",
+    "html": "fixtures/finviz/crypto/crypto__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:53:01+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/crypto",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "crypto-init-data",
+        "rule": "tiles",
+        "kept": 246,
+        "masked": 12234
+      }
+    ]
+  },
+  "https://finviz.com/export/calendar/economic?dateFrom=2026-10-05": {
+    "url": "https://finviz.com/export/calendar/economic?dateFrom=2026-10-05",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "calendar.export",
+    "name": "economic_export",
+    "html": "fixtures/finviz/calendar.export/economic_export__2026-10-05.html",
+    "png": "fixtures/finviz/calendar.export/economic_export__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:30:56+03:00",
+    "final_url": "https://finviz.com/elite?utm_source=finviz&utm_medium=banner&utm_campaign=calendar-export",
+    "http_status": 200,
+    "title": "Finviz Elite",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/forex": {
+    "url": "https://finviz.com/forex",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "forex",
+    "name": "forex",
+    "html": "fixtures/finviz/forex/forex__2026-10-05.html",
+    "png": "fixtures/finviz/forex/forex__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:06:27+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "forex-init-data",
+        "rule": "tiles",
+        "kept": 91,
+        "masked": 3978
+      }
+    ]
+  },
+  "https://finviz.com/forex#raw_http": {
+    "url": "https://finviz.com/forex",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "forex",
+    "name": "forex__raw_http",
+    "html": "fixtures/finviz/forex/forex__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:57+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/forex",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "forex-init-data",
+        "rule": "tiles",
+        "kept": 76,
+        "masked": 3985
+      }
+    ]
+  },
+  "https://finviz.com/futures": {
+    "url": "https://finviz.com/futures",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "futures",
+    "name": "futures",
+    "html": "fixtures/finviz/futures/futures__2026-10-05.html",
+    "png": "fixtures/finviz/futures/futures__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:06:05+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "futures-init-data",
+        "rule": "tiles",
+        "kept": 408,
+        "masked": 64
+      }
+    ]
+  },
+  "https://finviz.com/futures#raw_http": {
+    "url": "https://finviz.com/futures",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "futures",
+    "name": "futures__raw_http",
+    "html": "fixtures/finviz/futures/futures__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:53+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/futures",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "futures-init-data",
+        "rule": "tiles",
+        "kept": 351,
+        "masked": 121
+      }
+    ]
+  },
+  "https://finviz.com/futures?p=d&t=ES": {
+    "url": "https://finviz.com/futures?p=d&t=ES",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "futures",
+    "name": "contract_es",
+    "html": "fixtures/finviz/futures/contract_es__2026-10-05.html",
+    "png": "fixtures/finviz/futures/contract_es__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:29:53+03:00",
+    "final_url": "https://finviz.com/futures?p=d&t=ES",
+    "http_status": 200,
+    "title": "Futures S&P 500 Chart daily",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "futures-init-data",
+        "rule": "tiles",
+        "kept": 0,
+        "masked": 2551
+      },
+      {
+        "block": "ticker-flag-init-data",
+        "rule": "config.ticker_flag",
+        "kept": 0,
+        "masked": 1
+      }
+    ]
+  },
+  "https://finviz.com/futures_performance": {
+    "url": "https://finviz.com/futures_performance",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "futures.performance",
+    "name": "performance",
+    "html": "fixtures/finviz/futures.performance/performance__2026-10-05.html",
+    "png": "fixtures/finviz/futures.performance/performance__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:29:18+03:00",
+    "final_url": "https://finviz.com/futures_performance",
+    "http_status": 200,
+    "title": "Futures Performance",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "futures-perf-init-data",
+        "rule": "futures.performance",
+        "kept": 0,
+        "masked": 826
+      }
+    ]
+  },
+  "https://finviz.com/groups": {
+    "url": "https://finviz.com/groups",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "groups_default",
+    "html": "fixtures/finviz/groups/groups_default__2026-10-05.html",
+    "png": "fixtures/finviz/groups/groups_default__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:02:57+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:groups_performance",
+        "rule": "groups.performance",
+        "kept": 121,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/groups#raw_http": {
+    "url": "https://finviz.com/groups",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "groups",
+    "name": "groups_default__raw_http",
+    "html": "fixtures/finviz/groups/groups_default__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:29+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/groups",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:groups_performance",
+        "rule": "groups.performance",
+        "kept": 121,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/groups?g=capitalization&v=110&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=capitalization&v=110&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "capitalization_v110",
+    "html": "fixtures/finviz/groups/capitalization_v110__2026-10-05.html",
+    "png": "fixtures/finviz/groups/capitalization_v110__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:26:15+03:00",
+    "final_url": "https://finviz.com/groups?g=capitalization&v=110&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Overview Capitalization Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=country&v=110&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=country&v=110&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "country_v110",
+    "html": "fixtures/finviz/groups/country_v110__2026-10-05.html",
+    "png": "fixtures/finviz/groups/country_v110__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:25:40+03:00",
+    "final_url": "https://finviz.com/groups?g=country&v=110&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Overview Country Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=industry&v=110&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=industry&v=110&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "industry_v110",
+    "html": "fixtures/finviz/groups/industry_v110__2026-10-05.html",
+    "png": "fixtures/finviz/groups/industry_v110__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:25:06+03:00",
+    "final_url": "https://finviz.com/groups?g=industry&v=110&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Overview Industry Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=110&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=110&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v110",
+    "html": "fixtures/finviz/groups/sector_v110__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v110__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:22:42+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=110&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Overview Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=120&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=120&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v120",
+    "html": "fixtures/finviz/groups/sector_v120__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v120__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:23:16+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=120&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Valuation Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=140&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=140&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v140",
+    "html": "fixtures/finviz/groups/sector_v140__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v140__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:24:25+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=140&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Performance Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=150&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=150&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v150",
+    "html": "fixtures/finviz/groups/sector_v150__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v150__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:25:00+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=150&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Custom Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=160&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=160&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v160",
+    "html": "fixtures/finviz/groups/sector_v160__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v160__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:23:51+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=160&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Financial Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=310&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=310&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v310",
+    "html": "fixtures/finviz/groups/sector_v310__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v310__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:26:21+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=310&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Spectrum Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=410&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=410&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v410",
+    "html": "fixtures/finviz/groups/sector_v410__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v410__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:26:55+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=410&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Charts Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/groups?g=sector&v=510&o=name&st=d1": {
+    "url": "https://finviz.com/groups?g=sector&v=510&o=name&st=d1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "groups",
+    "name": "sector_v510",
+    "html": "fixtures/finviz/groups/sector_v510__2026-10-05.html",
+    "png": "fixtures/finviz/groups/sector_v510__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:27:30+03:00",
+    "final_url": "https://finviz.com/groups?g=sector&v=510&o=name&st=d1",
+    "http_status": 200,
+    "title": "Group Screener - Sector Name",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/index/SPX": {
+    "url": "https://finviz.com/index/SPX",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "market.index",
+    "name": "spx",
+    "html": "fixtures/finviz/market.index/spx__2026-10-05.html",
+    "png": "fixtures/finviz/market.index/spx__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:30:00+03:00",
+    "final_url": "https://finviz.com/index/SPX?p=d",
+    "http_status": 200,
+    "title": "SPX - S&P 500",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 3,
+        "masked": 3142
+      },
+      {
+        "block": "ticker-flag-init-data",
+        "rule": "config.ticker_flag",
+        "kept": 1,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/insidertrading": {
+    "url": "https://finviz.com/insidertrading",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.latest",
+    "name": "insidertrading",
+    "html": "fixtures/finviz/insider.latest/insidertrading__2026-10-05.html",
+    "png": "fixtures/finviz/insider.latest/insidertrading__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:01:36+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading#raw_http": {
+    "url": "https://finviz.com/insidertrading",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "insider.latest",
+    "name": "insidertrading__raw_http",
+    "html": "fixtures/finviz/insider.latest/insidertrading__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:17+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/insidertrading",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading/funds": {
+    "url": "https://finviz.com/insidertrading/funds",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.funds",
+    "name": "funds",
+    "html": "fixtures/finviz/insider.funds/funds__2026-10-05.html",
+    "png": "fixtures/finviz/insider.funds/funds__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:02:33+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading/funds#raw_http": {
+    "url": "https://finviz.com/insidertrading/funds",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "insider.funds",
+    "name": "funds__raw_http",
+    "html": "fixtures/finviz/insider.funds/funds__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:25+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/insidertrading/funds",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "insider.lists",
+        "kept": 271,
+        "masked": 2843
+      }
+    ]
+  },
+  "https://finviz.com/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195": {
+    "url": "https://finviz.com/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.fund_detail",
+    "name": "fidelity_blue_chip_growth",
+    "html": "fixtures/finviz/insider.fund_detail/fidelity_blue_chip_growth__2026-10-05.html",
+    "png": "fixtures/finviz/insider.fund_detail/fidelity_blue_chip_growth__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:22:08+03:00",
+    "final_url": "https://finviz.com/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195",
+    "http_status": 200,
+    "title": "Fidelity Blue Chip Growth Fund N-PORT Portfolio",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading/managers": {
+    "url": "https://finviz.com/insidertrading/managers",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.managers",
+    "name": "managers",
+    "html": "fixtures/finviz/insider.managers/managers__2026-10-05.html",
+    "png": "fixtures/finviz/insider.managers/managers__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:02:05+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading/managers#raw_http": {
+    "url": "https://finviz.com/insidertrading/managers",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "insider.managers",
+    "name": "managers__raw_http",
+    "html": "fixtures/finviz/insider.managers/managers__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:21+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/insidertrading/managers",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "insider.lists",
+        "kept": 433,
+        "masked": 3122
+      }
+    ]
+  },
+  "https://finviz.com/insidertrading/managers/blackrock-inc-2012383": {
+    "url": "https://finviz.com/insidertrading/managers/blackrock-inc-2012383",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.manager_detail",
+    "name": "blackrock",
+    "html": "fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.html",
+    "png": "fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:21:33+03:00",
+    "final_url": "https://finviz.com/insidertrading/managers/blackrock-inc-2012383",
+    "http_status": 200,
+    "title": "BlackRock, Inc. - 13F Portfolio",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading?oc=1711968&tc=7": {
+    "url": "https://finviz.com/insidertrading?oc=1711968&tc=7",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.person",
+    "name": "sample",
+    "html": "fixtures/finviz/insider.person/sample__2026-10-05.html",
+    "png": "fixtures/finviz/insider.person/sample__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:21:26+03:00",
+    "final_url": "https://finviz.com/insidertrading?oc=1711968&tc=7",
+    "http_status": 200,
+    "title": "Chapman Steven Leonard - Insider Trading - Insider Transactions - Form 4",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading?or=-10&tv=100000&tc=7&o=-transactionValue": {
+    "url": "https://finviz.com/insidertrading?or=-10&tv=100000&tc=7&o=-transactionValue",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.latest",
+    "name": "top_insider_week",
+    "html": "fixtures/finviz/insider.latest/top_insider_week__2026-10-05.html",
+    "png": "fixtures/finviz/insider.latest/top_insider_week__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:20:52+03:00",
+    "final_url": "https://finviz.com/insidertrading?or=-10&tv=100000&tc=7&o=-transactionValue",
+    "http_status": 200,
+    "title": "Top Insider Trading Recent Week - Insider Transactions - Form 4",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/insidertrading?tc=1": {
+    "url": "https://finviz.com/insidertrading?tc=1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "insider.latest",
+    "name": "buys_tc1",
+    "html": "fixtures/finviz/insider.latest/buys_tc1__2026-10-05.html",
+    "png": "fixtures/finviz/insider.latest/buys_tc1__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:20:16+03:00",
+    "final_url": "https://finviz.com/insidertrading?tc=1",
+    "http_status": 200,
+    "title": "Latest Insider Trading - Insider Transactions - Form 4",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/knowledge-base": {
+    "url": "https://finviz.com/knowledge-base",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "help",
+    "name": "knowledge_base",
+    "html": "fixtures/finviz/help/knowledge_base__2026-10-05.html",
+    "png": "fixtures/finviz/help/knowledge_base__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:30:44+03:00",
+    "final_url": "https://finviz.com/knowledge-base",
+    "http_status": 200,
+    "title": "Help Center",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/map": {
+    "url": "https://finviz.com/map",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "maps",
+    "name": "map_default",
+    "html": "fixtures/finviz/maps/map_default__2026-10-05.html",
+    "png": "fixtures/finviz/maps/map_default__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:05:34+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/map#raw_http": {
+    "url": "https://finviz.com/map",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "maps",
+    "name": "map_default__raw_http",
+    "html": "fixtures/finviz/maps/map_default__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:49+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/map",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/map?t=sec_all&view=matrix": {
+    "url": "https://finviz.com/map?t=sec_all&view=matrix",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "maps",
+    "name": "matrix",
+    "html": "fixtures/finviz/maps/matrix__2026-10-05.html",
+    "png": "fixtures/finviz/maps/matrix__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:50:22+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/media_sources": {
+    "url": "https://finviz.com/media_sources",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.media_sources",
+    "name": "media_sources",
+    "html": "fixtures/finviz/news.media_sources/media_sources__2026-10-05.html",
+    "png": "fixtures/finviz/news.media_sources/media_sources__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:19:14+03:00",
+    "final_url": "https://finviz.com/login",
+    "http_status": 200,
+    "title": "Log in to Finviz",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news": {
+    "url": "https://finviz.com/news",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.market",
+    "name": "news",
+    "html": "fixtures/finviz/news.market/news__2026-10-05.html",
+    "png": "fixtures/finviz/news.market/news__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:01:09+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news#raw_http": {
+    "url": "https://finviz.com/news",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "news.market",
+    "name": "news__raw_http",
+    "html": "fixtures/finviz/news.market/news__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:13+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/news",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news/398358/our-favorite-mag-7-stocks-to-buy-right-now": {
+    "url": "https://finviz.com/news/398358/our-favorite-mag-7-stocks-to-buy-right-now",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.article",
+    "name": "sample",
+    "html": "fixtures/finviz/news.article/sample__2026-10-05.html",
+    "png": "fixtures/finviz/news.article/sample__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:19:41+03:00",
+    "final_url": "https://finviz.com/news/398358/our-favorite-mag-7-stocks-to-buy-right-now",
+    "http_status": 200,
+    "title": "Our Favorite Mag 7 Stocks to Buy Right Now",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "news-content-init-data",
+        "rule": "news.article_content",
+        "kept": 0,
+        "masked": 1
+      }
+    ]
+  },
+  "https://finviz.com/news?v=2": {
+    "url": "https://finviz.com/news?v=2",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.by_source",
+    "name": "v2",
+    "html": "fixtures/finviz/news.by_source/v2__2026-10-05.html",
+    "png": "fixtures/finviz/news.by_source/v2__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:17:17+03:00",
+    "final_url": "https://finviz.com/news?v=2",
+    "http_status": 200,
+    "title": "Stock Market News & Blogs",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news?v=3": {
+    "url": "https://finviz.com/news?v=3",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.stocks",
+    "name": "v3",
+    "html": "fixtures/finviz/news.stocks/v3__2026-10-05.html",
+    "png": "fixtures/finviz/news.stocks/v3__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:17:52+03:00",
+    "final_url": "https://finviz.com/news?v=3",
+    "http_status": 200,
+    "title": "Stocks News",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news?v=4": {
+    "url": "https://finviz.com/news?v=4",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.etf",
+    "name": "v4",
+    "html": "fixtures/finviz/news.etf/v4__2026-10-05.html",
+    "png": "fixtures/finviz/news.etf/v4__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:18:27+03:00",
+    "final_url": "https://finviz.com/news?v=4",
+    "http_status": 200,
+    "title": "ETF News",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news?v=5": {
+    "url": "https://finviz.com/news?v=5",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.crypto",
+    "name": "v5",
+    "html": "fixtures/finviz/news.crypto/v5__2026-10-05.html",
+    "png": "fixtures/finviz/news.crypto/v5__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:18:33+03:00",
+    "final_url": "https://finviz.com/news?v=5",
+    "http_status": 200,
+    "title": "Crypto News",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/news?v=6": {
+    "url": "https://finviz.com/news?v=6",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "news.market_pulse",
+    "name": "v6",
+    "html": "fixtures/finviz/news.market_pulse/v6__2026-10-05.html",
+    "png": "fixtures/finviz/news.market_pulse/v6__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:19:07+03:00",
+    "final_url": "https://finviz.com/news?v=6",
+    "http_status": 200,
+    "title": "Market Pulse - AI News",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/portfolio": {
+    "url": "https://finviz.com/portfolio",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "portfolio",
+    "name": "portfolio",
+    "html": "fixtures/finviz/portfolio/portfolio__2026-10-05.html",
+    "png": "fixtures/finviz/portfolio/portfolio__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:07:06+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/quote.ashx?t=MSFT#raw_http": {
+    "url": "https://finviz.com/quote.ashx?t=MSFT",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.overview",
+    "name": "msft_quote_ashx__raw_http",
+    "html": "fixtures/finviz/quote.overview/msft_quote_ashx__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:37+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3364
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 0,
+        "masked": 108
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 0,
+        "masked": 80
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/screener": {
+    "url": "https://finviz.com/screener",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v111_default",
+    "html": "fixtures/finviz/screener.views/v111_default__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v111_default__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:14:28+03:00",
+    "final_url": "https://finviz.com/screener",
+    "http_status": 200,
+    "title": "Free Stock Screener",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener#raw_http": {
+    "url": "https://finviz.com/screener",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "screener.views",
+    "name": "v111_default__raw_http",
+    "html": "fixtures/finviz/screener.views/v111_default__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:21+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/screener",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      },
+      {
+        "block": "route-init-data",
+        "rule": "config.screener_route",
+        "kept": 2,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=110&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=110&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v110_samples",
+    "html": "fixtures/finviz/screener.views/v110_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v110_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:11+03:00",
+    "final_url": "https://finviz.com/screener?v=110&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Overview MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1&o=-averagevolume": {
+    "url": "https://finviz.com/screener?v=111&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1&o=-averagevolume",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v111_nanocap_selection",
+    "html": "fixtures/finviz/screener.views/v111_nanocap_selection__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v111_nanocap_selection__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:36:21+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=2": {
+    "url": "https://finviz.com/screener?v=111&ft=2",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.filters",
+    "name": "fundamental_ft2",
+    "html": "fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.html",
+    "png": "fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:29:19+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=3": {
+    "url": "https://finviz.com/screener?v=111&ft=3",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.filters",
+    "name": "technical_ft3",
+    "html": "fixtures/finviz/screener.filters/technical_ft3__2026-10-05.html",
+    "png": "fixtures/finviz/screener.filters/technical_ft3__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:32:21+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=4": {
+    "url": "https://finviz.com/screener?v=111&ft=4",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.filters",
+    "name": "all_ft4",
+    "html": "fixtures/finviz/screener.filters/all_ft4__2026-10-05.html",
+    "png": "fixtures/finviz/screener.filters/all_ft4__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:15:03+03:00",
+    "final_url": "https://finviz.com/screener?v=111&ft=4",
+    "http_status": 200,
+    "title": "Stock Screener - Overview",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=4#raw_http": {
+    "url": "https://finviz.com/screener?v=111&ft=4",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "screener.filters",
+    "name": "all_ft4__raw_http",
+    "html": "fixtures/finviz/screener.filters/all_ft4__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:25+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/screener?v=111&ft=4",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      },
+      {
+        "block": "route-init-data",
+        "rule": "config.screener_route",
+        "kept": 2,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=5": {
+    "url": "https://finviz.com/screener?v=111&ft=5",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.filters",
+    "name": "etf_ft5",
+    "html": "fixtures/finviz/screener.filters/etf_ft5__2026-10-05.html",
+    "png": "fixtures/finviz/screener.filters/etf_ft5__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:33:15+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&ft=6": {
+    "url": "https://finviz.com/screener?v=111&ft=6",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.filters",
+    "name": "news_ft6",
+    "html": "fixtures/finviz/screener.filters/news_ft6__2026-10-05.html",
+    "png": "fixtures/finviz/screener.filters/news_ft6__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:34:09+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=111&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=111&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v111_samples",
+    "html": "fixtures/finviz/screener.views/v111_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v111_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:00:06+03:00",
+    "final_url": "https://finviz.com/screener?v=111&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Overview MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=121&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=121&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v121_samples",
+    "html": "fixtures/finviz/screener.views/v121_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v121_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:00:41+03:00",
+    "final_url": "https://finviz.com/screener?v=121&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Valuation MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap": {
+    "url": "https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v131_smallcap_selection",
+    "html": "fixtures/finviz/screener.views/v131_smallcap_selection__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v131_smallcap_selection__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:15:38+03:00",
+    "final_url": "https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap",
+    "http_status": 200,
+    "title": "Stock Screener - Ownership microunder usa stocksonlyspac prevdays7 o200 optionshort o1 marketcap",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=131&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=131&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v131_samples",
+    "html": "fixtures/finviz/screener.views/v131_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v131_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:01:51+03:00",
+    "final_url": "https://finviz.com/screener?v=131&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Ownership MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=141&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=141&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v141_samples",
+    "html": "fixtures/finviz/screener.views/v141_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v141_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:02:26+03:00",
+    "final_url": "https://finviz.com/screener?v=141&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Performance MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 46,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=151&t=MSFT%2CTDUP%2CKOSS%2CSPY&c=0%2C1%2C2%2C151%2C79%2C3%2C4%2C5%2C129%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C73%2C74%2C75%2C14%2C130%2C131%2C147%2C148%2C149%2C15%2C16%2C77%2C17%2C18%2C142%2C19%2C20%2C143%2C21%2C23%2C22%2C132%2C133%2C82%2C78%2C127%2C128%2C144%2C145%2C146%2C24%2C25%2C85%2C26%2C27%2C28%2C29%2C30%2C31%2C84%2C32%2C33%2C34%2C35%2C36%2C37%2C38%2C39%2C40%2C41%2C42%2C43%2C44%2C45%2C47%2C46%2C138%2C139%2C140%2C48%2C49%2C50%2C51%2C52%2C53%2C54%2C55%2C56%2C57%2C58%2C134%2C125%2C126%2C59%2C153%2C68%2C70%2C80%2C83%2C76%2C60%2C61%2C62%2C63%2C64%2C67%2C69%2C81%2C86%2C87%2C88%2C65%2C66%2C135%2C136%2C137%2C150%2C152%2C103%2C100%2C107%2C108%2C109%2C112%2C113%2C114%2C115%2C116%2C117%2C120%2C121%2C122%2C105": {
+    "url": "https://finviz.com/screener?v=151&t=MSFT%2CTDUP%2CKOSS%2CSPY&c=0%2C1%2C2%2C151%2C79%2C3%2C4%2C5%2C129%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C73%2C74%2C75%2C14%2C130%2C131%2C147%2C148%2C149%2C15%2C16%2C77%2C17%2C18%2C142%2C19%2C20%2C143%2C21%2C23%2C22%2C132%2C133%2C82%2C78%2C127%2C128%2C144%2C145%2C146%2C24%2C25%2C85%2C26%2C27%2C28%2C29%2C30%2C31%2C84%2C32%2C33%2C34%2C35%2C36%2C37%2C38%2C39%2C40%2C41%2C42%2C43%2C44%2C45%2C47%2C46%2C138%2C139%2C140%2C48%2C49%2C50%2C51%2C52%2C53%2C54%2C55%2C56%2C57%2C58%2C134%2C125%2C126%2C59%2C153%2C68%2C70%2C80%2C83%2C76%2C60%2C61%2C62%2C63%2C64%2C67%2C69%2C81%2C86%2C87%2C88%2C65%2C66%2C135%2C136%2C137%2C150%2C152%2C103%2C100%2C107%2C108%2C109%2C112%2C113%2C114%2C115%2C116%2C117%2C120%2C121%2C122%2C105",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.custom_columns",
+    "name": "all_columns_samples",
+    "html": "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T11:05:38+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v151_samples",
+    "html": "fixtures/finviz/screener.views/v151_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v151_samples__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T11:02:48+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY#column_picker": {
+    "url": "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY",
+    "state": "column_picker",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v151_samples__column_picker",
+    "html": "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:18:05+03:00",
+    "final_url": "https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=161&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=161&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v161_samples",
+    "html": "fixtures/finviz/screener.views/v161_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v161_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:01:16+03:00",
+    "final_url": "https://finviz.com/screener?v=161&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Financial MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=171&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=171&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v171_samples",
+    "html": "fixtures/finviz/screener.views/v171_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v171_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:03:00+03:00",
+    "final_url": "https://finviz.com/screener?v=171&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Technical MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=181&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=181&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v181_samples",
+    "html": "fixtures/finviz/screener.views/v181_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v181_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:03:35+03:00",
+    "final_url": "https://finviz.com/screener?v=181&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - ETF MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=191&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=191&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v191_samples",
+    "html": "fixtures/finviz/screener.views/v191_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v191_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:04:10+03:00",
+    "final_url": "https://finviz.com/screener?v=191&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - ETF Perf MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 34,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=211&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=211&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v211_samples",
+    "html": "fixtures/finviz/screener.views/v211_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v211_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:04:45+03:00",
+    "final_url": "https://finviz.com/screener?v=211&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Charts MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 202,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=311&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=311&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v311_samples",
+    "html": "fixtures/finviz/screener.views/v311_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v311_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:05:55+03:00",
+    "final_url": "https://finviz.com/screener?v=311&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Basic MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 56,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=321&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=321&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v321_samples",
+    "html": "fixtures/finviz/screener.views/v321_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v321_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:07:05+03:00",
+    "final_url": "https://finviz.com/screener?v=321&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - News MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 56,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=341&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=341&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v341_samples",
+    "html": "fixtures/finviz/screener.views/v341_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v341_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:07:40+03:00",
+    "final_url": "https://finviz.com/screener?v=341&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Snapshot MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 56,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=351&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=351&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v351_samples",
+    "html": "fixtures/finviz/screener.views/v351_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v351_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:06:30+03:00",
+    "final_url": "https://finviz.com/screener?v=351&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - TA MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 56,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1": {
+    "url": "https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v411_nanocap_base",
+    "html": "fixtures/finviz/screener.views/v411_nanocap_base__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v411_nanocap_base__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T20:16:13+03:00",
+    "final_url": "https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1",
+    "http_status": 200,
+    "title": "Stock Screener - Tickers nano usa stocksonlyspac notoption o1",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 54,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=411&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=411&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v411_samples",
+    "html": "fixtures/finviz/screener.views/v411_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v411_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:05:20+03:00",
+    "final_url": "https://finviz.com/screener?v=411&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Tickers MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      },
+      {
+        "block": "__unnamed__",
+        "rule": "config.screener_settings",
+        "kept": 54,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/screener?v=711&t=MSFT,TDUP,KOSS,SPY": {
+    "url": "https://finviz.com/screener?v=711&t=MSFT,TDUP,KOSS,SPY",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "screener.views",
+    "name": "v711_samples",
+    "html": "fixtures/finviz/screener.views/v711_samples__2026-10-05.html",
+    "png": "fixtures/finviz/screener.views/v711_samples__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:08:15+03:00",
+    "final_url": "https://finviz.com/screener?v=711&t=MSFT,TDUP,KOSS,SPY",
+    "http_status": 200,
+    "title": "Stock Screener - Maps MSFT,TDUP,KOSS,SPY",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "screener-presets-data",
+        "rule": "config.screener_presets",
+        "kept": 7,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=CLRO&p=d": {
+    "url": "https://finviz.com/stock?t=CLRO&p=d",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "clro",
+    "html": "fixtures/finviz/quote.overview/clro__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/clro__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:37:47+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3220
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 30,
+        "masked": 87
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/koss__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T08:40:16+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3231
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 30,
+        "masked": 78
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=dv": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=dv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.dividends",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.dividends/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.dividends/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:10:07+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=dv",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Dividends",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=ea": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=ea",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.financials",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.financials/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.financials/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:09:26+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=ea",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Earnings",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=fc": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=fc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.forecast",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.forecast/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.forecast/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:10:43+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=fc",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Forecast, Target Price",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=lf": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=lf",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.filings",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.filings/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.filings/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:11:53+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=lf",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Latest SEC Filings",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=oc": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=oc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.options/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:11:18+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=oc&e=2026-10-05",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Options",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=rv": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=rv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.revenue",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.revenue/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.revenue/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:09:32+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=rv",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Revenue Breakdown",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=KOSS&p=d&ty=si": {
+    "url": "https://finviz.com/stock?t=KOSS&p=d&ty=si",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.short_interest",
+    "name": "koss",
+    "html": "fixtures/finviz/quote.short_interest/koss__2026-10-05.html",
+    "png": "fixtures/finviz/quote.short_interest/koss__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:08:50+03:00",
+    "final_url": "https://finviz.com/stock?t=KOSS&p=d&ty=si",
+    "http_status": 200,
+    "title": "KOSS - Koss Corp Short Interest",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 2121
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:53:03+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3364
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#analyst_ratings_show_previous": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "analyst_ratings_show_previous",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__analyst_ratings_show_previous",
+    "html": "fixtures/finviz/quote.overview/msft__analyst_ratings_show_previous__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__analyst_ratings_show_previous__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:59:02+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#fundamental_charts_quarterly": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "fundamental_charts_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__fundamental_charts_quarterly",
+    "html": "fixtures/finviz/quote.overview/msft__fundamental_charts_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__fundamental_charts_quarterly__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:59+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#institutional_funds": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "institutional_funds",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__institutional_funds",
+    "html": "fixtures/finviz/quote.overview/msft__institutional_funds__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__institutional_funds__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:59:05+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 40,
+        "masked": 40
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.overview",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.overview/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:41+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3364
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_balance_annual": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_balance_annual",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_balance_annual",
+    "html": "fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:49+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_balance_quarterly": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_balance_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_balance_quarterly",
+    "html": "fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:41+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_cashflow_annual": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_cashflow_annual",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_cashflow_annual",
+    "html": "fixtures/finviz/quote.overview/msft__statements_cashflow_annual__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_cashflow_annual__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:47+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_cashflow_quarterly": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_cashflow_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_cashflow_quarterly",
+    "html": "fixtures/finviz/quote.overview/msft__statements_cashflow_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_cashflow_quarterly__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:44+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_income_annual_yoy_pct": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_income_annual_yoy_pct",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_income_annual_yoy_pct",
+    "html": "fixtures/finviz/quote.overview/msft__statements_income_annual_yoy_pct__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_income_annual_yoy_pct__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:54+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d#statements_income_quarterly": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "statements_income_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "msft__statements_income_quarterly",
+    "html": "fixtures/finviz/quote.overview/msft__statements_income_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/msft__statements_income_quarterly__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T16:58:37+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=dv": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=dv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.dividends",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.dividends/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.dividends/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:58:11+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=dv#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=dv",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.dividends",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.dividends/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:57+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=dv",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.dividends",
+        "kept": 239,
+        "masked": 21
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=ea": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=ea",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.financials",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.financials/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.financials/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:54:19+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=ea#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=ea",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.financials",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.financials/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:49+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=ea",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.earnings",
+        "kept": 625,
+        "masked": 107899
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=fc": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=fc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.forecast",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.forecast/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.forecast/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:00:07+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=fc#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=fc",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.forecast",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.forecast/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:01+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=fc",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.earnings",
+        "kept": 150,
+        "masked": 3534
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=lf": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=lf",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.filings",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.filings/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.filings/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:57:44+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=lf#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=lf",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.filings",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.filings/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:09+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=lf",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.filings",
+        "kept": 285,
+        "masked": 329
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=oc": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.options/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:56:13+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=oc#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.options",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.options/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:52:05+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.options",
+        "kept": 1821,
+        "masked": 561
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=oc&e=2026-10-16&ov=list_date": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc&e=2026-10-16&ov=list_date",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "msft_list",
+    "html": "fixtures/finviz/quote.options/msft_list__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/msft_list__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:14:21+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc&e=2026-10-16&ov=list_date",
+    "http_status": 200,
+    "title": "MSFT - Microsoft Corp Options",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=oc&ov=chain_strike&s=520": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc&ov=chain_strike&s=520",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "msft_by_strike",
+    "html": "fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/msft_by_strike__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:14:57+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=oc&ov=chain_strike&s=520",
+    "http_status": 200,
+    "title": "MSFT - Microsoft Corp Options",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=ocv&e=2026-10-16": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=ocv&e=2026-10-16",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options_volatility",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.options_volatility/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options_volatility/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:56+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=p": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=p",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "pricing",
+    "name": "elite_via_compare_redirect",
+    "html": "fixtures/finviz/pricing/elite_via_compare_redirect__2026-10-05.html",
+    "png": "fixtures/finviz/pricing/elite_via_compare_redirect__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T01:00:37+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=rv": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=rv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.revenue",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.revenue/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.revenue/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:59:02+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=rv#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=rv",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.revenue",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.revenue/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:53+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=rv",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "route-init-data",
+        "rule": "quote.revenue",
+        "kept": 421,
+        "masked": 418
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=si": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=si",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.short_interest",
+    "name": "msft",
+    "html": "fixtures/finviz/quote.short_interest/msft__2026-10-05.html",
+    "png": "fixtures/finviz/quote.short_interest/msft__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T00:53:30+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 2257
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&p=d&ty=si#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d&ty=si",
+    "state": "",
+    "kind": "raw_http",
+    "section_id": "quote.short_interest",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.short_interest/msft__raw_http__2026-10-05.html",
+    "png": null,
+    "source": "http_test",
+    "captured_at": "2026-10-05T10:51:45+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d&ty=si",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 2257
+      },
+      {
+        "block": "route-init-data",
+        "rule": "quote.short_interest",
+        "kept": 805,
+        "masked": 0
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=MSFT&ty=c&p=d&b=1": {
+    "url": "https://finviz.com/stock?t=MSFT&ty=c&p=d&b=1",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.chart_variant",
+    "name": "msft_ty_c",
+    "html": "fixtures/finviz/quote.chart_variant/msft_ty_c__2026-10-05.html",
+    "png": "fixtures/finviz/quote.chart_variant/msft_ty_c__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:16:06+03:00",
+    "final_url": "https://finviz.com/stock?t=MSFT&ty=c&p=d&b=1",
+    "http_status": 200,
+    "title": "MSFT - Microsoft Corp Stock Price and Quote",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3370
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 60
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=SPY&p=d": {
+    "url": "https://finviz.com/stock?t=SPY&p=d",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.etf",
+    "name": "spy",
+    "html": "fixtures/finviz/quote.etf/spy__2026-10-05.html",
+    "png": "fixtures/finviz/quote.etf/spy__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:16:42+03:00",
+    "final_url": "https://finviz.com/stock?t=SPY&p=d",
+    "http_status": 200,
+    "title": "SPY - SPDR S&P 500 ETF Trust Stock Price and Quote",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3270
+      },
+      {
+        "block": "route-init-data-fundflows-0",
+        "rule": "etf.fundflows",
+        "kept": 0,
+        "masked": 2319
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 43,
+        "masked": 37
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=SPY&p=d&ty=dv": {
+    "url": "https://finviz.com/stock?t=SPY&p=d&ty=dv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.etf",
+    "name": "spy_dividends",
+    "html": "fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html",
+    "png": "fixtures/finviz/quote.etf/spy_dividends__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:34:19+03:00",
+    "final_url": "https://finviz.com/stock?t=SPY&p=d&ty=dv",
+    "http_status": 200,
+    "title": "SPY - SPDR S&P 500 ETF Trust Dividends",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/stock?t=TDUP&p=d": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.overview/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:41:59+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#analyst_ratings_show_previous": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "analyst_ratings_show_previous",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__analyst_ratings_show_previous",
+    "html": "fixtures/finviz/quote.overview/tdup__analyst_ratings_show_previous__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__analyst_ratings_show_previous__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:49:00+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#fundamental_charts_quarterly": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "fundamental_charts_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__fundamental_charts_quarterly",
+    "html": "fixtures/finviz/quote.overview/tdup__fundamental_charts_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__fundamental_charts_quarterly__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:49:00+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#institutional_funds": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "institutional_funds",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__institutional_funds",
+    "html": "fixtures/finviz/quote.overview/tdup__institutional_funds__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__institutional_funds__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:49:01+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 40,
+        "masked": 40
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_balance_annual": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_balance_annual",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_balance_annual",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:59+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_balance_quarterly": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_balance_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_balance_quarterly",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:57+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_cashflow_annual": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_cashflow_annual",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_cashflow_annual",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_cashflow_annual__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_cashflow_annual__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:58+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_cashflow_quarterly": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_cashflow_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_cashflow_quarterly",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_cashflow_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_cashflow_quarterly__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:58+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_income_annual_yoy_pct": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_income_annual_yoy_pct",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_income_annual_yoy_pct",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_income_annual_yoy_pct__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_income_annual_yoy_pct__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:59+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d#statements_income_quarterly": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d",
+    "state": "statements_income_quarterly",
+    "kind": "rendered_dom",
+    "section_id": "quote.overview",
+    "name": "tdup__statements_income_quarterly",
+    "html": "fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.html",
+    "png": "fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:48:57+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3236
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 46,
+        "masked": 34
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=dv": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=dv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.dividends",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.dividends/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.dividends/tdup__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:13:39+03:00",
+    "final_url": "https://finviz.com/stock?t=TDUP&p=d&ty=dv",
+    "http_status": 200,
+    "title": "TDUP - ThredUp Inc Dividends",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=ea": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=ea",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.financials",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.financials/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.financials/tdup__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:46:25+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=fc": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=fc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.forecast",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.forecast/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.forecast/tdup__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:13:45+03:00",
+    "final_url": "https://finviz.com/stock?t=TDUP&p=d&ty=fc",
+    "http_status": 200,
+    "title": "TDUP - ThredUp Inc Forecast, Target Price",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=lf": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=lf",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.filings",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.filings/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.filings/tdup__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:15:31+03:00",
+    "final_url": "https://finviz.com/stock?t=TDUP&p=d&ty=lf",
+    "http_status": 200,
+    "title": "TDUP - ThredUp Inc Latest SEC Filings",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": []
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=oc": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=oc",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.options/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/tdup__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:47:59+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=oc#second_expiry e=2026-11-20 (via expiry combobox)": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=oc",
+    "state": "second_expiry e=2026-11-20 (via expiry combobox)",
+    "kind": "rendered_dom",
+    "section_id": "quote.options",
+    "name": "tdup__second_expiry",
+    "html": "fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html",
+    "png": "fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.png",
+    "source": "mcp",
+    "captured_at": "2026-10-05T10:49:01+03:00",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=rv": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=rv",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.revenue",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.revenue/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.revenue/tdup__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:13:03+03:00",
+    "final_url": "https://finviz.com/stock?t=TDUP&p=d&ty=rv",
+    "http_status": 200,
+    "title": "TDUP - ThredUp Inc Revenue Breakdown",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 48,
+        "masked": 63
+      }
+    ]
+  },
+  "https://finviz.com/stock?t=TDUP&p=d&ty=si": {
+    "url": "https://finviz.com/stock?t=TDUP&p=d&ty=si",
+    "state": "",
+    "kind": "rendered_dom",
+    "section_id": "quote.short_interest",
+    "name": "tdup",
+    "html": "fixtures/finviz/quote.short_interest/tdup__2026-10-05.html",
+    "png": "fixtures/finviz/quote.short_interest/tdup__2026-10-05.png",
+    "source": "script",
+    "captured_at": "2026-10-05T17:12:28+03:00",
+    "final_url": "https://finviz.com/stock?t=TDUP&p=d&ty=si",
+    "http_status": 200,
+    "title": "TDUP - ThredUp Inc Short Interest",
+    "masked": true,
+    "mask_version": 2,
+    "mask_report": [
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 2147
+      }
+    ]
+  }
+}

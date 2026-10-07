@@ -1,0 +1,903 @@
+# Capability catalog source (CAPABILITY_CATALOG_PROMPT.md §4.1) - read by scripts/mapping/build_capabilities.py,
+# which writes catalog/capabilities.json and docs/finviz/capabilities.md (generated; do not edit those).
+#
+# requests: one page or endpoint load; capabilities that use the same request share it (shares_request_with).
+#   url (from url-grammar.md), rendering (static_html | embedded_json | xhr_json), rendering_status (optional)
+# capabilities[]:
+#   id, kind (fixed | screener), v0, purpose, answers
+#   inputs[]: name, type, required, validation (validator name or enum/range), default, note
+#   outputs: shape (record | list), max_rows, sections (all FREE fields of these catalog sections),
+#            fields (extra refs <section_id>:<key> or screener.custom_column:<id>), computed (values the service
+#            derives itself, e.g. missing_tickers - not catalog fields), by_input (which input picks
+#            which sections), schema (screener tools: name -> catalog file#path), note
+#   computed: name -> description (string) or {from: [source refs], part, value_type, same_as (catalog ref whose
+#            key equals the name, when the catalog already names this value), description, note (agent-facing)}.
+#            Two-value cells are split into such single-value keys (owner decision 2026-10-07).
+#            A computed value that comes from no cell (e.g. price_session, from the fetch time) has attach_to
+#            (the output section whose record carries it) instead of from.
+#   requests: request ids; requests_per_call: number or formula (default = number of request ids)
+#   serves: inventory ids / catalog blocks this capability answers besides its output sections (duplicates)
+#   visuals: visual element ids (config/visual_elements.yaml) of the source pages; free_visual ones are excluded
+#   freshness, limits, traps (agent-facing), service_traps (parsing notes for the future service only)
+#   inputs may carry note (agent-facing) and service_note (Finviz URL mapping, never shown to agents)
+# Output refs are expanded and checked by the generator: only availability `free` fields are outputs;
+# elite_only fields of the same sections and free_visual (deferred) visuals go to excluded_fields.
+
+validators:
+  ticker: "uppercase symbol, regex ^[A-Z0-9][A-Z0-9.-]{0,9}$ (e.g. MSFT, BRK-B)"
+  tickers: "1-100 tickers (validator `ticker` each), comma-joined in t="
+  date: "YYYY-MM-DD"
+  manager_path: "regex ^/insidertrading/managers/[a-z0-9-]+-[0-9]+$ (from get_ownership inst_holder_link)"
+  filter_code: "an option code of catalog/screener/filters.json with availability free"
+
+requests:
+  quote_overview:
+    url: "/stock?t={ticker}&p=d"
+    rendering: [static_html, embedded_json]
+    note: snapshot, header, news, ratings and insider table are in the HTML; institutional holders, bar charts and insider chart in embedded JSON
+  quote_earnings:
+    url: "/stock?t={ticker}&p=d&ty=ea"
+    rendering: [embedded_json]
+  statement_api:
+    url: "/api/statement?t={ticker}&so=F&s={I|B|C}{A|Q}"
+    rendering: [xhr_json]
+    note: free UI shows the 3 most recent periods (plus TTM); later periods are hidden and must not be used
+  quote_revenue:
+    url: "/stock?t={ticker}&p=d&ty=rv"
+    rendering: [embedded_json]
+  quote_dividends:
+    url: "/stock?t={ticker}&p=d&ty=dv"
+    rendering: [embedded_json]
+  quote_short_interest:
+    url: "/stock?t={ticker}&p=d&ty=si"
+    rendering: [embedded_json]
+  quote_options:
+    url: "/stock?t={ticker}&p=d&ty=oc|ocv&e={expiry}[&ov=list_date|chain_strike&s={strike}]"
+    rendering: [embedded_json, xhr_json]
+    note: default expiry in route-init-data; other expiries via /api/options/{ticker}?expiry=; expiry list /api/options/{ticker}/expiries
+  quote_filings:
+    url: "/stock?t={ticker}&p=d&ty=lf&page={page}"
+    rendering: [embedded_json]
+  insider_page:
+    url: "/insidertrading?tc={7|1|2}[&or={-10|10}&tv={min_value}&o={order}][&oc={owner_id}]"
+    rendering: [static_html]
+  manager_page:
+    url: "/insidertrading/managers/{slug}-{id}"
+    rendering: [embedded_json]
+    rendering_status: unverified (rendered fixture only; no plain-HTTP test for this page type)
+  news_page:
+    url: "/news"
+    rendering: [static_html]
+  home_page:
+    url: "/"
+    rendering: [static_html, embedded_json]
+  futures_performance:
+    url: "/futures_performance"
+    rendering: [embedded_json]
+  groups_page:
+    url: "/groups?g={grouping}[&sg={sector}]&v={110|120|140|150|160}[&o={order}]"
+    rendering: [static_html]
+  calendar_page:
+    url: "/calendar/{earnings|dividends|economic}?dateFrom={date}[&page={page}]"
+    rendering: [embedded_json]
+  screener_page:
+    url: "/screener?v={view}[&f={codes}][&s={signal}][&o={order}][&t={tickers}][&c={column ids}][&r={first row}]"
+    rendering: [static_html]
+
+capabilities:
+  # ================================================================ fixed tools
+  - id: get_quote
+    kind: fixed
+    v0: true
+    purpose: Current price, classification, key metrics (valuation, growth, ownership, technicals) and company profile of one ticker.
+    answers: What does this stock or ETF look like right now, including its last or next earnings date?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+    outputs:
+      shape: record
+      sections: [quote.overview.header, quote.overview.snapshot, quote.etf.snapshot, quote.overview.profile]
+      note: Stocks return quote.overview.snapshot, ETFs return quote.etf.snapshot (same page, different labels); profile is empty for ETFs.
+      # Owner decision 2026-10-07: one key = one meaning = one scalar. Every two-value cell is delivered as the
+      # computed keys below (the cell's own key is not returned unless a part reuses it). A part that the catalog
+      # already names (same_as) reuses that key. The catalog sections themselves are unchanged.
+      computed:
+        price_session:
+          attach_to: quote.overview.header
+          part: fetch_session
+          value_type: enum
+          description: US equity market session when the page was fetched, from the fetch time in America/New_York and the exchange calendar config/finviz_market_calendar.yaml (weekends, NYSE holidays, 13:00 early closes) - premarket before 09:30, intraday 09:30-16:00, after_close from 16:00, closed on non-trading days. Not derived from price_label, which shows "Last Close" in every session (owner checks 2026-10-07 at 08:50, 13:27 and 13:35 ET). Owner decision 2026-10-07.
+          note: premarket | intraday | after_close | closed (session at fetch time).
+        earnings_date:
+          from: [quote.overview.snapshot:earnings_date]
+          part: date
+          value_type: date
+          description: ISO date of the "Earnings" cell ("Jul 29 AMC" -> 2026-07-29); Finviz prints no year, so the year is the one that puts the date nearest to today (America/New_York).
+          note: ISO date; the last or the next report (see earnings_is_upcoming).
+        earnings_timing:
+          from: [quote.overview.snapshot:earnings_date]
+          part: timing
+          value_type: enum
+          description: Session of the "Earnings" cell - before_open (BMO) or after_close (AMC); null when the cell shows no session.
+          note: before_open | after_close.
+        earnings_is_upcoming:
+          from: [quote.overview.snapshot:earnings_date]
+          part: derived
+          value_type: boolean
+          description: True when earnings_date is today or later in America/New_York (next report), false for the last report.
+          note: true = next report, false = last report.
+        dividend_est:
+          from: [quote.overview.snapshot:dividend_est]
+          part: amount
+          value_type: decimal
+          same_as: screener.custom_column:75
+          description: Estimated annual dividend per share, first value of "Dividend Est." ("3.90 (0.75%)" -> 3.90).
+        dividend_yield:
+          from: [quote.overview.snapshot:dividend_est]
+          part: yield
+          value_type: percent
+          same_as: screener.custom_column:14
+          description: Estimated dividend yield, value in parentheses of "Dividend Est." ("3.90 (0.75%)" -> 0.75).
+        dividend_ttm:
+          from: [quote.overview.snapshot:dividend_ttm, quote.etf.snapshot:dividend_ttm]
+          part: amount
+          value_type: decimal
+          same_as: screener.custom_column:130
+          description: Trailing twelve months dividend per share, first value of "Dividend TTM" ("3.64 (0.70%)" -> 3.64).
+        dividend_ttm_yield:
+          from: [quote.overview.snapshot:dividend_ttm, quote.etf.snapshot:dividend_ttm]
+          part: yield
+          value_type: percent
+          description: Trailing twelve months dividend yield, value in parentheses of "Dividend TTM" ("3.64 (0.70%)" -> 0.70).
+        dividend_growth_3y:
+          from: [quote.overview.snapshot:dividend_growth_3y_5y, quote.etf.snapshot:dividend_growth_3y_5y]
+          part: first
+          value_type: percent
+          same_as: screener.custom_column:148
+          description: Dividend growth over 3 years, first value of "Dividend Gr. 3/5Y".
+        dividend_growth_5y:
+          from: [quote.overview.snapshot:dividend_growth_3y_5y, quote.etf.snapshot:dividend_growth_3y_5y]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:149
+          description: Dividend growth over 5 years, second value of "Dividend Gr. 3/5Y".
+        optionable:
+          from: [quote.overview.snapshot:option_short, quote.etf.snapshot:option_short]
+          part: first
+          value_type: boolean
+          same_as: screener.custom_column:80
+          description: Options are listed, first value of "Option/Short" ("Yes / Yes").
+        shortable:
+          from: [quote.overview.snapshot:option_short, quote.etf.snapshot:option_short]
+          part: second
+          value_type: boolean
+          same_as: screener.custom_column:83
+          description: Can be sold short, second value of "Option/Short" ("Yes / Yes").
+        eps_growth_past_3y:
+          from: [quote.overview.snapshot:eps_growth_past_3y_5y]
+          part: first
+          value_type: percent
+          same_as: screener.custom_column:142
+          description: EPS growth over the past 3 years, first value of "EPS past 3/5Y".
+        eps_growth_past_5y:
+          from: [quote.overview.snapshot:eps_growth_past_3y_5y]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:19
+          description: EPS growth over the past 5 years, second value of "EPS past 3/5Y".
+        sales_growth_past_3y:
+          from: [quote.overview.snapshot:sales_growth_past_3y_5y]
+          part: first
+          value_type: percent
+          same_as: screener.custom_column:143
+          description: Sales growth over the past 3 years, first value of "Sales past 3/5Y".
+        sales_growth_past_5y:
+          from: [quote.overview.snapshot:sales_growth_past_3y_5y]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:21
+          description: Sales growth over the past 5 years, second value of "Sales past 3/5Y".
+        eps_surprise_pct:
+          from: [quote.overview.snapshot:eps_sales_surprise]
+          part: first
+          value_type: percent
+          same_as: screener.custom_column:127
+          description: EPS surprise of the last report, first value of "EPS/Sales Surpr.".
+        revenue_surprise_pct:
+          from: [quote.overview.snapshot:eps_sales_surprise]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:128
+          description: Revenue surprise of the last report, second value of "EPS/Sales Surpr.".
+        high_52w_price:
+          from: [quote.overview.snapshot:high_52w, quote.etf.snapshot:high_52w]
+          part: first
+          value_type: decimal
+          description: 52-week high price, first value of "52W High" ("553.72 -6.54%" -> 553.72).
+        high_52w_distance:
+          from: [quote.overview.snapshot:high_52w, quote.etf.snapshot:high_52w]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:57
+          description: Distance of the price from the 52-week high, second value of "52W High" ("553.72 -6.54%" -> -6.54).
+        low_52w_price:
+          from: [quote.overview.snapshot:low_52w, quote.etf.snapshot:low_52w]
+          part: first
+          value_type: decimal
+          description: 52-week low price, first value of "52W Low" ("349.20 48.20%" -> 349.20).
+        low_52w_distance:
+          from: [quote.overview.snapshot:low_52w, quote.etf.snapshot:low_52w]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:58
+          description: Distance of the price from the 52-week low, second value of "52W Low" ("349.20 48.20%" -> 48.20).
+        volatility_week:
+          from: [quote.overview.snapshot:volatility_week_month, quote.etf.snapshot:volatility_week_month]
+          part: first
+          value_type: percent
+          same_as: screener.custom_column:50
+          description: Average daily volatility over the week, first value of "Volatility".
+        volatility_month:
+          from: [quote.overview.snapshot:volatility_week_month, quote.etf.snapshot:volatility_week_month]
+          part: second
+          value_type: percent
+          same_as: screener.custom_column:51
+          description: Average daily volatility over the month, second value of "Volatility".
+    requests: [quote_overview]
+    serves: [quote, quote.overview, quote.etf, quote.chart_variant]
+    visuals: [quote_price_chart, quote_fundamental_bars]
+    freshness: Stock quotes delayed 1 minute (site footer); free pages refresh every 3 minutes; fundamentals change with filings.
+    limits: One ticker per call.
+    traps:
+      - While the market is open (price_session intraday) price is a live price delayed about 1 minute; price_label is not reliable (it reads "Last Close" in every session).
+      - earnings_date can be the last or the next report (Finviz prints no year); earnings_is_upcoming tells which.
+      - Two "EPS next Y" cells - eps_next_y_estimate (dollars) and eps_growth_next_y (percent).
+      - Header has no market-cap group for ETFs; extended-hours fields are absent when there is no extended quote.
+    service_traps:
+      - earnings_date has no year ("Jul 29 AMC"; MSFT showed "Jul 29" on 2026-10-05); the year is the one nearest to today.
+      - Null token "-"; K/M/B suffixes; several cells hold two values ("3.90 (0.75%)", "10.20% 10.20%", "553.72 -6.54%", "Yes / Yes") - delivered as the computed keys.
+  - id: get_news
+    kind: fixed
+    v0: true
+    purpose: Latest news headlines about one ticker, with source and link, plus the "why is it moving" line.
+    answers: What has been reported about this ticker recently and why is it moving?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: limit, type: integer, required: false, validation: "1-100", default: 20, note: newest headlines to return}
+      - {name: since_days, type: integer, required: false, validation: "1-3650", note: only headlines of the last N days (N x 24 h before the page was fetched)}
+    outputs:
+      shape: list
+      max_rows: 100
+      sections: [quote.overview.news, quote.overview.why_moving]
+      note: why_moving is always returned (limit and since_days trim the news list only).
+    requests: [quote_overview]
+    freshness: Continuous; newest first.
+    limits: The page holds 100 headlines (MSFT, TDUP and KOSS samples), no pagination or older history; limit and since_days trim after the single page load.
+    traps:
+      - why_moving is absent for many tickers (TDUP, KOSS samples).
+    service_traps:
+      - The date is printed only on the first headline of each day ("Sep-29-26 06:00AM", then "07:30AM"); "Today" for today.
+      - Links are external URLs or relative Finviz article paths (/news/<id>/<slug>).
+  - id: get_analyst_ratings
+    kind: fixed
+    v0: true
+    purpose: Analyst rating actions (upgrades, downgrades, price-target changes) for one ticker, with the consensus recommendation and target price.
+    answers: What do analysts say about this stock and how did their ratings change?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: limit, type: integer, required: false, validation: "1-20", default: 20, note: newest rating rows to return}
+    outputs:
+      shape: list
+      max_rows: 20
+      sections: [quote.overview.analyst_ratings]
+      fields: [quote.overview.snapshot:recom, quote.overview.snapshot:target_price]
+      # one key = one scalar (owner decision 2026-10-07): "Hold → Buy" and "$550 → $610" are split
+      computed:
+        rating_change_from:
+          from: [quote.overview.analyst_ratings:rating_change]
+          part: first
+          value_type: text
+          description: Previous rating of an upgrade or downgrade ("Hold → Buy" -> Hold); null when the row shows one rating.
+        rating_change_to:
+          from: [quote.overview.analyst_ratings:rating_change]
+          part: second
+          value_type: text
+          description: New or current rating ("Hold → Buy" -> Buy; "Overweight" -> Overweight).
+        rating_price_target_from:
+          from: [quote.overview.analyst_ratings:rating_price_target_change]
+          part: first
+          value_type: currency
+          description: Previous price target in dollars ("$550 → $610" -> 550); null when the row shows one target or none.
+        rating_price_target_to:
+          from: [quote.overview.analyst_ratings:rating_price_target_change]
+          part: second
+          value_type: currency
+          description: New or current price target in dollars ("$550 → $610" -> 610; "$575" -> 575); null when the cell is empty.
+    requests: [quote_overview]
+    visuals: [quote_target_price_chart]
+    freshness: On rating events.
+    limits: Latest 20 ratings (MSFT and TDUP samples; 10 shown, 10 behind the free "Show Previous Ratings" link, all in the page).
+    traps:
+      - rating_change_from and rating_price_target_from are null when the row shows a single value (initiations, reiterations).
+      - Empty list for stocks without analyst coverage (KOSS sample) and for ETFs.
+    service_traps:
+      - Date format "Sep-30-26" or "Today"; price target change "$550 → $610", "$575" or empty; rating change "Hold → Buy" or "Overweight".
+      - Rows behind "Show Previous Ratings" carry the CSS class hidden; they are in the page and visible after a free click.
+  - id: get_earnings
+    kind: fixed
+    v0: false
+    purpose: Quarterly EPS and revenue estimates versus reported values, latest estimate revisions and the price reaction to past reports for one ticker.
+    answers: Did the company beat or miss estimates, how are estimates moving, and how did the stock react to earnings?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+    outputs:
+      shape: record
+      sections: [quote.financials.earnings_estimates, quote.financials.latest_revisions, quote.financials.price_reaction]
+      note: Estimate tables have 12 quarter columns; the price reaction holds one 3-row group per past report.
+    requests: [quote_earnings]
+    serves: [quote.forecast, quote.forecast.estimates]
+    visuals: [quote_eps_revenue_charts, quote_estimate_revisions_chart]
+    freshness: Estimates change on revisions; reported values after each report.
+    limits: 12 quarters around today; price reactions for past reports listed on the page.
+    traps:
+      - Null token "—" for quarters not reported yet; surprise cells hold dollars and percent ("0.50 11.81%").
+      - Price reaction windows are relative to the reaction session; +/-1 Week basis unverified.
+  - id: get_insider
+    kind: fixed
+    v0: true
+    purpose: Recent insider transactions (Form 4) in one company.
+    answers: Are insiders of this company buying or selling?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: limit, type: integer, required: false, validation: "1-40", default: 20, note: newest transactions to return}
+    outputs:
+      shape: list
+      max_rows: 40
+      sections: [quote.overview.insider_trading]
+      fields: [quote.overview.snapshot:insider_own, quote.overview.snapshot:insider_trans]
+    requests: [quote_overview]
+    visuals: [quote_insider_chart]
+    freshness: As Form 4 filings arrive (SEC Form 4 time column).
+    limits: Latest transactions only (MSFT 24, TDUP 39, KOSS 1 rows); full history per owner via get_insider_market(owner_id).
+    traps:
+      - Option exercises have cost 0 and value 0; insider_sec_form4 is the filing date-time (year inferred).
+      - Empty list when the page shows no insider table (ETFs).
+    service_traps:
+      - Date format "Sep 14 '26"; SEC Form 4 "Sep 15 06:04 PM" (no year); values in dollars without suffix ("20,764,845").
+  - id: get_insider_market
+    kind: fixed
+    v0: false
+    purpose: Insider transactions across all tickers, filtered by type, size or one insider.
+    answers: Which insiders are buying or selling the most right now, or what has one insider traded?
+    inputs:
+      - {name: type, type: enum, required: false, validation: [all, buys, sales], default: all, service_note: "tc=7|1|2"}
+      - {name: preset, type: enum, required: false, validation: [latest, top_insider, top_owner], default: latest, note: "top_insider = largest insider deals, top_owner = 10% owners", service_note: "top_insider = or=-10&tv=100000&o=-transactionValue; top_owner = or=10&tv=1000000"}
+      - {name: owner_id, type: integer, required: false, validation: positive integer, note: one insider's history, service_note: "oc="}
+    outputs:
+      shape: list
+      max_rows: 200
+      sections: [insider.latest]
+    requests: [insider_page]
+    serves: [insider.person, home.latest_insider_trading, home.top_insider_trading]
+    freshness: As Form 4 filings arrive.
+    limits: 200 rows per page, latest first; same table layout for the owner page (oc=), checked on the fixture.
+    traps: []
+    service_traps:
+      - Ticker cells carry a logo letter ("N NTRA") that must be dropped.
+  - id: get_ownership
+    kind: fixed
+    v0: false
+    purpose: Top institutional holders (managers or funds) of one ticker with their share of the company.
+    answers: Which institutions own this stock and how much?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: list, type: enum, required: false, validation: [managers, funds], default: managers}
+    outputs:
+      shape: list
+      max_rows: 10
+      sections: [quote.overview.institutional_ownership]
+      fields: [quote.overview.snapshot:inst_own, quote.overview.snapshot:inst_trans]
+    requests: [quote_overview]
+    freshness: Quarterly (13F / N-PORT filings).
+    limits: Top 10 holders per list.
+    traps:
+      - inst_holder_link is the input of get_manager_holdings.
+    service_traps:
+      - The funds list is shown after a client-side toggle; the managers list is the default.
+  - id: get_manager_holdings
+    kind: fixed
+    v0: false
+    purpose: Portfolio summary and largest buys of one institutional manager (13F).
+    answers: What does this institution hold and what did it buy last quarter?
+    inputs:
+      - {name: manager_path, type: string, required: true, validation: manager_path}
+    outputs:
+      shape: record
+      sections: [insider.manager_detail.summary, insider.manager_detail.top_changes]
+    requests: [manager_page]
+    serves: [insider.manager_detail]
+    freshness: Quarterly (13F).
+    limits: Summary statistics and the top 6 buys; top sells have the same columns but are not extracted.
+    traps:
+      - Change values ("+86.15B") do not state shares or dollars (unverified).
+  - id: get_filings
+    kind: fixed
+    v0: false
+    purpose: SEC filings of one company with form type, dates and links to sec.gov.
+    answers: What has the company filed with the SEC recently?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: page, type: integer, required: false, validation: ">= 0", default: 0}
+    outputs:
+      shape: list
+      max_rows: 30
+      sections: [quote.filings]
+    requests: [quote_filings]
+    freshness: As filed with the SEC.
+    limits: 30 filings per page, newest first; full history paginated (MSFT 64 pages).
+    traps: []
+    service_traps:
+      - Filing and Document are icon links; the values are sec.gov URLs.
+  - id: get_financials
+    kind: fixed
+    v0: false
+    purpose: Income statement, balance sheet, cash flow or revenue breakdown of one company for annual or quarterly periods.
+    answers: What are the company's revenues, profits, assets, debts and cash flows over recent periods?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: statement, type: enum, required: true, validation: [income, balance, cash_flow, revenue_breakdown]}
+      - {name: period, type: enum, required: false, validation: [annual, quarterly], default: annual, note: revenue_breakdown is annual only}
+    outputs:
+      shape: record
+      by_input:
+        income: [quote.financials.income_statement]
+        balance: [quote.financials.balance_sheet]
+        cash_flow: [quote.financials.cash_flow]
+        revenue_breakdown: [quote.revenue]
+      sections: [quote.financials.income_statement, quote.financials.balance_sheet, quote.financials.cash_flow, quote.revenue]
+      note: One statement per call (the `statement` input picks the section).
+    requests: [statement_api, quote_revenue]
+    requests_per_call: 1
+    serves: [quote.financials, quote.financials.statements, quote.overview.fundamental_charts]
+    visuals: [quote_revenue_charts]
+    freshness: Per fiscal period (after each report).
+    limits: The 3 most recent periods plus TTM (income, cash flow); older periods are Elite-only and hidden.
+    traps:
+      - Money values in millions of USD; margins and returns printed without "%"; null token "—".
+      - The first value column of income statement and cash flow is TTM (Period End Date "—").
+    service_traps:
+      - The statement/period choice is stored in a cookie by the site; a fresh session always starts with the default.
+  - id: get_dividends
+    kind: fixed
+    v0: false
+    purpose: Dividend history (ex-dates and amounts) and annual dividend, yield and payout ratio of one ticker.
+    answers: How much does this stock pay and how has the dividend developed?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+    outputs:
+      shape: record
+      sections: [quote.dividends.annual, quote.dividends.history]
+    requests: [quote_dividends]
+    visuals: [quote_dividend_chart]
+    freshness: Per payment (history) and per fiscal year (annual).
+    limits: About 40 recent payments (MSFT and SPY); annual columns include estimates for future years.
+    traps:
+      - Non-payers show "Dividends are not available for this stock" (TDUP, KOSS).
+      - Yield and payout are printed without "%".
+  - id: get_short_interest
+    kind: fixed
+    v0: false
+    purpose: Short interest history of one ticker by settlement date.
+    answers: How much of the stock is sold short and is it rising or falling?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+    outputs:
+      shape: list
+      max_rows: 200
+      sections: [quote.short_interest]
+      fields: [quote.overview.snapshot:short_float, quote.overview.snapshot:short_ratio, quote.overview.snapshot:short_interest]
+    requests: [quote_short_interest]
+    visuals: [quote_short_interest_chart]
+    freshness: Twice-monthly exchange settlement dates.
+    limits: Full history in one table (MSFT 161, TDUP 132, KOSS 161 reports).
+    traps:
+      - The table short ratio can differ from the snapshot short ratio (different average volume).
+  - id: get_options
+    kind: fixed
+    v0: false
+    purpose: Option chain of one ticker for one expiry (prices, open interest, or implied volatility and Greeks), or all expiries of one strike.
+    answers: What are the option prices, volumes and Greeks for this stock?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker}
+      - {name: expiry, type: string, required: false, validation: date, note: default = nearest expiry}
+      - {name: view, type: enum, required: false, validation: [chain, greeks, list, by_strike], default: chain}
+      - {name: strike, type: number, required: false, validation: "> 0; required for view by_strike"}
+    outputs:
+      shape: list
+      max_rows: 120
+      by_input:
+        chain: [quote.options.chain_prices]
+        greeks: [quote.options.chain_greeks]
+        list: [quote.options.list]
+        by_strike: [quote.options.by_strike]
+      sections: [quote.options.chain_prices, quote.options.chain_greeks, quote.options.list, quote.options.by_strike]
+    requests: [quote_options]
+    serves: [quote.options, quote.options_volatility]
+    visuals: [quote_options_plot]
+    freshness: Options delayed 15 minutes (site footer).
+    limits: One expiry per call (MSFT 25 expiries); all strikes of the expiry in one table.
+    traps:
+      - Put-side fields are opt_put_*, call-side opt_call_*; bid "-" means no bid.
+      - No options for some stocks ("Options are not available for this stock", KOSS).
+    service_traps:
+      - Put columns carry "(2)" labels on the page; "Change %" has a space before "%".
+  - id: get_etf_holdings
+    kind: fixed
+    v0: false
+    purpose: Top 10 holdings of an ETF with weights and sectors.
+    answers: What does this ETF hold?
+    inputs:
+      - {name: ticker, type: string, required: true, validation: ticker, note: ETF tickers only}
+    outputs:
+      shape: list
+      max_rows: 10
+      sections: [quote.etf.holdings]
+      fields: [quote.etf.snapshot:etf_total_holdings]
+    requests: [quote_overview]
+    visuals: [etf_fund_flows_chart]
+    freshness: As published by the ETF sponsor.
+    limits: Top 10 holdings only.
+    traps: []
+    service_traps:
+      - The last table row is a summary ("Percent of Portfolio in Top 10 Holdings"), not a holding; weights have a space before "%".
+  - id: get_market_news
+    kind: fixed
+    v0: false
+    purpose: Market-wide news headlines from major outlets and finance blogs.
+    answers: What is the market talking about right now?
+    inputs: []
+    outputs:
+      shape: list
+      max_rows: 180
+      sections: [news.market]
+    requests: [news_page]
+    freshness: Continuous; newest first.
+    limits: 90 news and 90 blog rows; no pagination. Only the default feed (/news) is supported.
+    traps:
+      - Today's rows show a time, older rows a date; links are external.
+  - id: get_market_overview
+    kind: fixed
+    v0: false
+    purpose: Market snapshot - breadth (advancing/declining, new highs/lows, above/below SMA50 and SMA200), signal leaders, chart-pattern tickers, major-news movers, futures, forex and bonds.
+    answers: What is moving in the market right now?
+    inputs: []
+    outputs:
+      shape: record
+      sections: [home.market_breadth, home.signals, home.pattern_signals, home.major_news, home.futures, home.forex_bonds]
+    requests: [home_page]
+    serves: [home]
+    visuals: [home_index_charts, heat_maps, home_breadth_bars]
+    freshness: Intraday; quotes delayed 1 minute, futures 15 minutes.
+    limits: Short lists (a handful of rows per table). Full signal lists come from run_preset_screen. Breadth covers NYSE, Nasdaq and AMEX issues; the bull/bear sentiment gauge is a chart only.
+    traps:
+      - Signal names equal screener signals (catalog/screener/signals.json).
+      - Breadth percentages have different bases - advancing/declining of all issues (unchanged issues make up the rest), new high/low and above/below SMA of the pair.
+  - id: get_futures
+    kind: fixed
+    v0: false
+    purpose: Performance of futures contracts over windows from 5 minutes to one year.
+    answers: How are commodities, indices, rates and currencies futures performing?
+    inputs: []
+    outputs:
+      shape: list
+      max_rows: 80
+      sections: [futures.performance]
+    requests: [futures_performance]
+    serves: [futures]
+    visuals: [tiles_sparklines]
+    freshness: Intraday; futures delayed 15 minutes.
+    limits: All contracts on one page (59 rows in the sample).
+    traps:
+      - Symbols carry an "@" prefix (e.g. "@JO").
+  - id: get_groups
+    kind: fixed
+    v0: false
+    purpose: Aggregated valuation, financial and performance metrics of sectors, industries, countries or market-cap classes.
+    answers: Which sectors or industries are strong or cheap?
+    inputs:
+      - {name: grouping, type: enum, required: true, validation: [sector, industry, country, capitalization]}
+      - {name: view, type: enum, required: false, validation: [overview, valuation, financial, performance, custom], default: overview, service_note: "v=110|120|160|140|150"}
+      - {name: sector, type: string, required: false, validation: a sector name, note: industries of that sector only, service_note: "sg="}
+    outputs:
+      shape: list
+      max_rows: 200
+      by_input:
+        overview: [groups.overview]
+        valuation: [groups.valuation]
+        financial: [groups.financial]
+        performance: [groups.performance]
+        custom: [groups.custom]
+      sections: [groups.overview, groups.valuation, groups.financial, groups.performance, groups.custom]
+    requests: [groups_page]
+    serves: [groups]
+    visuals: [groups_charts]
+    freshness: Intraday (change and volume); fundamentals daily.
+    limits: All groups of the grouping in one table (11 sectors).
+    traps:
+      - Values are group aggregates, not per stock; keys are group_* (no cross-reference to stock fields).
+  - id: get_calendar
+    kind: fixed
+    v0: false
+    purpose: Earnings, dividend or economic events for a date.
+    answers: Who reports earnings, who goes ex-dividend, or which economic data is released on this date?
+    inputs:
+      - {name: type, type: enum, required: true, validation: [earnings, dividends, economic]}
+      - {name: date, type: string, required: false, validation: date, note: default = today}
+      - {name: page, type: integer, required: false, validation: ">= 0 (dividends only)"}
+    outputs:
+      shape: list
+      max_rows: 200
+      by_input:
+        earnings: [calendar.earnings]
+        dividends: [calendar.dividends]
+        economic: [calendar.economic]
+      sections: [calendar.earnings, calendar.dividends, calendar.economic]
+    requests: [calendar_page]
+    serves: [home.economic_releases, home.earnings_release]
+    freshness: Daily; actual values after each release or report.
+    limits: Earnings one day per page, economic one week per page, dividends paginated.
+    traps:
+      - An earnings day can be empty ("No results match your selected date"); actual and surprise cells are "—" until reported.
+      - Economic impact is an icon (icon:impactDark1..3); the time column header is the day.
+  - id: track_prices
+    kind: fixed
+    v0: true
+    purpose: Price, change and volume of many tickers in one or few requests.
+    answers: How are these tickers trading right now?
+    inputs:
+      - {name: tickers, type: list, required: true, validation: tickers}
+    outputs:
+      shape: list
+      max_rows: 100
+      fields: [screener.custom_column:1, screener.custom_column:65, screener.custom_column:66, screener.custom_column:67]
+      computed:
+        missing_tickers: "Requested tickers that are not in the result (requested minus returned); always present, empty when all were found. Never a silent skip."
+    requests: [screener_page]
+    requests_per_call: "ceil(len(tickers) / 20)"
+    freshness: Quotes delayed 1 minute.
+    limits: 20 rows per page (r=1,21,...); up to 100 tickers per call (5 requests).
+    url_example: "/screener?v=151&t=MSFT,TDUP&c=1,65,66,67"
+    traps:
+      - Results are sorted by ticker, not in input order.
+      - "Finviz drops unknown tickers silently (verified 2026-10-06: MSFT,ZZZZQ returned '#1 / 1 Total', HTTP 200, no error); check missing_tickers before using the result."
+    service_traps:
+      - Compare requested and returned tickers on every call and fill missing_tickers; always request column 1 (Ticker). The result header may lack the No. column (c= without 0).
+  - id: run_preset_screen
+    kind: fixed
+    v0: true
+    purpose: Run a named screen from config (signal plus optional filters) and return the matching tickers with price data.
+    answers: Which stocks are top gainers, new highs, oversold, insider buys ... right now?
+    inputs:
+      - {name: name, type: enum, required: true, validation: preset_names}
+      - {name: pages, type: integer, required: false, validation: "1-5", default: 1}
+    outputs:
+      shape: list
+      max_rows: 100
+      fields: [screener.custom_column:1, screener.custom_column:2, screener.custom_column:3, screener.custom_column:4,
+               screener.custom_column:6, screener.custom_column:65, screener.custom_column:66, screener.custom_column:67,
+               screener.custom_column:64]
+    requests: [screener_page]
+    requests_per_call: "pages"
+    serves: [home.signals, home.pattern_signals, home.major_news]
+    freshness: Intraday; quotes delayed 1 minute.
+    limits: 20 rows per page; total count in "#1 / N Total".
+    traps: []
+    service_traps:
+      - Every preset code is validated against the catalog when the catalog is built (unknown codes would be ignored silently by Finviz).
+
+  # ================================================================ screener toolset (contracts only)
+  - id: list_filters
+    kind: screener
+    v0: true
+    purpose: List screener filters (name, code prefix, one-line description, number of options).
+    answers: Which screener filters exist for stocks (or ETFs)?
+    inputs:
+      - {name: tab, type: enum, required: false, validation: [Descriptive, Fundamental, Technical, News, ETF]}
+      - {name: applies_to, type: enum, required: false, validation: [stock, etf, all], default: stock}
+    outputs:
+      shape: list
+      schema:
+        name: "catalog/screener_tree.json#tabs[].filters[].name"
+        code_prefix: "catalog/screener_tree.json#tabs[].filters[].code_prefix"
+        description: "catalog/screener_tree.json#tabs[].filters[].description"
+        option_count: "catalog/screener_tree.json#tabs[].filters[].option_count"
+    serves: [screener.filters]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: Options are not listed here; use describe_filter.
+    traps: []
+  - id: describe_filter
+    kind: screener
+    v0: true
+    purpose: Show one filter's description and its free options with codes and structured meaning.
+    answers: Which options does this filter offer and what does each mean?
+    inputs:
+      - {name: code_prefix, type: string, required: true, validation: "a code_prefix of catalog/screener/filters.json"}
+    outputs:
+      shape: record
+      schema:
+        description: "catalog/screener/filters.json#filters[].description_en"
+        options_label: "catalog/screener/filters.json#filters[].options[].label"
+        options_code: "catalog/screener/filters.json#filters[].options[].code"
+        options_semantics: "catalog/screener/filters.json#filters[].options[].semantics"
+    serves: [screener.filters]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: Free options only; Elite placeholders and custom ranges are reported as not available.
+    traps:
+      - Semantics with basis "inferred" are readings of the label (accepted by the owner).
+  - id: find_option
+    kind: screener
+    v0: true
+    purpose: Turn an intent such as {operator "<", value 300, unit "M$"} into the matching option code of a filter.
+    answers: Which option code means "market cap under $300M"?
+    inputs:
+      - {name: code_prefix, type: string, required: true, validation: "a code_prefix of catalog/screener/filters.json"}
+      - {name: intent, type: object, required: true, validation: "{operator, value | min/max, unit [, measure, period]}; units %, USD, K$/M$/B$, shares, K/M (shares), ratio, index, days, years"}
+    outputs:
+      shape: record
+      schema:
+        code: "catalog/screener/filters.json#filters[].options[].code"
+        label: "catalog/screener/filters.json#filters[].options[].label"
+        semantics: "catalog/screener/filters.json#filters[].options[].semantics"
+    serves: [screener.filters]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: Exact match on operator, value, unit (and measure/period when given) after unit normalisation; otherwise an error with the nearest options.
+    traps:
+      - List filters (sector, industry, ...) have no semantics; match them by label.
+  - id: list_signals
+    kind: screener
+    v0: true
+    purpose: List screener signals (name and code).
+    answers: Which predefined signals (top gainers, new high, ...) exist?
+    inputs: []
+    outputs:
+      shape: list
+      schema:
+        name: "catalog/screener_tree.json#signals[].name"
+        code: "catalog/screener_tree.json#signals[].code"
+    serves: [screener.signals]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: 33 signals plus "None".
+    traps: []
+  - id: list_columns
+    kind: screener
+    v0: true
+    purpose: List custom-view columns (id, header, group, field key) for choosing result columns.
+    answers: Which columns can a screen return?
+    inputs:
+      - {name: group, type: string, required: false, validation: "a column group of catalog/screener_tree.json"}
+    outputs:
+      shape: list
+      schema:
+        id: "catalog/screener/columns.json#columns[].id"
+        header: "catalog/screener/columns.json#columns[].header_label"
+        group: "catalog/screener/columns.json#columns[].group"
+        key: "catalog/screener/columns.json#columns[].key"
+    serves: [screener.custom_columns]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: 130 columns offered to free users.
+    traps: []
+  - id: build_screen
+    kind: screener
+    v0: true
+    purpose: Validate filter, signal, sort, view, column and ticker choices against the catalog and return the screener URL or a precise error.
+    answers: Is this screen valid, and what is its URL?
+    inputs:
+      - {name: filters, type: list, required: false, validation: filter_code, note: at most one option per filter}
+      - {name: signal, type: string, required: false, validation: "a code of catalog/screener/signals.json"}
+      - {name: sort, type: string, required: false, validation: "a code of catalog/screener/sort_options.json"}
+      - {name: descending, type: boolean, required: false, default: false}
+      - {name: view, type: string, required: false, validation: "a free view code of catalog/screener/views.json", default: "151"}
+      - {name: columns, type: list, required: false, validation: "ids of catalog/screener/columns.json (view 151 only)"}
+      - {name: tickers, type: list, required: false, validation: tickers}
+    outputs:
+      shape: record
+      schema:
+        url: "catalog/screener/url.json#parameters"
+        error: "{input, value, problem}: unknown code | Elite-only option | two options of one filter | unknown signal/sort/view/column | bad ticker"
+    serves: [screener, screener.sort, screener.views]
+    requests: []
+    requests_per_call: 0
+    freshness: Catalog (capture 2026-10-05).
+    limits: Free options only; Finviz ignores unknown codes silently, so nothing unvalidated is ever sent.
+    traps: []
+  - id: run_screen
+    kind: screener
+    v0: true
+    purpose: Load a screen built by build_screen and return its rows and total count.
+    answers: Which tickers match this screen?
+    inputs:
+      - {name: url, type: string, required: true, validation: "a URL returned by build_screen"}
+      - {name: pages, type: integer, required: false, validation: "1-10", default: 1}
+    outputs:
+      shape: list
+      max_rows: 200
+      schema:
+        rows: "screener.custom_column:<id> for each chosen column (catalog/screener/columns.json#columns[].id)"
+        total: "catalog/screener/url.json#total_count"
+      # Owner decision 2026-10-07 (one key = one scalar): two-value columns are split when they are chosen.
+      computed:
+        earnings_date:
+          from: [screener.custom_column:68]
+          part: date
+          value_type: date
+          description: ISO date of the "Earnings" column ("Jul 29/a" -> 2026-07-29); Finviz prints no year, so the year is the one that puts the date nearest to today (America/New_York).
+          note: ISO date; the last or the next report (see earnings_is_upcoming).
+        earnings_timing:
+          from: [screener.custom_column:68]
+          part: timing
+          value_type: enum
+          description: Session of the "Earnings" column - before_open ("/b") or after_close ("/a").
+          note: before_open | after_close.
+        earnings_is_upcoming:
+          from: [screener.custom_column:68]
+          part: derived
+          value_type: boolean
+          description: True when earnings_date is today or later in America/New_York (next report), false for the last report.
+          note: true = next report, false = last report.
+        low_52w_price:
+          from: [screener.custom_column:134]
+          part: first
+          value_type: decimal
+          description: 52-week low price, first value of "52W Range" ("349.20 - 553.72" -> 349.20).
+        high_52w_price:
+          from: [screener.custom_column:134]
+          part: second
+          value_type: decimal
+          description: 52-week high price, second value of "52W Range" ("349.20 - 553.72" -> 553.72).
+    serves: [screener, screener.views]
+    requests: [screener_page]
+    requests_per_call: "pages"
+    freshness: Intraday; quotes delayed 1 minute.
+    limits: 20 rows per page.
+    traps: []
+    service_traps:
+      - Read the total from "#1 / N Total"; an unknown code would return the whole universe (validation run 2026-10-05).
+
+# Named screens for run_preset_screen. Every code is checked against the catalog by build_capabilities.py.
+preset_columns: [1, 2, 3, 4, 6, 65, 66, 67, 64]
+preset_screens:
+  top_gainers: {signal: ta_topgainers, description: Biggest percentage gainers today}
+  top_losers: {signal: ta_toplosers, description: Biggest percentage losers today}
+  new_highs: {signal: ta_newhigh, description: Stocks at a new 52-week high}
+  new_lows: {signal: ta_newlow, description: Stocks at a new 52-week low}
+  most_active: {signal: ta_mostactive, description: Highest volume today}
+  most_volatile: {signal: ta_mostvolatile, description: Largest price swings}
+  unusual_volume: {signal: ta_unusualvolume, description: Volume far above average}
+  overbought: {signal: ta_overbought, description: Overbought by RSI}
+  oversold: {signal: ta_oversold, description: Oversold by RSI}
+  upgrades: {signal: n_upgrades, description: Analyst upgrades today}
+  downgrades: {signal: n_downgrades, description: Analyst downgrades today}
+  earnings_before_open: {signal: n_earningsbefore, description: Reporting earnings before the open}
+  earnings_after_close: {signal: n_earningsafter, description: Reporting earnings after the close}
+  insider_buying: {signal: it_latestbuys, description: Recent insider buying}
+  insider_selling: {signal: it_latestsales, description: Recent insider selling}
+  major_news: {signal: n_majornews, description: Stocks with major news}
+  large_cap_gainers: {signal: ta_topgainers, filters: [cap_largeover], description: Top gainers with market cap over $10B}
+
+# Why the set differs from the brief's minimum table (rendered in docs/finviz/capabilities.md).
+design_notes:
+  - "get_earnings is split out: estimates, latest revisions and price reactions live on one page (ty=ea), apart from the statements (XHR) and from the ratings table (Overview). It also serves the Forecast page, which repeats the estimate tables."
+  - "get_dividends, get_ownership, get_manager_holdings, get_etf_holdings and get_futures are added: each is its own block or page in the catalog; folding them into get_quote would mix lists into a record."
+  - "get_financials also covers the revenue breakdown (same financial_statements category) through its statement input; one statement per call."
+  - "get_market_news serves only /news: the other feeds (v=2..6) have different layouts and no field block, so they are not_served."
+  - "Home blocks that repeat other pages are served by the better source: home insider tables by get_insider_market, home calendars by get_calendar, home signals in full by run_preset_screen."
+  - "Market breadth (advancing/declining, new highs/lows, above/below SMA50/SMA200) was extracted offline from the home fixture (block home.market_breadth, owner decision 2026-10-06) and is part of get_market_overview."

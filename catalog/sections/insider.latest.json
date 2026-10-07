@@ -1,0 +1,232 @@
+{
+  "section_id": "insider.latest",
+  "page": "insider.latest",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/insider.latest/insidertrading__2026-10-05.html"
+  ],
+  "field_count": 10,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "insider.latest",
+      "label": "Ticker",
+      "key": "ticker",
+      "example_large": null,
+      "example_small": null,
+      "example": "NTRA",
+      "value_type": "ticker",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed",
+      "status": "verified",
+      "notes": "Ticker cells in tables also hold a logo letter (\"M MSFT\"); the extractor drops it"
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Owner",
+      "key": "insider_name",
+      "example_large": null,
+      "example_small": null,
+      "example": "Chapman Steven Leonard",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_name",
+        "home.top_insider_trading:insider_name",
+        "quote.overview.insider_trading:insider_name"
+      ],
+      "description_en": "Name of the insider (officer, director or large holder) who traded.",
+      "aciklama_tr": "İşlemi yapan içeriden kişinin (yönetici, direktör, büyük hissedar) adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "The column header differs per table (Insider Trading / Latest Insider Trading / Top Insider Trading / Owner)"
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Relationship",
+      "key": "insider_relationship",
+      "example_large": null,
+      "example_small": null,
+      "example": "CEO AND PRESIDENT",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_relationship",
+        "quote.overview.insider_trading:insider_relationship"
+      ],
+      "description_en": "Insider's relationship to the company, e.g. CEO, Director, 10% Owner.",
+      "aciklama_tr": "İçeriden kişinin şirketle ilişkisi; örneğin CEO, Direktör, %10 sahip.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Truncated on the home page (\"Chief Infrastru\")"
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Date",
+      "key": "insider_trade_date",
+      "example_large": null,
+      "example_small": null,
+      "example": "Oct 01 '26",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_trade_date",
+        "home.top_insider_trading:insider_trade_date",
+        "quote.overview.insider_trading:insider_trade_date"
+      ],
+      "description_en": "Date of the insider transaction.",
+      "aciklama_tr": "İçeriden işlemin tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Sep 14 '26\" (quote, /insidertrading) or \"Oct 01\" (home)"
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Transaction",
+      "key": "insider_transaction",
+      "example_large": null,
+      "example_small": null,
+      "example": "Sale",
+      "value_type": "enum",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_transaction",
+        "home.top_insider_trading:insider_transaction",
+        "quote.overview.insider_trading:insider_transaction"
+      ],
+      "description_en": "Transaction type, e.g. Buy, Sale, Option Exercise, Proposed Sale.",
+      "aciklama_tr": "İşlem türü; örneğin Buy, Sale, Option Exercise, Proposed Sale.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Cost",
+      "key": "insider_cost",
+      "example_large": null,
+      "example_small": null,
+      "example": "413.31",
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_cost",
+        "quote.overview.insider_trading:insider_cost"
+      ],
+      "description_en": "Price per share of the transaction.",
+      "aciklama_tr": "İşlemin hisse başı fiyatı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "#Shares",
+      "key": "insider_shares",
+      "example_large": null,
+      "example_small": null,
+      "example": "1,273",
+      "value_type": "integer",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_shares",
+        "quote.overview.insider_trading:insider_shares"
+      ],
+      "description_en": "Number of shares traded.",
+      "aciklama_tr": "İşlem gören hisse adedi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "Value ($)",
+      "key": "insider_value",
+      "example_large": null,
+      "example_small": null,
+      "example": "526,144",
+      "value_type": "integer",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "home.latest_insider_trading:insider_value",
+        "home.top_insider_trading:insider_value",
+        "quote.overview.insider_trading:insider_value"
+      ],
+      "description_en": "Total dollar value of the transaction.",
+      "aciklama_tr": "İşlemin toplam dolar değeri.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "#Shares Total",
+      "key": "insider_shares_total",
+      "example_large": null,
+      "example_small": null,
+      "example": "96,926",
+      "value_type": "integer",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.insider_trading:insider_shares_total"
+      ],
+      "description_en": "Shares held by the insider after the transaction.",
+      "aciklama_tr": "İşlem sonrası içeriden kişinin elindeki toplam hisse.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "insider.latest",
+      "label": "SEC Form 4",
+      "key": "insider_sec_form4",
+      "example_large": null,
+      "example_small": null,
+      "example": "Oct 02 09:35 PM",
+      "value_type": "datetime",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "insider_trading",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.insider_trading:insider_sec_form4"
+      ],
+      "description_en": "Filing time of the SEC Form 4, linking to the filing.",
+      "aciklama_tr": "SEC Form 4 bildiriminin zamanı; bildirime bağlantı verir.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Sep 15 06:04 PM\"; the cell links to sec.gov"
+    }
+  ]
+}

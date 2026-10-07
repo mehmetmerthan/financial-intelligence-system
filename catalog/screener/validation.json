@@ -1,0 +1,821 @@
+{
+  "generator": "scripts/mapping/validate_screener_codes.py",
+  "url_template": "https://finviz.com/screener?v=111&f=<code>",
+  "baseline_total": 11704,
+  "baseline_source": "control request `f=cap_zzzz` (unknown code ignored)",
+  "tolerance": 0,
+  "invalid_code_behaviour": "ignored (returns the unfiltered universe)",
+  "skipped_no_free_option": [
+    "sh_trades",
+    "ah_close",
+    "ah_change",
+    "etf_etftype",
+    "etf_sectortheme",
+    "etf_region",
+    "etf_bondtype",
+    "etf_bondmaturity",
+    "etf_quanttype",
+    "etf_commoditytype",
+    "etf_esgtype",
+    "etf_dividendtype",
+    "etf_structuretype",
+    "etf_active",
+    "etf_inverse",
+    "etf_growthvalue",
+    "etf_mktcap",
+    "etf_developed",
+    "etf_currency",
+    "etf_indexweight",
+    "etf_nav",
+    "etf_aum"
+  ],
+  "counts": {
+    "changed": 85,
+    "unchanged": 0,
+    "zero": 0,
+    "error": 0
+  },
+  "results": [
+    {
+      "filter": "exch",
+      "code": "exch_amex",
+      "option_label": "AMEX",
+      "total": 284,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:31:56+03:00"
+    },
+    {
+      "filter": "idx",
+      "code": "idx_sp500",
+      "option_label": "S&P 500",
+      "total": 504,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:00+03:00"
+    },
+    {
+      "filter": "sec",
+      "code": "sec_basicmaterials",
+      "option_label": "Basic Materials",
+      "total": 293,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:04+03:00"
+    },
+    {
+      "filter": "ind",
+      "code": "ind_stocksonly",
+      "option_label": "Stocks only (ex-Funds)",
+      "total": 5615,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:08+03:00"
+    },
+    {
+      "filter": "geo",
+      "code": "geo_usa",
+      "option_label": "USA",
+      "total": 10381,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:12+03:00"
+    },
+    {
+      "filter": "cap",
+      "code": "cap_mega",
+      "option_label": "Mega ($200bln and more)",
+      "total": 79,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:16+03:00"
+    },
+    {
+      "filter": "fa_div",
+      "code": "fa_div_none",
+      "option_label": "None (0%)",
+      "total": 5201,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:20+03:00"
+    },
+    {
+      "filter": "sh_short",
+      "code": "sh_short_low",
+      "option_label": "Low (<5%)",
+      "total": 3344,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:24+03:00"
+    },
+    {
+      "filter": "an_recom",
+      "code": "an_recom_strongbuy",
+      "option_label": "Strong Buy (1)",
+      "total": 2139,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:28+03:00"
+    },
+    {
+      "filter": "sh_opt",
+      "code": "sh_opt_option",
+      "option_label": "Optionable",
+      "total": 5944,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:32+03:00"
+    },
+    {
+      "filter": "earningsdate",
+      "code": "earningsdate_thismonth",
+      "option_label": "This Month",
+      "total": 443,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:36+03:00"
+    },
+    {
+      "filter": "sh_avgvol",
+      "code": "sh_avgvol_u50",
+      "option_label": "Under 50K",
+      "total": 4438,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:40+03:00"
+    },
+    {
+      "filter": "sh_relvol",
+      "code": "sh_relvol_o10",
+      "option_label": "Over 10",
+      "total": 90,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:44+03:00"
+    },
+    {
+      "filter": "sh_curvol",
+      "code": "sh_curvol_u50",
+      "option_label": "Under 50K",
+      "total": 5596,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:48+03:00"
+    },
+    {
+      "filter": "sh_price",
+      "code": "sh_price_u1",
+      "option_label": "Under $1",
+      "total": 400,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:52+03:00"
+    },
+    {
+      "filter": "targetprice",
+      "code": "targetprice_a50",
+      "option_label": "50% Above Price",
+      "total": 1878,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:32:56+03:00"
+    },
+    {
+      "filter": "ipodate",
+      "code": "ipodate_more25",
+      "option_label": "More than 25 years ago",
+      "total": 1882,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:00+03:00"
+    },
+    {
+      "filter": "sh_outstanding",
+      "code": "sh_outstanding_u1",
+      "option_label": "Under 1M",
+      "total": 67,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:04+03:00"
+    },
+    {
+      "filter": "sh_float",
+      "code": "sh_float_u1",
+      "option_label": "Under 1M",
+      "total": 124,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:08+03:00"
+    },
+    {
+      "filter": "theme",
+      "code": "theme_agingpopulationlongevity",
+      "option_label": "Aging Population & Longevity",
+      "total": 31,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:12+03:00"
+    },
+    {
+      "filter": "subtheme",
+      "code": "subtheme_agriculturealtprotein",
+      "option_label": "Agriculture - Alternative Proteins",
+      "total": 8,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:16+03:00"
+    },
+    {
+      "filter": "fa_pe",
+      "code": "fa_pe_low",
+      "option_label": "Low (<15)",
+      "total": 1065,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:20+03:00"
+    },
+    {
+      "filter": "fa_fpe",
+      "code": "fa_fpe_low",
+      "option_label": "Low (<15)",
+      "total": 1665,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:24+03:00"
+    },
+    {
+      "filter": "fa_peg",
+      "code": "fa_peg_low",
+      "option_label": "Low (<1)",
+      "total": 984,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:28+03:00"
+    },
+    {
+      "filter": "fa_ps",
+      "code": "fa_ps_low",
+      "option_label": "Low (<1)",
+      "total": 1408,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:32+03:00"
+    },
+    {
+      "filter": "fa_pb",
+      "code": "fa_pb_low",
+      "option_label": "Low (<1)",
+      "total": 1167,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:36+03:00"
+    },
+    {
+      "filter": "fa_pc",
+      "code": "fa_pc_low",
+      "option_label": "Low (<3)",
+      "total": 1303,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:40+03:00"
+    },
+    {
+      "filter": "fa_pfcf",
+      "code": "fa_pfcf_low",
+      "option_label": "Low (<15)",
+      "total": 1389,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:44+03:00"
+    },
+    {
+      "filter": "fa_evebitda",
+      "code": "fa_evebitda_negative",
+      "option_label": "Negative (<0)",
+      "total": 28,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:48+03:00"
+    },
+    {
+      "filter": "fa_evsales",
+      "code": "fa_evsales_negative",
+      "option_label": "Negative (<0)",
+      "total": 173,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:52+03:00"
+    },
+    {
+      "filter": "fa_divgrowth",
+      "code": "fa_divgrowth_1ypos",
+      "option_label": "1 Year Positive",
+      "total": 3266,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:33:56+03:00"
+    },
+    {
+      "filter": "fa_epsyoy",
+      "code": "fa_epsyoy_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1129,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:00+03:00"
+    },
+    {
+      "filter": "fa_epsyoy1",
+      "code": "fa_epsyoy1_neg",
+      "option_label": "Negative (<0%)",
+      "total": 606,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:04+03:00"
+    },
+    {
+      "filter": "fa_epsqoq",
+      "code": "fa_epsqoq_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1929,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:08+03:00"
+    },
+    {
+      "filter": "fa_epsyoyttm",
+      "code": "fa_epsyoyttm_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1843,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:12+03:00"
+    },
+    {
+      "filter": "fa_eps3years",
+      "code": "fa_eps3years_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1554,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:16+03:00"
+    },
+    {
+      "filter": "fa_eps5years",
+      "code": "fa_eps5years_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1157,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:20+03:00"
+    },
+    {
+      "filter": "fa_estltgrowth",
+      "code": "fa_estltgrowth_neg",
+      "option_label": "Negative (<0%)",
+      "total": 349,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:24+03:00"
+    },
+    {
+      "filter": "fa_salesqoq",
+      "code": "fa_salesqoq_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1287,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:28+03:00"
+    },
+    {
+      "filter": "fa_salesyoyttm",
+      "code": "fa_salesyoyttm_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1313,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:32+03:00"
+    },
+    {
+      "filter": "fa_sales3years",
+      "code": "fa_sales3years_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1474,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:36+03:00"
+    },
+    {
+      "filter": "fa_sales5years",
+      "code": "fa_sales5years_neg",
+      "option_label": "Negative (<0%)",
+      "total": 695,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:40+03:00"
+    },
+    {
+      "filter": "fa_epsrev",
+      "code": "fa_epsrev_bp",
+      "option_label": "Both positive (>0%)",
+      "total": 1934,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:44+03:00"
+    },
+    {
+      "filter": "fa_roa",
+      "code": "fa_roa_pos",
+      "option_label": "Positive (>0%)",
+      "total": 2895,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:48+03:00"
+    },
+    {
+      "filter": "fa_roe",
+      "code": "fa_roe_pos",
+      "option_label": "Positive (>0%)",
+      "total": 2800,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:52+03:00"
+    },
+    {
+      "filter": "fa_roi",
+      "code": "fa_roi_pos",
+      "option_label": "Positive (>0%)",
+      "total": 2939,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:34:56+03:00"
+    },
+    {
+      "filter": "fa_curratio",
+      "code": "fa_curratio_high",
+      "option_label": "High (>3)",
+      "total": 1649,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:00+03:00"
+    },
+    {
+      "filter": "fa_quickratio",
+      "code": "fa_quickratio_high",
+      "option_label": "High (>3)",
+      "total": 1403,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:04+03:00"
+    },
+    {
+      "filter": "fa_ltdebteq",
+      "code": "fa_ltdebteq_high",
+      "option_label": "High (>0.5)",
+      "total": 1909,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:08+03:00"
+    },
+    {
+      "filter": "fa_debteq",
+      "code": "fa_debteq_high",
+      "option_label": "High (>0.5)",
+      "total": 2241,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:12+03:00"
+    },
+    {
+      "filter": "fa_grossmargin",
+      "code": "fa_grossmargin_pos",
+      "option_label": "Positive (>0%)",
+      "total": 3824,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:16+03:00"
+    },
+    {
+      "filter": "fa_opermargin",
+      "code": "fa_opermargin_pos",
+      "option_label": "Positive (>0%)",
+      "total": 3045,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:20+03:00"
+    },
+    {
+      "filter": "fa_netmargin",
+      "code": "fa_netmargin_pos",
+      "option_label": "Positive (>0%)",
+      "total": 2747,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:24+03:00"
+    },
+    {
+      "filter": "fa_payoutratio",
+      "code": "fa_payoutratio_none",
+      "option_label": "None (0%)",
+      "total": 1199,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:28+03:00"
+    },
+    {
+      "filter": "sh_insiderown",
+      "code": "sh_insiderown_low",
+      "option_label": "Low (<5%)",
+      "total": 1947,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:32+03:00"
+    },
+    {
+      "filter": "sh_insidertrans",
+      "code": "sh_insidertrans_veryneg",
+      "option_label": "Very Negative (<20%)",
+      "total": 206,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:36+03:00"
+    },
+    {
+      "filter": "sh_instown",
+      "code": "sh_instown_low",
+      "option_label": "Low (<5%)",
+      "total": 788,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:40+03:00"
+    },
+    {
+      "filter": "sh_insttrans",
+      "code": "sh_insttrans_veryneg",
+      "option_label": "Very Negative (<20%)",
+      "total": 76,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:44+03:00"
+    },
+    {
+      "filter": "ta_perf",
+      "code": "ta_perf_dup",
+      "option_label": "Today Up",
+      "total": 7199,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:48+03:00"
+    },
+    {
+      "filter": "ta_perf2",
+      "code": "ta_perf2_dup",
+      "option_label": "Today Up",
+      "total": 7199,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:52+03:00"
+    },
+    {
+      "filter": "ta_volatility",
+      "code": "ta_volatility_wo2",
+      "option_label": "Week - Over 2%",
+      "total": 5741,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:35:56+03:00"
+    },
+    {
+      "filter": "ta_rsi",
+      "code": "ta_rsi_ob90",
+      "option_label": "Overbought (90)",
+      "total": 4,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:00+03:00"
+    },
+    {
+      "filter": "ta_gap",
+      "code": "ta_gap_u",
+      "option_label": "Up",
+      "total": 5435,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:04+03:00"
+    },
+    {
+      "filter": "ta_sma20",
+      "code": "ta_sma20_pb",
+      "option_label": "Price below SMA20",
+      "total": 6950,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:08+03:00"
+    },
+    {
+      "filter": "ta_sma50",
+      "code": "ta_sma50_pb",
+      "option_label": "Price below SMA50",
+      "total": 7500,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:12+03:00"
+    },
+    {
+      "filter": "ta_sma200",
+      "code": "ta_sma200_pb",
+      "option_label": "Price below SMA200",
+      "total": 6151,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:16+03:00"
+    },
+    {
+      "filter": "ta_change",
+      "code": "ta_change_u",
+      "option_label": "Up",
+      "total": 7196,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:20+03:00"
+    },
+    {
+      "filter": "ta_changeopen",
+      "code": "ta_changeopen_u",
+      "option_label": "Up",
+      "total": 7083,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:24+03:00"
+    },
+    {
+      "filter": "ta_highlow20d",
+      "code": "ta_highlow20d_nh",
+      "option_label": "New High",
+      "total": 1136,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:28+03:00"
+    },
+    {
+      "filter": "ta_highlow50d",
+      "code": "ta_highlow50d_nh",
+      "option_label": "New High",
+      "total": 780,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:32+03:00"
+    },
+    {
+      "filter": "ta_highlow52w",
+      "code": "ta_highlow52w_nh",
+      "option_label": "New High",
+      "total": 514,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:36+03:00"
+    },
+    {
+      "filter": "ta_alltime",
+      "code": "ta_alltime_nh",
+      "option_label": "New High",
+      "total": 446,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:40+03:00"
+    },
+    {
+      "filter": "ta_pattern",
+      "code": "ta_pattern_horizontal",
+      "option_label": "Horizontal S/R",
+      "total": 7458,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:44+03:00"
+    },
+    {
+      "filter": "ta_candlestick",
+      "code": "ta_candlestick_lls",
+      "option_label": "Long Lower Shadow",
+      "total": 333,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:48+03:00"
+    },
+    {
+      "filter": "ta_beta",
+      "code": "ta_beta_u0",
+      "option_label": "Under 0",
+      "total": 574,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:52+03:00"
+    },
+    {
+      "filter": "ta_averagetruerange",
+      "code": "ta_averagetruerange_o0.25",
+      "option_label": "Over 0.25",
+      "total": 7522,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:36:56+03:00"
+    },
+    {
+      "filter": "news_date",
+      "code": "news_date_prevmonth",
+      "option_label": "In the last month",
+      "total": 4547,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:00+03:00"
+    },
+    {
+      "filter": "etf_category",
+      "code": "etf_category_bondsbroadmarket",
+      "option_label": "Bonds - Broad Market",
+      "total": 329,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:04+03:00"
+    },
+    {
+      "filter": "etf_assettype",
+      "code": "etf_assettype_bonds",
+      "option_label": "Bonds",
+      "total": 1046,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:08+03:00"
+    },
+    {
+      "filter": "etf_sponsor",
+      "code": "etf_sponsor_21shares",
+      "option_label": "21Shares",
+      "total": 15,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:12+03:00"
+    },
+    {
+      "filter": "etf_netexpense",
+      "code": "etf_netexpense_u01",
+      "option_label": "Under 0.1%",
+      "total": 378,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:16+03:00"
+    },
+    {
+      "filter": "etf_fundflows",
+      "code": "etf_fundflows_1mo0",
+      "option_label": "1 Month - Over 0%",
+      "total": 2866,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:20+03:00"
+    },
+    {
+      "filter": "etf_return",
+      "code": "etf_return_1yo0",
+      "option_label": "1 Year - Over 0%",
+      "total": 3197,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:24+03:00"
+    },
+    {
+      "filter": "etf_tags",
+      "code": "etf_tags_13f",
+      "option_label": "13F",
+      "total": 1,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:28+03:00"
+    },
+    {
+      "filter": "etf_trackedindex",
+      "code": "etf_trackedindex_spdrsp500etftrust",
+      "option_label": "SPDR S&P 500 ETF Trust",
+      "total": 345,
+      "verdict": "changed",
+      "http_status": 200,
+      "loaded_at": "2026-10-05T21:37:32+03:00"
+    }
+  ],
+  "extra_checks": [
+    {
+      "filter": "sh_insidertrans",
+      "code": "sh_insidertrans_neg",
+      "option_label": "Negative (<0%)",
+      "total": 2343,
+      "loaded_at": "2026-10-06T00:01:48+03:00"
+    },
+    {
+      "filter": "sh_insttrans",
+      "code": "sh_insttrans_neg",
+      "option_label": "Negative (<0%)",
+      "total": 1814,
+      "loaded_at": "2026-10-06T00:01:52+03:00"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "section_id": "quote.dividends.history",
+  "page": "quote.dividends",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.dividends/koss__2026-10-05.html",
+    "fixtures/finviz/quote.dividends/msft__2026-10-05.html",
+    "fixtures/finviz/quote.dividends/tdup__2026-10-05.html",
+    "fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [
+    {
+      "role": "small",
+      "fixture": "fixtures/finviz/quote.dividends/tdup__2026-10-05.html",
+      "message": "Dividends are not available for this stock"
+    },
+    {
+      "role": "nano",
+      "fixture": "fixtures/finviz/quote.dividends/koss__2026-10-05.html",
+      "message": "Dividends are not available for this stock"
+    }
+  ],
+  "fields": [
+    {
+      "section_id": "quote.dividends.history",
+      "label": "Ex-date",
+      "key": "div_ex_date",
+      "example_large": "Aug 20, 2026",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": "Sep 18, 2026",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "—",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.dividends:cal_div_ex_date",
+        "quote.etf.snapshot:dividend_ex_date",
+        "quote.overview.snapshot:dividend_ex_date",
+        "screener.custom_column:131"
+      ],
+      "description_en": "Ex-dividend date of a past payment.",
+      "aciklama_tr": "Geçmiş bir temettü ödemesinin hak kesim tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "One row per payment, newest first"
+    },
+    {
+      "section_id": "quote.dividends.history",
+      "label": "Amount",
+      "key": "div_amount",
+      "example_large": "0.91",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": "1.89",
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.dividends:cal_div_amount"
+      ],
+      "description_en": "Regular dividend per share for that ex-date.",
+      "aciklama_tr": "O hak kesim tarihindeki hisse başı olağan temettü.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.dividends.history",
+      "label": "Special",
+      "key": "div_special",
+      "example_large": "0.00",
+      "example_small": null,
+      "example_nano": null,
+      "example_etf": "0.00",
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "—",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.dividends:cal_div_special"
+      ],
+      "description_en": "Special (one-off) dividend per share for that ex-date.",
+      "aciklama_tr": "O hak kesim tarihindeki hisse başı özel (tek seferlik) temettü.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

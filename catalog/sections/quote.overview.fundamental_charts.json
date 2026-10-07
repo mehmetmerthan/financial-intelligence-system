@@ -1,0 +1,84 @@
+{
+  "section_id": "quote.overview.fundamental_charts",
+  "page": "quote.overview",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.overview.fundamental_charts",
+      "label": "GAAP EPS",
+      "key": "fc_gaap_eps",
+      "example_large": "17.95 (2026; unit label 'GAAP EPS')",
+      "example_small": "-0.17 (?; unit label 'GAAP EPS')",
+      "example_nano": "-0.04 (2026; unit label 'GAAP EPS')",
+      "value_type": "decimal",
+      "unit": "USD",
+      "null_token": "-",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:eps_ttm",
+        "screener.custom_column:16",
+        "quote.financials.income_statement:is_eps_diluted"
+      ],
+      "description_en": "Annual GAAP EPS bars on the Overview tab; latest year printed.",
+      "aciklama_tr": "Genel bakış sekmesindeki yıllık GAAP hisse başı kâr çubukları.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Numbers are printed as text on the bars (free). Example = latest bar"
+    },
+    {
+      "section_id": "quote.overview.fundamental_charts",
+      "label": "Sales",
+      "key": "fc_sales",
+      "example_large": "331.84 (2026; unit label 'Sales ($bln)')",
+      "example_small": "334.30 (?; unit label 'Sales ($mln)')",
+      "example_nano": "13.02 (2026; unit label 'Sales ($mln)')",
+      "value_type": "decimal",
+      "unit": "USD billions or millions (chart title says \"$bln\" or \"$mln\")",
+      "null_token": "-",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.income_statement:is_total_revenue",
+        "quote.overview.snapshot:sales",
+        "screener.custom_column:82"
+      ],
+      "description_en": "Annual revenue bars on the Overview tab; unit shown in the chart title.",
+      "aciklama_tr": "Genel bakış sekmesindeki yıllık satış çubukları; birim grafik başlığında.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.fundamental_charts",
+      "label": "Shares Outstanding",
+      "key": "fc_shares_outstanding",
+      "example_large": "7.43 (2026; unit label 'Shares Outstanding (bln)')",
+      "example_small": "131.30 (?; unit label 'Shares Outstanding (mln)')",
+      "example_nano": "9.47 (2026; unit label 'Shares Outstanding (mln)')",
+      "value_type": "decimal",
+      "unit": "shares, billions or millions (chart title)",
+      "null_token": "-",
+      "data_category": "financial_statements",
+      "availability": "free",
+      "also_available_in": [
+        "quote.financials.income_statement:is_shares_outstanding",
+        "quote.overview.snapshot:shares_outstanding",
+        "screener.custom_column:24"
+      ],
+      "description_en": "Annual shares-outstanding bars on the Overview tab.",
+      "aciklama_tr": "Genel bakış sekmesindeki yıllık dolaşımdaki hisse sayısı çubukları.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "section_id": "home.earnings_release",
+  "page": "home",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/home/home__2026-10-05.html"
+  ],
+  "field_count": 2,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "home.earnings_release",
+      "label": "Date",
+      "key": "earnings_release_date",
+      "example_large": null,
+      "example_small": null,
+      "example": "Oct 06",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Upcoming earnings date in the home \"Earnings Release\" box.",
+      "aciklama_tr": "Ana sayfadaki \"Earnings Release\" kutusunda yaklaşan bilanço tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Format \"Oct 06\""
+    },
+    {
+      "section_id": "home.earnings_release",
+      "label": "Earnings Release",
+      "key": "earnings_release_tickers",
+      "example_large": null,
+      "example_small": null,
+      "example": "STZ, RPM, LW, PENG, NEOG, WS, APOG, SAR",
+      "value_type": "ticker_list",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "calendar",
+      "availability": "free",
+      "also_available_in": [
+        "calendar.dividends:ticker",
+        "calendar.earnings:ticker",
+        "home.latest_insider_trading:ticker",
+        "home.signals:ticker",
+        "home.top_insider_trading:ticker",
+        "insider.latest:ticker",
+        "insider.manager_detail.top_changes:ticker",
+        "quote.overview.header:ticker",
+        "screener.custom_column:1"
+      ],
+      "description_en": "Tickers reporting earnings on that date.",
+      "aciklama_tr": "O tarihte bilanço açıklayacak hisseler.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

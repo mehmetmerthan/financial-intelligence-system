@@ -1,0 +1,3824 @@
+{
+  "capture_date": "2026-10-06",
+  "generator": "scripts/mapping/extract_screener_catalog.py",
+  "count": 130,
+  "columns": [
+    {
+      "id": 0,
+      "header_label": "No.",
+      "picker_label": "No.",
+      "picker_key": "row",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": null,
+      "position_in_select_all_order": 1,
+      "examples": {
+        "MSFT": "2",
+        "TDUP": "4",
+        "KOSS": "1",
+        "SPY": "3"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "row_number",
+      "value_type": "integer",
+      "description_en": "Row number in the table.",
+      "aciklama_tr": "Tablodaki satır numarası.",
+      "description_source": "ai_unreviewed"
+    },
+    {
+      "id": 1,
+      "header_label": "Ticker",
+      "picker_label": "Ticker",
+      "picker_key": "ticker",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": "ticker",
+      "position_in_select_all_order": 2,
+      "examples": {
+        "MSFT": "MSFT",
+        "TDUP": "TDUP",
+        "KOSS": "KOSS",
+        "SPY": "SPY"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "ticker",
+      "value_type": "ticker",
+      "description_en": "Stock or ETF ticker symbol.",
+      "aciklama_tr": "Hisse veya ETF işlem kodu (sembol).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 2,
+      "header_label": "Company",
+      "picker_label": "Company",
+      "picker_key": "company",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": "company",
+      "position_in_select_all_order": 3,
+      "examples": {
+        "MSFT": "Microsoft Corp",
+        "TDUP": "ThredUp Inc",
+        "KOSS": "Koss Corp",
+        "SPY": "SPDR S&P 500 ETF Trust"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "company",
+      "value_type": "text",
+      "description_en": "Company or fund name.",
+      "aciklama_tr": "Şirketin veya fonun adı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 3,
+      "header_label": "Sector",
+      "picker_label": "Sector",
+      "picker_key": "sector",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": "sector",
+      "position_in_select_all_order": 6,
+      "examples": {
+        "MSFT": "Technology",
+        "TDUP": "Consumer Cyclical",
+        "KOSS": "Technology",
+        "SPY": "Financial"
+      },
+      "also_available_in": [
+        "quote.overview.header:sector"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sector",
+      "value_type": "enum",
+      "description_en": "Finviz sector classification of the company.",
+      "aciklama_tr": "Şirketin Finviz sektör sınıflandırması.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 4,
+      "header_label": "Industry",
+      "picker_label": "Industry",
+      "picker_key": "industry",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": "industry",
+      "position_in_select_all_order": 7,
+      "examples": {
+        "MSFT": "Software - Infrastructure",
+        "TDUP": "Internet Retail",
+        "KOSS": "Consumer Electronics",
+        "SPY": "Exchange Traded Fund"
+      },
+      "also_available_in": [
+        "quote.overview.header:industry"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "industry",
+      "value_type": "enum",
+      "description_en": "Finviz industry classification within the sector.",
+      "aciklama_tr": "Sektör içindeki Finviz endüstri sınıflandırması.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 5,
+      "header_label": "Country",
+      "picker_label": "Country",
+      "picker_key": "country",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": true,
+      "sort_code": "country",
+      "position_in_select_all_order": 8,
+      "examples": {
+        "MSFT": "USA",
+        "TDUP": "USA",
+        "KOSS": "USA",
+        "SPY": "USA"
+      },
+      "also_available_in": [
+        "quote.overview.header:country"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "country",
+      "value_type": "enum",
+      "description_en": "Country of the company's headquarters.",
+      "aciklama_tr": "Şirket merkezinin bulunduğu ülke.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 6,
+      "header_label": "Market Cap",
+      "picker_label": "Market Cap.",
+      "picker_key": "marketCap",
+      "group": "Valuation",
+      "selected_in_default_custom_view": true,
+      "sort_code": "marketcap",
+      "position_in_select_all_order": 10,
+      "examples": {
+        "MSFT": "3827.31B",
+        "TDUP": "285.00M",
+        "KOSS": "36.54M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "calendar.earnings:market_cap",
+        "quote.overview.snapshot:market_cap",
+        "quote.financials.income_statement:is_market_cap",
+        "quote.overview.header:market_cap_group"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "market_cap",
+      "value_type": "number_with_suffix",
+      "description_en": "Total market value of the company's shares.",
+      "aciklama_tr": "Şirket hisselerinin toplam piyasa değeri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 7,
+      "header_label": "P/E",
+      "picker_label": "P/E",
+      "picker_key": "PE",
+      "group": "Valuation",
+      "selected_in_default_custom_view": true,
+      "sort_code": "pe",
+      "position_in_select_all_order": 11,
+      "examples": {
+        "MSFT": "28.72",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:pe",
+        "quote.financials.income_statement:is_pe_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "pe",
+      "value_type": "decimal",
+      "description_en": "Price divided by trailing twelve-month earnings per share.",
+      "aciklama_tr": "Fiyatın son on iki aylık hisse başı kâra oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 8,
+      "header_label": "Forward P/E",
+      "picker_label": "Forward P/E",
+      "picker_key": "forwardPE",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "forwardpe",
+      "position_in_select_all_order": 12,
+      "examples": {
+        "MSFT": "21.95",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:forward_pe"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "forward_pe",
+      "value_type": "decimal",
+      "description_en": "Price divided by next fiscal year's estimated EPS.",
+      "aciklama_tr": "Fiyatın gelecek mali yıl tahmini hisse başı kârına oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 9,
+      "header_label": "PEG",
+      "picker_label": "PEG",
+      "picker_key": "PEG",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "peg",
+      "position_in_select_all_order": 13,
+      "examples": {
+        "MSFT": "1.19",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:peg"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "peg",
+      "value_type": "decimal",
+      "description_en": "P/E divided by expected EPS growth rate.",
+      "aciklama_tr": "F/K oranının beklenen kâr büyümesine bölümü.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 10,
+      "header_label": "P/S",
+      "picker_label": "P/S",
+      "picker_key": "PS",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "ps",
+      "position_in_select_all_order": 14,
+      "examples": {
+        "MSFT": "11.53",
+        "TDUP": "0.85",
+        "KOSS": "2.81",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:ps"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "ps",
+      "value_type": "decimal",
+      "description_en": "Market cap divided by trailing twelve-month sales.",
+      "aciklama_tr": "Piyasa değerinin son on iki aylık satışlara oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 11,
+      "header_label": "P/B",
+      "picker_label": "P/B",
+      "picker_key": "PB",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "pb",
+      "position_in_select_all_order": 15,
+      "examples": {
+        "MSFT": "8.65",
+        "TDUP": "4.69",
+        "KOSS": "1.21",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:pb",
+        "quote.financials.balance_sheet:bs_pb_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "pb",
+      "value_type": "decimal",
+      "description_en": "Price divided by book value per share, most recent quarter.",
+      "aciklama_tr": "Fiyatın hisse başı defter değerine oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 12,
+      "header_label": "P/C",
+      "picker_label": "P/Cash",
+      "picker_key": "PC",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "pc",
+      "position_in_select_all_order": 16,
+      "examples": {
+        "MSFT": "49.81",
+        "TDUP": "5.41",
+        "KOSS": "1.84",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:pc"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "pc",
+      "value_type": "decimal",
+      "description_en": "Price divided by cash per share, most recent quarter.",
+      "aciklama_tr": "Fiyatın hisse başı nakde oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 13,
+      "header_label": "P/FCF",
+      "picker_label": "P/Free Cash Flow",
+      "picker_key": "PFCF",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "pfcf",
+      "position_in_select_all_order": 17,
+      "examples": {
+        "MSFT": "57.14",
+        "TDUP": "177.02",
+        "KOSS": "304.50",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:pfcf"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "pfcf",
+      "value_type": "decimal",
+      "description_en": "Market cap divided by trailing twelve-month free cash flow.",
+      "aciklama_tr": "Piyasa değerinin son on iki aylık serbest nakit akışına oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 14,
+      "header_label": "Dividend",
+      "picker_label": "Dividend Yield",
+      "picker_key": "dividendYield",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividendyield",
+      "position_in_select_all_order": 21,
+      "examples": {
+        "MSFT": "0.76%",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "0.99%"
+      },
+      "also_available_in": [
+        "calendar.dividends:cal_div_est_yield",
+        "quote.overview.snapshot:dividend_est",
+        "screener.custom_column:75"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_yield",
+      "value_type": "percent",
+      "description_en": "Estimated annual dividend as a percentage of price.",
+      "aciklama_tr": "Tahmini yıllık temettünün fiyata oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 15,
+      "header_label": "Payout Ratio",
+      "picker_label": "Payout Ratio",
+      "picker_key": "payoutRatio",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "payoutratio",
+      "position_in_select_all_order": 27,
+      "examples": {
+        "MSFT": "20.28%",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:payout_ratio",
+        "quote.dividends.annual:div_fy_payout"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "payout_ratio",
+      "value_type": "percent",
+      "description_en": "Share of trailing twelve-month earnings paid out as dividends.",
+      "aciklama_tr": "Son on iki aylık kârın temettü olarak dağıtılan oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 16,
+      "header_label": "EPS",
+      "picker_label": "EPS",
+      "picker_key": "eps",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "eps",
+      "position_in_select_all_order": 28,
+      "examples": {
+        "MSFT": "17.95",
+        "TDUP": "-0.17",
+        "KOSS": "-0.04",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_ttm",
+        "quote.overview.fundamental_charts:fc_gaap_eps",
+        "quote.financials.income_statement:is_eps_diluted"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_ttm",
+      "value_type": "decimal",
+      "description_en": "Diluted earnings per share over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık seyreltilmiş hisse başı kâr.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 17,
+      "header_label": "EPS This Y",
+      "picker_label": "EPS Growth This Year",
+      "picker_key": "epsYoY",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "epsyoy",
+      "position_in_select_all_order": 30,
+      "examples": {
+        "MSFT": "14.21%",
+        "TDUP": "1.28%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_this_y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_this_y",
+      "value_type": "percent",
+      "description_en": "Expected EPS growth for the current fiscal year.",
+      "aciklama_tr": "Bu mali yıl için beklenen hisse başı kâr büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 18,
+      "header_label": "EPS Next Y",
+      "picker_label": "EPS Growth Next Year",
+      "picker_key": "epsYoY1",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "epsyoy1",
+      "position_in_select_all_order": 31,
+      "examples": {
+        "MSFT": "19.00%",
+        "TDUP": "35.49%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_next_y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_next_y",
+      "value_type": "percent",
+      "description_en": "Expected EPS growth for the next fiscal year.",
+      "aciklama_tr": "Gelecek mali yıl için beklenen hisse başı kâr büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 19,
+      "header_label": "EPS Past 5Y",
+      "picker_label": "EPS Growth Past 5 Years",
+      "picker_key": "eps5Years",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "eps5years",
+      "position_in_select_all_order": 33,
+      "examples": {
+        "MSFT": "17.38%",
+        "TDUP": "20.31%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_past_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_past_5y",
+      "value_type": "percent",
+      "description_en": "Annual EPS growth over the past 5 years.",
+      "aciklama_tr": "Son 5 yılda yıllık hisse başı kâr büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 20,
+      "header_label": "EPS Next 5Y",
+      "picker_label": "EPS Growth Next 5 Years",
+      "picker_key": "estLTGrowth",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "estltgrowth",
+      "position_in_select_all_order": 34,
+      "examples": {
+        "MSFT": "18.44%",
+        "TDUP": "28.82%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_next_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_next_5y",
+      "value_type": "percent",
+      "description_en": "Analysts' long-term annual EPS growth estimate (5 years).",
+      "aciklama_tr": "Analistlerin uzun vadeli (5 yıllık) yıllık kâr büyüme tahmini.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 21,
+      "header_label": "Sales Past 5Y",
+      "picker_label": "Sales Growth Past 5 Years",
+      "picker_key": "sales5Years",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sales5years",
+      "position_in_select_all_order": 36,
+      "examples": {
+        "MSFT": "14.57%",
+        "TDUP": "10.81%",
+        "KOSS": "-7.80%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:sales_growth_past_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sales_growth_past_5y",
+      "value_type": "percent",
+      "description_en": "Annual sales growth over the past 5 years.",
+      "aciklama_tr": "Son 5 yılda yıllık satış büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 22,
+      "header_label": "EPS Q/Q",
+      "picker_label": "EPS Growth Qtr Over Qtr",
+      "picker_key": "epsQoQ",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "epsqoq",
+      "position_in_select_all_order": 38,
+      "examples": {
+        "MSFT": "31.65%",
+        "TDUP": "-6.28%",
+        "KOSS": "303.23%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_qoq"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_qoq",
+      "value_type": "percent",
+      "description_en": "Latest quarter's EPS growth versus the same quarter a year earlier.",
+      "aciklama_tr": "Son çeyrek hisse başı kârın geçen yılın aynı çeyreğine göre büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 23,
+      "header_label": "Sales Q/Q",
+      "picker_label": "Sales Growth Qtr Over Qtr",
+      "picker_key": "salesQoQ",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "salesqoq",
+      "position_in_select_all_order": 37,
+      "examples": {
+        "MSFT": "17.75%",
+        "TDUP": "16.88%",
+        "KOSS": "5.82%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:sales_growth_qoq"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sales_growth_qoq",
+      "value_type": "percent",
+      "description_en": "Latest quarter's revenue growth versus the same quarter a year earlier.",
+      "aciklama_tr": "Son çeyrek satışlarının geçen yılın aynı çeyreğine göre büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 24,
+      "header_label": "Outstanding",
+      "picker_label": "Shares Outstanding",
+      "picker_key": "sharesOutstanding2",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sharesoutstanding2",
+      "position_in_select_all_order": 48,
+      "examples": {
+        "MSFT": "7.43B",
+        "TDUP": "110.97M",
+        "KOSS": "9.47M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:shares_outstanding",
+        "quote.overview.fundamental_charts:fc_shares_outstanding",
+        "quote.financials.income_statement:is_shares_outstanding"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "shares_outstanding",
+      "value_type": "number_with_suffix",
+      "description_en": "Total shares outstanding.",
+      "aciklama_tr": "Dolaşımdaki toplam hisse sayısı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 25,
+      "header_label": "Float",
+      "picker_label": "Shares Float",
+      "picker_key": "sharesFloat",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sharesfloat",
+      "position_in_select_all_order": 49,
+      "examples": {
+        "MSFT": "7.31B",
+        "TDUP": "104.26M",
+        "KOSS": "5.37M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:shares_float",
+        "quote.short_interest:si_shares_float"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "shares_float",
+      "value_type": "number_with_suffix",
+      "description_en": "Shares available for public trading (float).",
+      "aciklama_tr": "Halka açık, serbestçe işlem gören hisse sayısı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 26,
+      "header_label": "Insider Own",
+      "picker_label": "Insider Ownership",
+      "picker_key": "insiderOwn",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "insiderown",
+      "position_in_select_all_order": 51,
+      "examples": {
+        "MSFT": "1.54%",
+        "TDUP": "20.86%",
+        "KOSS": "43.32%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:insider_own"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "insider_own",
+      "value_type": "percent",
+      "description_en": "Share of outstanding shares held by company insiders.",
+      "aciklama_tr": "Şirket içindekilerin elindeki hisse oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 27,
+      "header_label": "Insider Trans",
+      "picker_label": "Insider Transactions",
+      "picker_key": "insiderTrans",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "insidertrans",
+      "position_in_select_all_order": 52,
+      "examples": {
+        "MSFT": "-0.15%",
+        "TDUP": "-2.00%",
+        "KOSS": "0.00%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:insider_trans"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "insider_trans",
+      "value_type": "percent",
+      "description_en": "Six-month change in insider ownership.",
+      "aciklama_tr": "İçeriden sahipliğin son altı aydaki değişimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 28,
+      "header_label": "Inst Own",
+      "picker_label": "Institutional Ownership",
+      "picker_key": "instOwn",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "instown",
+      "position_in_select_all_order": 53,
+      "examples": {
+        "MSFT": "76.67%",
+        "TDUP": "82.49%",
+        "KOSS": "5.27%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:inst_own"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "inst_own",
+      "value_type": "percent",
+      "description_en": "Share of outstanding shares held by institutions.",
+      "aciklama_tr": "Kurumsal yatırımcıların elindeki hisse oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 29,
+      "header_label": "Inst Trans",
+      "picker_label": "Institutional Transactions",
+      "picker_key": "instTrans",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "insttrans",
+      "position_in_select_all_order": 54,
+      "examples": {
+        "MSFT": "0.23%",
+        "TDUP": "4.82%",
+        "KOSS": "0.62%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:inst_trans"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "inst_trans",
+      "value_type": "percent",
+      "description_en": "Three-month change in institutional ownership.",
+      "aciklama_tr": "Kurumsal sahipliğin son üç aydaki değişimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 30,
+      "header_label": "Short Float",
+      "picker_label": "Short Float",
+      "picker_key": "shortInterestShare",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "shortinterestshare",
+      "position_in_select_all_order": 55,
+      "examples": {
+        "MSFT": "0.92%",
+        "TDUP": "20.38%",
+        "KOSS": "2.29%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:short_float",
+        "quote.short_interest:si_short_float"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "short_float",
+      "value_type": "percent",
+      "description_en": "Shares sold short as a percentage of the float.",
+      "aciklama_tr": "Açığa satılan hisselerin halka açık hisselere oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 31,
+      "header_label": "Short Ratio",
+      "picker_label": "Short Ratio",
+      "picker_key": "shortInterestRatio",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "shortinterestratio",
+      "position_in_select_all_order": 56,
+      "examples": {
+        "MSFT": "2.38",
+        "TDUP": "8.87",
+        "KOSS": "3.87",
+        "SPY": "2.25"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:short_ratio",
+        "quote.short_interest:si_short_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "short_ratio",
+      "value_type": "decimal",
+      "description_en": "Days to cover - short interest divided by average daily volume.",
+      "aciklama_tr": "Açık pozisyonun ortalama günlük hacme bölümü (kapatma gün sayısı).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 32,
+      "header_label": "ROA",
+      "picker_label": "Return on Assets",
+      "picker_key": "roa",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "roa",
+      "position_in_select_all_order": 58,
+      "examples": {
+        "MSFT": "19.42%",
+        "TDUP": "-12.93%",
+        "KOSS": "-1.06%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:roa",
+        "quote.financials.balance_sheet:bs_roa"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "roa",
+      "value_type": "percent",
+      "description_en": "Return on assets over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık aktif kârlılığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 33,
+      "header_label": "ROE",
+      "picker_label": "Return on Equity",
+      "picker_key": "roe",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "roe",
+      "position_in_select_all_order": 59,
+      "examples": {
+        "MSFT": "34.04%",
+        "TDUP": "-36.76%",
+        "KOSS": "-1.29%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:roe",
+        "quote.financials.balance_sheet:bs_roe"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "roe",
+      "value_type": "percent",
+      "description_en": "Return on equity over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık özsermaye kârlılığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 34,
+      "header_label": "ROIC",
+      "picker_label": "Return on Invested Capital",
+      "picker_key": "roi",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "roi",
+      "position_in_select_all_order": 60,
+      "examples": {
+        "MSFT": "24.22%",
+        "TDUP": "-21.05%",
+        "KOSS": "-1.22%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:roic",
+        "quote.financials.balance_sheet:bs_roic"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "roic",
+      "value_type": "percent",
+      "description_en": "Return on invested capital over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık yatırılan sermaye getirisi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 35,
+      "header_label": "Curr R",
+      "picker_label": "Current Ratio",
+      "picker_key": "curRatio",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "curratio",
+      "position_in_select_all_order": 61,
+      "examples": {
+        "MSFT": "1.23",
+        "TDUP": "0.99",
+        "KOSS": "13.96",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:current_ratio",
+        "quote.financials.balance_sheet:bs_current_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "current_ratio",
+      "value_type": "decimal",
+      "description_en": "Current assets divided by current liabilities, most recent quarter.",
+      "aciklama_tr": "Dönen varlıkların kısa vadeli borçlara oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 36,
+      "header_label": "Quick R",
+      "picker_label": "Quick Ratio",
+      "picker_key": "quickRatio",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "quickratio",
+      "position_in_select_all_order": 62,
+      "examples": {
+        "MSFT": "1.22",
+        "TDUP": "0.99",
+        "KOSS": "11.49",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:quick_ratio",
+        "quote.financials.balance_sheet:bs_quick_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "quick_ratio",
+      "value_type": "decimal",
+      "description_en": "Liquid current assets (excluding inventory) divided by current liabilities, most recent quarter.",
+      "aciklama_tr": "Stoklar hariç dönen varlıkların kısa vadeli borçlara oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 37,
+      "header_label": "LTDebt/Eq",
+      "picker_label": "Long Term Debt/Equity",
+      "picker_key": "ltdebtEq",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "ltdebteq",
+      "position_in_select_all_order": 63,
+      "examples": {
+        "MSFT": "0.25",
+        "TDUP": "0.74",
+        "KOSS": "0.07",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:lt_debt_eq"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "lt_debt_eq",
+      "value_type": "decimal",
+      "description_en": "Long-term debt divided by shareholders' equity, most recent quarter.",
+      "aciklama_tr": "Uzun vadeli borcun özsermayeye oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 38,
+      "header_label": "Debt/Eq",
+      "picker_label": "Total Debt/Equity",
+      "picker_key": "debtEq",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "debteq",
+      "position_in_select_all_order": 64,
+      "examples": {
+        "MSFT": "0.29",
+        "TDUP": "0.83",
+        "KOSS": "0.08",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:debt_eq"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "debt_eq",
+      "value_type": "decimal",
+      "description_en": "Total debt divided by shareholders' equity, most recent quarter.",
+      "aciklama_tr": "Toplam borcun özsermayeye oranı, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 39,
+      "header_label": "Gross M",
+      "picker_label": "Gross Margin",
+      "picker_key": "grossMargin",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "grossmargin",
+      "position_in_select_all_order": 65,
+      "examples": {
+        "MSFT": "67.94%",
+        "TDUP": "75.33%",
+        "KOSS": "41.87%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:gross_margin",
+        "quote.financials.income_statement:is_gross_margin"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "gross_margin",
+      "value_type": "percent",
+      "description_en": "Gross profit as a share of revenue, trailing twelve months.",
+      "aciklama_tr": "Brüt kârın satışlara oranı, son on iki ay.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 40,
+      "header_label": "Oper M",
+      "picker_label": "Operating Margin",
+      "picker_key": "operMargin",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "opermargin",
+      "position_in_select_all_order": 66,
+      "examples": {
+        "MSFT": "46.78%",
+        "TDUP": "-6.68%",
+        "KOSS": "-11.62%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:oper_margin",
+        "quote.financials.income_statement:is_operating_margin"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "oper_margin",
+      "value_type": "percent",
+      "description_en": "Operating income as a share of revenue, trailing twelve months.",
+      "aciklama_tr": "Faaliyet kârının satışlara oranı, son on iki ay.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 41,
+      "header_label": "Profit M",
+      "picker_label": "Net Profit Margin",
+      "picker_key": "netMargin",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "netmargin",
+      "position_in_select_all_order": 67,
+      "examples": {
+        "MSFT": "40.31%",
+        "TDUP": "-6.65%",
+        "KOSS": "-3.01%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:profit_margin",
+        "quote.financials.income_statement:is_net_margin"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "profit_margin",
+      "value_type": "percent",
+      "description_en": "Net income as a share of revenue, trailing twelve months.",
+      "aciklama_tr": "Net kârın satışlara oranı, son on iki ay.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 42,
+      "header_label": "Perf Week",
+      "picker_label": "Performance (Week)",
+      "picker_key": "perf1w",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf1w",
+      "position_in_select_all_order": 68,
+      "examples": {
+        "MSFT": "1.22%",
+        "TDUP": "-3.56%",
+        "KOSS": "-3.50%",
+        "SPY": "0.44%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_week",
+        "quote.overview.snapshot:perf_week"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_week",
+      "value_type": "percent",
+      "description_en": "Price performance over the last week, excluding dividends.",
+      "aciklama_tr": "Son bir haftalık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 43,
+      "header_label": "Perf Month",
+      "picker_label": "Performance (Month)",
+      "picker_key": "perf4w",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf4w",
+      "position_in_select_all_order": 69,
+      "examples": {
+        "MSFT": "1.04%",
+        "TDUP": "-19.93%",
+        "KOSS": "10.29%",
+        "SPY": "-0.54%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_month",
+        "quote.overview.snapshot:perf_month"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_month",
+      "value_type": "percent",
+      "description_en": "Price performance over the last month, excluding dividends.",
+      "aciklama_tr": "Son bir aylık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 44,
+      "header_label": "Perf Quart",
+      "picker_label": "Performance (Quarter)",
+      "picker_key": "perf13w",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf13w",
+      "position_in_select_all_order": 70,
+      "examples": {
+        "MSFT": "32.55%",
+        "TDUP": "-68.64%",
+        "KOSS": "-5.62%",
+        "SPY": "2.84%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_quarter",
+        "quote.overview.snapshot:perf_quarter"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_quarter",
+      "value_type": "percent",
+      "description_en": "Price performance over the last quarter, excluding dividends.",
+      "aciklama_tr": "Son çeyrek fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 45,
+      "header_label": "Perf Half",
+      "picker_label": "Performance (Half Year)",
+      "picker_key": "perf26w",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf26w",
+      "position_in_select_all_order": 71,
+      "examples": {
+        "MSFT": "38.23%",
+        "TDUP": "-35.42%",
+        "KOSS": "4.89%",
+        "SPY": "16.70%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_half_y",
+        "quote.overview.snapshot:perf_half_y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_half_y",
+      "value_type": "percent",
+      "description_en": "Price performance over the last six months, excluding dividends.",
+      "aciklama_tr": "Son altı aylık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 46,
+      "header_label": "Perf Year",
+      "picker_label": "Performance (Year)",
+      "picker_key": "perf52w",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf52w",
+      "position_in_select_all_order": 73,
+      "examples": {
+        "MSFT": "-0.37%",
+        "TDUP": "-76.26%",
+        "KOSS": "-25.48%",
+        "SPY": "14.91%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_year",
+        "quote.overview.snapshot:perf_year"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_year",
+      "value_type": "percent",
+      "description_en": "Price performance over the last year, excluding dividends.",
+      "aciklama_tr": "Son bir yıllık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 47,
+      "header_label": "Perf YTD",
+      "picker_label": "Performance (Year To Date)",
+      "picker_key": "perfYtd",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perfytd",
+      "position_in_select_all_order": 72,
+      "examples": {
+        "MSFT": "6.58%",
+        "TDUP": "-66.04%",
+        "KOSS": "-6.76%",
+        "SPY": "12.77%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_ytd",
+        "quote.overview.snapshot:perf_ytd"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_ytd",
+      "value_type": "percent",
+      "description_en": "Price performance since the start of the year, excluding dividends.",
+      "aciklama_tr": "Yıl başından bu yana fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 48,
+      "header_label": "Beta",
+      "picker_label": "Beta",
+      "picker_key": "beta",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "beta",
+      "position_in_select_all_order": 77,
+      "examples": {
+        "MSFT": "1.05",
+        "TDUP": "2.18",
+        "KOSS": "1.68",
+        "SPY": "1.01"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:beta",
+        "quote.overview.snapshot:beta"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "beta",
+      "value_type": "decimal",
+      "description_en": "Price sensitivity relative to the overall market.",
+      "aciklama_tr": "Fiyatın genel piyasaya göre duyarlılığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 49,
+      "header_label": "ATR",
+      "picker_label": "Average True Range",
+      "picker_key": "averageTrueRange",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "averagetruerange",
+      "position_in_select_all_order": 78,
+      "examples": {
+        "MSFT": "10.95",
+        "TDUP": "0.15",
+        "KOSS": "0.23",
+        "SPY": "6.37"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:atr14",
+        "quote.overview.snapshot:atr14"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "atr14",
+      "value_type": "decimal",
+      "description_en": "14-day average true range (typical daily price range).",
+      "aciklama_tr": "14 günlük ortalama gerçek aralık (tipik günlük fiyat aralığı).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 50,
+      "header_label": "Volatility W",
+      "picker_label": "Volatility (Week)",
+      "picker_key": "volatility1w",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "volatility1w",
+      "position_in_select_all_order": 79,
+      "examples": {
+        "MSFT": "2.02%",
+        "TDUP": "4.41%",
+        "KOSS": "4.65%",
+        "SPY": "0.79%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:volatility_week_month",
+        "quote.overview.snapshot:volatility_week_month"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "volatility_week",
+      "value_type": "percent",
+      "description_en": "Average daily volatility over the past week.",
+      "aciklama_tr": "Son haftanın ortalama günlük oynaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 51,
+      "header_label": "Volatility M",
+      "picker_label": "Volatility (Month)",
+      "picker_key": "volatility4w",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "volatility4w",
+      "position_in_select_all_order": 80,
+      "examples": {
+        "MSFT": "2.11%",
+        "TDUP": "5.20%",
+        "KOSS": "6.65%",
+        "SPY": "0.71%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:volatility_week_month",
+        "quote.overview.snapshot:volatility_week_month"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "volatility_month",
+      "value_type": "percent",
+      "description_en": "Average daily volatility over the past month.",
+      "aciklama_tr": "Son ayın ortalama günlük oynaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 52,
+      "header_label": "SMA20",
+      "picker_label": "20-Day Simple Moving Average",
+      "picker_key": "sma20",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sma20",
+      "position_in_select_all_order": 81,
+      "examples": {
+        "MSFT": "2.58%",
+        "TDUP": "-10.11%",
+        "KOSS": "4.73%",
+        "SPY": "0.55%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:sma20",
+        "quote.overview.snapshot:sma20"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sma20",
+      "value_type": "percent",
+      "description_en": "Price distance from the 20-day simple moving average.",
+      "aciklama_tr": "Fiyatın 20 günlük basit hareketli ortalamaya uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 53,
+      "header_label": "SMA50",
+      "picker_label": "50-Day Simple Moving Average",
+      "picker_key": "sma50",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sma50",
+      "position_in_select_all_order": 82,
+      "examples": {
+        "MSFT": "5.10%",
+        "TDUP": "-33.21%",
+        "KOSS": "5.97%",
+        "SPY": "0.61%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:sma50",
+        "quote.overview.snapshot:sma50"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sma50",
+      "value_type": "percent",
+      "description_en": "Price distance from the 50-day simple moving average.",
+      "aciklama_tr": "Fiyatın 50 günlük basit hareketli ortalamaya uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 54,
+      "header_label": "SMA200",
+      "picker_label": "200-Day Simple Moving Average",
+      "picker_key": "sma200",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sma200",
+      "position_in_select_all_order": 83,
+      "examples": {
+        "MSFT": "19.03%",
+        "TDUP": "-52.61%",
+        "KOSS": "-3.57%",
+        "SPY": "6.67%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:sma200",
+        "quote.overview.snapshot:sma200"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sma200",
+      "value_type": "percent",
+      "description_en": "Price distance from the 200-day simple moving average.",
+      "aciklama_tr": "Fiyatın 200 günlük basit hareketli ortalamaya uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 55,
+      "header_label": "50D High",
+      "picker_label": "50-Day High",
+      "picker_key": "high50d",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "high50d",
+      "position_in_select_all_order": 84,
+      "examples": {
+        "MSFT": "-1.42%",
+        "TDUP": "-66.33%",
+        "KOSS": "-13.06%",
+        "SPY": "-1.33%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "high_50d_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its 50-day high.",
+      "aciklama_tr": "Fiyatın 50 günlük zirveye uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 56,
+      "header_label": "50D Low",
+      "picker_label": "50-Day Low",
+      "picker_key": "low50d",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "low50d",
+      "position_in_select_all_order": 85,
+      "examples": {
+        "MSFT": "35.41%",
+        "TDUP": "3.83%",
+        "KOSS": "16.97%",
+        "SPY": "5.47%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "low_50d_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its 50-day low.",
+      "aciklama_tr": "Fiyatın 50 günlük dibe uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 57,
+      "header_label": "52W High",
+      "picker_label": "52-Week High",
+      "picker_key": "high52w",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "high52w",
+      "position_in_select_all_order": 86,
+      "examples": {
+        "MSFT": "-6.92%",
+        "TDUP": "-78.30%",
+        "KOSS": "-32.28%",
+        "SPY": "-1.33%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:high_52w",
+        "quote.overview.snapshot:high_52w"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "high_52w_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its 52-week high.",
+      "aciklama_tr": "Fiyatın 52 haftalık zirveye uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 58,
+      "header_label": "52W Low",
+      "picker_label": "52-Week Low",
+      "picker_key": "low52w",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "low52w",
+      "position_in_select_all_order": 87,
+      "examples": {
+        "MSFT": "47.60%",
+        "TDUP": "3.83%",
+        "KOSS": "16.97%",
+        "SPY": "22.20%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:low_52w",
+        "quote.overview.snapshot:low_52w"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "low_52w_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its 52-week low.",
+      "aciklama_tr": "Fiyatın 52 haftalık dibe uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 59,
+      "header_label": "RSI",
+      "picker_label": "RSI",
+      "picker_key": "rsi",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "rsi",
+      "position_in_select_all_order": 91,
+      "examples": {
+        "MSFT": "60.86",
+        "TDUP": "28.66",
+        "KOSS": "55.03",
+        "SPY": "53.82"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:rsi14",
+        "quote.overview.snapshot:rsi14"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "rsi14",
+      "value_type": "decimal",
+      "description_en": "14-day relative strength index (0-100).",
+      "aciklama_tr": "14 günlük göreceli güç endeksi (0-100).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 60,
+      "header_label": "Change from Open %",
+      "picker_label": "Change from Open %",
+      "picker_key": "changeopen",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "changeopen",
+      "position_in_select_all_order": 98,
+      "examples": {
+        "MSFT": "-0.02%",
+        "TDUP": "0.00%",
+        "KOSS": "0.00%",
+        "SPY": "0.05%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "change_from_open",
+      "value_type": "percent",
+      "description_en": "Price change since today's open.",
+      "aciklama_tr": "Bugünkü açılıştan bu yana fiyat değişimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 61,
+      "header_label": "Gap",
+      "picker_label": "Gap",
+      "picker_key": "gap",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "gap",
+      "position_in_select_all_order": 99,
+      "examples": {
+        "MSFT": "-0.39%",
+        "TDUP": "0.00%",
+        "KOSS": "0.00%",
+        "SPY": "-0.13%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "gap",
+      "value_type": "percent",
+      "description_en": "Difference between yesterday's close and today's open, when the open is outside the prior day's range.",
+      "aciklama_tr": "Açılış önceki günün fiyat aralığı dışında kaldığında, dünkü kapanış ile bugünkü açılış arasındaki fark.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 62,
+      "header_label": "Recom",
+      "picker_label": "Analyst Recom.",
+      "picker_key": "recom",
+      "group": "Sentiment & Analyst Data",
+      "selected_in_default_custom_view": false,
+      "sort_code": "recom",
+      "position_in_select_all_order": 100,
+      "examples": {
+        "MSFT": "1.22",
+        "TDUP": "1.29",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:recom"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "recom",
+      "value_type": "decimal",
+      "description_en": "Analysts' mean recommendation, 1 = Strong Buy to 5 = Strong Sell.",
+      "aciklama_tr": "Analistlerin ortalama tavsiyesi; 1 = Güçlü Al, 5 = Güçlü Sat.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 63,
+      "header_label": "Avg Volume",
+      "picker_label": "Average Volume",
+      "picker_key": "averageVolume",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "averagevolume",
+      "position_in_select_all_order": 101,
+      "examples": {
+        "MSFT": "28.24M",
+        "TDUP": "2.39M",
+        "KOSS": "31.72K",
+        "SPY": "44.18M"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:avg_volume",
+        "quote.overview.snapshot:avg_volume"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "avg_volume",
+      "value_type": "number_with_suffix",
+      "description_en": "Average daily volume over three months.",
+      "aciklama_tr": "Üç aylık ortalama günlük işlem hacmi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 64,
+      "header_label": "Rel Volume",
+      "picker_label": "Relative Volume",
+      "picker_key": "relativeVolume",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "relativevolume",
+      "position_in_select_all_order": 102,
+      "examples": {
+        "MSFT": "0.02",
+        "TDUP": "0.00",
+        "KOSS": "0.00",
+        "SPY": "0.02"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:rel_volume",
+        "quote.overview.snapshot:rel_volume"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "rel_volume",
+      "value_type": "decimal",
+      "description_en": "Current volume relative to the three-month average volume, adjusted for the time of day.",
+      "aciklama_tr": "Güncel hacmin üç aylık ortalamaya oranı, gün içi saate göre düzeltilmiş.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 65,
+      "header_label": "Price",
+      "picker_label": "Price",
+      "picker_key": "price",
+      "group": "Intraday",
+      "selected_in_default_custom_view": true,
+      "sort_code": "price",
+      "position_in_select_all_order": 109,
+      "examples": {
+        "MSFT": "515.42",
+        "TDUP": "2.17",
+        "KOSS": "3.86",
+        "SPY": "768.97"
+      },
+      "also_available_in": [
+        "home.signals:price",
+        "quote.etf.snapshot:price",
+        "quote.overview.header:price",
+        "quote.overview.snapshot:price"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "price",
+      "value_type": "decimal",
+      "description_en": "Current (or last close) price.",
+      "aciklama_tr": "Güncel (veya son kapanış) fiyatı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 66,
+      "header_label": "Change %",
+      "picker_label": "Change %",
+      "picker_key": "change",
+      "group": "Intraday",
+      "selected_in_default_custom_view": true,
+      "sort_code": "change",
+      "position_in_select_all_order": 110,
+      "examples": {
+        "MSFT": "-0.41%",
+        "TDUP": "0.00%",
+        "KOSS": "0.00%",
+        "SPY": "-0.09%"
+      },
+      "also_available_in": [
+        "home.signals:change_pct",
+        "quote.etf.snapshot:change_pct",
+        "quote.overview.header:change_pct",
+        "quote.overview.snapshot:change_pct"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "change_pct",
+      "value_type": "percent",
+      "description_en": "Price change today versus the previous close, in percent.",
+      "aciklama_tr": "Bugünkü fiyatın önceki kapanışa göre yüzde değişimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 67,
+      "header_label": "Volume",
+      "picker_label": "Volume",
+      "picker_key": "volume",
+      "group": "Intraday",
+      "selected_in_default_custom_view": true,
+      "sort_code": "volume",
+      "position_in_select_all_order": 103,
+      "examples": {
+        "MSFT": "27,739",
+        "TDUP": "0",
+        "KOSS": "0",
+        "SPY": "42,835"
+      },
+      "also_available_in": [
+        "home.signals:volume",
+        "quote.etf.snapshot:volume",
+        "quote.overview.snapshot:volume"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "volume",
+      "value_type": "integer",
+      "description_en": "Shares traded in the current or last session.",
+      "aciklama_tr": "Güncel veya son seansta işlem gören hisse adedi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 68,
+      "header_label": "Earnings",
+      "picker_label": "Earnings Date",
+      "picker_key": "earningsDate",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "earningsdate",
+      "position_in_select_all_order": 93,
+      "examples": {
+        "MSFT": "Jul 29/a",
+        "TDUP": "Aug 05/a",
+        "KOSS": "Aug 27/a",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:earnings_date",
+        "calendar.earnings:cal_earnings_time"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "earnings_date",
+      "value_type": "text",
+      "description_en": "Last or next earnings report date with timing (BMO before open, AMC after close).",
+      "aciklama_tr": "Son veya sıradaki bilanço tarihi ve zamanı (BMO açılış öncesi, AMC kapanış sonrası).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 69,
+      "header_label": "Target Price",
+      "picker_label": "Target Price",
+      "picker_key": "targetPrice",
+      "group": "Sentiment & Analyst Data",
+      "selected_in_default_custom_view": false,
+      "sort_code": "targetprice",
+      "position_in_select_all_order": 104,
+      "examples": {
+        "MSFT": "573.06",
+        "TDUP": "7.24",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:target_price"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "target_price",
+      "value_type": "decimal",
+      "description_en": "Analysts' mean price target.",
+      "aciklama_tr": "Analistlerin ortalama hedef fiyatı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 70,
+      "header_label": "IPO Date",
+      "picker_label": "IPO Date",
+      "picker_key": "ipoDate",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "ipodate",
+      "position_in_select_all_order": 94,
+      "examples": {
+        "MSFT": "3/13/1986",
+        "TDUP": "3/26/2021",
+        "KOSS": "3/17/1980",
+        "SPY": "1/29/1993"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:ipo_date",
+        "quote.overview.snapshot:ipo_date"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "ipo_date",
+      "value_type": "date",
+      "description_en": "Date the stock (or ETF) started trading.",
+      "aciklama_tr": "Hissenin (veya ETF'nin) işlem görmeye başladığı tarih.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 73,
+      "header_label": "Book/sh",
+      "picker_label": "Book Value per Share",
+      "picker_key": "book",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "book",
+      "position_in_select_all_order": 18,
+      "examples": {
+        "MSFT": "59.56",
+        "TDUP": "0.46",
+        "KOSS": "3.19",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:book_per_share",
+        "quote.financials.balance_sheet:bs_book_value_per_share"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "book_per_share",
+      "value_type": "decimal",
+      "description_en": "Book value per share, most recent quarter.",
+      "aciklama_tr": "Hisse başına defter değeri, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 74,
+      "header_label": "Cash/sh",
+      "picker_label": "Cash per Share",
+      "picker_key": "cashPerShare",
+      "group": "Balance Sheet & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "cashpershare",
+      "position_in_select_all_order": 19,
+      "examples": {
+        "MSFT": "10.35",
+        "TDUP": "0.40",
+        "KOSS": "2.09",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:cash_per_share"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "cash_per_share",
+      "value_type": "decimal",
+      "description_en": "Cash per share, most recent quarter.",
+      "aciklama_tr": "Hisse başına nakit, son çeyrek.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 75,
+      "header_label": "Dividend",
+      "picker_label": "Dividend",
+      "picker_key": "dividend",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividend",
+      "position_in_select_all_order": 20,
+      "examples": {
+        "MSFT": "3.90",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "7.58"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:dividend_est",
+        "calendar.dividends:cal_div_est_yield",
+        "screener.custom_column:14"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_est",
+      "value_type": "text",
+      "description_en": "Analysts' estimated annual dividend per share for the fiscal year, with implied yield.",
+      "aciklama_tr": "Analistlerin mali yıl için tahmini hisse başı temettüsü ve verimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 76,
+      "header_label": "Employees",
+      "picker_label": "Employees",
+      "picker_key": "employees",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "employees",
+      "position_in_select_all_order": 97,
+      "examples": {
+        "MSFT": "223000",
+        "TDUP": "2132",
+        "KOSS": "30",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:employees",
+        "quote.financials.balance_sheet:bs_full_time_employees"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "employees",
+      "value_type": "integer",
+      "description_en": "Number of full-time employees.",
+      "aciklama_tr": "Tam zamanlı çalışan sayısı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 77,
+      "header_label": "EPS next Q",
+      "picker_label": "EPS Estimate Next quarter",
+      "picker_key": "estQ1",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "estq1",
+      "position_in_select_all_order": 29,
+      "examples": {
+        "MSFT": "4.71",
+        "TDUP": "-0.05",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_next_q_estimate"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_next_q_estimate",
+      "value_type": "decimal",
+      "description_en": "Analysts' EPS estimate for the next quarter.",
+      "aciklama_tr": "Analistlerin gelecek çeyrek hisse başı kâr tahmini.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 78,
+      "header_label": "Income",
+      "picker_label": "Income",
+      "picker_key": "income",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "income",
+      "position_in_select_all_order": 42,
+      "examples": {
+        "MSFT": "133.75B",
+        "TDUP": "-22.23M",
+        "KOSS": "-0.39M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:income",
+        "quote.financials.cash_flow:cf_net_income",
+        "quote.financials.income_statement:is_net_income"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "income",
+      "value_type": "number_with_suffix",
+      "description_en": "Net income over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık net kâr.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 79,
+      "header_label": "Index",
+      "picker_label": "Index",
+      "picker_key": "index",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "index",
+      "position_in_select_all_order": 5,
+      "examples": {
+        "MSFT": "DJIA, NDX, S&P 500",
+        "TDUP": "RUT",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:index_membership"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "index_membership",
+      "value_type": "text_list",
+      "description_en": "Major stock indices the company belongs to.",
+      "aciklama_tr": "Hissenin dahil olduğu başlıca endeksler.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 80,
+      "header_label": "Optionable",
+      "picker_label": "Optionable",
+      "picker_key": "optionable",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "optionable",
+      "position_in_select_all_order": 95,
+      "examples": {
+        "MSFT": "Yes",
+        "TDUP": "Yes",
+        "KOSS": "No",
+        "SPY": "Yes"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:option_short",
+        "quote.overview.snapshot:option_short"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "optionable",
+      "value_type": "boolean",
+      "description_en": "Whether the stock has options listed on an exchange.",
+      "aciklama_tr": "Hissenin borsada işlem gören opsiyonu olup olmadığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 81,
+      "header_label": "Prev Close",
+      "picker_label": "Previous Close",
+      "picker_key": "prevClose",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "prevclose",
+      "position_in_select_all_order": 105,
+      "examples": {
+        "MSFT": "517.53",
+        "TDUP": "2.17",
+        "KOSS": "3.86",
+        "SPY": "769.64"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:prev_close",
+        "quote.overview.snapshot:prev_close"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "prev_close",
+      "value_type": "decimal",
+      "description_en": "Previous session's closing price.",
+      "aciklama_tr": "Önceki seansın kapanış fiyatı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 82,
+      "header_label": "Sales",
+      "picker_label": "Sales",
+      "picker_key": "sales",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sales",
+      "position_in_select_all_order": 41,
+      "examples": {
+        "MSFT": "331.84B",
+        "TDUP": "334.30M",
+        "KOSS": "13.02M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:sales",
+        "quote.overview.fundamental_charts:fc_sales",
+        "quote.financials.income_statement:is_total_revenue"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sales",
+      "value_type": "number_with_suffix",
+      "description_en": "Revenue over the trailing twelve months.",
+      "aciklama_tr": "Son on iki aylık satış geliri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 83,
+      "header_label": "Shortable",
+      "picker_label": "Shortable",
+      "picker_key": "shortable",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "shortable",
+      "position_in_select_all_order": 96,
+      "examples": {
+        "MSFT": "Yes",
+        "TDUP": "Yes",
+        "KOSS": "Yes",
+        "SPY": "Yes"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:option_short",
+        "quote.overview.snapshot:option_short"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "shortable",
+      "value_type": "boolean",
+      "description_en": "Whether the stock is available for short selling.",
+      "aciklama_tr": "Hissenin açığa satışa uygun olup olmadığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 84,
+      "header_label": "Short Interest",
+      "picker_label": "Short Interest",
+      "picker_key": "shortInterest",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "shortinterest",
+      "position_in_select_all_order": 57,
+      "examples": {
+        "MSFT": "67.35M",
+        "TDUP": "21.25M",
+        "KOSS": "0.12M",
+        "SPY": "99.30M"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:short_interest",
+        "quote.short_interest:si_short_interest"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "short_interest",
+      "value_type": "number_with_suffix",
+      "description_en": "Number of shares currently sold short.",
+      "aciklama_tr": "Açığa satılmış hisse sayısı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 85,
+      "header_label": "Float %",
+      "picker_label": "Float/Outstanding",
+      "picker_key": "floatoutstandingpct",
+      "group": "Ownership",
+      "selected_in_default_custom_view": false,
+      "sort_code": "floatoutstandingpct",
+      "position_in_select_all_order": 50,
+      "examples": {
+        "MSFT": "98.45%",
+        "TDUP": "93.95%",
+        "KOSS": "56.71%",
+        "SPY": "-"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "float_pct",
+      "value_type": "percent",
+      "description_en": "Float as a percentage of shares outstanding.",
+      "aciklama_tr": "Halka açık hisselerin toplam hisselere oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 86,
+      "header_label": "Open",
+      "picker_label": "Open",
+      "picker_key": "open",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "open",
+      "position_in_select_all_order": 106,
+      "examples": {
+        "MSFT": "515.53",
+        "TDUP": "2.17",
+        "KOSS": "3.86",
+        "SPY": "768.62"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "open_price",
+      "value_type": "decimal",
+      "description_en": "Today's opening price.",
+      "aciklama_tr": "Bugünkü açılış fiyatı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 87,
+      "header_label": "High",
+      "picker_label": "High",
+      "picker_key": "high",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "high",
+      "position_in_select_all_order": 107,
+      "examples": {
+        "MSFT": "516.00",
+        "TDUP": "2.17",
+        "KOSS": "3.86",
+        "SPY": "769.01"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "high_price",
+      "value_type": "decimal",
+      "description_en": "Today's high price.",
+      "aciklama_tr": "Bugünkü en yüksek fiyat.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 88,
+      "header_label": "Low",
+      "picker_label": "Low",
+      "picker_key": "low",
+      "group": "Intraday",
+      "selected_in_default_custom_view": false,
+      "sort_code": "low",
+      "position_in_select_all_order": 108,
+      "examples": {
+        "MSFT": "514.78",
+        "TDUP": "2.17",
+        "KOSS": "3.86",
+        "SPY": "768.54"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "low_price",
+      "value_type": "decimal",
+      "description_en": "Today's low price.",
+      "aciklama_tr": "Bugünkü en düşük fiyat.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 100,
+      "header_label": "Asset Type",
+      "picker_label": "Asset Type",
+      "picker_key": "e.AssetType",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.assettype",
+      "position_in_select_all_order": 117,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "Equities (Stocks)"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_asset_type"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_asset_type",
+      "value_type": "enum",
+      "description_en": "Asset type held by the ETF, e.g. equities or bonds.",
+      "aciklama_tr": "ETF'nin tuttuğu varlık türü; örneğin hisse veya tahvil.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 103,
+      "header_label": "Single Category",
+      "picker_label": "Category",
+      "picker_key": "e.Category",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.category",
+      "position_in_select_all_order": 116,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "US Equities - Broad Market & Size"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_category"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_category",
+      "value_type": "enum",
+      "description_en": "Finviz single category of the ETF.",
+      "aciklama_tr": "ETF'nin Finviz tekil kategorisi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 105,
+      "header_label": "Tags",
+      "picker_label": "Tags",
+      "picker_key": "e.Tags",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.tags",
+      "position_in_select_all_order": 130,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "U.S., equity, SP500"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_tag_1",
+        "quote.etf.snapshot:etf_tag_2",
+        "quote.etf.snapshot:etf_tag_3",
+        "quote.etf.snapshot:etf_tag_4",
+        "quote.etf.snapshot:etf_tag_5",
+        "quote.etf.snapshot:etf_tag_6",
+        "quote.etf.snapshot:etf_tag_7"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_tags",
+      "value_type": "text_list",
+      "description_en": "Finviz descriptive tags of the ETF.",
+      "aciklama_tr": "ETF'yi tanımlayan Finviz etiketleri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 107,
+      "header_label": "Expense",
+      "picker_label": "Net Expense Ratio",
+      "picker_key": "e.NetExpenseRatio",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netexpenseratio",
+      "position_in_select_all_order": 118,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "0.09%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_expense_ratio"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_expense_ratio",
+      "value_type": "percent",
+      "description_en": "Annual expense ratio net of fee waivers, as a share of net assets.",
+      "aciklama_tr": "Feragatler sonrası yıllık gider oranı, net varlıklara oranla.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 108,
+      "header_label": "Holdings",
+      "picker_label": "Total Holdings",
+      "picker_key": "e.TotalHoldings",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.totalholdings",
+      "position_in_select_all_order": 119,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "506"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_total_holdings"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_total_holdings",
+      "value_type": "integer",
+      "description_en": "Number of holdings in the ETF.",
+      "aciklama_tr": "ETF'deki toplam varlık (pozisyon) sayısı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 109,
+      "header_label": "AUM",
+      "picker_label": "AUM",
+      "picker_key": "e.AssetsUnderManagement",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.assetsundermanagement",
+      "position_in_select_all_order": 120,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "815.33B"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_aum"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_aum",
+      "value_type": "number_with_suffix",
+      "description_en": "Assets under management.",
+      "aciklama_tr": "Yönetilen toplam varlık büyüklüğü.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 112,
+      "header_label": "Flows 1M",
+      "picker_label": "Net Flows 1M",
+      "picker_key": "e.NetFlows1Month",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflows1month",
+      "position_in_select_all_order": 121,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "2.86B"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_1m",
+      "value_type": "number_with_suffix",
+      "description_en": "One-month net fund flows in dollars.",
+      "aciklama_tr": "Bir aylık net fon akışı, dolar.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 113,
+      "header_label": "Flows% 1M",
+      "picker_label": "Net Flows% 1M",
+      "picker_key": "e.NetFlows1MonthPct",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflows1monthpct",
+      "position_in_select_all_order": 122,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "0.35%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_flows_pct_1m"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_pct_1m",
+      "value_type": "percent",
+      "description_en": "One-month net fund flows as a percentage of assets under management.",
+      "aciklama_tr": "Bir aylık net fon akışının yönetilen varlıklara oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 114,
+      "header_label": "Flows 3M",
+      "picker_label": "Net Flows 3M",
+      "picker_key": "e.NetFlows3Month",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflows3month",
+      "position_in_select_all_order": 123,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "11.52B"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_3m",
+      "value_type": "number_with_suffix",
+      "description_en": "Three-month net fund flows in dollars.",
+      "aciklama_tr": "Üç aylık net fon akışı, dolar.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 115,
+      "header_label": "Flows% 3M",
+      "picker_label": "Net Flows% 3M",
+      "picker_key": "e.NetFlows3MonthPct",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflows3monthpct",
+      "position_in_select_all_order": 124,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "1.43%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_flows_pct_3m"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_pct_3m",
+      "value_type": "percent",
+      "description_en": "Three-month net fund flows as a percentage of assets under management.",
+      "aciklama_tr": "Üç aylık net fon akışının yönetilen varlıklara oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 116,
+      "header_label": "Flows YTD",
+      "picker_label": "Net Flows YTD",
+      "picker_key": "e.NetFlowsYTD",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflowsytd",
+      "position_in_select_all_order": 125,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "12.37B"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_ytd",
+      "value_type": "number_with_suffix",
+      "description_en": "Year-to-date net fund flows in dollars.",
+      "aciklama_tr": "Yıl başından beri net fon akışı, dolar.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 117,
+      "header_label": "Flows% YTD",
+      "picker_label": "Net Flows% YTD",
+      "picker_key": "e.NetFlowsYTDPct",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.netflowsytdpct",
+      "position_in_select_all_order": 126,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "1.54%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_flows_pct_ytd"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_flows_pct_ytd",
+      "value_type": "percent",
+      "description_en": "Year-to-date net fund flows as a percentage of assets under management.",
+      "aciklama_tr": "Yıl başından beri net fon akışının yönetilen varlıklara oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 120,
+      "header_label": "Return% 1Y",
+      "picker_label": "Return% 1Y",
+      "picker_key": "e.Return1Year",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.return1year",
+      "position_in_select_all_order": 127,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "16.38%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_return_1y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_return_1y",
+      "value_type": "percent",
+      "description_en": "Annualised 1-year total return.",
+      "aciklama_tr": "Yıllıklandırılmış 1 yıllık toplam getiri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 121,
+      "header_label": "Return% 3Y",
+      "picker_label": "Return% 3Y",
+      "picker_key": "e.Return3Year",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.return3year",
+      "position_in_select_all_order": 128,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "23.27%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_return_3y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_return_3y",
+      "value_type": "percent",
+      "description_en": "Annualised 3-year total return.",
+      "aciklama_tr": "Yıllıklandırılmış 3 yıllık toplam getiri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 122,
+      "header_label": "Return% 5Y",
+      "picker_label": "Return% 5Y",
+      "picker_key": "e.Return5Year",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.return5year",
+      "position_in_select_all_order": 129,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "13.14%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_return_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_return_5y",
+      "value_type": "percent",
+      "description_en": "Annualised 5-year total return.",
+      "aciklama_tr": "Yıllıklandırılmış 5 yıllık toplam getiri.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 125,
+      "header_label": "All-Time High",
+      "picker_label": "All-Time High",
+      "picker_key": "highAt",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "highat",
+      "position_in_select_all_order": 89,
+      "examples": {
+        "MSFT": "-7.21%",
+        "TDUP": "-93.19%",
+        "KOSS": "-96.97%",
+        "SPY": "-1.33%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "all_time_high_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its all-time high.",
+      "aciklama_tr": "Fiyatın tüm zamanların zirvesine uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 126,
+      "header_label": "All-Time Low",
+      "picker_label": "All-Time Low",
+      "picker_key": "lowAt",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "lowat",
+      "position_in_select_all_order": 90,
+      "examples": {
+        "MSFT": "646779.37%",
+        "TDUP": "331.41%",
+        "KOSS": "2597.76%",
+        "SPY": "1706.99%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "all_time_low_distance",
+      "value_type": "percent",
+      "description_en": "Distance of the price from its all-time low.",
+      "aciklama_tr": "Fiyatın tüm zamanların dibine uzaklığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 127,
+      "header_label": "EPS Surprise",
+      "picker_label": "EPS Surprise",
+      "picker_key": "epsSurprise",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "epssurprise",
+      "position_in_select_all_order": 43,
+      "examples": {
+        "MSFT": "11.81%",
+        "TDUP": "-67.79%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_sales_surprise",
+        "quote.financials.earnings_estimates:est_eps_surprise",
+        "quote.forecast.estimates:est_eps_surprise"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_surprise_pct",
+      "value_type": "percent",
+      "description_en": "Last quarter's reported EPS versus the consensus estimate, in percent.",
+      "aciklama_tr": "Son çeyrek açıklanan hisse başı kârın beklentiden yüzde sapması.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 128,
+      "header_label": "Revenue Surprise",
+      "picker_label": "Revenue Surprise",
+      "picker_key": "revenueSurprise",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "revenuesurprise",
+      "position_in_select_all_order": 44,
+      "examples": {
+        "MSFT": "2.72%",
+        "TDUP": "0.47%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_sales_surprise",
+        "quote.financials.earnings_estimates:est_revenue_surprise",
+        "quote.forecast.estimates:est_revenue_surprise"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "revenue_surprise_pct",
+      "value_type": "percent",
+      "description_en": "Last quarter's reported revenue versus the consensus estimate, in percent.",
+      "aciklama_tr": "Son çeyrek açıklanan satışların beklentiden yüzde sapması.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 129,
+      "header_label": "Exchange",
+      "picker_label": "Exchange",
+      "picker_key": "exchange",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "exchange",
+      "position_in_select_all_order": 9,
+      "examples": {
+        "MSFT": "NASD",
+        "TDUP": "NASD",
+        "KOSS": "NASD",
+        "SPY": "NYSE"
+      },
+      "also_available_in": [
+        "quote.overview.header:exchange"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "exchange",
+      "value_type": "enum",
+      "description_en": "Listing exchange (NASD, NYSE, AMEX...).",
+      "aciklama_tr": "İşlem gördüğü borsa (NASD, NYSE, AMEX...).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 130,
+      "header_label": "Dividend TTM",
+      "picker_label": "Dividend TTM",
+      "picker_key": "dividendTTM",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividendttm",
+      "position_in_select_all_order": 22,
+      "examples": {
+        "MSFT": "3.64",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "7.58"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:dividend_ttm",
+        "quote.overview.snapshot:dividend_ttm"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_ttm",
+      "value_type": "text",
+      "description_en": "Dividends paid per share over the trailing twelve months, with yield.",
+      "aciklama_tr": "Son on iki ayda ödenen hisse başı temettü ve verimi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 131,
+      "header_label": "Dividend Ex Date",
+      "picker_label": "Dividend Ex-Date",
+      "picker_key": "dividendExDate",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividendexdate",
+      "position_in_select_all_order": 23,
+      "examples": {
+        "MSFT": "11/19/2026",
+        "TDUP": "-",
+        "KOSS": "3/27/2014",
+        "SPY": "9/18/2026"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:dividend_ex_date",
+        "quote.overview.snapshot:dividend_ex_date",
+        "calendar.dividends:cal_div_ex_date",
+        "quote.dividends.history:div_ex_date"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_ex_date",
+      "value_type": "date",
+      "description_en": "Most recent or next ex-dividend date.",
+      "aciklama_tr": "En son veya sıradaki temettü hak kesim tarihi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 132,
+      "header_label": "EPS YoY TTM",
+      "picker_label": "EPS Year Over Year TTM",
+      "picker_key": "epsYoYTTM",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "epsyoyttm",
+      "position_in_select_all_order": 39,
+      "examples": {
+        "MSFT": "31.42%",
+        "TDUP": "64.75%",
+        "KOSS": "55.77%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_yoy_ttm"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_yoy_ttm",
+      "value_type": "percent",
+      "description_en": "Trailing twelve-month EPS growth versus the prior twelve months.",
+      "aciklama_tr": "Son on iki aylık hisse başı kârın önceki on iki aya göre büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 133,
+      "header_label": "Sales YoY TTM",
+      "picker_label": "Sales Year Over Year TTM",
+      "picker_key": "salesYoYTTM",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "salesyoyttm",
+      "position_in_select_all_order": 40,
+      "examples": {
+        "MSFT": "17.79%",
+        "TDUP": "15.58%",
+        "KOSS": "3.14%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:sales_growth_yoy_ttm"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sales_growth_yoy_ttm",
+      "value_type": "percent",
+      "description_en": "Trailing twelve-month sales growth versus the prior twelve months.",
+      "aciklama_tr": "Son on iki aylık satışların önceki on iki aya göre büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 134,
+      "header_label": "52W Range",
+      "picker_label": "52-Week Range",
+      "picker_key": "52Wrange",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "52wrange",
+      "position_in_select_all_order": 88,
+      "examples": {
+        "MSFT": "349.20 - 553.72",
+        "TDUP": "2.09 - 10.00",
+        "KOSS": "3.30 - 5.70",
+        "SPY": "629.28 - 779.37"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:high_52w",
+        "quote.overview.snapshot:high_52w",
+        "quote.etf.snapshot:low_52w",
+        "quote.overview.snapshot:low_52w"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "range_52w",
+      "value_type": "range",
+      "description_en": "52-week low and high prices.",
+      "aciklama_tr": "52 haftalık en düşük ve en yüksek fiyatlar.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 135,
+      "header_label": "News Time",
+      "picker_label": "News Time",
+      "picker_key": "newsTime",
+      "group": "News",
+      "selected_in_default_custom_view": false,
+      "sort_code": "newstime",
+      "position_in_select_all_order": 111,
+      "examples": {
+        "MSFT": "1 hour",
+        "TDUP": "Sep-29",
+        "KOSS": "Aug-27",
+        "SPY": "1 hour"
+      },
+      "also_available_in": [
+        "quote.overview.news:news_datetime"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "news_time",
+      "value_type": "text",
+      "description_en": "Age of the latest news item for the ticker, e.g. \"1 hour\".",
+      "aciklama_tr": "Hisseyle ilgili son haberin yaşı; örneğin \"1 hour\".",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 136,
+      "header_label": "News URL",
+      "picker_label": "News URL",
+      "picker_key": "newsUrl",
+      "group": "News",
+      "selected_in_default_custom_view": false,
+      "sort_code": "newsurl",
+      "position_in_select_all_order": 112,
+      "examples": {
+        "MSFT": "https://finance.yahoo.com/markets/crypto/articles/michael-saylor-proves-bitcoin-tame-064412496.html",
+        "TDUP": "https://finviz.com/news/396255/thredup-expands-into-live-shopping-with-whatnot",
+        "KOSS": "https://finviz.com/news/386480/koss-corporation-releases-fourth-quarter-and-full-year-results",
+        "SPY": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-adds-stocks-october-favorites-060741127.html"
+      },
+      "also_available_in": [
+        "quote.overview.news:news_link"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "news_url",
+      "value_type": "url",
+      "description_en": "Link to the latest news item for the ticker.",
+      "aciklama_tr": "Hisseyle ilgili son habere bağlantı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 137,
+      "header_label": "News Title",
+      "picker_label": "News Title",
+      "picker_key": "newsTitle",
+      "group": "News",
+      "selected_in_default_custom_view": false,
+      "sort_code": "newstitle",
+      "position_in_select_all_order": 113,
+      "examples": {
+        "MSFT": "Michael Saylor Proves Bitcoin Is Tame With a Chart Where His Own Stock Hits 94%",
+        "TDUP": "ThredUp Expands Into Live Shopping with Whatnot",
+        "KOSS": "Koss Corporation Releases Fourth Quarter and Full Year Results",
+        "SPY": "JPMorgan Adds New Stocks to Its October Favorites List"
+      },
+      "also_available_in": [
+        "quote.overview.news:news_headline"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "news_title",
+      "value_type": "text",
+      "description_en": "Headline of the latest news item for the ticker.",
+      "aciklama_tr": "Hisseyle ilgili son haberin başlığı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 138,
+      "header_label": "Perf 3Y",
+      "picker_label": "Performance (3 Years)",
+      "picker_key": "perf3y",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf3y",
+      "position_in_select_all_order": 74,
+      "examples": {
+        "MSFT": "61.39%",
+        "TDUP": "-42.74%",
+        "KOSS": "31.29%",
+        "SPY": "81.15%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_3y",
+        "quote.overview.snapshot:perf_3y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_3y",
+      "value_type": "percent",
+      "description_en": "Price performance over the last 3 years, excluding dividends.",
+      "aciklama_tr": "Son 3 yıllık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 139,
+      "header_label": "Perf 5Y",
+      "picker_label": "Performance (5 Years)",
+      "picker_key": "perf5y",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf5y",
+      "position_in_select_all_order": 75,
+      "examples": {
+        "MSFT": "78.50%",
+        "TDUP": "-89.42%",
+        "KOSS": "-76.58%",
+        "SPY": "77.55%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_5y",
+        "quote.overview.snapshot:perf_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_5y",
+      "value_type": "percent",
+      "description_en": "Price performance over the last 5 years, excluding dividends.",
+      "aciklama_tr": "Son 5 yıllık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 140,
+      "header_label": "Perf 10Y",
+      "picker_label": "Performance (10 Years)",
+      "picker_key": "perf10y",
+      "group": "Performance",
+      "selected_in_default_custom_view": false,
+      "sort_code": "perf10y",
+      "position_in_select_all_order": 76,
+      "examples": {
+        "MSFT": "794.21%",
+        "TDUP": "-",
+        "KOSS": "78.32%",
+        "SPY": "256.62%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:perf_10y",
+        "quote.overview.snapshot:perf_10y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "perf_10y",
+      "value_type": "percent",
+      "description_en": "Price performance over the last 10 years, excluding dividends.",
+      "aciklama_tr": "Son 10 yıllık fiyat performansı, temettü hariç.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 142,
+      "header_label": "EPS Past 3Y",
+      "picker_label": "EPS Growth Past 3 Years",
+      "picker_key": "eps3Years",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "eps3years",
+      "position_in_select_all_order": 32,
+      "examples": {
+        "MSFT": "22.83%",
+        "TDUP": "43.57%",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:eps_growth_past_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "eps_growth_past_3y",
+      "value_type": "percent",
+      "description_en": "Annual EPS growth over the past 3 years.",
+      "aciklama_tr": "Son 3 yılda yıllık hisse başı kâr büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 143,
+      "header_label": "Sales Past 3Y",
+      "picker_label": "Sales Growth Past 3 Years",
+      "picker_key": "sales3Years",
+      "group": "Income Statements & Ratios",
+      "selected_in_default_custom_view": false,
+      "sort_code": "sales3years",
+      "position_in_select_all_order": 35,
+      "examples": {
+        "MSFT": "16.12%",
+        "TDUP": "2.53%",
+        "KOSS": "-0.20%",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:sales_growth_past_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "sales_growth_past_3y",
+      "value_type": "percent",
+      "description_en": "Annual sales growth over the past 3 years.",
+      "aciklama_tr": "Son 3 yılda yıllık satış büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 144,
+      "header_label": "Enterprise Value",
+      "picker_label": "Enterprise Value",
+      "picker_key": "enterpriseValue",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "enterprisevalue",
+      "position_in_select_all_order": 45,
+      "examples": {
+        "MSFT": "3879.28B",
+        "TDUP": "282.89M",
+        "KOSS": "19.03M",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:enterprise_value"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "enterprise_value",
+      "value_type": "number_with_suffix",
+      "description_en": "Market cap plus debt minus cash.",
+      "aciklama_tr": "Piyasa değeri artı borç eksi nakit.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 145,
+      "header_label": "EV/EBITDA",
+      "picker_label": "EV/EBITDA",
+      "picker_key": "evEbitda",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "evebitda",
+      "position_in_select_all_order": 46,
+      "examples": {
+        "MSFT": "19.52",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:ev_ebitda"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "ev_ebitda",
+      "value_type": "decimal",
+      "description_en": "Enterprise value divided by EBITDA.",
+      "aciklama_tr": "Firma değerinin FAVÖK'e oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 146,
+      "header_label": "EV/Sales",
+      "picker_label": "EV/Sales",
+      "picker_key": "evSales",
+      "group": "Valuation",
+      "selected_in_default_custom_view": false,
+      "sort_code": "evsales",
+      "position_in_select_all_order": 47,
+      "examples": {
+        "MSFT": "11.69",
+        "TDUP": "0.85",
+        "KOSS": "1.46",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.snapshot:ev_sales"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "ev_sales",
+      "value_type": "decimal",
+      "description_en": "Enterprise value divided by revenue.",
+      "aciklama_tr": "Firma değerinin satış gelirine oranı.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 147,
+      "header_label": "Dividend Gr. 1Y",
+      "picker_label": "Dividend Growth 1 Year",
+      "picker_key": "dividend1y",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividend1y",
+      "position_in_select_all_order": 24,
+      "examples": {
+        "MSFT": "9.64%",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "3.04%"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_growth_1y",
+      "value_type": "percent",
+      "description_en": "Dividend growth over the past year.",
+      "aciklama_tr": "Son bir yıldaki temettü büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 148,
+      "header_label": "Dividend Gr. 3Y",
+      "picker_label": "Dividend Growth 3 Years",
+      "picker_key": "dividend3y",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividend3y",
+      "position_in_select_all_order": 25,
+      "examples": {
+        "MSFT": "10.20%",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "4.83%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:dividend_growth_3y_5y",
+        "quote.overview.snapshot:dividend_growth_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_growth_3y",
+      "value_type": "percent",
+      "description_en": "Annual dividend growth over the past 3 years.",
+      "aciklama_tr": "Son 3 yıldaki yıllık temettü büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 149,
+      "header_label": "Dividend Gr. 5Y",
+      "picker_label": "Dividend Growth 5 Years",
+      "picker_key": "dividend5y",
+      "group": "Dividend",
+      "selected_in_default_custom_view": false,
+      "sort_code": "dividend5y",
+      "position_in_select_all_order": 26,
+      "examples": {
+        "MSFT": "10.20%",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "5.05%"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:dividend_growth_3y_5y",
+        "quote.overview.snapshot:dividend_growth_3y_5y"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "dividend_growth_5y",
+      "value_type": "percent",
+      "description_en": "Annual dividend growth over the past 5 years.",
+      "aciklama_tr": "Son 5 yıldaki yıllık temettü büyümesi.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 150,
+      "header_label": "Daily Digest",
+      "picker_label": "Daily Digest",
+      "picker_key": "wiimDailyDigest",
+      "group": "News",
+      "selected_in_default_custom_view": false,
+      "sort_code": "wiimdailydigest",
+      "position_in_select_all_order": 114,
+      "examples": {
+        "MSFT": "Microsoft expands Foundry with GPT-6.1 Sol GA and new MAI real-time voice AI models, adds lower-cost token pricing tiers",
+        "TDUP": "ThredUp partners with live commerce platform Whatnot to expand into live shopping",
+        "KOSS": "Koss Corp is scheduled to announce earnings today after market close",
+        "SPY": "-"
+      },
+      "also_available_in": [
+        "quote.overview.why_moving:why_moving_headline"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "daily_digest",
+      "value_type": "text",
+      "description_en": "One-line \"why is it moving\" note for the ticker.",
+      "aciklama_tr": "Hisse için tek satırlık \"neden hareket ediyor\" notu.",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 151,
+      "header_label": "Security Type",
+      "picker_label": "Security Type",
+      "picker_key": "securityType",
+      "group": "Identification & Classification",
+      "selected_in_default_custom_view": false,
+      "sort_code": "securitytype",
+      "position_in_select_all_order": 4,
+      "examples": {
+        "MSFT": "",
+        "TDUP": "",
+        "KOSS": "",
+        "SPY": ""
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "security_type",
+      "value_type": "enum",
+      "description_en": "Security type of the instrument (e.g. stock, ETF).",
+      "aciklama_tr": "Enstrümanın menkul kıymet türü (örneğin hisse, ETF).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 152,
+      "header_label": "Tracked Index",
+      "picker_label": "Tracked Index",
+      "picker_key": "e.LinkedIndexName",
+      "group": "ETF",
+      "selected_in_default_custom_view": false,
+      "sort_code": "e.linkedindexname",
+      "position_in_select_all_order": 115,
+      "examples": {
+        "MSFT": "-",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "S&P 500 Index"
+      },
+      "also_available_in": [
+        "quote.etf.snapshot:etf_tracked_index"
+      ],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "etf_tracked_index",
+      "value_type": "text",
+      "description_en": "Underlying index tracked by the ETF, if any.",
+      "aciklama_tr": "ETF'nin takip ettiği endeks (varsa).",
+      "description_source": "owner_reviewed"
+    },
+    {
+      "id": 153,
+      "header_label": "Candlestick",
+      "picker_label": "Candlestick Pattern",
+      "picker_key": "candlestick",
+      "group": "Technical Indicators",
+      "selected_in_default_custom_view": false,
+      "sort_code": "candlestick",
+      "position_in_select_all_order": 92,
+      "examples": {
+        "MSFT": "Black",
+        "TDUP": "-",
+        "KOSS": "-",
+        "SPY": "White"
+      },
+      "also_available_in": [],
+      "status": "verified",
+      "source_fixture": [
+        "fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html",
+        "fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html"
+      ],
+      "key": "candlestick",
+      "value_type": "enum",
+      "description_en": "Today's candlestick pattern, e.g. Doji, Hammer, Long White.",
+      "aciklama_tr": "Bugünkü mum formasyonu; örneğin Doji, Hammer, Long White.",
+      "description_source": "owner_reviewed"
+    }
+  ]
+}

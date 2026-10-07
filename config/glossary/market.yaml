@@ -1,0 +1,826 @@
+# Glossary: market-wide pages - home tables, market news, insider/13F pages, groups, calendars, futures.
+# Field format and conventions: see quote_snapshot.yaml. Insider transaction columns: quote_other.yaml.
+
+keys:
+  row_number:
+    labels: [No.]
+    value_type: integer
+    data_category: other
+    xref: false
+    description_en: Row number in the table.
+    aciklama_tr: Tablodaki satır numarası.
+
+  # ------------------------------------------------------------------ home page
+  signal:
+    labels: [Signal]
+    value_type: enum
+    data_category: market_overview
+    description_en: Screener signal the tickers currently match, e.g. Top Gainers, New High.
+    aciklama_tr: Hisselerin şu an uyduğu tarayıcı sinyali; örneğin Top Gainers, New High.
+    notes: Names match catalog/screener/signals.json (screener s= codes); the cell links to the screener.
+  pattern_tickers:
+    sections: [home.pattern_signals]
+    labels: [Tickers]
+    value_type: ticker_list
+    description_en: Tickers currently showing the chart pattern signal.
+    aciklama_tr: Şu an grafik formasyonu sinyali veren hisseler.
+    notes: Up to 4 ticker cells per row; joined with ", " by the extractor.
+  major_news_item:
+    sections: [home.major_news]
+    labels: [Major News]
+    value_type: text
+    data_category: news
+    description_en: Ticker with today's % change, linking to its news (home "Major News" box).
+    aciklama_tr: Bugünkü yüzde değişimiyle birlikte hisse; haberlerine bağlantı ("Major News").
+    notes: Format "NVDA +1.45%".
+  econ_date:
+    sections: [home.economic_releases]
+    labels: [Date]
+    value_type: text
+    description_en: Day of the economic release ("Today" or a date).
+    aciklama_tr: Ekonomik veri açıklamasının günü ("Today" veya tarih).
+  econ_time:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Time]
+    value_type: time
+    description_en: Release time (ET).
+    aciklama_tr: Açıklama saati (ABD Doğu saati).
+    notes: On the calendar page the time column's header is the day ("Mon Oct 05"); renamed to "Time".
+  econ_impact:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Impact]
+    value_type: enum
+    description_en: Expected market impact, shown as 1-3 bars.
+    aciklama_tr: Beklenen piyasa etkisi; 1-3 çubukla gösterilir.
+    notes: Icon only; the extractor reports the icon name (e.g. "icon:impactDark3" = level 3).
+  econ_release:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Release]
+    value_type: text
+    description_en: Name of the economic release or event.
+    aciklama_tr: Ekonomik verinin veya olayın adı.
+    notes: On the home page the header is dynamic ("Releases 1-1 of 8 Events"); renamed to "Release".
+  econ_for:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [For]
+    value_type: text
+    description_en: Period the release refers to, e.g. "Sep" or "Q3".
+    aciklama_tr: Verinin ait olduğu dönem; örneğin "Sep" veya "Q3".
+  econ_actual:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Actual]
+    value_type: text
+    description_en: Actual released value.
+    aciklama_tr: Açıklanan gerçekleşen değer.
+    notes: Coloured red/green versus expectation; units vary per release (%, K, $ billion).
+  econ_expected:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Expected]
+    value_type: text
+    description_en: Consensus expectation for the release.
+    aciklama_tr: Veri için piyasa beklentisi.
+  econ_prior:
+    sections: [home.economic_releases, calendar.economic]
+    labels: [Prior]
+    value_type: text
+    description_en: Previous period's value.
+    aciklama_tr: Önceki dönemin değeri.
+  econ_alert:
+    sections: [calendar.economic]
+    labels: [Alerts]
+    value_type: text
+    data_category: other
+    status: unverified
+    description_en: Button to set an alert for the release; an action, not data.
+    aciklama_tr: Veri için alarm kurma düğmesi; veri değil, işlem.
+    notes: Not clicked during mapping; whether it requires login is not verified.
+  earnings_release_date:
+    sections: [home.earnings_release]
+    labels: [Date]
+    value_type: date
+    description_en: Upcoming earnings date in the home "Earnings Release" box.
+    aciklama_tr: Ana sayfadaki "Earnings Release" kutusunda yaklaşan bilanço tarihi.
+    notes: Format "Oct 06".
+  earnings_release_tickers:
+    sections: [home.earnings_release]
+    labels: [Earnings Release]
+    value_type: ticker_list
+    description_en: Tickers reporting earnings on that date.
+    aciklama_tr: O tarihte bilanço açıklayacak hisseler.
+    xref_keys: [ticker]
+  futures_name:
+    sections: [home.futures, futures.performance]
+    labels: [Futures, Name]
+    value_type: text
+    description_en: Name of the futures contract, e.g. Crude Oil.
+    aciklama_tr: Vadeli işlem sözleşmesinin adı; örneğin Ham Petrol.
+  futures_symbol:
+    sections: [futures.performance]
+    labels: [Ticker]
+    value_type: text
+    description_en: Finviz futures symbol (prefixed with @).
+    aciklama_tr: Finviz vadeli işlem sembolü (@ ile başlar).
+    notes: Example "@JO" (orange juice).
+  futures_last:
+    sections: [home.futures]
+    labels: [Last]
+    section_labels: {futures.performance: [Price]}
+    value_type: decimal
+    description_en: Last price of the futures contract.
+    aciklama_tr: Vadeli işlem sözleşmesinin son fiyatı.
+  futures_change:
+    sections: [home.futures]
+    labels: [Change]
+    value_type: decimal
+    description_en: Change of the futures price today, in points.
+    aciklama_tr: Vadeli işlem fiyatının bugünkü değişimi, puan.
+  futures_change_pct:
+    sections: [home.futures]
+    labels: [Change %]
+    value_type: percent
+    description_en: Change of the futures price today, in percent.
+    aciklama_tr: Vadeli işlem fiyatının bugünkü yüzde değişimi.
+    xref_keys: [futures_perf_day]
+  fx_bond_name:
+    sections: [home.forex_bonds]
+    labels: [Forex & Bonds]
+    value_type: text
+    description_en: Currency pair or bond instrument name.
+    aciklama_tr: Döviz paritesi veya tahvil enstrümanının adı.
+  fx_bond_last:
+    sections: [home.forex_bonds]
+    labels: [Last]
+    value_type: decimal
+    description_en: Last quote of the currency pair or bond.
+    aciklama_tr: Döviz paritesinin veya tahvilin son fiyatı.
+  fx_bond_change:
+    sections: [home.forex_bonds]
+    labels: [Change]
+    value_type: decimal
+    description_en: Change today, in quote units.
+    aciklama_tr: Bugünkü değişim, fiyat birimi cinsinden.
+  fx_bond_change_pct:
+    sections: [home.forex_bonds]
+    labels: [Change %]
+    value_type: percent
+    description_en: Change today, in percent.
+    aciklama_tr: Bugünkü yüzde değişim.
+
+  # ------------------------------------------------------------------ market news page (/news)
+  market_news_time:
+    sections: [news.market]
+    labels: ["News: time"]
+    value_type: time
+    data_category: news
+    description_en: Publication time of a market news headline (ET).
+    aciklama_tr: Piyasa haber başlığının yayın saati (ABD Doğu saati).
+    notes: Today's items show a time ("05:17PM"); older items show a date.
+  market_news_headline:
+    sections: [news.market]
+    labels: ["News: headline"]
+    value_type: text
+    description_en: Market news headline from major outlets.
+    aciklama_tr: Büyük yayın kuruluşlarından piyasa haber başlığı.
+  market_news_link:
+    sections: [news.market]
+    labels: ["News: link"]
+    value_type: url
+    description_en: Link to the market news article (external site).
+    aciklama_tr: Piyasa haberine bağlantı (dış site).
+  blog_time:
+    sections: [news.market]
+    labels: ["Blogs: time"]
+    value_type: time
+    data_category: news
+    description_en: Publication time of a blog post (ET).
+    aciklama_tr: Blog yazısının yayın saati (ABD Doğu saati).
+  blog_headline:
+    sections: [news.market]
+    labels: ["Blogs: headline"]
+    value_type: text
+    description_en: Title of a finance blog post.
+    aciklama_tr: Finans blog yazısının başlığı.
+  blog_link:
+    sections: [news.market]
+    labels: ["Blogs: link"]
+    value_type: url
+    description_en: Link to the blog post (external site).
+    aciklama_tr: Blog yazısına bağlantı (dış site).
+
+  # ------------------------------------------------------------------ 13F manager detail (/insidertrading/managers/<slug>)
+  f13_market_value_this_q:
+    sections: [insider.manager_detail.summary]
+    labels: [Market Value - This Q]
+    value_type: currency
+    unit: USD
+    description_en: Market value of the manager's reported 13F holdings this quarter.
+    aciklama_tr: Yöneticinin bu çeyrek 13F'te bildirdiği varlıkların piyasa değeri.
+    notes: Format "$6,729.54B". data_category other = institutional 13F holdings.
+  f13_market_value_prev_q:
+    sections: [insider.manager_detail.summary]
+    labels: [Market Value - Prev Q]
+    value_type: currency
+    unit: USD
+    description_en: Market value of the reported holdings in the previous quarter.
+    aciklama_tr: Bildirilen varlıkların önceki çeyrekteki piyasa değeri.
+  f13_holdings_count:
+    sections: [insider.manager_detail.summary]
+    labels: [Number of Holdings]
+    value_type: number_with_suffix
+    description_en: Number of positions in the 13F report.
+    aciklama_tr: 13F raporundaki pozisyon sayısı.
+  f13_new_purchases:
+    sections: [insider.manager_detail.summary]
+    labels: [New Purchases]
+    value_type: number_with_suffix
+    description_en: Positions newly opened this quarter.
+    aciklama_tr: Bu çeyrek yeni açılan pozisyonlar.
+  f13_added_to:
+    sections: [insider.manager_detail.summary]
+    labels: [Added To]
+    value_type: number_with_suffix
+    description_en: Existing positions increased this quarter.
+    aciklama_tr: Bu çeyrek artırılan mevcut pozisyonlar.
+  f13_reduced:
+    sections: [insider.manager_detail.summary]
+    labels: [Reduced]
+    value_type: number_with_suffix
+    description_en: Positions reduced this quarter.
+    aciklama_tr: Bu çeyrek azaltılan pozisyonlar.
+  f13_top10_pct:
+    sections: [insider.manager_detail.summary]
+    labels: ["Top 10 Holdings %"]
+    value_type: percent
+    description_en: Share of portfolio value in the ten largest holdings.
+    aciklama_tr: En büyük on pozisyonun portföy değerindeki payı.
+  f13_time_held_top10:
+    sections: [insider.manager_detail.summary]
+    labels: [Time Held Top 10]
+    value_type: text
+    unit: quarters
+    description_en: Average number of quarters the top 10 holdings have been held.
+    aciklama_tr: En büyük 10 pozisyonun ortalama tutulma süresi (çeyrek).
+    notes: Format "7.00 Q".
+  f13_time_held_top20:
+    sections: [insider.manager_detail.summary]
+    labels: [Time Held Top 20]
+    value_type: text
+    unit: quarters
+    description_en: Average number of quarters the top 20 holdings have been held.
+    aciklama_tr: En büyük 20 pozisyonun ortalama tutulma süresi (çeyrek).
+  f13_time_held_all:
+    sections: [insider.manager_detail.summary]
+    labels: [Time Held All]
+    value_type: text
+    unit: quarters
+    description_en: Average number of quarters all holdings have been held.
+    aciklama_tr: Tüm pozisyonların ortalama tutulma süresi (çeyrek).
+  f13_change_type:
+    sections: [insider.manager_detail.top_changes]
+    labels: [Type]
+    value_type: enum
+    description_en: Kind of position change listed, e.g. Share.
+    aciklama_tr: Listelenen pozisyon değişiminin türü; örneğin Share.
+    status: unverified
+    notes: Only "Share" observed; other values not seen.
+  f13_change_value:
+    sections: [insider.manager_detail.top_changes]
+    labels: [Change]
+    value_type: number_with_suffix
+    description_en: Size of the quarter's position change for the ticker.
+    aciklama_tr: Hissedeki çeyreklik pozisyon değişiminin büyüklüğü.
+    status: unverified
+    notes: Example "+86.15B"; whether this is shares or dollars is not stated in the table.
+
+  # ------------------------------------------------------------------ groups (/groups?g=&v=)
+  group_name:
+    sections: [groups.]
+    labels: [Name]
+    value_type: text
+    description_en: Group name (sector, industry, country or market-cap class).
+    aciklama_tr: Grup adı (sektör, endüstri, ülke veya piyasa değeri sınıfı).
+    notes: Grouping chosen with g= (sector, industry, country, capitalization ...).
+  group_stock_count:
+    sections: [groups.]
+    labels: [Stocks]
+    value_type: integer
+    description_en: Number of stocks in the group.
+    aciklama_tr: Gruptaki hisse sayısı.
+  group_market_cap:
+    sections: [groups.]
+    labels: [Market Cap]
+    value_type: number_with_suffix
+    unit: USD
+    description_en: Total market capitalisation of the group.
+    aciklama_tr: Grubun toplam piyasa değeri.
+  group_dividend_yield:
+    sections: [groups.]
+    labels: [Dividend]
+    value_type: percent
+    description_en: Aggregate dividend yield of the group.
+    aciklama_tr: Grubun toplu temettü verimi.
+  group_pe:
+    sections: [groups.]
+    labels: [P/E]
+    value_type: decimal
+    description_en: Aggregate price-to-earnings ratio of the group.
+    aciklama_tr: Grubun toplu fiyat/kazanç oranı.
+  group_forward_pe:
+    sections: [groups.]
+    labels: [Fwd P/E]
+    value_type: decimal
+    description_en: Aggregate forward P/E of the group.
+    aciklama_tr: Grubun toplu ileriye dönük F/K oranı.
+  group_peg:
+    sections: [groups.]
+    labels: [PEG]
+    value_type: decimal
+    description_en: Aggregate PEG ratio of the group.
+    aciklama_tr: Grubun toplu PEG oranı.
+  group_ps:
+    sections: [groups.]
+    labels: [P/S]
+    value_type: decimal
+    description_en: Aggregate price-to-sales ratio of the group.
+    aciklama_tr: Grubun toplu fiyat/satış oranı.
+  group_pb:
+    sections: [groups.]
+    labels: [P/B]
+    value_type: decimal
+    description_en: Aggregate price-to-book ratio of the group.
+    aciklama_tr: Grubun toplu fiyat/defter değeri oranı.
+  group_pc:
+    sections: [groups.]
+    labels: [P/C]
+    value_type: decimal
+    description_en: Aggregate price-to-cash ratio of the group.
+    aciklama_tr: Grubun toplu fiyat/nakit oranı.
+  group_pfcf:
+    sections: [groups.]
+    labels: [P/FCF]
+    value_type: decimal
+    description_en: Aggregate price-to-free-cash-flow ratio of the group.
+    aciklama_tr: Grubun toplu fiyat/serbest nakit akışı oranı.
+  group_eps_growth_past_5y:
+    sections: [groups.]
+    labels: [EPS past 5Y]
+    value_type: percent
+    description_en: Aggregate annual EPS growth of the group over the past 5 years.
+    aciklama_tr: Grubun son 5 yıllık toplu yıllık kâr büyümesi.
+  group_eps_growth_next_5y:
+    sections: [groups.]
+    labels: [EPS next 5Y]
+    value_type: percent
+    description_en: Aggregate expected annual EPS growth of the group, next 5 years.
+    aciklama_tr: Grubun gelecek 5 yıl için beklenen toplu yıllık kâr büyümesi.
+  group_sales_growth_past_5y:
+    sections: [groups.]
+    labels: [Sales past 5Y]
+    value_type: percent
+    description_en: Aggregate annual sales growth of the group over the past 5 years.
+    aciklama_tr: Grubun son 5 yıllık toplu yıllık satış büyümesi.
+  group_roa:
+    sections: [groups.]
+    labels: [ROA]
+    value_type: percent
+    description_en: Aggregate return on assets of the group.
+    aciklama_tr: Grubun toplu aktif kârlılığı.
+  group_roe:
+    sections: [groups.]
+    labels: [ROE]
+    value_type: percent
+    description_en: Aggregate return on equity of the group.
+    aciklama_tr: Grubun toplu özsermaye kârlılığı.
+  group_roic:
+    sections: [groups.]
+    labels: [ROIC]
+    value_type: percent
+    description_en: Aggregate return on invested capital of the group.
+    aciklama_tr: Grubun toplu yatırılan sermaye getirisi.
+  group_current_ratio:
+    sections: [groups.]
+    labels: [Curr R]
+    value_type: decimal
+    description_en: Aggregate current ratio of the group.
+    aciklama_tr: Grubun toplu cari oranı.
+  group_quick_ratio:
+    sections: [groups.]
+    labels: [Quick R]
+    value_type: decimal
+    description_en: Aggregate quick ratio of the group.
+    aciklama_tr: Grubun toplu likidite (asit-test) oranı.
+  group_lt_debt_eq:
+    sections: [groups.]
+    labels: [LTDebt/Eq]
+    value_type: decimal
+    description_en: Aggregate long-term debt to equity of the group.
+    aciklama_tr: Grubun toplu uzun vadeli borç/özsermaye oranı.
+  group_debt_eq:
+    sections: [groups.]
+    labels: [Debt/Eq]
+    value_type: decimal
+    description_en: Aggregate total debt to equity of the group.
+    aciklama_tr: Grubun toplu toplam borç/özsermaye oranı.
+  group_gross_margin:
+    sections: [groups.]
+    labels: [Gross M]
+    value_type: percent
+    description_en: Aggregate gross margin of the group.
+    aciklama_tr: Grubun toplu brüt kâr marjı.
+  group_oper_margin:
+    sections: [groups.]
+    labels: [Oper M]
+    value_type: percent
+    description_en: Aggregate operating margin of the group.
+    aciklama_tr: Grubun toplu faaliyet kâr marjı.
+  group_profit_margin:
+    sections: [groups.]
+    labels: [Profit M]
+    value_type: percent
+    description_en: Aggregate net profit margin of the group.
+    aciklama_tr: Grubun toplu net kâr marjı.
+  group_short_float:
+    sections: [groups.]
+    labels: [Float Short]
+    value_type: percent
+    data_category: short_interest
+    description_en: Aggregate short interest as a share of float for the group.
+    aciklama_tr: Grubun toplu açık pozisyonunun halka açık hisselere oranı.
+  group_recom:
+    sections: [groups.]
+    labels: [Recom]
+    value_type: decimal
+    description_en: Average analyst recommendation for the group (1 = Buy, 5 = Sell).
+    aciklama_tr: Grup için ortalama analist tavsiyesi (1 = Al, 5 = Sat).
+  group_perf_week:
+    sections: [groups.]
+    labels: [Perf Week]
+    value_type: percent
+    description_en: Group performance over the last week.
+    aciklama_tr: Grubun son bir haftalık performansı.
+  group_perf_month:
+    sections: [groups.]
+    labels: [Perf Month]
+    value_type: percent
+    description_en: Group performance over the last month.
+    aciklama_tr: Grubun son bir aylık performansı.
+  group_perf_quarter:
+    sections: [groups.]
+    labels: [Perf Quart]
+    value_type: percent
+    description_en: Group performance over the last quarter.
+    aciklama_tr: Grubun son çeyrek performansı.
+  group_perf_half_y:
+    sections: [groups.]
+    labels: [Perf Half]
+    value_type: percent
+    description_en: Group performance over the last six months.
+    aciklama_tr: Grubun son altı aylık performansı.
+  group_perf_year:
+    sections: [groups.]
+    labels: [Perf Year]
+    value_type: percent
+    description_en: Group performance over the last year.
+    aciklama_tr: Grubun son bir yıllık performansı.
+  group_perf_ytd:
+    sections: [groups.]
+    labels: [Perf YTD]
+    value_type: percent
+    description_en: Group performance since the start of the year.
+    aciklama_tr: Grubun yıl başından bu yana performansı.
+  group_avg_volume:
+    sections: [groups.]
+    labels: [Avg Volume]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Combined average daily volume of the group's stocks.
+    aciklama_tr: Gruptaki hisselerin toplam ortalama günlük hacmi.
+  group_rel_volume:
+    sections: [groups.]
+    labels: [Rel Volume]
+    value_type: decimal
+    description_en: Group volume today relative to its average.
+    aciklama_tr: Grubun bugünkü hacminin ortalamasına oranı.
+  group_change_pct:
+    sections: [groups.]
+    labels: [Change %]
+    value_type: percent
+    description_en: Group performance today.
+    aciklama_tr: Grubun bugünkü performansı.
+  group_volume:
+    sections: [groups.]
+    labels: [Volume]
+    value_type: number_with_suffix
+    unit: shares
+    description_en: Combined volume of the group's stocks today.
+    aciklama_tr: Gruptaki hisselerin bugünkü toplam hacmi.
+
+  # ------------------------------------------------------------------ calendars
+  cal_earnings_time:
+    sections: [calendar.earnings]
+    labels: [Time]
+    value_type: enum
+    description_en: Report timing, BMO (before open) or AMC (after close).
+    aciklama_tr: Açıklama zamanı; BMO (açılış öncesi) veya AMC (kapanış sonrası).
+    xref_keys: [earnings_date]
+  cal_eps_est:
+    sections: [calendar.earnings]
+    labels: [EPS Est]
+    value_type: currency
+    unit: USD
+    description_en: Consensus EPS estimate for the reported quarter.
+    aciklama_tr: Açıklanacak çeyrek için ortalama hisse başı kâr tahmini.
+    xref_keys: [est_eps_estimate]
+  cal_eps_act:
+    sections: [calendar.earnings]
+    labels: [EPS Act]
+    value_type: currency
+    unit: USD
+    description_en: Actual reported EPS (after the report).
+    aciklama_tr: Açıklanan gerçekleşen hisse başı kâr (rapor sonrası).
+    xref_keys: [est_eps_reported]
+  cal_eps_surprise:
+    sections: [calendar.earnings]
+    labels: [EPS Sur]
+    value_type: text
+    description_en: EPS surprise versus the estimate.
+    aciklama_tr: Hisse başı kârın tahminden sapması.
+    status: unverified
+    notes: Empty ("—") in the sample (reports not yet out); format not observed.
+    xref_keys: [est_eps_surprise]
+  cal_gaap_eps_est:
+    sections: [calendar.earnings]
+    labels: [EPS GAAP Est]
+    value_type: currency
+    unit: USD
+    description_en: Consensus GAAP EPS estimate for the reported quarter.
+    aciklama_tr: Açıklanacak çeyrek için ortalama GAAP hisse başı kâr tahmini.
+    xref_keys: [est_gaap_eps_estimate]
+  cal_gaap_eps_act:
+    sections: [calendar.earnings]
+    labels: [EPS GAAP Act]
+    value_type: currency
+    unit: USD
+    description_en: Actual reported GAAP EPS.
+    aciklama_tr: Açıklanan gerçekleşen GAAP hisse başı kâr.
+    xref_keys: [est_gaap_eps_reported]
+  cal_gaap_eps_surprise:
+    sections: [calendar.earnings]
+    labels: [EPS GAAP Sur]
+    value_type: text
+    description_en: GAAP EPS surprise versus the estimate.
+    aciklama_tr: GAAP hisse başı kârın tahminden sapması.
+    status: unverified
+    notes: Empty in the sample; format not observed.
+    xref_keys: [est_gaap_eps_surprise]
+  cal_revenue_est:
+    sections: [calendar.earnings]
+    labels: [Revenue Est]
+    value_type: currency
+    unit: USD
+    description_en: Consensus revenue estimate for the reported quarter.
+    aciklama_tr: Açıklanacak çeyrek için ortalama satış tahmini.
+    notes: Format "$359.46M".
+    xref_keys: [est_revenue_estimate]
+  cal_revenue_act:
+    sections: [calendar.earnings]
+    labels: [Revenue Act]
+    value_type: currency
+    unit: USD
+    description_en: Actual reported revenue.
+    aciklama_tr: Açıklanan gerçekleşen satış geliri.
+    xref_keys: [est_revenue_reported]
+  cal_revenue_surprise:
+    sections: [calendar.earnings]
+    labels: [Revenue Sur]
+    value_type: text
+    description_en: Revenue surprise versus the estimate.
+    aciklama_tr: Satış gelirinin tahminden sapması.
+    status: unverified
+    notes: Empty in the sample; format not observed.
+    xref_keys: [est_revenue_surprise]
+  cal_1day_change:
+    sections: [calendar.earnings]
+    labels: [1-Day Change]
+    value_type: percent
+    description_en: Stock's price change on the day after the report.
+    aciklama_tr: Rapor sonrası gün hissenin fiyat değişimi.
+    status: unverified
+    notes: Empty in the sample (future reports); exact window not stated.
+  cal_div_ex_date:
+    sections: [calendar.dividends]
+    labels: [Ex-Date]
+    value_type: date
+    description_en: Ex-dividend date.
+    aciklama_tr: Temettü hak kesim tarihi.
+    xref_keys: [dividend_ex_date, div_ex_date]
+  cal_div_amount:
+    sections: [calendar.dividends]
+    labels: [Amount]
+    value_type: currency
+    unit: USD
+    description_en: Regular dividend per share for the ex-date.
+    aciklama_tr: Hak kesim tarihindeki hisse başı olağan temettü.
+    notes: Format "$0.00" (very small amounts round to $0.00).
+    xref_keys: [div_amount]
+  cal_div_special:
+    sections: [calendar.dividends]
+    labels: [Special]
+    value_type: currency
+    unit: USD
+    description_en: Special dividend per share for the ex-date.
+    aciklama_tr: Hak kesim tarihindeki hisse başı özel temettü.
+    xref_keys: [div_special]
+  cal_div_est_yield:
+    sections: [calendar.dividends]
+    labels: [Dividend Est. Yield]
+    value_type: percent
+    description_en: Estimated annual dividend yield of the stock.
+    aciklama_tr: Hissenin tahmini yıllık temettü verimi.
+    xref_keys: [dividend_yield, dividend_est]
+
+  # ------------------------------------------------------------------ futures performance (/futures_performance)
+  futures_perf_5min:
+    sections: [futures.performance]
+    labels: [Perf 5Min]
+    value_type: percent
+    description_en: Futures price change over the last 5 minutes.
+    aciklama_tr: Vadeli fiyatın son 5 dakikadaki değişimi.
+  futures_perf_hour:
+    sections: [futures.performance]
+    labels: [Perf Hour]
+    value_type: percent
+    description_en: Futures price change over the last hour.
+    aciklama_tr: Vadeli fiyatın son bir saatteki değişimi.
+  futures_perf_day:
+    sections: [futures.performance]
+    labels: [Perf Day]
+    value_type: percent
+    description_en: Futures price change today.
+    aciklama_tr: Vadeli fiyatın bugünkü değişimi.
+    xref_keys: [futures_change_pct]
+  futures_perf_week:
+    sections: [futures.performance]
+    labels: [Perf Week]
+    value_type: percent
+    description_en: Futures price change over the last week.
+    aciklama_tr: Vadeli fiyatın son bir haftalık değişimi.
+  futures_perf_month:
+    sections: [futures.performance]
+    labels: [Perf Month]
+    value_type: percent
+    description_en: Futures price change over the last month.
+    aciklama_tr: Vadeli fiyatın son bir aylık değişimi.
+  futures_perf_mtd:
+    sections: [futures.performance]
+    labels: [Perf MTD]
+    value_type: percent
+    description_en: Futures price change since the start of the month.
+    aciklama_tr: Vadeli fiyatın ay başından bu yana değişimi.
+  futures_perf_quarter:
+    sections: [futures.performance]
+    labels: [Perf Quart]
+    value_type: percent
+    description_en: Futures price change over the last quarter.
+    aciklama_tr: Vadeli fiyatın son çeyrekteki değişimi.
+  futures_perf_half_y:
+    sections: [futures.performance]
+    labels: [Perf Half]
+    value_type: percent
+    description_en: Futures price change over the last six months.
+    aciklama_tr: Vadeli fiyatın son altı aydaki değişimi.
+  futures_perf_ytd:
+    sections: [futures.performance]
+    labels: [Perf YTD]
+    value_type: percent
+    description_en: Futures price change since the start of the year.
+    aciklama_tr: Vadeli fiyatın yıl başından bu yana değişimi.
+  futures_perf_year:
+    sections: [futures.performance]
+    labels: [Perf Year]
+    value_type: percent
+    description_en: Futures price change over the last year.
+    aciklama_tr: Vadeli fiyatın son bir yıldaki değişimi.
+
+  # ------------------------------------------------------------------ home market breadth (home.market_breadth)
+  breadth_advancing_count:
+    sections: [home.market_breadth]
+    labels: ["Advancing count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading above the previous close (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "Önceki kapanışın üzerinde işlem gören hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_advancing_pct:
+    sections: [home.market_breadth]
+    labels: ["Advancing %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading above the previous close as a share of all issues; the rest are declining and unchanged."
+    aciklama_tr: "Önceki kapanışın üzerinde işlem gören hisseler; tüm hisseler içindeki payı; kalanı düşen ve değişmeyen."
+    notes: Advancing % + Declining % is below 100; the gap (center bar) is unchanged issues, shown only as a bar width.
+  breadth_declining_count:
+    sections: [home.market_breadth]
+    labels: ["Declining count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading below the previous close (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "Önceki kapanışın altında işlem gören hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_declining_pct:
+    sections: [home.market_breadth]
+    labels: ["Declining %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading below the previous close as a share of all issues."
+    aciklama_tr: "Önceki kapanışın altında işlem gören hisseler; tüm hisseler içindeki payı."
+  breadth_new_high_count:
+    sections: [home.market_breadth]
+    labels: ["New High count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues at a new 52-week high (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "52 haftalık yeni zirvedeki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_new_high_pct:
+    sections: [home.market_breadth]
+    labels: ["New High %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues at a new 52-week high as a share of new highs plus new lows."
+    aciklama_tr: "52 haftalık yeni zirvedeki hisseler; yeni zirve ve yeni diplerin toplamındaki payı."
+  breadth_new_low_count:
+    sections: [home.market_breadth]
+    labels: ["New Low count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues at a new 52-week low (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "52 haftalık yeni dipteki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_new_low_pct:
+    sections: [home.market_breadth]
+    labels: ["New Low %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues at a new 52-week low as a share of new highs plus new lows."
+    aciklama_tr: "52 haftalık yeni dipteki hisseler; yeni zirve ve yeni diplerin toplamındaki payı."
+  breadth_above_sma50_count:
+    sections: [home.market_breadth]
+    labels: ["Above SMA50 count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading above their 50-day moving average (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "50 günlük ortalamasının üzerindeki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_above_sma50_pct:
+    sections: [home.market_breadth]
+    labels: ["Above SMA50 %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading above their 50-day moving average as a share of issues above plus below."
+    aciklama_tr: "50 günlük ortalamasının üzerindeki hisseler; üzerinde ve altında olanların toplamındaki payı."
+  breadth_below_sma50_count:
+    sections: [home.market_breadth]
+    labels: ["Below SMA50 count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading below their 50-day moving average (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "50 günlük ortalamasının altındaki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_below_sma50_pct:
+    sections: [home.market_breadth]
+    labels: ["Below SMA50 %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading below their 50-day moving average as a share of issues above plus below."
+    aciklama_tr: "50 günlük ortalamasının altındaki hisseler; üzerinde ve altında olanların toplamındaki payı."
+  breadth_above_sma200_count:
+    sections: [home.market_breadth]
+    labels: ["Above SMA200 count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading above their 200-day moving average (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "200 günlük ortalamasının üzerindeki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_above_sma200_pct:
+    sections: [home.market_breadth]
+    labels: ["Above SMA200 %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading above their 200-day moving average as a share of issues above plus below."
+    aciklama_tr: "200 günlük ortalamasının üzerindeki hisseler; üzerinde ve altında olanların toplamındaki payı."
+  breadth_below_sma200_count:
+    sections: [home.market_breadth]
+    labels: ["Below SMA200 count"]
+    value_type: integer
+    unit: issues
+    data_category: market_overview
+    description_en: Number of issues trading below their 200-day moving average (NYSE, Nasdaq, AMEX).
+    aciklama_tr: "200 günlük ortalamasının altındaki hisseler sayısı (NYSE, Nasdaq, AMEX)."
+  breadth_below_sma200_pct:
+    sections: [home.market_breadth]
+    labels: ["Below SMA200 %"]
+    value_type: percent
+    data_category: market_overview
+    description_en: "Issues trading below their 200-day moving average as a share of issues above plus below."
+    aciklama_tr: "200 günlük ortalamasının altındaki hisseler; üzerinde ve altında olanların toplamındaki payı."

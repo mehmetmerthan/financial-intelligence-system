@@ -1,0 +1,29 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime data (stays on disk, never in git)
+data/cache/
+data/debug/
+data/gateway/
+data/screen_log.jsonl
+logs/
+
+# Tool leftovers
+.playwright-mcp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

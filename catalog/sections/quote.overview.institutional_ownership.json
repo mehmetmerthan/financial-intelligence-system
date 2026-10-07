@@ -1,0 +1,72 @@
+{
+  "section_id": "quote.overview.institutional_ownership",
+  "page": "quote.overview",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__2026-10-05.html"
+  ],
+  "field_count": 3,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.overview.institutional_ownership",
+      "label": "Holder name",
+      "key": "inst_holder_name",
+      "example_large": "BlackRock, Inc.",
+      "example_small": "NEEDHAM INVESTMENT MANAGEMENT LLC",
+      "example_nano": "VANGUARD CAPITAL MANAGEMENT LLC",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Name of a top institutional holder or fund.",
+      "aciklama_tr": "Büyük kurumsal hissedarın veya fonun adı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Two lists (managers / funds) switched by a toggle; example from the default list"
+    },
+    {
+      "section_id": "quote.overview.institutional_ownership",
+      "label": "% of shares held",
+      "key": "inst_holder_pct",
+      "example_large": "8.18%",
+      "example_small": "7.89%",
+      "example_nano": "2.00%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Share of outstanding shares held by this holder.",
+      "aciklama_tr": "Bu hissedarın elindeki hisse oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.institutional_ownership",
+      "label": "Holder link",
+      "key": "inst_holder_link",
+      "example_large": "/insidertrading/managers/blackrock-inc-2012383",
+      "example_small": "/insidertrading/managers/needham-investment-management-llc-1167212",
+      "example_nano": "/insidertrading/managers/vanguard-capital-management-llc-2100119",
+      "value_type": "url",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "snapshot",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Link to the holder's 13F detail page on Finviz.",
+      "aciklama_tr": "Hissedarın Finviz 13F detay sayfasına bağlantı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Pattern /insidertrading/managers/<slug>-<id> (or /funds/ for funds)"
+    }
+  ]
+}

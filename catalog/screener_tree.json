@@ -1,0 +1,1433 @@
+{
+  "capture_date": "2026-10-05",
+  "generator": "scripts/mapping/build_capabilities.py",
+  "counts": {
+    "filters": 107,
+    "filters_free": 85,
+    "filters_stock_view": 77,
+    "signals": 33,
+    "views": 18,
+    "columns": 130
+  },
+  "tabs": [
+    {
+      "tab": "Descriptive",
+      "filters": [
+        {
+          "name": "Exchange",
+          "code_prefix": "exch",
+          "description": "Stock exchange where the security is listed.",
+          "option_count": 4,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Index",
+          "code_prefix": "idx",
+          "description": "Major market index that includes the stock (S&P 500, NASDAQ 100, DJIA, Russell 2000).",
+          "option_count": 4,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Sector",
+          "code_prefix": "sec",
+          "description": "Sector in which the company operates.",
+          "option_count": 11,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Industry",
+          "code_prefix": "ind",
+          "description": "Industry in which the company operates; also isolates ETFs or excludes funds.",
+          "option_count": 151,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Country",
+          "code_prefix": "geo",
+          "description": "Country where the company is headquartered, or a regional group.",
+          "option_count": 62,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Market Cap.",
+          "code_prefix": "cap",
+          "description": "Total market value of the company's shares (price times shares outstanding).",
+          "option_count": 14,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Dividend Yield",
+          "code_prefix": "fa_div",
+          "description": "Annual dividend as a percentage of price; forward estimate, else trailing twelve months.",
+          "option_count": 14,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Short Float",
+          "code_prefix": "sh_short",
+          "description": "Percentage of publicly traded shares sold short.",
+          "option_count": 14,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Analyst Recom.",
+          "code_prefix": "an_recom",
+          "description": "Consensus analyst rating, from Strong Buy (1) to Strong Sell (5).",
+          "option_count": 9,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Option/Short",
+          "code_prefix": "sh_opt",
+          "description": "Whether listed options exist and the stock can be sold short; shares or dollars available to short.",
+          "option_count": 16,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Earnings Date",
+          "code_prefix": "earningsdate",
+          "description": "Date the company is expected to report earnings, optionally before open or after close.",
+          "option_count": 15,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Average Volume",
+          "code_prefix": "sh_avgvol",
+          "description": "Average number of shares traded per day (three months).",
+          "option_count": 18,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Relative Volume",
+          "code_prefix": "sh_relvol",
+          "description": "Current volume compared with the three-month average, adjusted intraday.",
+          "option_count": 16,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Current Volume",
+          "code_prefix": "sh_curvol",
+          "description": "Shares traded today, also as dollar volume or percentage of float.",
+          "option_count": 28,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Trades",
+          "code_prefix": "sh_trades",
+          "description": "Number of trades executed today.",
+          "option_count": 0,
+          "applies_to": "both",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Price $",
+          "code_prefix": "sh_price",
+          "description": "Current share price.",
+          "option_count": 40,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Target Price",
+          "code_prefix": "targetprice",
+          "description": "Analysts' average price target compared with the current price.",
+          "option_count": 14,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "IPO Date",
+          "code_prefix": "ipodate",
+          "description": "Date the security first became publicly traded.",
+          "option_count": 15,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Shares Outstanding",
+          "code_prefix": "sh_outstanding",
+          "description": "Total shares issued and held by investors.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Float",
+          "code_prefix": "sh_float",
+          "description": "Shares available for public trading, excluding insider holdings; also as percentage of outstanding.",
+          "option_count": 34,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Theme",
+          "code_prefix": "theme",
+          "description": "Investing theme associated with the company, e.g. Artificial Intelligence.",
+          "option_count": 40,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Sub-theme",
+          "code_prefix": "subtheme",
+          "description": "Narrower investing sub-theme associated with the company.",
+          "option_count": 268,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "list"
+        }
+      ]
+    },
+    {
+      "tab": "Fundamental",
+      "filters": [
+        {
+          "name": "P/E",
+          "code_prefix": "fa_pe",
+          "description": "Price divided by trailing twelve-month earnings per share.",
+          "option_count": 23,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Forward P/E",
+          "code_prefix": "fa_fpe",
+          "description": "Price divided by next fiscal year's estimated earnings per share.",
+          "option_count": 23,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "PEG",
+          "code_prefix": "fa_peg",
+          "description": "P/E ratio divided by the expected earnings growth rate.",
+          "option_count": 8,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "P/S",
+          "code_prefix": "fa_ps",
+          "description": "Stock price compared with the company's sales.",
+          "option_count": 22,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "P/B",
+          "code_prefix": "fa_pb",
+          "description": "Stock price compared with book value per share.",
+          "option_count": 22,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Price/Cash",
+          "code_prefix": "fa_pc",
+          "description": "Closing price divided by latest quarter cash per share.",
+          "option_count": 26,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Price/Free Cash Flow",
+          "code_prefix": "fa_pfcf",
+          "description": "Stock price compared with trailing twelve-month free cash flow.",
+          "option_count": 32,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EV/EBITDA",
+          "code_prefix": "fa_evebitda",
+          "description": "Enterprise value divided by trailing twelve-month EBITDA.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EV/Sales",
+          "code_prefix": "fa_evsales",
+          "description": "Enterprise value divided by trailing twelve-month sales.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Dividend Growth",
+          "code_prefix": "fa_divgrowth",
+          "description": "Annualised dividend growth over 1, 3 or 5 years, or consecutive years of growth.",
+          "option_count": 30,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth This Year",
+          "code_prefix": "fa_epsyoy",
+          "description": "Earnings per share growth for the current fiscal year.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth Next Year",
+          "code_prefix": "fa_epsyoy1",
+          "description": "Estimated earnings per share growth for the next fiscal year.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth Qtr Over Qtr",
+          "code_prefix": "fa_epsqoq",
+          "description": "Quarterly earnings per share growth versus the same quarter a year earlier.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth TTM",
+          "code_prefix": "fa_epsyoyttm",
+          "description": "Trailing twelve-month earnings per share growth versus the prior twelve months.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth Past 3 Years",
+          "code_prefix": "fa_eps3years",
+          "description": "Annual earnings per share growth over the past 3 years.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth Past 5 Years",
+          "code_prefix": "fa_eps5years",
+          "description": "Annual earnings per share growth over the past 5 years.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "EPS Growth Next 5 Years",
+          "code_prefix": "fa_estltgrowth",
+          "description": "Analysts' estimated annual earnings per share growth for the next 5 years.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Sales Growth Qtr Over Qtr",
+          "code_prefix": "fa_salesqoq",
+          "description": "Sales growth of the latest quarter versus the same quarter last year.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Sales Growth TTM",
+          "code_prefix": "fa_salesyoyttm",
+          "description": "Trailing twelve-month sales growth versus the prior twelve months.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Sales Growth Past 3 Years",
+          "code_prefix": "fa_sales3years",
+          "description": "Annual sales growth over the past 3 years.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Sales Growth Past 5 Years",
+          "code_prefix": "fa_sales5years",
+          "description": "Annual sales growth over the past 5 years.",
+          "option_count": 16,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Earnings & Revenue Surprise",
+          "code_prefix": "fa_epsrev",
+          "description": "Latest reported EPS and/or revenue compared with analyst estimates.",
+          "option_count": 47,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Return on Assets",
+          "code_prefix": "fa_roa",
+          "description": "Net income divided by total assets, trailing twelve months.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Return on Equity",
+          "code_prefix": "fa_roe",
+          "description": "Net income divided by shareholders' equity, trailing twelve months.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Return on Invested Capital",
+          "code_prefix": "fa_roi",
+          "description": "Net income divided by invested capital, trailing twelve months.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Current Ratio",
+          "code_prefix": "fa_curratio",
+          "description": "Current assets divided by current liabilities, most recent quarter.",
+          "option_count": 12,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Quick Ratio",
+          "code_prefix": "fa_quickratio",
+          "description": "Current assets minus inventory and prepaids, divided by current liabilities, most recent quarter.",
+          "option_count": 12,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "LT Debt/Equity",
+          "code_prefix": "fa_ltdebteq",
+          "description": "Long-term debt divided by shareholders' equity, most recent quarter.",
+          "option_count": 22,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Debt/Equity",
+          "code_prefix": "fa_debteq",
+          "description": "Total debt divided by shareholders' equity, most recent quarter.",
+          "option_count": 22,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Gross Margin",
+          "code_prefix": "fa_grossmargin",
+          "description": "Gross profit as a percentage of revenue, trailing twelve months.",
+          "option_count": 39,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Operating Margin",
+          "code_prefix": "fa_opermargin",
+          "description": "Operating income as a percentage of revenue, trailing twelve months.",
+          "option_count": 40,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Net Profit Margin",
+          "code_prefix": "fa_netmargin",
+          "description": "Net income as a percentage of revenue after all costs, trailing twelve months.",
+          "option_count": 40,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Payout Ratio",
+          "code_prefix": "fa_payoutratio",
+          "description": "Percentage of earnings paid out as dividends.",
+          "option_count": 25,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Insider Ownership",
+          "code_prefix": "sh_insiderown",
+          "description": "Percentage of shares owned by insiders and management.",
+          "option_count": 12,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Insider Transactions",
+          "code_prefix": "sh_insidertrans",
+          "description": "Six-month change in insider ownership.",
+          "option_count": 32,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Institutional Ownership",
+          "code_prefix": "sh_instown",
+          "description": "Percentage of shares owned by institutional investors.",
+          "option_count": 20,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Institutional Transactions",
+          "code_prefix": "sh_insttrans",
+          "description": "Three-month change in institutional ownership.",
+          "option_count": 24,
+          "applies_to": "stock",
+          "availability": "free",
+          "option_style": "patterned"
+        }
+      ]
+    },
+    {
+      "tab": "Technical",
+      "filters": [
+        {
+          "name": "Performance",
+          "code_prefix": "ta_perf",
+          "description": "Price return over a chosen period, from today to ten years.",
+          "option_count": 128,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Performance 2",
+          "code_prefix": "ta_perf2",
+          "description": "Second performance filter, same options, to combine two periods.",
+          "option_count": 128,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Volatility",
+          "code_prefix": "ta_volatility",
+          "description": "Average daily price volatility over the past week or month.",
+          "option_count": 22,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "RSI (14)",
+          "code_prefix": "ta_rsi",
+          "description": "14-day Relative Strength Index; overbought or oversold momentum levels.",
+          "option_count": 12,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Gap",
+          "code_prefix": "ta_gap",
+          "description": "Difference between yesterday's close and today's open, when the open is outside the prior day's range.",
+          "option_count": 28,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "20-Day Simple Moving Average",
+          "code_prefix": "ta_sma20",
+          "description": "Price position or crossover relative to the 20-day simple moving average.",
+          "option_count": 25,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "50-Day Simple Moving Average",
+          "code_prefix": "ta_sma50",
+          "description": "Price position or crossover relative to the 50-day simple moving average.",
+          "option_count": 25,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "200-Day Simple Moving Average",
+          "code_prefix": "ta_sma200",
+          "description": "Price position or crossover relative to the 200-day simple moving average.",
+          "option_count": 34,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Change",
+          "code_prefix": "ta_change",
+          "description": "Price change from the previous close.",
+          "option_count": 26,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Change from Open",
+          "code_prefix": "ta_changeopen",
+          "description": "Price change from today's open.",
+          "option_count": 26,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "20-Day High/Low",
+          "code_prefix": "ta_highlow20d",
+          "description": "Distance of the price from its 20-day high and low, or a new 20-day high/low.",
+          "option_count": 22,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "50-Day High/Low",
+          "code_prefix": "ta_highlow50d",
+          "description": "Distance of the price from its 50-day high and low, or a new 50-day high/low.",
+          "option_count": 22,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "52-Week High/Low",
+          "code_prefix": "ta_highlow52w",
+          "description": "Distance of the price from its 52-week high and low, or a new 52-week high/low.",
+          "option_count": 36,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "All-Time High/Low",
+          "code_prefix": "ta_alltime",
+          "description": "Distance of the price from its all-time high and low, or a new all-time high/low.",
+          "option_count": 36,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Pattern",
+          "code_prefix": "ta_pattern",
+          "description": "Chart pattern detected by Finviz, e.g. channel, wedge, double top.",
+          "option_count": 28,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Candlestick",
+          "code_prefix": "ta_candlestick",
+          "description": "Candlestick pattern of today's daily candle, e.g. Hammer, Doji.",
+          "option_count": 11,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Beta",
+          "code_prefix": "ta_beta",
+          "description": "Price volatility relative to the market; S&P 500 beta is 1.",
+          "option_count": 19,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Average True Range",
+          "code_prefix": "ta_averagetruerange",
+          "description": "14-day average true range of daily price movement, in dollars.",
+          "option_count": 24,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "After-Hours Close",
+          "code_prefix": "ah_close",
+          "description": "Current price in after-hours trading.",
+          "option_count": 0,
+          "applies_to": "both",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "After-Hours Change",
+          "code_prefix": "ah_change",
+          "description": "Percentage change from the regular close to the after-hours price.",
+          "option_count": 0,
+          "applies_to": "both",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        }
+      ]
+    },
+    {
+      "tab": "News",
+      "filters": [
+        {
+          "name": "Latest News",
+          "code_prefix": "news_date",
+          "description": "Time of the most recent news item about the company.",
+          "option_count": 12,
+          "applies_to": "both",
+          "availability": "free",
+          "option_style": "patterned"
+        }
+      ]
+    },
+    {
+      "tab": "ETF",
+      "filters": [
+        {
+          "name": "Single Category",
+          "code_prefix": "etf_category",
+          "description": "Primary Finviz classification of the ETF.",
+          "option_count": 34,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Asset Type",
+          "code_prefix": "etf_assettype",
+          "description": "Primary asset class held by the ETF.",
+          "option_count": 28,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "ETF Type",
+          "code_prefix": "etf_etftype",
+          "description": "Broad ETF categorisation by asset class and geographic exposure.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Sector/Theme",
+          "code_prefix": "etf_sectortheme",
+          "description": "Sector or theme the ETF targets.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Region",
+          "code_prefix": "etf_region",
+          "description": "Geographic focus of the ETF's holdings.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Bond Type",
+          "code_prefix": "etf_bondtype",
+          "description": "Type of bonds held by the ETF.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Average Maturity",
+          "code_prefix": "etf_bondmaturity",
+          "description": "Targeted maturity range of the ETF's bond holdings.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Quant Type",
+          "code_prefix": "etf_quanttype",
+          "description": "Proprietary quantitative model underlying the ETF's strategy.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Commodity Type",
+          "code_prefix": "etf_commoditytype",
+          "description": "Type of commodities held by the ETF.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "ESG Type",
+          "code_prefix": "etf_esgtype",
+          "description": "Environmental, social or governance theme the ETF provides exposure to.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Dividend Type",
+          "code_prefix": "etf_dividendtype",
+          "description": "Dividend-oriented objective stated in the ETF prospectus.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Structure Type",
+          "code_prefix": "etf_structuretype",
+          "description": "Legal structure of the fund, e.g. ETF, ETN, ETC.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Active/Passive",
+          "code_prefix": "etf_active",
+          "description": "Whether the ETF is actively managed or passively tracks an index.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Inverse/Leveraged",
+          "code_prefix": "etf_inverse",
+          "description": "Whether the ETF is inverse or leveraged.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Growth/Value",
+          "code_prefix": "etf_growthvalue",
+          "description": "Growth or value style tilt stated in the ETF prospectus.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Market Cap. (ETF)",
+          "code_prefix": "etf_mktcap",
+          "description": "Market-cap range of the ETF's underlying securities.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Developed/Emerging",
+          "code_prefix": "etf_developed",
+          "description": "Development stage of the markets the ETF covers, developed or emerging.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Currency",
+          "code_prefix": "etf_currency",
+          "description": "Currency denomination of the ETF's underlying securities.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Index Weighting",
+          "code_prefix": "etf_indexweight",
+          "description": "Method used to weight securities in the tracked index.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Sponsor",
+          "code_prefix": "etf_sponsor",
+          "description": "Fund manager (ETF) or issuing institution (ETN).",
+          "option_count": 437,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "Net Expense Ratio",
+          "code_prefix": "etf_netexpense",
+          "description": "Expense ratio net of fee waivers, as a percentage of net assets.",
+          "option_count": 10,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Net Fund Flows",
+          "code_prefix": "etf_fundflows",
+          "description": "Net inflows or outflows as a percentage of assets under management.",
+          "option_count": 24,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Annualized Return",
+          "code_prefix": "etf_return",
+          "description": "Annualised return of the ETF over 1, 3 or 5 years.",
+          "option_count": 24,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "patterned"
+        },
+        {
+          "name": "Net Asset Value%",
+          "code_prefix": "etf_nav",
+          "description": "Net asset value per share compared with the ETF's last price.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Tags",
+          "code_prefix": "etf_tags",
+          "description": "Keywords and themes associated with the ETF.",
+          "option_count": 537,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "list"
+        },
+        {
+          "name": "AUM",
+          "code_prefix": "etf_aum",
+          "description": "Total value of assets managed by the fund.",
+          "option_count": 0,
+          "applies_to": "etf",
+          "availability": "elite_only",
+          "option_style": "elite_locked"
+        },
+        {
+          "name": "Tracked Index",
+          "code_prefix": "etf_trackedindex",
+          "description": "Underlying index tracked by the fund.",
+          "option_count": 2035,
+          "applies_to": "etf",
+          "availability": "free",
+          "option_style": "list"
+        }
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "name": "Top Gainers",
+      "code": "ta_topgainers"
+    },
+    {
+      "name": "Top Losers",
+      "code": "ta_toplosers"
+    },
+    {
+      "name": "New High",
+      "code": "ta_newhigh"
+    },
+    {
+      "name": "New Low",
+      "code": "ta_newlow"
+    },
+    {
+      "name": "Most Volatile",
+      "code": "ta_mostvolatile"
+    },
+    {
+      "name": "Most Active",
+      "code": "ta_mostactive"
+    },
+    {
+      "name": "Unusual Volume",
+      "code": "ta_unusualvolume"
+    },
+    {
+      "name": "Overbought",
+      "code": "ta_overbought"
+    },
+    {
+      "name": "Oversold",
+      "code": "ta_oversold"
+    },
+    {
+      "name": "Downgrades",
+      "code": "n_downgrades"
+    },
+    {
+      "name": "Upgrades",
+      "code": "n_upgrades"
+    },
+    {
+      "name": "Earnings Before",
+      "code": "n_earningsbefore"
+    },
+    {
+      "name": "Earnings After",
+      "code": "n_earningsafter"
+    },
+    {
+      "name": "Recent Insider Buying",
+      "code": "it_latestbuys"
+    },
+    {
+      "name": "Recent Insider Selling",
+      "code": "it_latestsales"
+    },
+    {
+      "name": "Major News",
+      "code": "n_majornews"
+    },
+    {
+      "name": "Horizontal S/R",
+      "code": "ta_p_horizontal"
+    },
+    {
+      "name": "TL Resistance",
+      "code": "ta_p_tlresistance"
+    },
+    {
+      "name": "TL Support",
+      "code": "ta_p_tlsupport"
+    },
+    {
+      "name": "Wedge Up",
+      "code": "ta_p_wedgeup"
+    },
+    {
+      "name": "Wedge Down",
+      "code": "ta_p_wedgedown"
+    },
+    {
+      "name": "Triangle Ascending",
+      "code": "ta_p_wedgeresistance"
+    },
+    {
+      "name": "Triangle Descending",
+      "code": "ta_p_wedgesupport"
+    },
+    {
+      "name": "Wedge",
+      "code": "ta_p_wedge"
+    },
+    {
+      "name": "Channel Up",
+      "code": "ta_p_channelup"
+    },
+    {
+      "name": "Channel Down",
+      "code": "ta_p_channeldown"
+    },
+    {
+      "name": "Channel",
+      "code": "ta_p_channel"
+    },
+    {
+      "name": "Double Top",
+      "code": "ta_p_doubletop"
+    },
+    {
+      "name": "Double Bottom",
+      "code": "ta_p_doublebottom"
+    },
+    {
+      "name": "Multiple Top",
+      "code": "ta_p_multipletop"
+    },
+    {
+      "name": "Multiple Bottom",
+      "code": "ta_p_multiplebottom"
+    },
+    {
+      "name": "Head & Shoulders",
+      "code": "ta_p_headandshoulders"
+    },
+    {
+      "name": "Head & Shoulders Inverse",
+      "code": "ta_p_headandshouldersinv"
+    }
+  ],
+  "views": [
+    {
+      "name": "Filters (Overview without filter panel)",
+      "code": "110",
+      "availability": "free"
+    },
+    {
+      "name": "Overview",
+      "code": "111",
+      "availability": "free"
+    },
+    {
+      "name": "Valuation",
+      "code": "121",
+      "availability": "free"
+    },
+    {
+      "name": "Financial",
+      "code": "161",
+      "availability": "free"
+    },
+    {
+      "name": "Ownership",
+      "code": "131",
+      "availability": "free"
+    },
+    {
+      "name": "Performance",
+      "code": "141",
+      "availability": "free"
+    },
+    {
+      "name": "Technical",
+      "code": "171",
+      "availability": "free"
+    },
+    {
+      "name": "ETF",
+      "code": "181",
+      "availability": "free"
+    },
+    {
+      "name": "ETF Perf",
+      "code": "191",
+      "availability": "free"
+    },
+    {
+      "name": "Custom",
+      "code": "151",
+      "availability": "free"
+    },
+    {
+      "name": "Charts",
+      "code": "211",
+      "availability": "free_visual"
+    },
+    {
+      "name": "Tickers",
+      "code": "411",
+      "availability": "free"
+    },
+    {
+      "name": "Basic",
+      "code": "311",
+      "availability": "free"
+    },
+    {
+      "name": "TA",
+      "code": "351",
+      "availability": "free"
+    },
+    {
+      "name": "News",
+      "code": "321",
+      "availability": "free"
+    },
+    {
+      "name": "Snapshot",
+      "code": "341",
+      "availability": "free"
+    },
+    {
+      "name": "Maps",
+      "code": "711",
+      "availability": "free_visual"
+    },
+    {
+      "name": "Stats",
+      "code": null,
+      "availability": "elite_only"
+    }
+  ],
+  "column_groups": [
+    {
+      "group": "Identification & Classification",
+      "count": 14,
+      "column_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        68,
+        70,
+        76,
+        79,
+        80,
+        83,
+        129,
+        151
+      ]
+    },
+    {
+      "group": "Valuation",
+      "count": 11,
+      "column_ids": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        144,
+        145,
+        146
+      ]
+    },
+    {
+      "group": "Dividend",
+      "count": 8,
+      "column_ids": [
+        14,
+        15,
+        75,
+        130,
+        131,
+        147,
+        148,
+        149
+      ]
+    },
+    {
+      "group": "Income Statements & Ratios",
+      "count": 20,
+      "column_ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        39,
+        40,
+        41,
+        77,
+        78,
+        82,
+        127,
+        128,
+        132,
+        133,
+        142,
+        143
+      ]
+    },
+    {
+      "group": "Ownership",
+      "count": 10,
+      "column_ids": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        84,
+        85
+      ]
+    },
+    {
+      "group": "Balance Sheet & Ratios",
+      "count": 9,
+      "column_ids": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        73,
+        74
+      ]
+    },
+    {
+      "group": "Performance",
+      "count": 9,
+      "column_ids": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        138,
+        139,
+        140
+      ]
+    },
+    {
+      "group": "Technical Indicators",
+      "count": 16,
+      "column_ids": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        125,
+        126,
+        134,
+        153
+      ]
+    },
+    {
+      "group": "Intraday",
+      "count": 11,
+      "column_ids": [
+        60,
+        61,
+        63,
+        64,
+        65,
+        66,
+        67,
+        81,
+        86,
+        87,
+        88
+      ]
+    },
+    {
+      "group": "Sentiment & Analyst Data",
+      "count": 2,
+      "column_ids": [
+        62,
+        69
+      ]
+    },
+    {
+      "group": "ETF",
+      "count": 16,
+      "column_ids": [
+        100,
+        103,
+        105,
+        107,
+        108,
+        109,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        120,
+        121,
+        122,
+        152
+      ]
+    },
+    {
+      "group": "News",
+      "count": 4,
+      "column_ids": [
+        135,
+        136,
+        137,
+        150
+      ]
+    }
+  ],
+  "options_via": "describe_filter (catalog/screener/filters.json)"
+}

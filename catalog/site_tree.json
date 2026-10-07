@@ -1,0 +1,1376 @@
+{
+  "capture_date": "2026-10-05",
+  "generator": "scripts/mapping/build_capabilities.py",
+  "areas": [
+    {
+      "id": "market",
+      "name": "Market overview",
+      "sections": [
+        {
+          "id": "home",
+          "name": "Home page",
+          "purpose": "Market dashboard - movers, signals, headlines, insider, futures, forex, calendars.",
+          "data_category": [
+            "calendar",
+            "insider_trading",
+            "market_overview",
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_calendar",
+            "get_insider_market",
+            "get_market_overview",
+            "run_preset_screen"
+          ],
+          "blocks": [
+            {
+              "id": "home.market_breadth",
+              "purpose": "Advancing/declining, new highs/lows and above/below SMA50/SMA200 counts.",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 16,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview"
+              ]
+            },
+            {
+              "id": "home.signals",
+              "purpose": "Signal leaders (gainers, losers, new highs ...).",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 5,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview",
+                "run_preset_screen"
+              ]
+            },
+            {
+              "id": "home.pattern_signals",
+              "purpose": "Tickers showing chart patterns.",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 2,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview",
+                "run_preset_screen"
+              ]
+            },
+            {
+              "id": "home.major_news",
+              "purpose": "Movers with major news.",
+              "data_category": "news",
+              "availability": "free",
+              "fields_free": 1,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview",
+                "run_preset_screen"
+              ]
+            },
+            {
+              "id": "home.economic_releases",
+              "purpose": "Today's economic releases.",
+              "data_category": "calendar",
+              "availability": "free",
+              "fields_free": 8,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_calendar"
+              ]
+            },
+            {
+              "id": "home.earnings_release",
+              "purpose": "Upcoming earnings tickers.",
+              "data_category": "calendar",
+              "availability": "free",
+              "fields_free": 2,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_calendar"
+              ]
+            },
+            {
+              "id": "home.latest_insider_trading",
+              "purpose": "Latest insider transactions.",
+              "data_category": "insider_trading",
+              "availability": "free",
+              "fields_free": 8,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_insider_market"
+              ]
+            },
+            {
+              "id": "home.top_insider_trading",
+              "purpose": "Largest insider transactions.",
+              "data_category": "insider_trading",
+              "availability": "free",
+              "fields_free": 5,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_insider_market"
+              ]
+            },
+            {
+              "id": "home.futures",
+              "purpose": "Main futures quotes.",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 4,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview"
+              ]
+            },
+            {
+              "id": "home.forex_bonds",
+              "purpose": "Main currency and bond quotes.",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 4,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_overview"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "market.index",
+          "name": "Index page",
+          "purpose": "Index page with chart and overview (S&P 500, NASDAQ, DOW).",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "P2 - captured once, not extracted as a field block"
+        },
+        {
+          "id": "futures",
+          "name": "Futures prices",
+          "purpose": "Futures prices as tiles with sparklines.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_futures"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "futures.performance",
+          "name": "Futures sub-pages",
+          "purpose": "Futures performance table over windows from 5 minutes to 1 year.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "unverified",
+          "served_by": [
+            "get_futures"
+          ],
+          "blocks": [
+            {
+              "id": "futures.performance",
+              "purpose": "Futures performance table.",
+              "data_category": "market_overview",
+              "availability": "free",
+              "fields_free": 14,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_futures"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "forex",
+          "name": "Forex",
+          "purpose": "Currency pairs as tiles with sparklines.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "P3 - tile text not extracted as a field block"
+        },
+        {
+          "id": "crypto",
+          "name": "Crypto",
+          "purpose": "Crypto coins as tiles with sparklines.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "P3 - tile text not extracted as a field block"
+        },
+        {
+          "id": "maps",
+          "name": "Heat maps",
+          "purpose": "Heat maps of stocks, ETFs, sectors, themes.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "mixed",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "free_visual (deferred) - heat maps are pictures only"
+        },
+        {
+          "id": "maps.bubbles",
+          "name": "Bubble map",
+          "purpose": "Bubble map of index members.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "unverified",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "free_visual (deferred) - picture only"
+        },
+        {
+          "id": "groups",
+          "name": "Groups (sector/industry/country/cap aggregates)",
+          "purpose": "Sector, industry, country and market-cap aggregates.",
+          "data_category": [
+            "sector_group_performance"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_groups"
+          ],
+          "blocks": [
+            {
+              "id": "groups.overview",
+              "purpose": "Group overview metrics.",
+              "data_category": "sector_group_performance",
+              "availability": "free",
+              "fields_free": 14,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_groups"
+              ]
+            },
+            {
+              "id": "groups.valuation",
+              "purpose": "Group valuation ratios.",
+              "data_category": "sector_group_performance",
+              "availability": "free",
+              "fields_free": 15,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_groups"
+              ]
+            },
+            {
+              "id": "groups.financial",
+              "purpose": "Group profitability and leverage.",
+              "data_category": "sector_group_performance",
+              "availability": "free",
+              "fields_free": 15,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_groups"
+              ]
+            },
+            {
+              "id": "groups.performance",
+              "purpose": "Group performance windows.",
+              "data_category": "sector_group_performance",
+              "availability": "free",
+              "fields_free": 12,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_groups"
+              ]
+            },
+            {
+              "id": "groups.custom",
+              "purpose": "Group custom columns.",
+              "data_category": "sector_group_performance",
+              "availability": "free",
+              "fields_free": 9,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_groups"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "screener",
+      "name": "Screener",
+      "sections": [
+        {
+          "id": "screener",
+          "name": "Stock screener (shell)",
+          "purpose": "Stock and ETF screener shell (filters, signal, sort, view, result table).",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "build_screen",
+            "run_screen"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.filters",
+          "name": "Screener filters (tabs Descriptive = no `ft`, Fundamental `ft=2`, Technical `ft=3`, All `ft=4`, ETF `ft=5`, News `ft=6`)",
+          "purpose": "107 filters on six tabs.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "describe_filter",
+            "find_option",
+            "list_filters"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.signals",
+          "name": "Screener signals",
+          "purpose": "33 predefined signals.",
+          "data_category": [
+            "market_overview"
+          ],
+          "availability": "free",
+          "served_by": [
+            "list_signals"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.sort",
+          "name": "Screener sort options",
+          "purpose": "133 sort options.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "free",
+          "served_by": [
+            "build_screen"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.views",
+          "name": "Screener views",
+          "purpose": "18 result views.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "build_screen",
+            "run_screen"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.custom_columns",
+          "name": "Custom view column list",
+          "purpose": "130 selectable custom-view columns.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "free (unverified)",
+          "served_by": [
+            "list_columns"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "screener.export_csv",
+          "name": "Screener export",
+          "purpose": "CSV export of screener results.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        }
+      ]
+    },
+    {
+      "id": "quote",
+      "name": "Quote pages (one ticker)",
+      "sections": [
+        {
+          "id": "quote",
+          "name": "Stock quote page (shell)",
+          "purpose": "Quote page shell for one ticker.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "get_quote"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "quote.overview",
+          "name": "Quote — Overview tab",
+          "purpose": "Quote Overview tab - header, snapshot, news, ratings, profile, holders, insider.",
+          "data_category": [
+            "analyst_ratings",
+            "financial_statements",
+            "insider_trading",
+            "news",
+            "snapshot"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "get_analyst_ratings",
+            "get_financials",
+            "get_insider",
+            "get_news",
+            "get_ownership",
+            "get_quote",
+            "get_short_interest"
+          ],
+          "blocks": [
+            {
+              "id": "quote.overview.header",
+              "purpose": "Ticker, name, price, extended-hours price, sector, industry, country, exchange.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 17,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_quote"
+              ]
+            },
+            {
+              "id": "quote.overview.snapshot",
+              "purpose": "84 key metrics - valuation, growth, ownership, short, technicals, performance.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 83,
+              "fields_elite_only": 1,
+              "served_by": [
+                "get_analyst_ratings",
+                "get_insider",
+                "get_ownership",
+                "get_quote",
+                "get_short_interest"
+              ]
+            },
+            {
+              "id": "quote.overview.why_moving",
+              "purpose": "One-line explanation of the recent price move.",
+              "data_category": "news",
+              "availability": "free",
+              "fields_free": 2,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_news"
+              ]
+            },
+            {
+              "id": "quote.overview.analyst_ratings",
+              "purpose": "Analyst rating actions and price-target changes.",
+              "data_category": "analyst_ratings",
+              "availability": "free",
+              "fields_free": 5,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_analyst_ratings"
+              ]
+            },
+            {
+              "id": "quote.overview.news",
+              "purpose": "Ticker news headlines with source and link.",
+              "data_category": "news",
+              "availability": "free",
+              "fields_free": 4,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_news"
+              ]
+            },
+            {
+              "id": "quote.overview.profile",
+              "purpose": "Company description and officers.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_quote"
+              ]
+            },
+            {
+              "id": "quote.overview.institutional_ownership",
+              "purpose": "Top institutional holders.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_ownership"
+              ]
+            },
+            {
+              "id": "quote.overview.insider_trading",
+              "purpose": "Insider transactions in the company.",
+              "data_category": "insider_trading",
+              "availability": "free",
+              "fields_free": 9,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_insider"
+              ]
+            },
+            {
+              "id": "quote.overview.fundamental_charts",
+              "purpose": "EPS, sales and shares bars (latest printed values).",
+              "data_category": "financial_statements",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_financials"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.etf",
+          "name": "ETF quote page differences (SPY)",
+          "purpose": "ETF version of the quote page.",
+          "data_category": [
+            "other",
+            "snapshot"
+          ],
+          "availability": "unverified",
+          "served_by": [
+            "get_etf_holdings",
+            "get_quote"
+          ],
+          "blocks": [
+            {
+              "id": "quote.etf.snapshot",
+              "purpose": "ETF key metrics - category, expense, flows, returns, technicals.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 49,
+              "fields_elite_only": 23,
+              "served_by": [
+                "get_etf_holdings",
+                "get_quote"
+              ]
+            },
+            {
+              "id": "quote.etf.holdings",
+              "purpose": "Top 10 ETF holdings.",
+              "data_category": "other",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_etf_holdings"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.chart_variant",
+          "name": "Quote with `ty=c`",
+          "purpose": "Quote URL form used by screener chart links (renders the Overview).",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_quote"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "quote.financials",
+          "name": "Quote — Financials tab → Earnings sub-page",
+          "purpose": "Earnings page - estimates, revisions, price reaction, statements.",
+          "data_category": [
+            "analyst_ratings",
+            "price_history"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "get_earnings",
+            "get_financials"
+          ],
+          "blocks": [
+            {
+              "id": "quote.financials.earnings_estimates",
+              "purpose": "Quarterly EPS and revenue estimates versus reported values.",
+              "data_category": "analyst_ratings",
+              "availability": "free",
+              "fields_free": 12,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_earnings"
+              ]
+            },
+            {
+              "id": "quote.financials.price_reaction",
+              "purpose": "Stock and SPY moves around past earnings reports.",
+              "data_category": "price_history",
+              "availability": "free",
+              "fields_free": 40,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_earnings"
+              ]
+            },
+            {
+              "id": "quote.financials.latest_revisions",
+              "purpose": "Latest EPS estimate revisions.",
+              "data_category": "analyst_ratings",
+              "availability": "free",
+              "fields_free": 5,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_earnings"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.financials.statements",
+          "name": "Financial statements (JS)",
+          "purpose": "Income statement, balance sheet and cash flow.",
+          "data_category": [
+            "financial_statements"
+          ],
+          "availability": "mixed",
+          "served_by": [
+            "get_financials"
+          ],
+          "blocks": [
+            {
+              "id": "quote.financials.income_statement",
+              "purpose": "Income statement rows by period.",
+              "data_category": "financial_statements",
+              "availability": "free",
+              "fields_free": 30,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_financials"
+              ]
+            },
+            {
+              "id": "quote.financials.balance_sheet",
+              "purpose": "Balance sheet rows by period.",
+              "data_category": "financial_statements",
+              "availability": "free",
+              "fields_free": 39,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_financials"
+              ]
+            },
+            {
+              "id": "quote.financials.cash_flow",
+              "purpose": "Cash flow rows by period.",
+              "data_category": "financial_statements",
+              "availability": "free",
+              "fields_free": 37,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_financials"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.forecast",
+          "name": "Quote — Forecast / target price",
+          "purpose": "Forecast page - target price chart and estimate tables.",
+          "data_category": [
+            "analyst_ratings"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_earnings"
+          ],
+          "blocks": [
+            {
+              "id": "quote.forecast.estimates",
+              "purpose": "Same estimate tables on the Forecast page.",
+              "data_category": "analyst_ratings",
+              "availability": "free",
+              "fields_free": 12,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_earnings"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.revenue",
+          "name": "Quote — Revenue breakdown",
+          "purpose": "Revenue by segment, region and product.",
+          "data_category": [
+            "financial_statements"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_financials"
+          ],
+          "blocks": [
+            {
+              "id": "quote.revenue",
+              "purpose": "Revenue breakdown tables.",
+              "data_category": "financial_statements",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_financials"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.dividends",
+          "name": "Quote — Dividends",
+          "purpose": "Dividend history and annual dividend metrics.",
+          "data_category": [
+            "snapshot"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_dividends"
+          ],
+          "blocks": [
+            {
+              "id": "quote.dividends.annual",
+              "purpose": "Dividends per share, yield and payout by fiscal year.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_dividends"
+              ]
+            },
+            {
+              "id": "quote.dividends.history",
+              "purpose": "Ex-dividend dates and amounts.",
+              "data_category": "snapshot",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_dividends"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.short_interest",
+          "name": "Quote — Short Interest tab",
+          "purpose": "Short interest history.",
+          "data_category": [
+            "short_interest"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_short_interest"
+          ],
+          "blocks": [
+            {
+              "id": "quote.short_interest",
+              "purpose": "Short interest by settlement date.",
+              "data_category": "short_interest",
+              "availability": "free",
+              "fields_free": 6,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_short_interest"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.options",
+          "name": "Quote — Options tab",
+          "purpose": "Option chain by expiry, list and by-strike views.",
+          "data_category": [
+            "options"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_options"
+          ],
+          "blocks": [
+            {
+              "id": "quote.options.chain_prices",
+              "purpose": "Calls and puts by strike for one expiry.",
+              "data_category": "options",
+              "availability": "free",
+              "fields_free": 15,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_options"
+              ]
+            },
+            {
+              "id": "quote.options.list",
+              "purpose": "Contracts as a flat list.",
+              "data_category": "options",
+              "availability": "free",
+              "fields_free": 10,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_options"
+              ]
+            },
+            {
+              "id": "quote.options.by_strike",
+              "purpose": "One strike across all expiries.",
+              "data_category": "options",
+              "availability": "free",
+              "fields_free": 15,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_options"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.options_volatility",
+          "name": "Quote — Options Volatility & Greeks",
+          "purpose": "Option chain with implied volatility and Greeks.",
+          "data_category": [
+            "options"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_options"
+          ],
+          "blocks": [
+            {
+              "id": "quote.options.chain_greeks",
+              "purpose": "Implied volatility and Greeks by strike.",
+              "data_category": "options",
+              "availability": "free",
+              "fields_free": 15,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_options"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.filings",
+          "name": "Quote — Latest Filings tab",
+          "purpose": "SEC filings list.",
+          "data_category": [
+            "sec_filings"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_filings"
+          ],
+          "blocks": [
+            {
+              "id": "quote.filings",
+              "purpose": "SEC filings with links.",
+              "data_category": "sec_filings",
+              "availability": "free",
+              "fields_free": 6,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_filings"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quote.compare",
+          "name": "Quote — Compare tab",
+          "purpose": "Compare tab.",
+          "data_category": [
+            "price_history"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "name": "News",
+      "sections": [
+        {
+          "id": "news.market",
+          "name": "News — Market News (by time)",
+          "purpose": "Market headlines from major outlets and blogs.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_market_news"
+          ],
+          "blocks": [
+            {
+              "id": "news.market",
+              "purpose": "Market news and blog headlines.",
+              "data_category": "news",
+              "availability": "free",
+              "fields_free": 6,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_market_news"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "news.by_source",
+          "name": "News — view by source",
+          "purpose": "Market news grouped by source.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "layout differs from /news (one small table per source); not extracted as a field block"
+        },
+        {
+          "id": "news.stocks",
+          "name": "News — Stocks News",
+          "purpose": "Stock news feed.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "layout differs from /news (single table, other columns); not extracted as a field block"
+        },
+        {
+          "id": "news.etf",
+          "name": "News — ETF News",
+          "purpose": "ETF news feed.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "layout differs from /news (single table, other columns); not extracted as a field block"
+        },
+        {
+          "id": "news.crypto",
+          "name": "News — Crypto News",
+          "purpose": "Crypto news feed.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "layout differs from /news (single table, other columns); not extracted as a field block"
+        },
+        {
+          "id": "news.market_pulse",
+          "name": "News — Market Pulse",
+          "purpose": "Market Pulse feed.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "layout differs from /news (100 rows, other columns); not extracted as a field block"
+        },
+        {
+          "id": "news.article",
+          "name": "Finviz-hosted article",
+          "purpose": "Finviz-hosted article page.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "free (unverified)",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "article bodies are not mapped as fields; links are returned by get_news"
+        },
+        {
+          "id": "news.media_sources",
+          "name": "Media sources",
+          "purpose": "Media sources catalogue.",
+          "data_category": [
+            "news"
+          ],
+          "availability": "login_required",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "login_required (not available to free users)"
+        }
+      ]
+    },
+    {
+      "id": "insider",
+      "name": "Insider and institutional",
+      "sections": [
+        {
+          "id": "insider.latest",
+          "name": "Insider trading (Form 4)",
+          "purpose": "Insider transactions across all tickers.",
+          "data_category": [
+            "insider_trading"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_insider_market"
+          ],
+          "blocks": [
+            {
+              "id": "insider.latest",
+              "purpose": "Insider transactions table.",
+              "data_category": "insider_trading",
+              "availability": "free",
+              "fields_free": 10,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_insider_market"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insider.person",
+          "name": "Insider (owner) detail",
+          "purpose": "Transaction history of one insider.",
+          "data_category": [
+            "insider_trading"
+          ],
+          "availability": "free (unverified)",
+          "served_by": [
+            "get_insider_market"
+          ],
+          "blocks": []
+        },
+        {
+          "id": "insider.managers",
+          "name": "13F managers list",
+          "purpose": "13F institutional managers list.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "card list, not extracted as a field block (managers are reached through get_ownership links)"
+        },
+        {
+          "id": "insider.manager_detail",
+          "name": "13F manager detail",
+          "purpose": "One 13F manager's portfolio and changes.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "unverified",
+          "served_by": [
+            "get_manager_holdings"
+          ],
+          "blocks": [
+            {
+              "id": "insider.manager_detail.summary",
+              "purpose": "Manager portfolio statistics.",
+              "data_category": "other",
+              "availability": "free",
+              "fields_free": 10,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_manager_holdings"
+              ]
+            },
+            {
+              "id": "insider.manager_detail.top_changes",
+              "purpose": "Manager's largest buys.",
+              "data_category": "other",
+              "availability": "free",
+              "fields_free": 3,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_manager_holdings"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "insider.funds",
+          "name": "N-PORT funds list",
+          "purpose": "N-PORT funds list.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "card list, not extracted as a field block"
+        },
+        {
+          "id": "insider.fund_detail",
+          "name": "N-PORT fund detail",
+          "purpose": "One N-PORT fund's portfolio.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "unverified",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "not extracted as a field block"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "Calendars",
+      "sections": [
+        {
+          "id": "calendar.earnings_season_preview",
+          "name": "Earnings season preview",
+          "purpose": "Earnings season overview by day.",
+          "data_category": [
+            "calendar"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "tiles, not extracted; the same events come from get_calendar(type=earnings) per day"
+        },
+        {
+          "id": "calendar.earnings",
+          "name": "Earnings calendar",
+          "purpose": "Companies reporting earnings on a day.",
+          "data_category": [
+            "calendar"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_calendar"
+          ],
+          "blocks": [
+            {
+              "id": "calendar.earnings",
+              "purpose": "Earnings calendar table.",
+              "data_category": "calendar",
+              "availability": "free",
+              "fields_free": 14,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_calendar"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calendar.dividends",
+          "name": "Dividends calendar",
+          "purpose": "Ex-dividend events.",
+          "data_category": [
+            "calendar"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_calendar"
+          ],
+          "blocks": [
+            {
+              "id": "calendar.dividends",
+              "purpose": "Dividend calendar table.",
+              "data_category": "calendar",
+              "availability": "free",
+              "fields_free": 6,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_calendar"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calendar.economic",
+          "name": "Economic calendar",
+          "purpose": "Economic releases by day.",
+          "data_category": [
+            "calendar"
+          ],
+          "availability": "free",
+          "served_by": [
+            "get_calendar"
+          ],
+          "blocks": [
+            {
+              "id": "calendar.economic",
+              "purpose": "Economic calendar table.",
+              "data_category": "calendar",
+              "availability": "free",
+              "fields_free": 8,
+              "fields_elite_only": 0,
+              "served_by": [
+                "get_calendar"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "calendar.export",
+          "name": "Calendar export",
+          "purpose": "Calendar export.",
+          "data_category": [
+            "calendar"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Account",
+      "sections": [
+        {
+          "id": "portfolio",
+          "name": "Portfolio",
+          "purpose": "Personal portfolio.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "login_required",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "login_required (not available to free users)"
+        },
+        {
+          "id": "charts",
+          "name": "Interactive charts",
+          "purpose": "Interactive charts.",
+          "data_category": [
+            "price_history"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        },
+        {
+          "id": "pricing",
+          "name": "Pricing / Elite",
+          "purpose": "Free versus Elite comparison.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "no market data"
+        },
+        {
+          "id": "account",
+          "name": "Login / register",
+          "purpose": "Login and registration.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "no market data (no login in this project)"
+        },
+        {
+          "id": "help",
+          "name": "Help / knowledge base",
+          "purpose": "Help and knowledge base.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "no market data"
+        },
+        {
+          "id": "api_and_exports",
+          "name": "API and Exports info page",
+          "purpose": "API and exports information.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        },
+        {
+          "id": "corporate",
+          "name": "Corporate/static pages",
+          "purpose": "Corporate and static pages.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "free",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "no market data"
+        },
+        {
+          "id": "alerts",
+          "name": "Alerts",
+          "purpose": "Price, screener and calendar alerts.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "elite_only",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "elite_only (not available to free users)"
+        },
+        {
+          "id": "backtests",
+          "name": "Backtests",
+          "purpose": "Strategy backtests.",
+          "data_category": [
+            "other"
+          ],
+          "availability": "not found",
+          "served_by": [],
+          "blocks": [],
+          "not_served": "not found (not available to free users)"
+        }
+      ]
+    }
+  ]
+}

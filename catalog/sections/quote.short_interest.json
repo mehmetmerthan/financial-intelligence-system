@@ -1,0 +1,141 @@
+{
+  "section_id": "quote.short_interest",
+  "page": "quote.short_interest",
+  "kind": "columns",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.short_interest/koss__2026-10-05.html",
+    "fixtures/finviz/quote.short_interest/msft__2026-10-05.html",
+    "fixtures/finviz/quote.short_interest/tdup__2026-10-05.html"
+  ],
+  "field_count": 6,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.short_interest",
+      "label": "Settlement Date",
+      "key": "si_settlement_date",
+      "example_large": "Sep 15, 2026",
+      "example_small": "Sep 15, 2026",
+      "example_nano": "Sep 15, 2026",
+      "value_type": "date",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Exchange settlement date of the short-interest report.",
+      "aciklama_tr": "Açık pozisyon raporunun takas tarihi.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "One row per twice-monthly report; example = latest row"
+    },
+    {
+      "section_id": "quote.short_interest",
+      "label": "Short Interest",
+      "key": "si_short_interest",
+      "example_large": "67.35M",
+      "example_small": "21.25M",
+      "example_nano": "122.86K",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:short_interest",
+        "screener.custom_column:84"
+      ],
+      "description_en": "Shares sold short on the settlement date.",
+      "aciklama_tr": "Takas tarihinde açığa satılmış hisse sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.short_interest",
+      "label": "Shares Float",
+      "key": "si_shares_float",
+      "example_large": "7.31B",
+      "example_small": "103.94M",
+      "example_nano": "5.37M",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:shares_float",
+        "screener.custom_column:25"
+      ],
+      "description_en": "Float used for the short-float calculation on that date.",
+      "aciklama_tr": "O tarihteki açık oranı hesabında kullanılan halka açık hisse.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.short_interest",
+      "label": "Avg. Daily Volume",
+      "key": "si_avg_daily_volume",
+      "example_large": "35.02M",
+      "example_small": "2.40M",
+      "example_nano": "17.87K",
+      "value_type": "number_with_suffix",
+      "unit": "shares",
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Average daily volume used for the short ratio on that date.",
+      "aciklama_tr": "O tarihteki açık oranı hesabında kullanılan ortalama günlük hacim.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.short_interest",
+      "label": "Short Float",
+      "key": "si_short_float",
+      "example_large": "0.92%",
+      "example_small": "20.44%",
+      "example_nano": "2.29%",
+      "value_type": "percent",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:short_float",
+        "screener.custom_column:30"
+      ],
+      "description_en": "Short interest as a percentage of float on the settlement date.",
+      "aciklama_tr": "Takas tarihinde açık pozisyonun halka açık hisselere oranı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.short_interest",
+      "label": "Short Ratio",
+      "key": "si_short_ratio",
+      "example_large": "1.92",
+      "example_small": "8.86",
+      "example_nano": "6.87",
+      "value_type": "decimal",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "short_interest",
+      "availability": "free",
+      "also_available_in": [
+        "quote.overview.snapshot:short_ratio",
+        "screener.custom_column:31"
+      ],
+      "description_en": "Days to cover on the settlement date.",
+      "aciklama_tr": "Takas tarihinde açık pozisyonu kapatma gün sayısı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Can differ from the snapshot Short Ratio (MSFT 1.92 vs 2.35), which uses a different average volume"
+    }
+  ]
+}

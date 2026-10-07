@@ -1,0 +1,97 @@
+{
+  "section_id": "quote.overview.news",
+  "page": "quote.overview",
+  "kind": "custom",
+  "capture_date": "2026-10-05",
+  "source_fixtures": [
+    "fixtures/finviz/quote.overview/koss__2026-10-05.html",
+    "fixtures/finviz/quote.overview/msft__2026-10-05.html",
+    "fixtures/finviz/quote.overview/tdup__2026-10-05.html"
+  ],
+  "field_count": 4,
+  "empty_states": [],
+  "fields": [
+    {
+      "section_id": "quote.overview.news",
+      "label": "Date/time",
+      "key": "news_datetime",
+      "example_large": "Today 07:30AM",
+      "example_small": "Sep-29-26 06:00AM",
+      "example_nano": "Aug-27-26 05:15PM",
+      "value_type": "datetime",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [
+        "screener.custom_column:135"
+      ],
+      "description_en": "Publication date and time of the news item (ET).",
+      "aciklama_tr": "Haberin yayın tarihi ve saati (ABD Doğu saati).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": "Date printed only on the first item of each day (\"Sep-29-26 06:00AM\", then \"07:30AM\"); \"Today\" for today"
+    },
+    {
+      "section_id": "quote.overview.news",
+      "label": "Headline",
+      "key": "news_headline",
+      "example_large": "Gary Shapiro: why trade shows matter and how to get them right",
+      "example_small": "ThredUp Expands Into Live Shopping with Whatnot",
+      "example_nano": "Koss Corporation Releases Fourth Quarter and Full Year Results",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [
+        "screener.custom_column:137"
+      ],
+      "description_en": "Headline of a news item about the ticker.",
+      "aciklama_tr": "Hisseyle ilgili haberin başlığı.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.news",
+      "label": "Source",
+      "key": "news_source",
+      "example_large": "Fortune",
+      "example_small": "GlobeNewswire",
+      "example_nano": "GlobeNewswire",
+      "value_type": "text",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [],
+      "description_en": "Publisher of the news item.",
+      "aciklama_tr": "Haberi yayımlayan kaynak.",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    },
+    {
+      "section_id": "quote.overview.news",
+      "label": "Link",
+      "key": "news_link",
+      "example_large": "https://finance.yahoo.com/media-advertising/articles/gary-shapiro-why-trade-shows-113000904.html",
+      "example_small": "/news/396255/thredup-expands-into-live-shopping-with-whatnot",
+      "example_nano": "/news/386480/koss-corporation-releases-fourth-quarter-and-full-year-results",
+      "value_type": "url",
+      "unit": null,
+      "null_token": "-",
+      "data_category": "news",
+      "availability": "free",
+      "also_available_in": [
+        "screener.custom_column:136"
+      ],
+      "description_en": "Link to the article (external site or a Finviz /news/ page).",
+      "aciklama_tr": "Habere bağlantı (dış site veya Finviz /news/ sayfası).",
+      "description_source": "ai_unreviewed",
+      "status": "verified",
+      "notes": ""
+    }
+  ]
+}

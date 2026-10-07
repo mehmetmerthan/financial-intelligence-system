@@ -1,0 +1,279 @@
+{
+  "capture_date": "2026-10-06",
+  "generator": "scripts/mapping/extract_screener_catalog.py",
+  "count": 34,
+  "signals": [
+    {
+      "label": "None (all stocks)",
+      "code": null,
+      "url_param": "(no s parameter)",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Top Gainers",
+      "code": "ta_topgainers",
+      "url_param": "s=ta_topgainers",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Top Losers",
+      "code": "ta_toplosers",
+      "url_param": "s=ta_toplosers",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "New High",
+      "code": "ta_newhigh",
+      "url_param": "s=ta_newhigh",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "New Low",
+      "code": "ta_newlow",
+      "url_param": "s=ta_newlow",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Most Volatile",
+      "code": "ta_mostvolatile",
+      "url_param": "s=ta_mostvolatile",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Most Active",
+      "code": "ta_mostactive",
+      "url_param": "s=ta_mostactive",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Unusual Volume",
+      "code": "ta_unusualvolume",
+      "url_param": "s=ta_unusualvolume",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Overbought",
+      "code": "ta_overbought",
+      "url_param": "s=ta_overbought",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Oversold",
+      "code": "ta_oversold",
+      "url_param": "s=ta_oversold",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Downgrades",
+      "code": "n_downgrades",
+      "url_param": "s=n_downgrades",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Upgrades",
+      "code": "n_upgrades",
+      "url_param": "s=n_upgrades",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Earnings Before",
+      "code": "n_earningsbefore",
+      "url_param": "s=n_earningsbefore",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Earnings After",
+      "code": "n_earningsafter",
+      "url_param": "s=n_earningsafter",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Recent Insider Buying",
+      "code": "it_latestbuys",
+      "url_param": "s=it_latestbuys",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Recent Insider Selling",
+      "code": "it_latestsales",
+      "url_param": "s=it_latestsales",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Major News",
+      "code": "n_majornews",
+      "url_param": "s=n_majornews",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Horizontal S/R",
+      "code": "ta_p_horizontal",
+      "url_param": "s=ta_p_horizontal",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "TL Resistance",
+      "code": "ta_p_tlresistance",
+      "url_param": "s=ta_p_tlresistance",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "TL Support",
+      "code": "ta_p_tlsupport",
+      "url_param": "s=ta_p_tlsupport",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Wedge Up",
+      "code": "ta_p_wedgeup",
+      "url_param": "s=ta_p_wedgeup",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Wedge Down",
+      "code": "ta_p_wedgedown",
+      "url_param": "s=ta_p_wedgedown",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Triangle Ascending",
+      "code": "ta_p_wedgeresistance",
+      "url_param": "s=ta_p_wedgeresistance",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Triangle Descending",
+      "code": "ta_p_wedgesupport",
+      "url_param": "s=ta_p_wedgesupport",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Wedge",
+      "code": "ta_p_wedge",
+      "url_param": "s=ta_p_wedge",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Channel Up",
+      "code": "ta_p_channelup",
+      "url_param": "s=ta_p_channelup",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Channel Down",
+      "code": "ta_p_channeldown",
+      "url_param": "s=ta_p_channeldown",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Channel",
+      "code": "ta_p_channel",
+      "url_param": "s=ta_p_channel",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Double Top",
+      "code": "ta_p_doubletop",
+      "url_param": "s=ta_p_doubletop",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Double Bottom",
+      "code": "ta_p_doublebottom",
+      "url_param": "s=ta_p_doublebottom",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Multiple Top",
+      "code": "ta_p_multipletop",
+      "url_param": "s=ta_p_multipletop",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Multiple Bottom",
+      "code": "ta_p_multiplebottom",
+      "url_param": "s=ta_p_multiplebottom",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Head & Shoulders",
+      "code": "ta_p_headandshoulders",
+      "url_param": "s=ta_p_headandshoulders",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    },
+    {
+      "label": "Head & Shoulders Inverse",
+      "code": "ta_p_headandshouldersinv",
+      "url_param": "s=ta_p_headandshouldersinv",
+      "availability": "free",
+      "status": "verified",
+      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+    }
+  ]
+}
