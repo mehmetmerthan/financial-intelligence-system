@@ -6,12 +6,13 @@ three ways:
 
 | Path | For | Entry point |
 |---|---|---|
-| Python library | future agents | `from company.services.finviz import FinvizGateway` |
+| Python library | in-system agents (in-process, [0002 D31](../decisions/0002-foundation-decisions.md)) | `from company.services.finviz import FinvizGateway` |
 | CLI | owner tests | `finviz ...` or `.venv/Scripts/python -m company.services.finviz.cli ...` |
-| MCP server (stdio) | Claude in plain language | `.venv/Scripts/python -m company.services.finviz.mcp_server` ([connect](../how-to/connect-finviz-mcp.md)) |
+| MCP server (stdio) | interactive and external AI clients (owner, Claude Desktop/Code) | `.venv/Scripts/python -m company.services.finviz.mcp_server` ([connect](../how-to/connect-finviz-mcp.md)) |
 
 **Rule:** all Finviz access goes through `FinvizGateway`; no other module may call Finviz. An architecture test
-enforces it: only `fetcher.py` imports an HTTP client. The mapping toolchain in `scripts/mapping/` is the
+enforces it: `finviz.com` appears only in `fetcher.py`, and only the network modules on its allowlist (`fetcher.py`;
+later the LLM provider adapters) import an HTTP client. The mapping toolchain in `scripts/mapping/` is the
 exception: it belongs to the closed mapping phase, and new page loads there need the owner's approval.
 
 Contracts come from `catalog/capabilities.json`, which is generated from `config/capabilities.yaml`. Decisions are
@@ -161,5 +162,5 @@ The offline tests cover:
 - **Screener tools:** validation and mandatory rules.
 - **Contracts:** output keys, MCP schemas, no Finviz codes in fixed-tool descriptions.
 - **Fetcher:** delay, cross-process lock, cache, retry, breaker, cap.
-- **Architecture:** a single HTTP module, and no `scripts/mapping` on the normal path.
+- **Architecture:** the network-module allowlist, `finviz.com` only in `fetcher.py`, and no `scripts/mapping` on the normal path.
 - **Screen log, CLI and the MCP server over stdio.**

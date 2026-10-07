@@ -17,15 +17,15 @@ coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_m
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons: docs/decisions/0002)
 - Departments never import each other (only typed messages on the board); only LLM provider adapters import SDKs.
-- Only the Finviz fetcher imports an HTTP client for Finviz; `finviz.com` appears in no other source file.
+- HTTP clients only in the test's allowlisted network modules: today fetcher.py and llm/providers/* (0002 D32).
 - Agent configs point to existing prompt files, schemas, model profiles and tools; every department has a docs page.
 - Tests run offline (fake LLM, recorded Finviz fixtures); live tests are opt-in and request-limited.
 
 ## Ground rules (summary; the briefs in `docs/history/briefs/` are authoritative)
-- **All Finviz access goes through FinvizGateway; no other module may call Finviz.** Only
-  `src/company/services/finviz/fetcher.py` imports an HTTP client (enforced by tests/finviz/test_architecture.py).
-  Exception: the closed mapping toolchain `scripts/mapping/` (capture_pages, http_test, validate_screener_codes,
-  probe_screener) - any new page load there needs the owner's approval.
+- **All Finviz access goes through FinvizGateway; no other module may call Finviz.** `finviz.com` appears only in
+  `src/company/services/finviz/fetcher.py`. In-system agents call the gateway in-process; MCP serves interactive and
+  external AI clients (0002 D31). Exception: the closed mapping toolchain `scripts/mapping/` (capture_pages, http_test,
+  validate_screener_codes, probe_screener) - any new page load there needs the owner's approval.
 - Free, public Finviz only. No login, no account. Availability values: `free`, `free_visual` (shown only as chart/map;
   numeric use needs an owner decision), `elite_only`, `login_required`.
 - One page load at a time; >= 4 s between loads (`MIN_DELAY_SECONDS` in `scripts/mapping/common.py`).

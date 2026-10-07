@@ -16,6 +16,8 @@ the site.
    method per v0 capability. `fetcher.py` is the only module that does HTTP. No other module may call Finviz, and
    `tests/finviz/test_architecture.py` enforces this. The mapping toolchain (`scripts/mapping/`) belongs to the
    closed mapping phase and keeps its own budget. Any new page load there needs the owner's approval.
+   *Widened by 0002-D32:* the test now holds an allowlist of network modules (`fetcher.py` and later the LLM
+   provider adapters); `fetcher.py` stays the only module that calls Finviz.
 
 2. **The AI chooses the filters.** There is no fixed screen. The screener toolset is in v0 (`v0: true` for
    `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`, `build_screen`, `run_screen`).
@@ -37,6 +39,9 @@ the site.
    - descriptions come from the generated role cards.
 
    The library and the CLI use the same gateway object.
+
+   *Clarified by 0002-D31:* in-system agents call `FinvizGateway` in-process; the MCP server is the access path for
+   interactive and external AI clients (owner, Claude Desktop/Code).
 
 6. **Budget split** (owner, 2026-10-07). Gateway loads (`source=gateway` in `logs/requests.log`) do **not** count
    against the 400-load mapping budget. The gateway has its own daily cap: 500 per America/New_York day, set in

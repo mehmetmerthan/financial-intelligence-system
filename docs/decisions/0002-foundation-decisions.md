@@ -75,3 +75,11 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 **D29. v0 runs on trading days between 07:00 and 09:15 New York time,** scheduled once at 15:05 Istanbul all year (08:05 New York in US summer time, 07:05 in US winter time). *(Revises an earlier 09:00 Istanbul plan: at 02:00 New York time most pre-market press releases are not yet published.)*
 
 **D30. Prediction entry price is the first regular-session open after the decision,** never the price at decision time; measurement windows count trading sessions on the exchange calendar.
+
+## Clarifications (owner, 2026-10-08)
+
+**D31. In-system agents call `FinvizGateway` in-process; the MCP server is the access path for interactive and external AI clients (owner, Claude Desktop/Code).** In-process calls are fast, testable offline, need no separate process and connect directly to the cost and record-keeping system. *(Clarifies `0001-finviz-gateway.md` decision 5.)*
+
+**D32. Network access is an allowlist.** Only the network modules listed in `tests/finviz/test_architecture.py` may import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` still appears only in `fetcher.py`. LLM provider adapters use the official SDKs (anthropic, openai). *(Replaces the earlier test rule "only `fetcher.py` imports an HTTP client", which would have blocked the LLM adapters.)*
+
+**D33. When an agent always needs the same data, code prepares it;** tools are only for agents whose choice of data matters (e.g. the screener specialist). Prepared inputs are cheaper, deterministic and stored as the input snapshot. v0's news analyst therefore has no tools (`../versions/v0.md` §5.2).

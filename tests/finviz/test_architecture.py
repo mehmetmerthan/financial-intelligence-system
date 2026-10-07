@@ -1,17 +1,23 @@
-"""Architecture: one gate. Only fetcher.py imports an HTTP client; nothing else calls Finviz; the normal request
-path never loads scripts/mapping (the masking module is used only to save a debug page after a ParseError)."""
+"""Architecture: one gate. Only the network modules on the allowlist import an HTTP client; finviz.com appears only
+in fetcher.py, so nothing else calls Finviz; the normal request path never loads scripts/mapping (the masking module
+is used only to save a debug page after a ParseError). Rules: docs/01-architecture.md §7, docs/decisions/0002 (D32)."""
 from __future__ import annotations
 
 import ast
 import json
 import subprocess
 import sys
+from pathlib import PurePosixPath
 
 from .conftest import ROOT
 
 PACKAGE = ROOT / "src" / "company" / "services" / "finviz"
 FETCHER = PACKAGE / "fetcher.py"
 HTTP_MODULES = {"httpx", "httpx2", "requests", "aiohttp", "urllib3", "http.client", "urllib.request", "playwright", "socket"}
+# Network modules: the only files that may import an HTTP client (repo-relative patterns; `*` stays inside one folder).
+# LLM provider adapters use the official SDKs (anthropic, openai); they are listed so an adapter may pass an HTTP
+# client to its SDK.
+NETWORK_MODULES = ("src/company/services/finviz/fetcher.py", "src/company/llm/providers/*.py")
 # scripts/mapping is the closed mapping-phase toolchain (own page budget; new loads need owner approval, CLAUDE.md)
 EXEMPT = ROOT / "scripts" / "mapping"
 
@@ -32,14 +38,29 @@ def imported_modules(path):
             yield node.module
 
 
-def test_only_fetcher_imports_an_http_client():
+def is_network_module(path):
+    rel = PurePosixPath(path.relative_to(ROOT).as_posix())
+    # match() anchors at the right only; equal part counts make it a whole-path match
+    return any(len(rel.parts) == len(PurePosixPath(p).parts) and rel.match(p) for p in NETWORK_MODULES)
+
+
+def test_only_network_modules_import_an_http_client():
     offenders = []
     for p in python_files():
         for mod in imported_modules(p):
-            if (mod in HTTP_MODULES or mod.split(".")[0] in HTTP_MODULES) and p != FETCHER:
+            if (mod in HTTP_MODULES or mod.split(".")[0] in HTTP_MODULES) and not is_network_module(p):
                 offenders.append(f"{p.relative_to(ROOT)}: {mod}")
     assert offenders == []
     assert "httpx" in set(imported_modules(FETCHER))
+
+
+def test_network_allowlist_matches_only_its_files():
+    assert is_network_module(FETCHER)
+    assert is_network_module(ROOT / "src" / "company" / "llm" / "providers" / "anthropic.py")
+    for other in (PACKAGE / "gateway.py", ROOT / "src" / "company" / "llm" / "gateway.py",
+                  ROOT / "src" / "company" / "llm" / "providers" / "sub" / "x.py",
+                  ROOT / "tests" / "src" / "company" / "services" / "finviz" / "fetcher.py"):
+        assert not is_network_module(other), other
 
 
 def test_finviz_host_appears_only_in_the_fetcher():

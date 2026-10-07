@@ -34,6 +34,7 @@ The system copies a well-run **trading firm**, not a software company. Every emp
 8. **No agent writes production code.** In-system "developers" (Strategy) produce configuration that is backtested, shadow-tested and approved by the owner. The owner and Claude Code write the code.
 9. **Hiring rule.** An agent stays on the staff only if it measurably improves results. Disabling it and seeing no difference means the role is not needed.
 10. **Everything is traceable.** Each decision stores the data the agent saw at that time, the prompt version, the model, the reasoning and the outcome.
+11. **Prepared inputs before tools.** When an agent always needs the same data, code prepares it (cheaper, deterministic, stored as the input snapshot); tools are only for agents whose choice of data matters (e.g. the screener specialist).
 
 ## 3. How a new position is decided (target flow)
 
@@ -116,7 +117,7 @@ class Department:
 
 ### 6.3 Agents: config + prompt + schema
 
-An agent contains **no LLM code**. A shared `Agent` base class loads the prompt, fills the template, calls the LLM gateway (with tools if allowed), validates the output against a schema and returns it.
+An agent contains **no LLM code**. A shared `Agent` base class loads the prompt, fills the template with the inputs that code prepared, calls the LLM gateway (with tools if allowed), validates the output against a schema and returns it.
 
 ```yaml
 # departments/research/agents/news_analyst.yaml
@@ -125,7 +126,8 @@ department: research
 role: Reads a candidate's data and news; judges whether the news is genuine and whether a move can continue
 model_profile: deep
 prompt: research/news_analyst.v1.md
-tools: [get_quote, get_news, get_analyst_ratings, get_insider]
+inputs: [get_quote, get_news, get_analyst_ratings, get_insider]   # prepared by code, stored as the input snapshot
+tools: []                                                          # same data every time, so no tools (§2, principle 11)
 output_schema: Assessment
 ```
 
@@ -155,7 +157,7 @@ profiles:
 - All Finviz access goes through `FinvizGateway` (`src/company/services/finviz/`). No other module may call Finviz.
 - Agents never see URLs, codes or pages. They call capabilities (`get_quote`, `get_news`, …). Only the screener specialist uses the screener toolset (`list_filters` → `describe_filter` / `find_option` → `build_screen` → `run_screen`), which validates every code because Finviz silently ignores unknown codes.
 - One map, many views: `catalog/` is the source of truth; role views and tool descriptions are generated from it.
-- Agents call the gateway's Python library in-process. The MCP server is for humans and interactive Claude sessions.
+- In-system agents call the gateway's Python library in-process. The MCP server is the access path for interactive and external AI clients (owner, Claude Desktop/Code) (`decisions/0002-foundation-decisions.md` D31).
 - Details: `docs/gateway/README.md`, `docs/finviz/README.md`, `docs/decisions/0001-finviz-gateway.md`.
 
 ### 6.6 Storage
@@ -171,9 +173,9 @@ profiles:
 ## 7. Architecture rules enforced by tests
 
 - Departments do not import other departments.
-- Only the LLM provider adapters import provider SDKs.
-- Only the Finviz fetcher imports an HTTP client for Finviz; `finviz.com` appears in no other source file.
-- Every agent config points to an existing prompt file, schema and model profile; every tool it lists exists.
+- Only the LLM provider adapters import provider SDKs; they use the official SDKs (anthropic, openai).
+- Only the network modules on the test's allowlist import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` appears in no source file other than the Finviz fetcher.
+- Every agent config points to an existing prompt file, schema and model profile; every tool and input it lists exists.
 - Every department has a documentation page.
 - Tests run offline: fake LLM, recorded Finviz fixtures. Live tests are opt-in and request-limited.
 - Scripts never swallow errors: every failure is logged, appears in the summary and ends with a non-zero exit code.
