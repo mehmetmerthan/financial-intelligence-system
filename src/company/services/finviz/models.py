@@ -23,7 +23,7 @@ def py_type(value_type: str) -> Any:
 
 
 class Meta(BaseModel):
-    """Provenance of every result (FINVIZ_GATEWAY_PROMPT.md §4.4)."""
+    """Provenance of every result (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md §4.4)."""
     model_config = STRICT
     capability: str
     source_urls: list[str] = []

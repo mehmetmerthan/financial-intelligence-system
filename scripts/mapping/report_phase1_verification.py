@@ -3,7 +3,7 @@
 Usage:
   .venv/Scripts/python scripts/mapping/report_phase1_verification.py
       Reads docs/finviz/phase1-verification.template.md, replaces the {{PLACEHOLDERS}} with tables
-      computed from fixtures/finviz/**, fixtures/finviz/manifest.json and logs/requests.log,
+      computed from fixtures/finviz/**, fixtures/finviz/manifest.json and docs/history/mapping-requests.log,
       and writes docs/finviz/phase1-verification.md. Re-runnable; output is deterministic for
       the same fixtures.
 
@@ -283,12 +283,12 @@ def overview_blocks_part() -> str:
 
 
 def request_log_part() -> str:
-    lines = common.LOG_PATH.read_text(encoding="utf-8").splitlines()
-    rows = common.read_log()
+    lines = [ln for ln in common.MAPPING_LOG_PATH.read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
+    rows = common.read_mapping_log()
     src = Counter(r["source"] for r in rows)
     status = Counter(r["status"] for r in rows)
     dup = [u for u, n in Counter(r["url"] for r in rows).items() if n > 1]
-    return (f"- `logs/requests.log`: **{len(lines)} lines** = 1 header line + **{len(rows)} page loads**.\n"
+    return (f"- `docs/history/mapping-requests.log`: **{len(lines)} lines** = 1 header line + **{len(rows)} page loads**.\n"
             f"- By source: {dict(src)}; by HTTP status: {dict(status)}.\n"
             f"- Repeated URLs: {len(dup)}" + (": " + ", ".join(dup) if dup else "") + ".\n"
             f"- Budget remaining: {common.PAGE_BUDGET - len(rows)} / {common.PAGE_BUDGET}.")

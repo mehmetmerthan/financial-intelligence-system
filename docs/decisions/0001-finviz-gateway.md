@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-10-07
-- Brief: `FINVIZ_GATEWAY_PROMPT.md`
+- Brief: `docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md`
 
 ## Context
 

@@ -1,4 +1,4 @@
-# Site tree (floor plan) source (CAPABILITY_CATALOG_PROMPT.md §4.4) - read by scripts/mapping/build_capabilities.py,
+# Site tree (floor plan) source (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md §4.4) - read by scripts/mapping/build_capabilities.py,
 # which writes catalog/site_tree.json and docs/finviz/site-tree.md. Hierarchy: area -> section (inventory id)
 # -> block (catalog section). Availability comes from docs/finviz/site-inventory.md, data categories from the
 # catalog, "served by" from config/capabilities.yaml (outputs + serves). A free section with no capability

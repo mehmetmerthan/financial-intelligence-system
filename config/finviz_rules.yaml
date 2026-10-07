@@ -1,4 +1,4 @@
-# Mandatory screen rules (FINVIZ_GATEWAY_PROMPT.md §1, §4.3) - read by src/company/services/finviz/rules.py.
+# Mandatory screen rules (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md §1, §4.3) - read by src/company/services/finviz/rules.py.
 #
 # required_filters: filter option codes (catalog/screener/filters.json, availability free) that the gateway adds
 # to every executed screen (run_screen and run_preset_screen). Validated against the catalog at startup: unknown

@@ -179,7 +179,7 @@ def main() -> int:
             errs.append(f"index.json lists missing file {f}")
     check("catalog/index.json", errs)
 
-    # 7. capability catalog (CAPABILITY_CATALOG_PROMPT.md) and its negative test
+    # 7. capability catalog (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md) and its negative test
     cap_data = check_capabilities.load_data()
     check("capability catalog", check_capabilities.run_checks(cap_data))
     check("capability checks negative test", check_capabilities.self_test(cap_data))

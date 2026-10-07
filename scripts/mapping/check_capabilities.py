@@ -1,4 +1,4 @@
-"""Checks for the capability catalog (CAPABILITY_CATALOG_PROMPT.md §4.5); also run by check_consistency.py.
+"""Checks for the capability catalog (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md §4.5); also run by check_consistency.py.
 
 Usage:
   .venv/Scripts/python scripts/mapping/check_capabilities.py            # checks + negative self-test
@@ -36,7 +36,7 @@ MIN_SET = {"get_quote": True, "get_news": True, "get_analyst_ratings": True, "ge
            "get_insider_market": False, "get_filings": False, "get_financials": False, "get_short_interest": False,
            "get_options": False, "get_market_news": False, "get_market_overview": False, "get_groups": False,
            "get_calendar": False, "track_prices": True, "run_preset_screen": True,
-           # screener toolset in v0 since FINVIZ_GATEWAY_PROMPT.md (2026-10-06): the AI chooses its own filters
+           # screener toolset in v0 since docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md (2026-10-06): the AI chooses its own filters
            "list_filters": True, "describe_filter": True, "find_option": True, "list_signals": True,
            "list_columns": True, "build_screen": True, "run_screen": True}
 NON_FREE_INV = ("elite_only", "login_required", "not found")

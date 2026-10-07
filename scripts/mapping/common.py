@@ -4,7 +4,8 @@ Not a runnable script. Imported by capture_pages.py, validate_screener_codes.py,
 
 Provides:
 - MIN_DELAY_SECONDS / PAGE_BUDGET constants (crawling etiquette from the brief).
-- Request log helpers for logs/requests.log (TSV: timestamp, url, status, source, note).
+- Request log helpers for logs/requests.log (TSV: timestamp, url, status, source, note) and its frozen
+  mapping-phase copy docs/history/mapping-requests.log.
 - Budget / delay / cache-by-URL helpers.
 """
 from __future__ import annotations
@@ -16,6 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LOG_PATH = ROOT / "logs" / "requests.log"
+# Frozen copies (in git) of the mapping-phase logs; logs/ and .playwright-mcp/ are not in git (cleanup 2026-10-08).
+HISTORY_DIR = ROOT / "docs" / "history"
+MAPPING_LOG_PATH = HISTORY_DIR / "mapping-requests.log"      # page loads with source mcp | script | http_test
+MAPPING_RUNS_PATH = HISTORY_DIR / "mapping-script-runs.log"  # end-of-run lines up to the last build_docs run
+MAPPING_NET_PATH = HISTORY_DIR / "mapping-mcp-network.txt"   # finviz.com GET lines of .playwright-mcp/net_*.txt
 FIXTURES_DIR = ROOT / "fixtures" / "finviz"
 CATALOG_DIR = ROOT / "catalog"
 DOCS_DIR = ROOT / "docs" / "finviz"
@@ -39,11 +45,28 @@ def _now() -> _dt.datetime:
 
 
 def read_log() -> list[dict]:
-    """Return all log rows as dicts (header and blank/comment lines skipped)."""
-    if not LOG_PATH.exists():
+    """All page loads: the frozen mapping log (in git), then the rows of logs/requests.log after its last row.
+
+    logs/ is runtime data and not in git, so logs/requests.log may be missing (fresh clone); the mapping loads are
+    still counted from the frozen copy.
+    """
+    frozen = read_mapping_log()
+    cutoff = _dt.datetime.fromisoformat(frozen[-1]["timestamp"]) if frozen else None
+    live = _parse_log(LOG_PATH)
+    return frozen + [r for r in live if cutoff is None or _dt.datetime.fromisoformat(r["timestamp"]) > cutoff]
+
+
+def read_mapping_log() -> list[dict]:
+    """Mapping-phase page loads only (frozen copy in git); checks and generated docs read this, never logs/."""
+    return _parse_log(MAPPING_LOG_PATH)
+
+
+def _parse_log(path: Path) -> list[dict]:
+    """Return the rows of a request log as dicts (header and blank/comment lines skipped)."""
+    if not path.exists():
         return []
     rows = []
-    for line in LOG_PATH.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#") or line == LOG_HEADER:
             continue
         parts = line.split("\t")

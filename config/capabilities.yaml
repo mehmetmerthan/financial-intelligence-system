@@ -1,4 +1,4 @@
-# Capability catalog source (CAPABILITY_CATALOG_PROMPT.md §4.1) - read by scripts/mapping/build_capabilities.py,
+# Capability catalog source (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md §4.1) - read by scripts/mapping/build_capabilities.py,
 # which writes catalog/capabilities.json and docs/finviz/capabilities.md (generated; do not edit those).
 #
 # requests: one page or endpoint load; capabilities that use the same request share it (shares_request_with).

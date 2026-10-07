@@ -1,0 +1,49 @@
+# Documentation index
+
+Start with [`../README.md`](../README.md) and [`../CLAUDE.md`](../CLAUDE.md). Several docs are generated: by
+`scripts/mapping/build_docs.py`, by `build_capabilities.py` and by the checks. Edit their sources in `config/`, not
+the generated `.md` files.
+
+## Finviz map (`finviz/`)
+
+| Doc | What it is |
+|---|---|
+| [finviz/README.md](finviz/README.md) | **Entry point to the map**: how to read it, coverage matrix, agent procedure |
+| [finviz/PROGRESS.md](finviz/PROGRESS.md) | Phase log and owner decisions (mapping, capability catalog, gateway) |
+| [finviz/site-inventory.md](finviz/site-inventory.md) | Every page and area of finviz.com, with the documentation map |
+| [finviz/site-tree.md](finviz/site-tree.md) | Site tree (floor plan) |
+| [finviz/url-grammar.md](finviz/url-grammar.md) | URL paths and parameters |
+| [finviz/data-categories.md](finviz/data-categories.md) | Data categories of the fields |
+| [finviz/visual-elements.md](finviz/visual-elements.md) | Charts, maps and other visual elements (`free_visual`) |
+| [finviz/masking-rules.md](finviz/masking-rules.md) | Masking of data the free UI does not show |
+| [finviz/capabilities.md](finviz/capabilities.md) | Capability catalog |
+| [finviz/roles.md](finviz/roles.md) | Role views (per-role files in `finviz/roles/`) |
+| [finviz/screener-tree.stock.md](finviz/screener-tree.stock.md), [finviz/screener-tree.full.md](finviz/screener-tree.full.md) | Screener filter trees (stocks / all filters) |
+| [finviz/coverage-report.md](finviz/coverage-report.md) | Coverage, owner decisions, notes for later phases |
+| [finviz/phase1-verification.md](finviz/phase1-verification.md) | Phase 1 verification report (generated from its `.template.md`) |
+| [finviz/fixture-health.md](finviz/fixture-health.md), [finviz/consistency-report.md](finviz/consistency-report.md) | Reports written by `check_fixtures.py` / `check_consistency.py` |
+
+**Screener (`finviz/screener/`):** [filters](finviz/screener/filters.md) ·
+[signals and sort options](finviz/screener/signals.md) · [views and columns](finviz/screener/views-and-columns.md) ·
+[filter code validation](finviz/screener/validation.md)
+
+**Sections (`finviz/sections/`):** [calendar.dividends](finviz/sections/calendar.dividends.md) · [calendar.earnings](finviz/sections/calendar.earnings.md) · [calendar.earnings_season_preview](finviz/sections/calendar.earnings_season_preview.md) · [calendar.economic](finviz/sections/calendar.economic.md) · [crypto](finviz/sections/crypto.md) · [forex](finviz/sections/forex.md) · [futures](finviz/sections/futures.md) · [groups](finviz/sections/groups.md) · [home](finviz/sections/home.md) · [insider.funds](finviz/sections/insider.funds.md) · [insider.latest](finviz/sections/insider.latest.md) · [insider.manager_detail](finviz/sections/insider.manager_detail.md) · [insider.managers](finviz/sections/insider.managers.md) · [maps](finviz/sections/maps.md) · [news.market](finviz/sections/news.market.md) · [other-pages](finviz/sections/other-pages.md) · [quote.dividends](finviz/sections/quote.dividends.md) · [quote.etf](finviz/sections/quote.etf.md) · [quote.filings](finviz/sections/quote.filings.md) · [quote.financials](finviz/sections/quote.financials.md) · [quote.forecast](finviz/sections/quote.forecast.md) · [quote.options](finviz/sections/quote.options.md) · [quote.overview](finviz/sections/quote.overview.md) · [quote.revenue](finviz/sections/quote.revenue.md) · [quote.short_interest](finviz/sections/quote.short_interest.md) · [screener](finviz/sections/screener.md)
+
+**Roles (`finviz/roles/`):** [audit](finviz/roles/audit.md) · [fundamental_technical_analyst](finviz/roles/fundamental_technical_analyst.md) · [insider_analyst](finviz/roles/insider_analyst.md) · [market_pulse](finviz/roles/market_pulse.md) · [news_analyst](finviz/roles/news_analyst.md) · [screener_specialist](finviz/roles/screener_specialist.md)
+
+## Finviz gateway
+
+| Doc | What it is |
+|---|---|
+| [gateway/README.md](gateway/README.md) | How to use the gateway: library, CLI, MCP server, limits, cache, logs |
+| [decisions/0001-finviz-gateway.md](decisions/0001-finviz-gateway.md) | Design decisions (ADR) |
+| [how-to/connect-finviz-mcp.md](how-to/connect-finviz-mcp.md) | Connecting the `finviz` MCP server to Claude |
+
+## History and housekeeping
+
+| Doc | What it is |
+|---|---|
+| [history/briefs/](history/briefs/) | Finished task briefs: [mapping](history/briefs/FINVIZ_MAPPING_PROMPT.md), [capability catalog](history/briefs/CAPABILITY_CATALOG_PROMPT.md), [gateway](history/briefs/FINVIZ_GATEWAY_PROMPT.md), [repository cleanup](history/briefs/REPO_CLEANUP_PROMPT.md) |
+| [history/cleanup.md](history/cleanup.md) | Repository cleanup record (2026-10-08) |
+| [history/mapping-requests.log](history/mapping-requests.log), [history/mapping-script-runs.log](history/mapping-script-runs.log), [history/mapping-mcp-network.txt](history/mapping-mcp-network.txt) | Frozen mapping-phase logs (in git), read by the mapping scripts and checks |
+| [cleanup/inventory.md](cleanup/inventory.md) | Repository inventory made before the cleanup |

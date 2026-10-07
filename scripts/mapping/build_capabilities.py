@@ -1,4 +1,4 @@
-"""Capability catalog (CAPABILITY_CATALOG_PROMPT.md): config -> catalog/*.json + docs (no page loads).
+"""Capability catalog (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md): config -> catalog/*.json + docs (no page loads).
 
 Usage:
   .venv/Scripts/python scripts/mapping/build_capabilities.py

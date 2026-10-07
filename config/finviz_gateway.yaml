@@ -1,4 +1,4 @@
-# Finviz gateway settings (FINVIZ_GATEWAY_PROMPT.md §4.1) - read by src/company/services/finviz/gateway.py.
+# Finviz gateway settings (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md §4.1) - read by src/company/services/finviz/gateway.py.
 # Paths are relative to the repository root (env FINVIZ_MAP_ROOT overrides the root).
 
 base_url: https://finviz.com

@@ -5,18 +5,18 @@ Machine-readable (`catalog/`) and human-readable (`docs/finviz/`) map of finviz.
 Finviz gateway (`src/company/services/finviz/`, `FinvizGateway`): the single layer through which AI agents query Finviz.
 
 ## Current phase
-**Finviz phase COMPLETED 2026-10-07**: mapping (2026-10-05), capability catalog (2026-10-06) and the Finviz gateway
-(`FINVIZ_GATEWAY_PROMPT.md`, 2026-10-07): library + `finviz` CLI + MCP server for 13 v0 capabilities
-(docs/gateway/README.md, decisions in docs/decisions/0001-finviz-gateway.md). No next phase started yet; agents, LLM
-calls, databases, schedulers and trading are out of scope until the owner opens one. Ideas for later:
+**Repository cleanup — done (2026-10-08); next: v0 agent system** (built in this repository; waits for the owner's
+brief). Earlier: Finviz phase completed 2026-10-07: mapping, capability catalog and the Finviz gateway (library +
+`finviz` CLI + MCP server for 13 v0 capabilities; docs/gateway/README.md, docs/decisions/0001-finviz-gateway.md).
+Until a brief opens them, agents, LLM calls, databases, schedulers and trading stay out of scope. Ideas for later:
 coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml` (NYSE holidays).
 
 ## Start of every session
-1. Read this file, the active brief (`FINVIZ_GATEWAY_PROMPT.md`; earlier: `CAPABILITY_CATALOG_PROMPT.md`,
-   `FINVIZ_MAPPING_PROMPT.md`), PROGRESS.md.
+1. Read this file, the active brief (none yet; finished briefs are in `docs/history/briefs/`),
+   docs/finviz/PROGRESS.md. Docs index: docs/README.md.
 2. Check page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status` (mapping budget + gateway loads).
 
-## Ground rules (summary — the brief is authoritative)
+## Ground rules (summary; the briefs in `docs/history/briefs/` are authoritative)
 - **All Finviz access goes through FinvizGateway; no other module may call Finviz.** Only
   `src/company/services/finviz/fetcher.py` imports an HTTP client (enforced by tests/finviz/test_architecture.py).
   Exception: the closed mapping toolchain `scripts/mapping/` (capture_pages, http_test, validate_screener_codes,
@@ -25,10 +25,11 @@ coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_m
   only as chart/map; numeric use needs an owner decision), `elite_only`, `login_required`.
 - One page load at a time; >= 4 s between loads (`MIN_DELAY_SECONDS` in `scripts/mapping/common.py`).
 - Budget: 400 page loads total for mapping (MCP + scripts + HTTP tests). Every load is logged in
-  `logs/requests.log` (timestamp, URL, status, source = mcp | script | http_test | gateway). Owner decision
-  2026-10-07: gateway loads (`source=gateway`) are not in the 400 budget; the gateway has its own daily cap (500 per
-  America/New_York day, `config/finviz_gateway.yaml`), 4 s delay, file lock, 3-minute parsed-result cache and a
-  circuit breaker (403 / 429 / CAPTCHA → 30 min).
+  `logs/requests.log` (timestamp, URL, status, source = mcp | script | http_test | gateway; not in git). The 239
+  mapping loads are frozen in `docs/history/mapping-requests.log` (in git); `common.read_log()` merges both.
+  Owner decision 2026-10-07: gateway loads (`source=gateway`) are not in the 400 budget; the gateway has its own
+  daily cap (500 per America/New_York day, `config/finviz_gateway.yaml`), 4 s delay, file lock, 3-minute
+  parsed-result cache and a circuit breaker (403 / 429 / CAPTCHA → 30 min).
 - Cache by URL: never reload a URL whose capture already exists (mapping fixtures; the gateway caches parsed results).
 - No evasion (proxies, stealth, CAPTCHA solving). CAPTCHA / 403 / 429 / unexpected 404 →
   stop, record in PROGRESS.md, ask the owner.
@@ -60,6 +61,13 @@ coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_m
   then log with `.venv/Scripts/python scripts/mapping/reqlog.py --log <url> <status> mcp`.
 
 ## Layout
+- Root: README.md, CLAUDE.md, `.env.example` (copy to `.env`, never committed), .mcp.json, pyproject.toml.
+- Git: local only, never push. `.gitattributes` `* -text` keeps files byte-for-byte; keep each file's line endings.
+  Not in git (stay on disk): `.venv/`, `data/`, `logs/`, `.playwright-mcp/`, caches. No test or check may depend on
+  them; checks read the frozen mapping logs in `docs/history/` (mapping-requests.log, mapping-script-runs.log,
+  mapping-mcp-network.txt).
+- `docs/`: README.md (index) · finviz/ · gateway/ · decisions/ · how-to/ · history/ (briefs/, cleanup.md, frozen
+  logs) · cleanup/inventory.md.
 - `config/`: capture_targets, field_blocks, glossary/*.yaml (field keys, types, EN/TR texts),
   screener_filters (filter texts, applies_to evidence), section_docs + visual_elements (doc narratives),
   capabilities + roles + site_tree (capability catalog → build_capabilities, check_capabilities).

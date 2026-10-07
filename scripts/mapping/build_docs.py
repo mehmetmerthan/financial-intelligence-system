@@ -497,12 +497,15 @@ def write_doc_map():
 
 
 def last_run(script: str) -> str:
-    """Last end-of-run line of a script in logs/script_runs.log (e.g. 'ok=164 failed=0 warn=0')."""
-    p = common.ROOT / "logs" / "script_runs.log"
+    """Last end-of-run line of a script in the frozen run log (e.g. 'ok=164 failed=0 warn=0').
+
+    docs/history/mapping-script-runs.log (in git) = logs/script_runs.log up to the last build_docs run of the mapping
+    phase, so the coverage report does not depend on logs/ (not in git)."""
+    p = common.MAPPING_RUNS_PATH
     hits = [ln for ln in p.read_text(encoding="utf-8").splitlines() if f"\t{script}" in ln and "\tok=" in ln] \
         if p.exists() else []
     if not hits:
-        errors.append(f"no run of {script} in logs/script_runs.log")
+        errors.append(f"no run of {script} in {p.relative_to(common.ROOT).as_posix()}")
         return "not run"
     parts = hits[-1].split("\t")
     return f"{' '.join(x for x in parts[2:] if x)} ({parts[0]})"
@@ -523,8 +526,9 @@ def write_coverage_report():
     val = json.loads(vpath.read_text(encoding="utf-8")) if vpath.exists() else None
     if val is None:
         errors.append("catalog/screener/validation.json missing (run validate_screener_codes.py first)")
-    used = common.loads_used()
-    by_src = Counter(r["source"] for r in common.read_log())
+    mapping_log = common.read_mapping_log()  # frozen mapping loads; gateway loads are not part of the map
+    used = len(mapping_log)
+    by_src = Counter(r["source"] for r in mapping_log)
     lines = [
         f"- Capture date {BLOCKS['capture_date']}; page loads used **{used} / {common.PAGE_BUDGET}** "
         f"({', '.join(f'{k} {v}' for k, v in sorted(by_src.items()))}); no CAPTCHA/403/429.",

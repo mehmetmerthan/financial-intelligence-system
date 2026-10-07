@@ -1,12 +1,13 @@
 # PROGRESS — Finviz mapping, capability catalog, gateway
 
-Briefs: `FINVIZ_MAPPING_PROMPT.md`, `CAPABILITY_CATALOG_PROMPT.md`, `FINVIZ_GATEWAY_PROMPT.md` (active).
+Briefs (archived 2026-10-08): `docs/history/briefs/FINVIZ_MAPPING_PROMPT.md`, `docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md`,
+`docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md`. Repository cleanup: `docs/history/cleanup.md`.
 Mapping page-load budget: 400 (check with `.venv/Scripts/python scripts/mapping/reqlog.py --status`); gateway loads
 are counted separately (owner decision 2026-10-07).
 
 ## Status summary
 - **Finviz phase COMPLETED 2026-10-07**: mapping (phases 0–7, 2026-10-05; owner decisions in `coverage-report.md`),
-  capability catalog (2026-10-06), Finviz gateway v0 with 13 capabilities (FINVIZ_GATEWAY_PROMPT.md, 2026-10-07).
+  capability catalog (2026-10-06), Finviz gateway v0 with 13 capabilities (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md, 2026-10-07).
 - Mapping page loads used: 239 / 400 (mcp 46, http_test 29, script 164); gateway loads (not in the budget): 21 on
   2026-10-07 (15 by the implementation: live tests 4 + 4, final live checks 5 + 1, 1 unplanned quote; 6 by the
   owner's own live tests 13:28–13:36 ET); no CAPTCHA / 403 / 429.
@@ -172,7 +173,7 @@ are counted separately (owner decision 2026-10-07).
       notes for later phases, open questions for the owner)
 - [x] Final Turkish summary to owner (≤ 15 lines)
 
-### Capability catalog phase (CAPABILITY_CATALOG_PROMPT.md) — no page loads
+### Capability catalog phase (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md) — no page loads
 - [x] `config/capabilities.yaml` → `catalog/capabilities.json`, `docs/finviz/capabilities.md`: 28 capabilities
       (21 fixed, 7 screener-toolset contracts); v0: get_quote, get_news, track_prices, run_preset_screen.
       Added to the brief's minimum set (justified in the doc): get_earnings, get_dividends, get_ownership,
@@ -203,7 +204,7 @@ are counted separately (owner decision 2026-10-07).
       which this column set lacks; parser fixed and tested offline; no second load) — recorded in
       `logs/probe_screener.json`.
 
-### Finviz gateway phase (FINVIZ_GATEWAY_PROMPT.md) — 2026-10-07
+### Finviz gateway phase (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md) — 2026-10-07
 - [x] Owner decisions before implementation: (1) gateway loads not in the 400 mapping budget (own daily cap 500);
       (2) one key = one meaning = one scalar: every two-value cell split into flat keys declared as `computed` outputs
       in `config/capabilities.yaml` (source ref, part, value_type, same_as for reused catalog keys), catalog sections
@@ -414,3 +415,4 @@ are counted separately (owner decision 2026-10-07).
 - **Finviz phase completed (2026-10-07).** Kept as decided: required_filters empty, free_visual deferred. Yearly
   upkeep: add next year's NYSE holidays to `config/finviz_market_calendar.yaml` (a test fails when the year is
   missing). The next phase starts with a new brief from the owner.
+- **Repository cleanup done (2026-10-08)**: see `docs/history/cleanup.md`. Next: v0 agent system (owner's brief).

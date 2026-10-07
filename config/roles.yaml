@@ -1,4 +1,4 @@
-# Role views (CAPABILITY_CATALOG_PROMPT.md §4.2) - read by scripts/mapping/build_capabilities.py, which writes
+# Role views (docs/history/briefs/CAPABILITY_CATALOG_PROMPT.md §4.2) - read by scripts/mapping/build_capabilities.py, which writes
 # catalog/role_views.json, docs/finviz/roles.md and one prompt card per role (docs/finviz/roles/<role>.md).
 # Roles are placeholders for future departments. prompt_files = what the role's agent receives
 # (generated files only); the role card is always included.

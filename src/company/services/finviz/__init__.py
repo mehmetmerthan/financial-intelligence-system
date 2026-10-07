@@ -1,4 +1,4 @@
-"""Finviz gateway: the single layer through which AI agents query Finviz (FINVIZ_GATEWAY_PROMPT.md).
+"""Finviz gateway: the single layer through which AI agents query Finviz (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md).
 
     from company.services.finviz import FinvizGateway
     gw = FinvizGateway()

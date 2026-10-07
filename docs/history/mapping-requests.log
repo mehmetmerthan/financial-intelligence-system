@@ -1,0 +1,241 @@
+# Frozen 2026-10-08 (repository cleanup): mapping-phase page loads (source mcp | script | http_test) copied from logs/requests.log; 239 loads, 2026-10-05..2026-10-06. Read by scripts/mapping/common.py. Gateway loads stay in logs/requests.log (not in git).
+timestamp	url	status	source	note
+2026-10-05T00:43:59+03:00	https://finviz.com/	200	mcp	phase1 home inventory
+2026-10-05T00:46:51+03:00	https://finviz.com/screener	200	mcp	phase1 screener default
+2026-10-05T00:48:21+03:00	https://finviz.com/screener?v=111&ft=4	200	mcp	phase1 screener all filters tab
+2026-10-05T00:50:27+03:00	https://finviz.com/screener?v=111&f=cap_microunder&ft=4	200	mcp	phase1 UI select cap filter -> URL grammar
+2026-10-05T00:50:47+03:00	https://finviz.com/screener?v=111&f=cap_microunder%2Csh_price_o1&ft=4	200	mcp	phase1 UI select 2nd filter -> combine grammar
+2026-10-05T00:50:59+03:00	https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap	200	mcp	phase1 small-cap selection screen (110 results)
+2026-10-05T00:51:41+03:00	https://finviz.com/quote.ashx?t=MSFT	200	mcp	phase1 MSFT quote; redirects quote.ashx->quote->stock?t=MSFT (+&p=d)
+2026-10-05T00:53:30+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=si	200	mcp	phase1 MSFT short interest tab
+2026-10-05T00:54:19+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=ea	200	mcp	phase1 MSFT financials/earnings tab
+2026-10-05T00:56:13+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=oc	200	mcp	phase1 MSFT options tab; client adds &e=2026-10-05
+2026-10-05T00:57:44+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=lf	200	mcp	phase1 MSFT latest filings tab
+2026-10-05T00:58:10+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=dv	200	mcp	phase1 MSFT dividends subpage
+2026-10-05T00:59:02+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=rv	200	mcp	phase1 MSFT revenue breakdown subpage
+2026-10-05T01:00:06+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=fc	200	mcp	phase1 MSFT forecast subpage
+2026-10-05T01:00:36+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=p	200	mcp	phase1 MSFT compare tab -> redirected to /elite (elite_only)
+2026-10-05T01:01:09+03:00	https://finviz.com/news	200	mcp	phase1 news market (default)
+2026-10-05T01:01:35+03:00	https://finviz.com/insidertrading	200	mcp	phase1 insider latest
+2026-10-05T01:02:04+03:00	https://finviz.com/insidertrading/managers	200	mcp	phase1 insider managers (13F)
+2026-10-05T01:02:32+03:00	https://finviz.com/insidertrading/funds	200	mcp	phase1 insider funds (N-PORT)
+2026-10-05T01:02:56+03:00	https://finviz.com/groups	200	mcp	phase1 groups default (sector, perf chart v=210)
+2026-10-05T01:03:22+03:00	https://finviz.com/calendar/earnings/season-preview	200	mcp	phase1 calendar earnings season preview
+2026-10-05T01:03:48+03:00	https://finviz.com/calendar/earnings	200	mcp	phase1 calendar earnings
+2026-10-05T01:04:24+03:00	https://finviz.com/calendar/dividends	200	mcp	phase1 calendar dividends
+2026-10-05T01:04:46+03:00	https://finviz.com/calendar/economic	200	mcp	phase1 calendar economic
+2026-10-05T01:05:33+03:00	https://finviz.com/map	200	mcp	phase1 maps default S&P500
+2026-10-05T01:06:04+03:00	https://finviz.com/futures	200	mcp	phase1 futures prices
+2026-10-05T01:06:26+03:00	https://finviz.com/forex	200	mcp	phase1 forex prices (P3)
+2026-10-05T01:06:44+03:00	https://finviz.com/crypto	200	mcp	phase1 crypto prices (P3)
+2026-10-05T01:07:06+03:00	https://finviz.com/portfolio	200	mcp	phase1 portfolio -> redirect /register?poster=portfolio (login_required)
+2026-10-05T08:29:18+03:00	https://finviz.com/screener?v=111&ft=2	200	mcp	verification: screener Fundamental tab (37 filters); also used for nav hover test
+2026-10-05T08:32:20+03:00	https://finviz.com/screener?v=111&ft=3	200	mcp	verification: screener Technical tab
+2026-10-05T08:33:15+03:00	https://finviz.com/screener?v=111&ft=5	200	mcp	verification: screener ETF tab
+2026-10-05T08:34:09+03:00	https://finviz.com/screener?v=111&ft=6	200	mcp	verification: screener News tab
+2026-10-05T08:35:59+03:00	https://finviz.com/screener?v=111&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1&o=-averagevolume	200	mcp	verification: nano-cap third sample selection screen
+2026-10-05T08:37:46+03:00	https://finviz.com/stock?t=CLRO&p=d	200	mcp	verification: nano-cap candidate CLRO (has analyst ratings -> rejected as 3rd sample)
+2026-10-05T08:38:15+03:00	https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1	200	mcp	verification: nano-cap base set in Tickers view (322, single page)
+2026-10-05T08:38:38+03:00	https://finviz.com/screener?v=411&f=an_recom_holdbetter,cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1	200	mcp	verification: nano-cap rated set (hold or better), 227
+2026-10-05T08:39:04+03:00	https://finviz.com/screener?v=411&f=an_recom_holdworse,cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1	200	mcp	verification: nano-cap rated set (hold or worse), 30
+2026-10-05T08:40:16+03:00	https://finviz.com/stock?t=KOSS&p=d	200	mcp	verification: 3rd sample KOSS nano-cap overview (no options, no analyst ratings)
+2026-10-05T10:41:58+03:00	https://finviz.com/stock?t=TDUP&p=d	200	mcp	phase2 network+interactions TDUP overview; doubles as phase3 capture
+2026-10-05T10:46:24+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=ea	200	mcp	phase2 network+interactions TDUP financials/earnings; doubles as phase3 capture
+2026-10-05T10:47:58+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=oc	200	mcp	phase2 network+interactions TDUP options; client adds e=2026-10-16; doubles as phase3 capture
+2026-10-05T10:48:56+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=ocv&e=2026-10-16	200	mcp	phase2 options volatility & greeks access check (free); doubles as phase3 capture
+2026-10-05T10:50:22+03:00	https://finviz.com/map?t=sec_all&view=matrix	200	mcp	phase2 map data source analysis; doubles as phase3 capture
+2026-10-05T10:51:17+03:00	https://finviz.com/	200	http_test	phase2 raw fetch home
+2026-10-05T10:51:21+03:00	https://finviz.com/screener	200	http_test	phase2 raw fetch screener
+2026-10-05T10:51:25+03:00	https://finviz.com/screener?v=111&ft=4	200	http_test	phase2 raw fetch screener_filters_all
+2026-10-05T10:51:29+03:00	https://finviz.com/quote.ashx?t=MSFT	301	http_test	phase2 raw fetch quote_redirect
+2026-10-05T10:51:33+03:00	https://finviz.com/quote?t=MSFT	301	http_test	phase2 raw fetch quote_redirect
+2026-10-05T10:51:37+03:00	https://finviz.com/stock?t=MSFT	200	http_test	phase2 raw fetch quote_redirect
+2026-10-05T10:51:41+03:00	https://finviz.com/stock?t=MSFT&p=d	200	http_test	phase2 raw fetch quote_overview
+2026-10-05T10:51:45+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=si	200	http_test	phase2 raw fetch quote_short_interest
+2026-10-05T10:51:49+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=ea	200	http_test	phase2 raw fetch quote_financials_earnings
+2026-10-05T10:51:53+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=rv	200	http_test	phase2 raw fetch quote_revenue
+2026-10-05T10:51:57+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=dv	200	http_test	phase2 raw fetch quote_dividends
+2026-10-05T10:52:01+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=fc	200	http_test	phase2 raw fetch quote_forecast
+2026-10-05T10:52:05+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=oc	200	http_test	phase2 raw fetch quote_options
+2026-10-05T10:52:09+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=lf	200	http_test	phase2 raw fetch quote_filings
+2026-10-05T10:52:13+03:00	https://finviz.com/news	200	http_test	phase2 raw fetch news
+2026-10-05T10:52:17+03:00	https://finviz.com/insidertrading	200	http_test	phase2 raw fetch insider_latest
+2026-10-05T10:52:21+03:00	https://finviz.com/insidertrading/managers	200	http_test	phase2 raw fetch insider_managers
+2026-10-05T10:52:25+03:00	https://finviz.com/insidertrading/funds	200	http_test	phase2 raw fetch insider_funds
+2026-10-05T10:52:29+03:00	https://finviz.com/groups	200	http_test	phase2 raw fetch groups
+2026-10-05T10:52:33+03:00	https://finviz.com/calendar/earnings/season-preview	200	http_test	phase2 raw fetch calendar_season_preview
+2026-10-05T10:52:37+03:00	https://finviz.com/calendar/earnings	200	http_test	phase2 raw fetch calendar_earnings
+2026-10-05T10:52:41+03:00	https://finviz.com/calendar/dividends	200	http_test	phase2 raw fetch calendar_dividends
+2026-10-05T10:52:45+03:00	https://finviz.com/calendar/economic	200	http_test	phase2 raw fetch calendar_economic
+2026-10-05T10:52:49+03:00	https://finviz.com/map	200	http_test	phase2 raw fetch maps
+2026-10-05T10:52:53+03:00	https://finviz.com/futures	200	http_test	phase2 raw fetch futures
+2026-10-05T10:52:57+03:00	https://finviz.com/forex	200	http_test	phase2 raw fetch forex
+2026-10-05T10:53:01+03:00	https://finviz.com/crypto	200	http_test	phase2 raw fetch crypto
+2026-10-05T10:53:05+03:00	https://finviz.com/api/statement?t=TDUP&so=F&s=IA	200	http_test	phase2 raw fetch api_statement
+2026-10-05T10:53:09+03:00	https://finviz.com/api/options/TDUP?expiry=2026-11-20	200	http_test	phase2 raw fetch api_options_chain
+2026-10-05T11:02:48+03:00	https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY	200	mcp	phase2 custom-columns interaction + t= param check; doubles as phase3 capture
+2026-10-05T11:05:38+03:00	https://finviz.com/screener?v=151&t=MSFT%2CTDUP%2CKOSS%2CSPY&c=0%2C1%2C2%2C151%2C79%2C3%2C4%2C5%2C129%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13%2C73%2C74%2C75%2C14%2C130%2C131%2C147%2C148%2C149%2C15%2C16%2C77%2C17%2C18%2C142%2C19%2C20%2C143%2C21%2C23%2C22%2C132%2C133%2C82%2C78%2C127%2C128%2C144%2C145%2C146%2C24%2C25%2C85%2C26%2C27%2C28%2C29%2C30%2C31%2C84%2C32%2C33%2C34%2C35%2C36%2C37%2C38%2C39%2C40%2C41%2C42%2C43%2C44%2C45%2C47%2C46%2C138%2C139%2C140%2C48%2C49%2C50%2C51%2C52%2C53%2C54%2C55%2C56%2C57%2C58%2C134%2C125%2C126%2C59%2C153%2C68%2C70%2C80%2C83%2C76%2C60%2C61%2C62%2C63%2C64%2C67%2C69%2C81%2C86%2C87%2C88%2C65%2C66%2C135%2C136%2C137%2C150%2C152%2C103%2C100%2C107%2C108%2C109%2C112%2C113%2C114%2C115%2C116%2C117%2C120%2C121%2C122%2C105	200	mcp	phase2 custom columns Select All + Save -> document load with c= (130 ids)
+2026-10-05T16:57:38+03:00	https://finviz.com/screener?v=110&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v110_samples
+2026-10-05T16:58:30+03:00	https://finviz.com/stock?t=MSFT&p=d	200	script	phase3 quote.overview/msft_states
+2026-10-05T16:59:32+03:00	https://finviz.com/screener?v=111&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v111_samples
+2026-10-05T17:00:08+03:00	https://finviz.com/screener?v=121&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v121_samples
+2026-10-05T17:00:42+03:00	https://finviz.com/screener?v=161&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v161_samples
+2026-10-05T17:01:17+03:00	https://finviz.com/screener?v=131&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v131_samples
+2026-10-05T17:01:52+03:00	https://finviz.com/screener?v=141&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v141_samples
+2026-10-05T17:02:27+03:00	https://finviz.com/screener?v=171&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v171_samples
+2026-10-05T17:03:02+03:00	https://finviz.com/screener?v=181&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v181_samples
+2026-10-05T17:03:37+03:00	https://finviz.com/screener?v=191&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v191_samples
+2026-10-05T17:04:12+03:00	https://finviz.com/screener?v=211&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v211_samples
+2026-10-05T17:04:47+03:00	https://finviz.com/screener?v=411&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v411_samples
+2026-10-05T17:05:21+03:00	https://finviz.com/screener?v=311&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v311_samples
+2026-10-05T17:05:57+03:00	https://finviz.com/screener?v=351&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v351_samples
+2026-10-05T17:06:32+03:00	https://finviz.com/screener?v=321&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v321_samples
+2026-10-05T17:07:07+03:00	https://finviz.com/screener?v=341&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v341_samples
+2026-10-05T17:07:42+03:00	https://finviz.com/screener?v=711&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v711_samples
+2026-10-05T17:08:16+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=si	200	script	phase3 quote.short_interest/koss
+2026-10-05T17:08:52+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=ea	200	script	phase3 quote.financials/koss
+2026-10-05T17:09:28+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=rv	200	script	phase3 quote.revenue/koss
+2026-10-05T17:09:34+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=dv	200	script	phase3 quote.dividends/koss
+2026-10-05T17:10:09+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=fc	200	script	phase3 quote.forecast/koss
+2026-10-05T17:10:45+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=oc	200	script	phase3 quote.options/koss
+2026-10-05T17:11:20+03:00	https://finviz.com/stock?t=KOSS&p=d&ty=lf	200	script	phase3 quote.filings/koss
+2026-10-05T17:11:54+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=si	200	script	phase3 quote.short_interest/tdup
+2026-10-05T17:12:30+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=rv	200	script	phase3 quote.revenue/tdup
+2026-10-05T17:13:05+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=dv	200	script	phase3 quote.dividends/tdup
+2026-10-05T17:13:40+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=fc	200	script	phase3 quote.forecast/tdup
+2026-10-05T17:13:47+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=oc&e=2026-10-16&ov=list_date	200	script	phase3 quote.options/msft_list
+2026-10-05T17:14:23+03:00	https://finviz.com/stock?t=MSFT&p=d&ty=oc&ov=chain_strike&s=520	200	script	phase3 quote.options/msft_by_strike
+2026-10-05T17:14:58+03:00	https://finviz.com/stock?t=TDUP&p=d&ty=lf	200	script	phase3 quote.filings/tdup
+2026-10-05T17:15:33+03:00	https://finviz.com/stock?t=MSFT&ty=c&p=d&b=1	200	script	phase3 quote.chart_variant/msft_ty_c
+2026-10-05T17:16:08+03:00	https://finviz.com/stock?t=SPY&p=d	200	script	phase3 quote.etf/spy
+2026-10-05T17:16:44+03:00	https://finviz.com/news?v=2	200	script	phase3 news.by_source/v2
+2026-10-05T17:17:19+03:00	https://finviz.com/news?v=3	200	script	phase3 news.stocks/v3
+2026-10-05T17:17:54+03:00	https://finviz.com/news?v=4	200	script	phase3 news.etf/v4
+2026-10-05T17:18:28+03:00	https://finviz.com/news?v=5	200	script	phase3 news.crypto/v5
+2026-10-05T17:18:34+03:00	https://finviz.com/news?v=6	200	script	phase3 news.market_pulse/v6
+2026-10-05T17:19:09+03:00	https://finviz.com/news/398358/our-favorite-mag-7-stocks-to-buy-right-now	200	script	phase3 news.article/sample
+2026-10-05T17:19:43+03:00	https://finviz.com/insidertrading?tc=1	200	script	phase3 insider.latest/buys_tc1
+2026-10-05T17:20:18+03:00	https://finviz.com/insidertrading?or=-10&tv=100000&tc=7&o=-transactionValue	200	script	phase3 insider.latest/top_insider_week
+2026-10-05T17:20:53+03:00	https://finviz.com/insidertrading?oc=1711968&tc=7	200	script	phase3 insider.person/sample
+2026-10-05T17:21:29+03:00	https://finviz.com/insidertrading/managers/blackrock-inc-2012383	200	script	phase3 insider.manager_detail/blackrock
+2026-10-05T17:21:35+03:00	https://finviz.com/insidertrading/funds/fidelity-blue-chip-growth-fund-S000007195	200	script	phase3 insider.fund_detail/fidelity_blue_chip_growth
+2026-10-05T17:22:09+03:00	https://finviz.com/groups?g=sector&v=110&o=name&st=d1	200	script	phase3 groups/sector_v110
+2026-10-05T17:22:43+03:00	https://finviz.com/groups?g=sector&v=120&o=name&st=d1	200	script	phase3 groups/sector_v120
+2026-10-05T17:23:18+03:00	https://finviz.com/groups?g=sector&v=160&o=name&st=d1	200	script	phase3 groups/sector_v160
+2026-10-05T17:23:52+03:00	https://finviz.com/groups?g=sector&v=140&o=name&st=d1	200	script	phase3 groups/sector_v140
+2026-10-05T17:24:27+03:00	https://finviz.com/groups?g=sector&v=150&o=name&st=d1	200	script	phase3 groups/sector_v150
+2026-10-05T17:25:01+03:00	https://finviz.com/groups?g=industry&v=110&o=name&st=d1	200	script	phase3 groups/industry_v110
+2026-10-05T17:25:07+03:00	https://finviz.com/groups?g=country&v=110&o=name&st=d1	200	script	phase3 groups/country_v110
+2026-10-05T17:25:42+03:00	https://finviz.com/groups?g=capitalization&v=110&o=name&st=d1	200	script	phase3 groups/capitalization_v110
+2026-10-05T17:26:17+03:00	https://finviz.com/groups?g=sector&v=310&o=name&st=d1	200	script	phase3 groups/sector_v310
+2026-10-05T17:26:22+03:00	https://finviz.com/groups?g=sector&v=410&o=name&st=d1	200	script	phase3 groups/sector_v410
+2026-10-05T17:26:57+03:00	https://finviz.com/groups?g=sector&v=510&o=name&st=d1	200	script	phase3 groups/sector_v510
+2026-10-05T17:27:32+03:00	https://finviz.com/calendar/earnings?dateFrom=2026-10-06	200	script	phase3 calendar.earnings/day_2026-10-06
+2026-10-05T17:27:36+03:00	https://finviz.com/calendar/earnings?dateFrom=2026-09-21	200	script	phase3 calendar.earnings/last_week
+2026-10-05T17:28:10+03:00	https://finviz.com/bubbles?idx=sp500	200	script	phase3 maps.bubbles/sp500
+2026-10-05T17:28:45+03:00	https://finviz.com/futures_performance	200	script	phase3 futures.performance/performance
+2026-10-05T17:29:20+03:00	https://finviz.com/futures?p=d&t=ES	200	script	phase3 futures/contract_es
+2026-10-05T17:29:56+03:00	https://finviz.com/index/SPX	200	script	phase3 market.index/spx
+2026-10-05T17:30:05+03:00	https://finviz.com/api-and-exports	200	script	phase3 api_and_exports/api_and_exports; redirects=1 -> https://finviz.com/elite?utm_source=finviz&utm_medium=banner&utm_campaign=api-and-exports
+2026-10-05T17:30:11+03:00	https://finviz.com/knowledge-base	200	script	phase3 help/knowledge_base
+2026-10-05T17:30:45+03:00	https://finviz.com/charts?t=MSFT	200	script	phase3 charts/charts_msft; redirects=1 -> https://finviz.com/elite
+2026-10-05T17:30:51+03:00	https://finviz.com/export/calendar/economic?dateFrom=2026-10-05	200	script	phase3 calendar.export/economic_export; redirects=1 -> https://finviz.com/elite?utm_source=finviz&utm_medium=banner&utm_campaign=calendar-export
+2026-10-05T17:33:46+03:00	https://finviz.com/stock?t=SPY&p=d&ty=dv	200	script	phase3 quote.etf/spy_dividends
+2026-10-05T20:13:20+03:00	https://finviz.com/	200	script	phase3 home/home
+2026-10-05T20:13:54+03:00	https://finviz.com/screener	200	script	phase3 screener.views/v111_default
+2026-10-05T20:14:29+03:00	https://finviz.com/screener?v=111&ft=4	200	script	phase3 screener.filters/all_ft4
+2026-10-05T20:15:05+03:00	https://finviz.com/screener?v=131&f=cap_microunder,geo_usa,ind_stocksonlyspac,news_date_prevdays7,sh_avgvol_o200,sh_opt_optionshort,sh_price_o1&o=-marketcap	200	script	phase3 screener.views/v131_smallcap_selection
+2026-10-05T20:15:39+03:00	https://finviz.com/screener?v=411&f=cap_nano,geo_usa,ind_stocksonlyspac,sh_opt_notoption,sh_price_o1	200	script	phase3 screener.views/v411_nanocap_base
+2026-10-05T20:16:14+03:00	https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v151_column_picker
+2026-10-05T20:17:57+03:00	https://finviz.com/screener?v=151&t=MSFT,TDUP,KOSS,SPY	200	script	phase3 screener.views/v151_column_picker
+2026-10-05T20:18:37+03:00	https://finviz.com/api/v1/screener-export-csv	200	script	phase3 screener.export_csv/export_csv
+2026-10-05T20:18:41+03:00	https://finviz.com/media_sources	200	script	phase3 news.media_sources/media_sources; redirects=1 -> https://finviz.com/login
+2026-10-05T21:31:52+03:00	https://finviz.com/screener?v=111&f=cap_zzzz	200	script	validate cap_zzzz: total=11704
+2026-10-05T21:31:56+03:00	https://finviz.com/screener?v=111&f=exch_amex	200	script	validate exch_amex: total=284
+2026-10-05T21:32:00+03:00	https://finviz.com/screener?v=111&f=idx_sp500	200	script	validate idx_sp500: total=504
+2026-10-05T21:32:04+03:00	https://finviz.com/screener?v=111&f=sec_basicmaterials	200	script	validate sec_basicmaterials: total=293
+2026-10-05T21:32:08+03:00	https://finviz.com/screener?v=111&f=ind_stocksonly	200	script	validate ind_stocksonly: total=5615
+2026-10-05T21:32:12+03:00	https://finviz.com/screener?v=111&f=geo_usa	200	script	validate geo_usa: total=10381
+2026-10-05T21:32:16+03:00	https://finviz.com/screener?v=111&f=cap_mega	200	script	validate cap_mega: total=79
+2026-10-05T21:32:20+03:00	https://finviz.com/screener?v=111&f=fa_div_none	200	script	validate fa_div_none: total=5201
+2026-10-05T21:32:24+03:00	https://finviz.com/screener?v=111&f=sh_short_low	200	script	validate sh_short_low: total=3344
+2026-10-05T21:32:28+03:00	https://finviz.com/screener?v=111&f=an_recom_strongbuy	200	script	validate an_recom_strongbuy: total=2139
+2026-10-05T21:32:32+03:00	https://finviz.com/screener?v=111&f=sh_opt_option	200	script	validate sh_opt_option: total=5944
+2026-10-05T21:32:36+03:00	https://finviz.com/screener?v=111&f=earningsdate_thismonth	200	script	validate earningsdate_thismonth: total=443
+2026-10-05T21:32:40+03:00	https://finviz.com/screener?v=111&f=sh_avgvol_u50	200	script	validate sh_avgvol_u50: total=4438
+2026-10-05T21:32:44+03:00	https://finviz.com/screener?v=111&f=sh_relvol_o10	200	script	validate sh_relvol_o10: total=90
+2026-10-05T21:32:48+03:00	https://finviz.com/screener?v=111&f=sh_curvol_u50	200	script	validate sh_curvol_u50: total=5596
+2026-10-05T21:32:52+03:00	https://finviz.com/screener?v=111&f=sh_price_u1	200	script	validate sh_price_u1: total=400
+2026-10-05T21:32:56+03:00	https://finviz.com/screener?v=111&f=targetprice_a50	200	script	validate targetprice_a50: total=1878
+2026-10-05T21:33:00+03:00	https://finviz.com/screener?v=111&f=ipodate_more25	200	script	validate ipodate_more25: total=1882
+2026-10-05T21:33:04+03:00	https://finviz.com/screener?v=111&f=sh_outstanding_u1	200	script	validate sh_outstanding_u1: total=67
+2026-10-05T21:33:08+03:00	https://finviz.com/screener?v=111&f=sh_float_u1	200	script	validate sh_float_u1: total=124
+2026-10-05T21:33:12+03:00	https://finviz.com/screener?v=111&f=theme_agingpopulationlongevity	200	script	validate theme_agingpopulationlongevity: total=31
+2026-10-05T21:33:16+03:00	https://finviz.com/screener?v=111&f=subtheme_agriculturealtprotein	200	script	validate subtheme_agriculturealtprotein: total=8
+2026-10-05T21:33:20+03:00	https://finviz.com/screener?v=111&f=fa_pe_low	200	script	validate fa_pe_low: total=1065
+2026-10-05T21:33:24+03:00	https://finviz.com/screener?v=111&f=fa_fpe_low	200	script	validate fa_fpe_low: total=1665
+2026-10-05T21:33:28+03:00	https://finviz.com/screener?v=111&f=fa_peg_low	200	script	validate fa_peg_low: total=984
+2026-10-05T21:33:32+03:00	https://finviz.com/screener?v=111&f=fa_ps_low	200	script	validate fa_ps_low: total=1408
+2026-10-05T21:33:36+03:00	https://finviz.com/screener?v=111&f=fa_pb_low	200	script	validate fa_pb_low: total=1167
+2026-10-05T21:33:40+03:00	https://finviz.com/screener?v=111&f=fa_pc_low	200	script	validate fa_pc_low: total=1303
+2026-10-05T21:33:44+03:00	https://finviz.com/screener?v=111&f=fa_pfcf_low	200	script	validate fa_pfcf_low: total=1389
+2026-10-05T21:33:48+03:00	https://finviz.com/screener?v=111&f=fa_evebitda_negative	200	script	validate fa_evebitda_negative: total=28
+2026-10-05T21:33:52+03:00	https://finviz.com/screener?v=111&f=fa_evsales_negative	200	script	validate fa_evsales_negative: total=173
+2026-10-05T21:33:56+03:00	https://finviz.com/screener?v=111&f=fa_divgrowth_1ypos	200	script	validate fa_divgrowth_1ypos: total=3266
+2026-10-05T21:34:00+03:00	https://finviz.com/screener?v=111&f=fa_epsyoy_neg	200	script	validate fa_epsyoy_neg: total=1129
+2026-10-05T21:34:04+03:00	https://finviz.com/screener?v=111&f=fa_epsyoy1_neg	200	script	validate fa_epsyoy1_neg: total=606
+2026-10-05T21:34:08+03:00	https://finviz.com/screener?v=111&f=fa_epsqoq_neg	200	script	validate fa_epsqoq_neg: total=1929
+2026-10-05T21:34:12+03:00	https://finviz.com/screener?v=111&f=fa_epsyoyttm_neg	200	script	validate fa_epsyoyttm_neg: total=1843
+2026-10-05T21:34:16+03:00	https://finviz.com/screener?v=111&f=fa_eps3years_neg	200	script	validate fa_eps3years_neg: total=1554
+2026-10-05T21:34:20+03:00	https://finviz.com/screener?v=111&f=fa_eps5years_neg	200	script	validate fa_eps5years_neg: total=1157
+2026-10-05T21:34:24+03:00	https://finviz.com/screener?v=111&f=fa_estltgrowth_neg	200	script	validate fa_estltgrowth_neg: total=349
+2026-10-05T21:34:28+03:00	https://finviz.com/screener?v=111&f=fa_salesqoq_neg	200	script	validate fa_salesqoq_neg: total=1287
+2026-10-05T21:34:32+03:00	https://finviz.com/screener?v=111&f=fa_salesyoyttm_neg	200	script	validate fa_salesyoyttm_neg: total=1313
+2026-10-05T21:34:36+03:00	https://finviz.com/screener?v=111&f=fa_sales3years_neg	200	script	validate fa_sales3years_neg: total=1474
+2026-10-05T21:34:40+03:00	https://finviz.com/screener?v=111&f=fa_sales5years_neg	200	script	validate fa_sales5years_neg: total=695
+2026-10-05T21:34:44+03:00	https://finviz.com/screener?v=111&f=fa_epsrev_bp	200	script	validate fa_epsrev_bp: total=1934
+2026-10-05T21:34:48+03:00	https://finviz.com/screener?v=111&f=fa_roa_pos	200	script	validate fa_roa_pos: total=2895
+2026-10-05T21:34:52+03:00	https://finviz.com/screener?v=111&f=fa_roe_pos	200	script	validate fa_roe_pos: total=2800
+2026-10-05T21:34:56+03:00	https://finviz.com/screener?v=111&f=fa_roi_pos	200	script	validate fa_roi_pos: total=2939
+2026-10-05T21:35:00+03:00	https://finviz.com/screener?v=111&f=fa_curratio_high	200	script	validate fa_curratio_high: total=1649
+2026-10-05T21:35:04+03:00	https://finviz.com/screener?v=111&f=fa_quickratio_high	200	script	validate fa_quickratio_high: total=1403
+2026-10-05T21:35:08+03:00	https://finviz.com/screener?v=111&f=fa_ltdebteq_high	200	script	validate fa_ltdebteq_high: total=1909
+2026-10-05T21:35:12+03:00	https://finviz.com/screener?v=111&f=fa_debteq_high	200	script	validate fa_debteq_high: total=2241
+2026-10-05T21:35:16+03:00	https://finviz.com/screener?v=111&f=fa_grossmargin_pos	200	script	validate fa_grossmargin_pos: total=3824
+2026-10-05T21:35:20+03:00	https://finviz.com/screener?v=111&f=fa_opermargin_pos	200	script	validate fa_opermargin_pos: total=3045
+2026-10-05T21:35:24+03:00	https://finviz.com/screener?v=111&f=fa_netmargin_pos	200	script	validate fa_netmargin_pos: total=2747
+2026-10-05T21:35:28+03:00	https://finviz.com/screener?v=111&f=fa_payoutratio_none	200	script	validate fa_payoutratio_none: total=1199
+2026-10-05T21:35:32+03:00	https://finviz.com/screener?v=111&f=sh_insiderown_low	200	script	validate sh_insiderown_low: total=1947
+2026-10-05T21:35:36+03:00	https://finviz.com/screener?v=111&f=sh_insidertrans_veryneg	200	script	validate sh_insidertrans_veryneg: total=206
+2026-10-05T21:35:40+03:00	https://finviz.com/screener?v=111&f=sh_instown_low	200	script	validate sh_instown_low: total=788
+2026-10-05T21:35:44+03:00	https://finviz.com/screener?v=111&f=sh_insttrans_veryneg	200	script	validate sh_insttrans_veryneg: total=76
+2026-10-05T21:35:48+03:00	https://finviz.com/screener?v=111&f=ta_perf_dup	200	script	validate ta_perf_dup: total=7199
+2026-10-05T21:35:52+03:00	https://finviz.com/screener?v=111&f=ta_perf2_dup	200	script	validate ta_perf2_dup: total=7199
+2026-10-05T21:35:56+03:00	https://finviz.com/screener?v=111&f=ta_volatility_wo2	200	script	validate ta_volatility_wo2: total=5741
+2026-10-05T21:36:00+03:00	https://finviz.com/screener?v=111&f=ta_rsi_ob90	200	script	validate ta_rsi_ob90: total=4
+2026-10-05T21:36:04+03:00	https://finviz.com/screener?v=111&f=ta_gap_u	200	script	validate ta_gap_u: total=5435
+2026-10-05T21:36:08+03:00	https://finviz.com/screener?v=111&f=ta_sma20_pb	200	script	validate ta_sma20_pb: total=6950
+2026-10-05T21:36:12+03:00	https://finviz.com/screener?v=111&f=ta_sma50_pb	200	script	validate ta_sma50_pb: total=7500
+2026-10-05T21:36:16+03:00	https://finviz.com/screener?v=111&f=ta_sma200_pb	200	script	validate ta_sma200_pb: total=6151
+2026-10-05T21:36:20+03:00	https://finviz.com/screener?v=111&f=ta_change_u	200	script	validate ta_change_u: total=7196
+2026-10-05T21:36:24+03:00	https://finviz.com/screener?v=111&f=ta_changeopen_u	200	script	validate ta_changeopen_u: total=7083
+2026-10-05T21:36:28+03:00	https://finviz.com/screener?v=111&f=ta_highlow20d_nh	200	script	validate ta_highlow20d_nh: total=1136
+2026-10-05T21:36:32+03:00	https://finviz.com/screener?v=111&f=ta_highlow50d_nh	200	script	validate ta_highlow50d_nh: total=780
+2026-10-05T21:36:36+03:00	https://finviz.com/screener?v=111&f=ta_highlow52w_nh	200	script	validate ta_highlow52w_nh: total=514
+2026-10-05T21:36:40+03:00	https://finviz.com/screener?v=111&f=ta_alltime_nh	200	script	validate ta_alltime_nh: total=446
+2026-10-05T21:36:44+03:00	https://finviz.com/screener?v=111&f=ta_pattern_horizontal	200	script	validate ta_pattern_horizontal: total=7458
+2026-10-05T21:36:48+03:00	https://finviz.com/screener?v=111&f=ta_candlestick_lls	200	script	validate ta_candlestick_lls: total=333
+2026-10-05T21:36:52+03:00	https://finviz.com/screener?v=111&f=ta_beta_u0	200	script	validate ta_beta_u0: total=574
+2026-10-05T21:36:56+03:00	https://finviz.com/screener?v=111&f=ta_averagetruerange_o0.25	200	script	validate ta_averagetruerange_o0.25: total=7522
+2026-10-05T21:37:00+03:00	https://finviz.com/screener?v=111&f=news_date_prevmonth	200	script	validate news_date_prevmonth: total=4547
+2026-10-05T21:37:04+03:00	https://finviz.com/screener?v=111&f=etf_category_bondsbroadmarket	200	script	validate etf_category_bondsbroadmarket: total=329
+2026-10-05T21:37:08+03:00	https://finviz.com/screener?v=111&f=etf_assettype_bonds	200	script	validate etf_assettype_bonds: total=1046
+2026-10-05T21:37:12+03:00	https://finviz.com/screener?v=111&f=etf_sponsor_21shares	200	script	validate etf_sponsor_21shares: total=15
+2026-10-05T21:37:16+03:00	https://finviz.com/screener?v=111&f=etf_netexpense_u01	200	script	validate etf_netexpense_u01: total=378
+2026-10-05T21:37:20+03:00	https://finviz.com/screener?v=111&f=etf_fundflows_1mo0	200	script	validate etf_fundflows_1mo0: total=2866
+2026-10-05T21:37:24+03:00	https://finviz.com/screener?v=111&f=etf_return_1yo0	200	script	validate etf_return_1yo0: total=3197
+2026-10-05T21:37:28+03:00	https://finviz.com/screener?v=111&f=etf_tags_13f	200	script	validate etf_tags_13f: total=1
+2026-10-05T21:37:32+03:00	https://finviz.com/screener?v=111&f=etf_trackedindex_spdrsp500etftrust	200	script	validate etf_trackedindex_spdrsp500etftrust: total=345
+2026-10-06T00:01:48+03:00	https://finviz.com/screener?v=111&f=sh_insidertrans_neg	200	script	validate sh_insidertrans_neg: total=2343
+2026-10-06T00:01:52+03:00	https://finviz.com/screener?v=111&f=sh_insttrans_neg	200	script	validate sh_insttrans_neg: total=1814
+2026-10-06T16:24:07+03:00	https://finviz.com/screener?v=151&t=MSFT,ZZZZQ&c=1,65,66,67	200	script	probe track_prices_unknown_ticker: total=1 returned=
