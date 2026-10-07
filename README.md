@@ -1,7 +1,7 @@
 # finviz-map
 
 A map of the free, public finviz.com, plus a gateway that AI agents use to query Finviz. This repository will also
-hold the next phase, the v0 agent system.
+hold the next phase, the v0 agent system: the prediction lab of an AI trading company (`docs/versions/v0.md`).
 
 - **Map:** a machine-readable catalog (`catalog/`) and human-readable docs (`docs/finviz/`). Together they cover pages,
   sections, fields, screener filters, URL grammar and the capability catalog. Everything comes from masked captures
@@ -12,9 +12,12 @@ hold the next phase, the v0 agent system.
 ## Start here
 
 1. [CLAUDE.md](CLAUDE.md): rules and the current phase. Read it first.
-2. [docs/README.md](docs/README.md): index of all docs.
-3. [docs/finviz/README.md](docs/finviz/README.md): entry point to the map.
-4. [docs/gateway/README.md](docs/gateway/README.md): how to use the gateway.
+2. Foundation docs, in this order: [vision](docs/00-vision.md) → [architecture](docs/01-architecture.md) →
+   [glossary](docs/02-glossary.md) → [roadmap](docs/03-roadmap.md) → [v0 spec](docs/versions/v0.md) →
+   [decisions](docs/decisions/).
+3. [docs/README.md](docs/README.md): index of all docs.
+4. [docs/finviz/README.md](docs/finviz/README.md): entry point to the map.
+5. [docs/gateway/README.md](docs/gateway/README.md): how to use the gateway.
 
 ## Setup
 
