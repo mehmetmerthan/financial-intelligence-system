@@ -5,14 +5,14 @@ An AI trading company built in measured stages (docs/00-vision.md). Exists today
 `docs/finviz/`) and the Finviz gateway (`src/company/services/finviz/`, `FinvizGateway`), the only way to query Finviz.
 
 ## Current phase
-**Foundation docs done (2026-10-08); next: build v0 (docs/versions/v0.md).** Done before (docs/03-roadmap.md): Finviz
-map, capability catalog, Finviz gateway (library + CLI + MCP server, 13 v0 capabilities), repository cleanup. Until the
-v0 build starts, agents, LLM calls, databases and schedulers stay out of scope; v0 never trades. Ideas for later:
+**v0 build in progress (started 2026-10-08; brief + approved plan: `V0_BUILD_PROMPT.md`; spec: docs/versions/v0.md).**
+Done before (docs/03-roadmap.md): Finviz map, capability catalog, Finviz gateway (library + CLI + MCP server, 13 v0
+capabilities), repository cleanup, foundation docs. v0 never trades; no broker code. Ideas for later:
 coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml` (NYSE holidays).
 
 ## Start of every session
-1. Read this file, the active brief (none yet; finished: `docs/history/briefs/`), docs/finviz/PROGRESS.md and the
-   foundation docs in order: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap → versions/v0 → decisions/.
+1. Read this file, the active brief (`V0_BUILD_PROMPT.md`; finished: `docs/history/briefs/`), docs/finviz/PROGRESS.md
+   and the foundation docs in order: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap → versions/v0 → decisions/.
 2. Check page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status` (mapping budget + gateway loads).
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons: docs/decisions/0002)

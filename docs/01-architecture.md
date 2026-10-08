@@ -138,19 +138,19 @@ output_schema: Assessment
 - One entry point for every LLM call. Agents select a **profile**, never a provider:
 
 ```yaml
-# config/llm.yaml
+# config/llm.yaml (excerpt)
 providers:
   anthropic: { type: anthropic, api_key_env: ANTHROPIC_API_KEY }
-  local:     { type: openai_compatible, base_url: "http://localhost:11434/v1" }
-profiles:
-  deep:   { provider: anthropic, model: claude-fable-5-1 }
-  strong: { provider: anthropic, model: claude-opus-5-5 }
-  fast:   { provider: anthropic, model: claude-haiku-4-5-20251001 }
+profiles:   # effort = how much the model thinks; max_tokens = hard limit on thinking + answer
+  deep:   { provider: anthropic, model: claude-fable-5-1, effort: high,   max_tokens: 16000 }
+  strong: { provider: anthropic, model: claude-opus-5-5,  effort: medium, max_tokens: 16000 }
+  fast:   { provider: anthropic, model: claude-haiku-5-5 }   # unused in v0
 ```
 
-- Adapters: `anthropic`, `openai_compatible` (OpenAI, Ollama, LM Studio, vLLM), `fake` (recorded answers for tests).
-- The gateway handles: tool-use loops with a step limit, timeouts and retries, schema validation with one repair attempt, prompt caching where supported, and **logging every call** (agent, model, prompt version, tokens, cost, latency, status).
-- **Budget guard:** a daily spend cap from config. When it is reached, no new analysis starts and the run records why.
+- Adapters: `anthropic` and `fake` (recorded answers for tests). An `openai_compatible` adapter (OpenAI, Ollama, LM Studio, vLLM) is added when a second provider is needed; v0 uses one provider (`decisions/0002-foundation-decisions.md` D24).
+- The gateway handles: tool-use loops with a step limit (append-only history), timeouts and retries for transient errors, schema validation with one repair attempt, prompt caching where supported, and **logging every call** (agent, model, effort, max_tokens, prompt version, tokens incl. cache, cost, latency, status) together with the complete rendered request, so a call can be replayed with another model (D38).
+- **Thinking:** Fable 5.1 and Opus 5.5 always think. Thinking is billed as output tokens and counts toward `max_tokens`. The price table (input, output, cache write, cache read) is in `config/llm.yaml` and `versions/v0.md` §9.
+- **Budget guard:** before each call it reserves the worst case (estimated input + `max_tokens` × output price) and settles with the actual usage afterwards. A daily cap and a cap per subscription billing cycle come from config. When a cap would be crossed, no new analysis starts and the run records why.
 
 ### 6.5 Finviz gateway (exists)
 
@@ -177,6 +177,7 @@ profiles:
 - Only the network modules on the test's allowlist import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` appears in no source file other than the Finviz fetcher.
 - Every agent config points to an existing prompt file, schema and model profile; every tool and input it lists exists.
 - Every department has a documentation page.
+- No broker or trading code exists until a version adds the trading desk (v1).
 - Tests run offline: fake LLM, recorded Finviz fixtures. Live tests are opt-in and request-limited.
 - Scripts never swallow errors: every failure is logged, appears in the summary and ends with a non-zero exit code.
 
