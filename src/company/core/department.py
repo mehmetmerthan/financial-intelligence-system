@@ -10,10 +10,12 @@ import datetime as dt
 from abc import ABC, abstractmethod
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, ClassVar, Iterator
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterator
 
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
+from company.services.database.repositories import Runs
 
 from .message import Message
 
@@ -47,6 +49,24 @@ class Transaction:
         return self.ctx.board.publish(self.session, msg)
 
 
+@dataclass(frozen=True)
+class RunPlan:
+    """Fixed for one run: the target session, its cutoffs and deadlines, and the budget hold-backs (D36, D37)."""
+    target_session: dt.date
+    open_at: dt.datetime                   # regular-session open of the target session
+    analyst_cutoff: dt.datetime            # steps 3-4: no call starts at or after this
+    decision_cutoff: dt.datetime           # step 5: no call starts at or after this; steps 3-4 end by it
+    max_candidates: int
+    calibration: bool = False
+    ceo_hold_back_usd: float = 0.0         # the CEO's worst case, kept free from step 3 on
+    analyst_reserve_usd: float = 0.0       # one analyst call's worst case (screener step budget)
+    finviz_cap: int = 50                   # page loads per run
+
+    @property
+    def ceo_deadline(self) -> dt.datetime:
+        return self.open_at - dt.timedelta(seconds=60)
+
+
 @dataclass
 class RunContext:
     run_id: str
@@ -56,6 +76,7 @@ class RunContext:
     board: "Board"
     config: Any = None
     services: dict[str, Any] = field(default_factory=dict)
+    plan: RunPlan | None = None
 
     def now(self) -> dt.datetime:
         return self.clock.now()
@@ -70,3 +91,26 @@ class RunContext:
     def transaction(self, author: str) -> Iterator[Transaction]:
         with self.db.session() as s:
             yield Transaction(s, self, author)
+
+    # ------------------------------------------------------------------ Finviz page loads of this run
+    def finviz_used(self) -> int:
+        with self.db.session() as s:
+            return Runs.get(s, self.run_id).finviz_requests
+
+    def finviz_call(self, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+        """Call the Finviz gateway and add the page loads it made (retries and failures included) to the run.
+
+        Counted from the gateway's daily counter, so a failed request is counted too."""
+        fetcher = self.service("finviz").fetcher
+        before = fetcher.status()["requests_today"]
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            used = max(0, fetcher.status()["requests_today"] - before)
+            if used:
+                with self.db.session() as s:
+                    Runs.get(s, self.run_id).finviz_requests += used
+
+    def finviz_left(self) -> int:
+        cap = self.plan.finviz_cap if self.plan else 0
+        return cap - self.finviz_used()

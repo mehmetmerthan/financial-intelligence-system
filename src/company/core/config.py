@@ -5,12 +5,14 @@ Paths in config files are relative to the repository root. Tests pass `data_dir`
 """
 from __future__ import annotations
 
+import datetime as dt
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import MutableMapping
+from typing import Literal, MutableMapping, Optional
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from company.services.finviz.catalog import find_root
 
@@ -90,3 +92,105 @@ class Paths:
     @property
     def env_file(self) -> Path:
         return self.root / ".env"
+
+
+# ----------------------------------------------------------------------------- config/company.yaml and mandate.yaml
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class RunTimes(_Strict):
+    start: dt.time
+    analyst_cutoff: dt.time
+    decision_cutoff: dt.time
+
+    @model_validator(mode="after")
+    def _ordered(self) -> "RunTimes":
+        if not self.start < self.analyst_cutoff <= self.decision_cutoff < dt.time(9, 30):
+            raise ValueError("run times must satisfy start < analyst_cutoff <= decision_cutoff < 09:30")
+        return self
+
+
+class StepConfig(_Strict):
+    id: int
+    name: str
+    department: str
+    trigger: str
+    emits: str
+    gate: Optional[Literal["analyst_cutoff", "decision_cutoff"]] = None
+
+
+class ScreenLimits(_Strict):
+    max_screens: int = Field(ge=1)
+    max_pages: int = Field(ge=1, le=10)
+    max_columns: int = Field(ge=1)
+
+
+class MemoryConfig(_Strict):
+    ticker_history: bool
+    track_record: bool
+    screen_performance: bool
+    history_items: int = Field(ge=0)
+
+
+class BootstrapConfig(_Strict):
+    resamples: int = Field(ge=100)
+    level: float = Field(gt=0, lt=1)
+    seed: int
+
+
+class BackupConfig(_Strict):
+    keep: int = Field(ge=1)
+
+
+class CompanyConfig(_Strict):
+    departments: list[str]
+    run: RunTimes
+    steps: list[StepConfig]
+    max_candidates: int = Field(ge=1)
+    calibration_max_candidates: int = Field(ge=1)
+    baseline_size: int = Field(ge=1)
+    horizons: list[int]
+    primary_horizon: int
+    screens: ScreenLimits
+    tool_step_limit: int = Field(ge=1)
+    finviz_requests_per_run_cap: int = Field(ge=1)
+    memory: MemoryConfig
+    bootstrap: BootstrapConfig
+    backups: BackupConfig
+    database_url: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "CompanyConfig":
+        ids = [s.id for s in self.steps]
+        if len(set(ids)) != len(ids):
+            raise ValueError("step ids must be unique")
+        unknown = sorted({s.department for s in self.steps} - set(self.departments))
+        if unknown:
+            raise ValueError(f"steps use departments that are not enabled: {unknown}")
+        if self.primary_horizon not in self.horizons:
+            raise ValueError("primary_horizon must be one of the horizons")
+        return self
+
+    @classmethod
+    def load(cls, path: Path) -> "CompanyConfig":
+        return cls.model_validate(load_yaml(path))
+
+
+class Mandate(_Strict):
+    goal: str
+    risk_profile: Literal["high", "medium", "low"]
+    horizon_sessions: int
+    long_only: bool
+    notes: list[str]
+
+    @classmethod
+    def load(cls, path: Path) -> "Mandate":
+        return cls.model_validate(load_yaml(path))
+
+    def text(self) -> str:
+        """The mandate as it appears in every agent's system prompt."""
+        lines = [f"Goal: {self.goal}", f"Risk profile: {self.risk_profile}.",
+                 f"Horizon: {self.horizon_sessions} trading sessions.",
+                 "Long only." if self.long_only else "Long and short."]
+        return "\n".join(lines + [f"- {n}" for n in self.notes])

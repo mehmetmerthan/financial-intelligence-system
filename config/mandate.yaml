@@ -1,0 +1,12 @@
+# The board's mandate (docs/versions/v0.md §8). The owner may edit it; any change starts a new cohort (D35).
+goal: >-
+  Find small US-listed companies whose shares are moving on real news or catalysts and that have clear upside
+  potential over the next few trading days. Avoid promotional pumps, shell companies and stocks likely to be
+  diluted or delisted.
+risk_profile: high
+horizon_sessions: 5
+long_only: true
+notes:
+  - v0 records predictions only; no money is at risk and nothing is traded.
+  - Results are judged against random picks from the same screens, all assessed candidates and SPY.
+  - Prefer fewer, better-supported picks over filling the list; "no pick today" is a valid answer.

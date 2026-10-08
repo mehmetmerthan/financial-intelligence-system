@@ -10,18 +10,15 @@ docs/finviz/screener-tree.stock.md is exposed as a resource. Connecting Claude: 
 from __future__ import annotations
 
 import json
-import re
-from pathlib import Path
-from typing import Any
 
 import anyio
 import mcp_types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from .catalog import Catalog
 from .errors import FinvizGatewayError
 from .gateway import FinvizGateway
+from .tool_specs import input_schema, role_blocks, tool_description
 
 SERVER_NAME = "finviz"
 TREE_URI = "finviz://docs/screener-tree.stock.md"
@@ -35,84 +32,6 @@ INSTRUCTIONS = (
     "retry. Screens: list_filters -> describe_filter / find_option -> build_screen -> run_screen; read the "
     f"resource {TREE_URI} for the filter overview."
 )
-INTENT_PROPERTIES = {
-    "operator": {"type": "string", "description": ">, <, >=, <=, =, between, ..."},
-    "value": {"description": "number (after unit) or a word such as 'today'"},
-    "min": {"type": "number"}, "max": {"type": "number"},
-    "unit": {"type": "string", "description": "%, USD, K$/M$/B$, shares, K/M (shares), ratio, index, days, years"},
-    "measure": {"type": "string"}, "period": {"type": "string"}, "name": {"type": "string"},
-    "session": {"type": "string"}, "subject": {"type": "string"}, "reference": {"type": "string"},
-    "label": {"type": "string", "description": "option label, for list filters (sector, industry, ...)"},
-}
-
-
-def role_blocks(root: Path) -> dict[str, str]:
-    """capability id -> its '## <id>' block from the generated role cards (agent-facing text)."""
-    out: dict[str, str] = {}
-    for card in sorted((root / "docs" / "finviz" / "roles").glob("*.md")):
-        for m in re.finditer(r"^## (\w+)\n(.*?)(?=^## |\Z)", card.read_text(encoding="utf-8"), flags=re.M | re.S):
-            out.setdefault(m[1], m[2].strip())
-    return out
-
-
-def tool_description(catalog: Catalog, cid: str, blocks: dict[str, str]) -> str:
-    if cid not in blocks:
-        raise KeyError(f"no role card describes {cid}; run scripts/mapping/build_capabilities.py")
-    text = blocks[cid]
-    presets = catalog.capability(cid).get("presets")
-    if presets:
-        text += "\n- Presets: " + "; ".join(f"{p['name']} = {p['description']}" for p in presets)
-    return text
-
-
-def _input_description(catalog: Catalog, i: dict) -> str:
-    """Plain-words input description; validator names are spelled out without Finviz URL details."""
-    v = i.get("validation")
-    if isinstance(v, list):
-        v = None  # enum values are in the schema
-    words = {"ticker": "ticker symbol, uppercase (e.g. MSFT, BRK-B)", "tickers": "1-100 ticker symbols"}
-    text = words.get(v, v) if isinstance(v, str) else None
-    return "; ".join(x for x in (text, i.get("note")) if x)
-
-
-def input_schema(catalog: Catalog, cid: str) -> dict[str, Any]:
-    props: dict[str, Any] = {}
-    required: list[str] = []
-    ticker_re = re.search(r"regex (\S+)", catalog.validators["ticker"])[1]
-    for i in catalog.capability(cid)["inputs"]:
-        t, v = i["type"], i.get("validation")
-        if t == "enum":
-            s: dict[str, Any] = {"type": "string", "enum": list(v)}
-        elif t == "integer":
-            s = {"type": "integer"}
-            m = re.fullmatch(r"(\d+)-(\d+)", str(v or ""))
-            if m:
-                s.update(minimum=int(m[1]), maximum=int(m[2]))
-        elif t == "boolean":
-            s = {"type": "boolean"}
-        elif t == "list":
-            item: dict[str, Any] = {"type": "string"}
-            s = {"type": "array", "items": item}
-            if v == "tickers":
-                item["pattern"] = ticker_re
-                s.update(minItems=1, maxItems=100)
-            elif i["name"] == "columns":
-                s["items"] = {"type": ["integer", "string"]}
-        elif t == "object":
-            s = {"type": "object", "properties": INTENT_PROPERTIES, "additionalProperties": False}
-        else:
-            s = {"type": "string"}
-            if v == "ticker":
-                s["pattern"] = ticker_re
-        if i.get("default") is not None:
-            s["default"] = i["default"]
-        desc = _input_description(catalog, i)
-        if desc:
-            s["description"] = desc
-        props[i["name"]] = s
-        if i.get("required"):
-            required.append(i["name"])
-    return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
 
 
 def build_tools(gw: FinvizGateway) -> list[types.Tool]:

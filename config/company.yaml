@@ -1,0 +1,47 @@
+# The company's run configuration (docs/versions/v0.md §4 and §8). Read by src/company/core/config.py.
+# Times are America/New_York. Changing max_candidates, the input limits or the memory flags starts a new cohort (D35).
+
+departments: [audit, research, executive]
+
+run:
+  start: "07:00"              # the daily run refuses to start earlier (or after decision_cutoff) unless --force
+  analyst_cutoff: "09:00"     # steps 3 and 4 start no LLM call after this (D37)
+  decision_cutoff: "09:15"    # step 5 starts no LLM call after this; analyst calls must end by it
+
+# The ordered step table (G3). Steps run in this order; ids follow docs/versions/v0.md §4.
+steps:
+  - {id: 1, name: capture_prices, department: audit, trigger: run.started, emits: prices.captured}
+  - {id: 2, name: measure_outcomes, department: audit, trigger: prices.captured, emits: outcomes.measured}
+  - {id: 3, name: screen, department: research, trigger: outcomes.measured, emits: candidates.proposed, gate: analyst_cutoff}
+  - {id: 6, name: draw_baseline, department: audit, trigger: candidates.proposed, emits: baseline.drawn}
+  - {id: 4, name: assess, department: research, trigger: candidates.proposed, emits: assessments.completed, gate: analyst_cutoff}
+  - {id: 5, name: decide, department: executive, trigger: assessments.completed, emits: decision.made, gate: decision_cutoff}
+
+max_candidates: 5             # calibration value (owner decision 2026-10-08); the spec default 15 after calibration
+calibration_max_candidates: 5
+baseline_size: 5
+horizons: [1, 3, 5, 10]
+primary_horizon: 5
+
+screens:
+  max_screens: 3              # run_screen / run_preset_screen calls per attempt
+  max_pages: 2
+  max_columns: 15
+tool_step_limit: 12           # screener tool-loop turns, the final turn included
+finviz_requests_per_run_cap: 50
+
+memory:                       # D34: ticker-level history only in v0
+  ticker_history: true
+  track_record: false
+  screen_performance: false
+  history_items: 5
+
+bootstrap:
+  resamples: 2000
+  level: 0.95
+  seed: 20261008
+
+backups:
+  keep: 14                    # one backup per New York date
+
+database_url: null            # null = sqlite file data/company.db (dry runs: data/dryrun.db)

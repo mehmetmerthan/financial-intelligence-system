@@ -1,0 +1,9 @@
+name: ceo
+department: executive
+role: Reads all assessments of the day and picks 0-5 predictions
+model_profile: deep
+prompt: executive/ceo.v1.md
+inputs: []
+tools: []
+output_schema: PredictionSet
+max_tokens: 24000          # overrides the profile; set from the calibration run

@@ -6,9 +6,9 @@ never import each other). Each build stage adds the contracts of the steps it bu
 from __future__ import annotations
 
 import datetime as dt
-from typing import Literal
+from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .message import message_type
 
@@ -34,3 +34,158 @@ class RunCompleted(Contract):
     status: str
     steps: dict[str, StepStatus]
     notes: list[str] = []
+
+
+# ----------------------------------------------------------------------------- agent outputs (LLM structured output)
+# Every field is required and none is nullable: structured outputs stay within their limits, and the model always
+# states every value. Word and item limits are nominal (stated in the prompts) and checked by the departments'
+# validators at 1.5 x the nominal value (owner decision 2026-10-08).
+Direction = Literal["up", "down", "unclear"]
+
+
+class Agentic(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ScreenNote(Agentic):
+    screen_id: int               # from the run_screen / run_preset_screen tool result
+    rationale: str               # 1-2 sentences: why this screen fits the mandate
+
+
+class CandidatePick(Agentic):
+    ticker: str
+    reason: str                  # one sentence
+    screen_id: int
+
+
+class CandidateList(Agentic):
+    screens: list[ScreenNote]
+    candidates: list[CandidatePick]
+
+
+class Evidence(Agentic):
+    headline: str
+    date: str                    # YYYY-MM-DD of the headline
+    source: str
+    why: str                     # why it matters, one short sentence
+
+
+class Assessment(Agentic):
+    ticker: str
+    direction: Direction
+    confidence: int = Field(ge=1, le=5)
+    expected_move: Literal["small", "medium", "large"]
+    news_verdict: Literal["genuine", "promotional", "mixed", "no_recent_news"]
+    catalyst: str
+    evidence: list[Evidence]
+    red_flags: list[str]
+    thesis_breakers: list[str]
+    summary: str
+
+
+class Prediction(Agentic):
+    ticker: str
+    direction: Literal["up"]                 # v0 picks are long-only
+    conviction: int = Field(ge=1, le=5)
+    horizon_sessions: Literal[5]             # fixed in v0; measurement uses 1, 3, 5 and 10 sessions anyway
+    rank: int = Field(ge=1)
+    thesis: str
+    invalidation: str
+    rationale_tr: str
+    rejected_note: str
+
+
+class PredictionSet(Agentic):
+    predictions: list[Prediction]
+    no_pick_reason: str                      # "" when there are picks
+
+
+OUTPUT_SCHEMAS: dict[str, type[Agentic]] = {"CandidateList": CandidateList, "Assessment": Assessment,
+                                            "PredictionSet": PredictionSet}
+
+
+# ----------------------------------------------------------------------------- step messages
+class StepResult(Contract):
+    status: StepStatus
+    note: str = ""
+
+
+@message_type("prices.captured")
+class PricesCaptured(StepResult):
+    session: Optional[dt.date] = None
+    requested: int = 0
+    returned: int = 0
+    missing: list[str] = []
+    failed: list[str] = []
+
+
+@message_type("outcomes.measured")
+class OutcomesMeasured(StepResult):
+    measured: int = 0
+    pending: int = 0
+    missing_data: int = 0
+    ticker_missing: int = 0
+
+
+class ScreenInfo(Contract):
+    screen_id: int
+    kind: str                                # custom | preset
+    filters: list[str]
+    signal: str
+    sort: str
+    preset: str
+    rationale: str
+    total: Optional[int]
+    tickers: list[str]
+
+
+class CandidateInfo(Contract):
+    ticker: str
+    reason: str
+    screen_id: int
+
+
+@message_type("candidates.proposed")
+class CandidatesProposed(StepResult):
+    attempt: int = 0
+    screens: list[ScreenInfo] = []
+    candidates: list[CandidateInfo] = []
+    universe: list[str] = []                 # deduplicated tickers of all accepted screens' rows (baseline)
+
+
+@message_type("baseline.drawn")
+class BaselineDrawn(StepResult):
+    tickers: list[str] = []
+    seed: int = 0
+    universe_size: int = 0
+
+
+AssessmentStatus = Literal["assessed", "failed", "refused", "truncated", "late", "budget_skipped"]
+
+
+@message_type("assessment.completed")
+class AssessmentCompleted(Contract):
+    ticker: str
+    status: AssessmentStatus
+    assessment: Optional[Assessment] = None
+    assessment_id: Optional[int] = None
+    note: str = ""
+
+
+@message_type("assessments.completed")
+class AssessmentsCompleted(StepResult):
+    assessed: list[str] = []
+    failed: list[str] = []                   # failed, refused or truncated (see each assessment.completed)
+    late: list[str] = []
+    budget_skipped: list[str] = []
+
+
+DecisionStatus = Literal["made", "insufficient_input", "budget_reached", "late", "failed"]
+
+
+@message_type("decision.made")
+class DecisionMade(StepResult):
+    decision: DecisionStatus = "failed"
+    predictions: list[Prediction] = []
+    no_pick_reason: str = ""
+    decided_at: Optional[dt.datetime] = None
