@@ -1,0 +1,452 @@
+"""Composition root: builds the company for one command and runs it (docs/versions/v0.md §4, §11).
+
+`daily()` is `company run-daily`: run lock, target session and once-per-day slot, start-time check, preflight
+(credentials, billing day, prompt hashes, cohort, budget plan, Finviz breaker and health, backup), the step engine,
+the daily report and `run.completed`. `measure()` runs steps 1-2 only and never claims a slot. All parameters an LLM
+call depends on are frozen in the run's config snapshot, so a resumed run uses exactly the same ones.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import logging
+import os
+import time
+import uuid
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Mapping
+
+import filelock
+from sqlalchemy import func, select
+
+from company.core.agent import Agent, AgentConfig, Prompt, agent_config_path
+from company.core.board import Board
+from company.core.clock import NY, Clock, SystemClock, load_calendar, ny_date
+from company.core.config import CompanyConfig, Mandate, Paths, read_env_file
+from company.core.contracts import RunCompleted, RunStarted
+from company.core.department import Department, RunContext, RunPlan
+from company.core.runtime import PROBLEMS, Runtime
+from company.llm.budget import BudgetGuard, Caps
+from company.llm.gateway import CallSpec, LLMGateway
+from company.llm.providers.base import Provider, canonical_json
+from company.llm.schema import api_schema
+from company.llm.settings import LLMSettings
+from company.services.database.engine import Database, backup_daily
+from company.services.database.repositories import Runs
+from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow
+from company.services.finviz.errors import FinvizGatewayError
+from company.services.finviz.tool_specs import tool_definitions
+from company.services.memory.briefs import MemoryService
+
+log = logging.getLogger("company.app")
+EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
+AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("executive", "ceo"))
+TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
+# Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
+PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
+FINAL = frozenset({"completed", "completed_with_issues"})      # a failed preflight or a block can be rerun
+
+
+@dataclass
+class Outcome:
+    exit_code: int
+    status: str
+    run_id: str | None = None
+    lines: list[str] = field(default_factory=list)
+    report: Path | None = None
+
+
+@dataclass
+class Company:
+    """Everything one command needs, built from config (tests inject the clock, Finviz, provider and departments)."""
+    paths: Paths
+    config: CompanyConfig
+    settings: LLMSettings
+    mandate: Mandate
+    db: Database
+    clock: Clock
+    calendar: Any
+    finviz: Any
+    provider: Provider | None
+    departments: list[Department]
+    services: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def build(cls, root: Path | None = None, *, data_dir: Path | None = None, dry_run: bool = False,
+              clock: Clock | None = None, finviz: Any = None, provider: Provider | None = None,
+              departments: list[Department] | None = None, env_file: Path | None | bool = True,
+              environ: Mapping[str, str] | None = None) -> "Company":
+        paths = Paths.default(root, data_dir, dryrun=dry_run)
+        if env_file is True:
+            read_env_file(paths.env_file)
+        elif env_file:
+            read_env_file(Path(env_file))
+        config = CompanyConfig.load(paths.root / "config" / "company.yaml")
+        settings = LLMSettings.load(paths.root / "config" / "llm.yaml")
+        mandate = Mandate.load(paths.root / "config" / "mandate.yaml")
+        db = Database(config.database_url) if config.database_url and not dry_run else Database.for_file(paths.db_file)
+        db.create_schema()
+        if finviz is None:
+            from company.services.finviz import FinvizGateway
+            finviz = FinvizGateway(paths.root)
+        if provider is None:
+            provider = _provider(settings, dry_run, environ if environ is not None else os.environ)
+        if departments is None:
+            departments = default_departments(paths, config)
+        return cls(paths, config, settings, mandate, db, clock or SystemClock(), load_calendar(paths.root), finviz,
+                   provider, departments, {"caller_prefix": "dryrun:research.screen" if dry_run else "research.screen"})
+
+    # ------------------------------------------------------------------ agents, specs, cohort
+    def agent_parts(self) -> dict[str, tuple[AgentConfig, Prompt]]:
+        out = {}
+        for dept, name in AGENTS:
+            cfg = AgentConfig.load(agent_config_path(self.paths.root, dept, name))
+            out[name] = (cfg, Prompt.load(self.paths.root, cfg.prompt))
+        return out
+
+    def specs(self, calibration: bool) -> dict[str, CallSpec]:
+        return {name: self.settings.spec(name, cfg.model_profile, effort=cfg.effort, max_tokens=cfg.max_tokens,
+                                         prompt_version=p.version, prompt_hash=p.sha256, calibration=calibration,
+                                         dry_run=self.paths.dryrun)
+                for name, (cfg, p) in self.agent_parts().items()}
+
+    def cohort(self, specs: dict[str, CallSpec], calibration: bool) -> tuple[str, dict[str, Any]]:
+        """Decision D35: everything that changes what an agent sees or how it answers."""
+        parts = self.agent_parts()
+        agents = {}
+        for name, (cfg, prompt) in parts.items():
+            s = specs[name]
+            tools = tool_definitions(self.finviz.catalog, self.paths.root, cfg.tools) if cfg.tools else []
+            agents[name] = {"prompt_version": prompt.version, "prompt_hash": prompt.sha256, "model": s.model,
+                            "effort": s.effort, "max_tokens": s.max_tokens,
+                            "output_schema": _sha(canonical_json(api_schema(cfg.output_model))),
+                            "tool_specs": _sha(canonical_json(tools)), "input_limits": cfg.input_limits}
+        key_json = {"agents": agents, "mandate": _sha(self.mandate.text()),
+                    "max_candidates": self.max_candidates(self.config, calibration),
+                    "memory": self.config.memory.model_dump()}
+        return _sha(canonical_json(key_json))[:16], key_json
+
+    def llm_gateway(self, calibration: bool) -> LLMGateway:
+        b = self.settings.budget
+        guard = BudgetGuard(self.db, Caps(self.settings.daily_cap(calibration), b.cycle_cap_usd, b.billing_cycle_day))
+        return LLMGateway(providers={name: self.provider for name in self.settings.providers},
+                          prices=self.settings.price_table(), budget=guard, db=self.db, clock=self.clock,
+                          chars_per_token=self.settings.chars_per_token,
+                          max_attempts=self.settings.retries.max_attempts, backoff_s=self.settings.retries.backoff_s,
+                          sleep=getattr(self.clock, "sleep", time.sleep))
+
+    def agents(self, specs: dict[str, CallSpec], gateway: LLMGateway) -> dict[str, Agent]:
+        tree = (self.paths.root / TREE_FILE).read_text(encoding="utf-8")
+        out = {}
+        for name, (cfg, prompt) in self.agent_parts().items():
+            refs = [("Stock screener tree", tree)] if name == "screener_specialist" else []
+            out[name] = Agent(cfg, prompt, specs[name], gateway, refs)
+        return out
+
+    @staticmethod
+    def max_candidates(config: CompanyConfig, calibration: bool) -> int:
+        return config.calibration_max_candidates if calibration else config.max_candidates
+
+    def plan(self, target: dt.date, config: CompanyConfig, agents: dict[str, Agent] | None,
+             calibration: bool) -> RunPlan:
+        at = lambda t: dt.datetime.combine(target, t, NY)      # noqa: E731
+        worst = (lambda name: agents[name].worst_case_usd(PLANNING_CHARS[name])) if agents else (lambda name: 0.0)
+        return RunPlan(target_session=target, open_at=self.calendar.session_open(target),
+                       analyst_cutoff=at(config.run.analyst_cutoff), decision_cutoff=at(config.run.decision_cutoff),
+                       max_candidates=self.max_candidates(config, calibration), calibration=calibration,
+                       ceo_hold_back_usd=worst("ceo"), analyst_reserve_usd=worst("news_analyst"),
+                       finviz_cap=config.finviz_requests_per_run_cap)
+
+    def board(self) -> Board:
+        board = Board(self.db)
+        for d in self.departments:
+            if d.name in self.config.departments:
+                board.register(d)
+        return board
+
+    def context(self, run_id: str, config: CompanyConfig, plan: RunPlan | None, agents: dict[str, Agent],
+                board: Board) -> RunContext:
+        services = {"finviz": self.finviz, "agents": agents, "memory": MemoryService(self.db, config.memory),
+                    "mandate": self.mandate.text(), **self.services}
+        return RunContext(run_id=run_id, clock=self.clock, calendar=self.calendar, db=self.db, board=board,
+                          config=config, services=services, plan=plan)
+
+
+def default_departments(paths: Paths, config: CompanyConfig) -> list[Department]:
+    from company.departments.audit.department import Audit
+    from company.departments.executive.department import Executive
+    from company.departments.research.department import Research
+    return [Audit(), Research(), Executive()]
+
+
+def _provider(settings: LLMSettings, dry_run: bool, environ: Mapping[str, str]) -> Provider | None:
+    if dry_run:
+        from company.llm.providers.fake import FakeProvider
+        from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS
+        return FakeProvider(dict(DRY_RUN_SCRIPTS))
+    p = settings.providers["anthropic"]
+    key = environ.get(p.api_key_env, "")
+    if not key:
+        return None                                        # preflight refuses a real run without a key
+    from company.llm.providers.anthropic import AnthropicProvider
+    return AnthropicProvider(key, max_retries=p.max_retries)
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# ============================================================================ commands
+def daily(company: Company, *, force: bool = False, calibration: bool = False) -> Outcome:
+    lock = filelock.FileLock(str(company.paths.lock_file), timeout=0)
+    company.paths.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        lock.acquire()
+    except filelock.Timeout:
+        return Outcome(EXIT_REFUSED, "refused", lines=["another company run holds the lock; refused"])
+    try:
+        return _daily(company, force=force, calibration=calibration)
+    finally:
+        lock.release()
+
+
+def _daily(company: Company, *, force: bool, calibration: bool) -> Outcome:
+    now, cal, cfg = company.clock.now(), company.calendar, company.config
+    target = cal.first_open_after(now)
+    today = ny_date(now)
+    dry = company.paths.dryrun
+    if not dry and not (cal.is_trading_day(today) and target == today):
+        out = measure(company)
+        out.lines.insert(0, f"{today} is not a trading-day morning (next session {target}); measurement only")
+        return out
+    t = now.astimezone(NY).time()
+    if not dry and not force and not (cfg.run.start <= t < cfg.run.decision_cutoff):
+        return Outcome(EXIT_REFUSED, "refused", lines=[
+            f"run-daily starts between {cfg.run.start} and {cfg.run.decision_cutoff} New York time "
+            f"(now {t:%H:%M}); refused (docs/versions/v0.md §4)"])
+    with company.db.session() as s:
+        holder = None if dry else Runs.slot_holder(s, target)
+        if holder is not None and holder.status in FINAL:
+            return Outcome(EXIT_OK, "already_done", holder.id, [f"the run for {target} is done ({holder.status})"])
+        retry_preflight = holder is not None and holder.status == "preflight_failed"
+        if retry_preflight:
+            _refresh(holder, company, calibration)          # nothing ran yet: take today's parameters
+        run_id = holder.id if holder else _new_run(s, company, target, dry, calibration)
+        resumed = holder is not None and not retry_preflight
+        snapshot = Runs.get(s, run_id).config_snapshot
+    calibration = snapshot["calibration"]                # a resumed run keeps its frozen parameters
+    run_config = CompanyConfig.model_validate(snapshot["company"])
+    specs = {n: CallSpec(**d) for n, d in snapshot["specs"].items()}
+    gateway = company.llm_gateway(calibration)
+    agents = company.agents(specs, gateway)
+    ctx = company.context(run_id, run_config, company.plan(target, run_config, agents, calibration), agents,
+                          company.board())
+    problems, llm_stop = _preflight(company, ctx, specs, gateway, calibration, resumed)
+    if problems:
+        with company.db.session() as s:
+            Runs.set_step(s, run_id, 0, "failed", company.clock.now(), "; ".join(problems)[:2000])
+        return _close(company, ctx, "preflight_failed", problems, report=False)
+    statuses = Runtime(run_config.steps).run(ctx, llm_stop=llm_stop)
+    return _finish(company, ctx, statuses)
+
+
+def measure(company: Company) -> Outcome:
+    """Steps 1-2 only (price capture and outcome measurement); never claims a slot, never calls an LLM."""
+    now = company.clock.now()
+    target = company.calendar.first_open_after(now)
+    with company.db.session() as s:
+        run_id = _new_run(s, company, target, company.paths.dryrun, False, kind="measure", slot=False)
+    ctx = company.context(run_id, company.config, company.plan(target, company.config, None, False), {},
+                          company.board())
+    with ctx.transaction("runtime") as tx:
+        tx.publish(RunStarted(kind="measure", target_session=target, slot=False, cohort_key=""))
+        Runs.set_step(tx.session, run_id, 0, "done", now, "measurement only")
+    statuses = Runtime([s for s in company.config.steps if s.id in (1, 2)]).run(ctx)
+    return _finish(company, ctx, statuses, report=False)
+
+
+def _frozen(company: Company, calibration: bool) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    """(cohort key, cohort JSON, config snapshot): everything an LLM call of this run depends on."""
+    specs = company.specs(calibration)
+    key, key_json = company.cohort(specs, calibration)
+    snapshot = {"calibration": calibration, "specs": {n: asdict(sp) for n, sp in specs.items()},
+                "daily_cap_usd": company.settings.daily_cap(calibration),
+                "company": company.config.model_dump(mode="json")}
+    return key, key_json, snapshot
+
+
+def _new_run(s: Any, company: Company, target: dt.date, dry: bool, calibration: bool, kind: str = "daily",
+             slot: bool = True) -> str:
+    key, key_json, snapshot = _frozen(company, calibration)
+    run_id = f"{target:%Y%m%d}-{uuid.uuid4().hex[:6]}"
+    Runs.create(s, id=run_id, kind="dryrun" if dry else kind, trading_date=target,
+                slot=slot and not dry and kind == "daily", started_at=company.clock.now(), calibration=calibration,
+                cohort_key=key if kind == "daily" else "", cohort=key_json if kind == "daily" else {},
+                config_snapshot=snapshot)
+    return run_id
+
+
+def _refresh(row: Any, company: Company, calibration: bool) -> None:
+    row.cohort_key, row.cohort, row.config_snapshot = _frozen(company, calibration)
+    row.calibration, row.status = calibration, "running"
+
+
+def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], gateway: LLMGateway,
+               calibration: bool, resumed: bool) -> tuple[list[str], str | None]:
+    """-> (problems that stop the run, status for all LLM steps when they cannot run)."""
+    problems: list[str] = []
+    llm_stop: str | None = None
+    dry = company.paths.dryrun
+    if not dry:
+        if company.provider is None:
+            problems.append(f"{company.settings.providers['anthropic'].api_key_env} is not set (.env); refused")
+        if company.settings.budget.billing_cycle_day is None:
+            problems.append("config/llm.yaml budget.billing_cycle_day is not set; the owner must fill it in (Q1)")
+    current = {n: p.sha256 for n, (_c, p) in company.agent_parts().items()}
+    problems += prompt_hash_problems(company.db, specs, current)
+    agents = ctx.service("agents")
+    plan = ctx.plan
+    screener = agents["screener_specialist"].worst_case_usd(PLANNING_CHARS["screener_specialist"])
+    smallest = 2 * screener + 3 * plan.analyst_reserve_usd + plan.ceo_hold_back_usd
+    cap = company.settings.daily_cap(calibration)
+    if smallest > cap:
+        problems.append(f"config: the smallest useful day may cost ${smallest:.2f} (2 screener calls, 3 analysts, "
+                        f"the CEO at max_tokens) but the daily cap is ${cap:.2f}; lower max_tokens or raise the cap")
+    daily, cycle = gateway.budget.remaining(company.clock.now())
+    if not problems and min(daily, cycle) < screener + plan.analyst_reserve_usd + plan.ceo_hold_back_usd:
+        llm_stop = "budget_reached"
+    status = company.finviz.fetcher.status()
+    if status["breaker_open"]:
+        problems.append(f"Finviz circuit breaker open until {status['breaker_until']} ({status['breaker_reason']})")
+    elif status["requests_today"] + plan.finviz_cap > status["daily_cap"]:
+        problems.append(f"Finviz daily cap: {status['requests_today']} of {status['daily_cap']} used today")
+    if problems:
+        return problems, llm_stop
+    try:
+        health = ctx.finviz_call(company.finviz.health)
+    except FinvizGatewayError as e:
+        return [f"Finviz health check: {type(e).__name__}: {e}"], llm_stop
+    if not health["ok"]:
+        return [f"Finviz health check failed: {health['problems']}"], llm_stop
+    if not company.paths.dryrun:
+        path, _ = backup_daily(company.db, company.paths.backups_dir, ny_date(company.clock.now()),
+                               company.config.backups.keep)
+        log.info("backup %s", path)
+    if not resumed:
+        with company.db.session() as s:
+            row = Runs.get(s, ctx.run_id)
+        with ctx.transaction("runtime") as tx:
+            tx.publish(RunStarted(kind=row.kind, target_session=plan.target_session, slot=row.slot,
+                                  cohort_key=row.cohort_key, calibration=calibration))
+    with company.db.session() as s:
+        Runs.set_step(s, ctx.run_id, 0, "done", company.clock.now(), "preflight passed")
+    return [], llm_stop
+
+
+def prompt_hash_problems(db: Database, specs: dict[str, CallSpec],
+                         current: dict[str, str] | None = None) -> list[str]:
+    """A prompt file edited without a version bump would hide a change inside an old version (D35)."""
+    out = [f"prompts/{specs[n].prompt_version}.md changed during this run; rerun after restoring it"
+           for n, h in (current or {}).items() if n in specs and specs[n].prompt_hash != h]
+    with db.session() as s:
+        for spec in specs.values():
+            seen = set(s.scalars(select(LlmCallRow.prompt_hash).where(LlmCallRow.prompt_version == spec.prompt_version,
+                                                                      LlmCallRow.provider != "fake").distinct()))
+            if seen - {spec.prompt_hash, ""}:
+                out.append(f"prompts/{spec.prompt_version}.md changed since it was used; save it as a new version")
+    return out
+
+
+def _finish(company: Company, ctx: RunContext, statuses: dict[int, str], report: bool = True) -> Outcome:
+    problems = [f"step {sid}: {st}" for sid, st in sorted(statuses.items()) if st in PROBLEMS]
+    problems += _candidate_failures(ctx)
+    status = "blocked" if "blocked" in statuses.values() else ("completed_with_issues" if problems else "completed")
+    return _close(company, ctx, status, problems, statuses, report)
+
+
+def _candidate_failures(ctx: RunContext) -> list[str]:
+    out = []
+    for m in ctx.board.messages(ctx.run_id, "assessment.completed"):
+        p = m.parsed()
+        if p.status in ("failed", "refused", "truncated"):
+            out.append(f"candidate {p.ticker}: {p.status} ({p.note[:200]})")
+    for m in ctx.board.messages(ctx.run_id, "prices.captured"):
+        p = m.parsed()
+        if p.failed:
+            out.append(f"price capture failed for {', '.join(p.failed)}")
+    return out
+
+
+def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
+           statuses: dict[int, str] | None = None, report: bool = True) -> Outcome:
+    now = company.clock.now()
+    with company.db.session() as s:
+        row = Runs.get(s, ctx.run_id)
+        row.status, row.ended_at = status, now
+        row.cost_usd = float(s.scalar(select(func.coalesce(func.sum(func.coalesce(
+            LlmCallRow.cost_usd, LlmCallRow.reserved_usd)), 0.0)).where(LlmCallRow.run_id == ctx.run_id)))
+        for p in problems:
+            if p not in row.notes:
+                row.notes = [*row.notes, p]
+    path = None
+    if report:
+        from company.departments.audit.reports import write_daily
+        path = write_daily(company.db, company.paths.reports_dir, ctx.run_id, company.calendar,
+                           prices=company.settings.price_table().prices,
+                           chars_per_token=company.settings.chars_per_token)
+    if statuses is not None and ctx.board.latest(ctx.run_id, "run.completed") is None:
+        with ctx.transaction("runtime") as tx:
+            tx.publish(RunCompleted(status=status, steps={str(k): v for k, v in statuses.items()},
+                                    notes=problems[:50]))
+    code = EXIT_OK if status == "completed" else EXIT_FAILED
+    lines = [f"run {ctx.run_id}: {status}"] + [f"  {p}" for p in problems]
+    if path:
+        lines.append(f"report: {path}")
+    return Outcome(code, status, ctx.run_id, lines, path)
+
+
+def report_daily(company: Company, day: dt.date | None = None) -> Outcome:
+    from company.departments.audit.reports import write_daily
+    with company.db.session() as s:
+        q = select(RunRow).where(RunRow.kind.in_(("daily", "dryrun")))
+        if day is not None:
+            q = q.where(RunRow.trading_date == day)
+        run = s.scalars(q.order_by(RunRow.started_at.desc())).first()
+    if run is None:
+        return Outcome(EXIT_FAILED, "no_run", lines=[f"no daily run{f' for {day}' if day else ''} in {company.db.url}"])
+    path = write_daily(company.db, company.paths.reports_dir, run.id, company.calendar,
+                       prices=company.settings.price_table().prices, chars_per_token=company.settings.chars_per_token)
+    return Outcome(EXIT_OK, "written", run.id, [str(path)], path)
+
+
+def status(company: Company) -> Outcome:
+    from company.services.database.repositories import cohort_labels
+    now = company.clock.now()
+    b = company.settings.budget
+    guard = BudgetGuard(company.db, Caps(b.daily_cap_usd, b.cycle_cap_usd, b.billing_cycle_day))
+    daily, cycle = guard.remaining(now)
+    lines = ["Last runs:"]
+    with company.db.session() as s:
+        labels = cohort_labels(s)
+        for r in Runs.recent(s, 10):
+            lines.append(f"  {r.id}  {r.kind:<7} {r.trading_date}  {r.status:<22} ${r.cost_usd:.4f}  "
+                         f"finviz {r.finviz_requests}  cohort {labels.get(r.cohort_key, '-')}")
+        open_outcomes = s.scalar(select(func.count()).select_from(OutcomeRow).where(OutcomeRow.status == "pending"))
+        latest = s.scalars(select(RunRow).where(RunRow.kind == "daily").order_by(RunRow.started_at.desc())).first()
+    if len(lines) == 1:
+        lines.append("  (none)")
+    cycle_note = "" if b.billing_cycle_day else " (billing_cycle_day not set: last 31 days)"
+    lines += [f"Spend today: ${b.daily_cap_usd - daily:.4f} of ${b.daily_cap_usd:.2f}",
+              f"Spend this billing cycle: ${b.cycle_cap_usd - cycle:.4f} of ${b.cycle_cap_usd:.2f}{cycle_note}",
+              f"Open measurements: {open_outcomes}",
+              f"Current cohort: {labels.get(latest.cohort_key, '-') if latest else '-'}"
+              f"{f' ({latest.cohort_key})' if latest else ''}",
+              f"Finviz gateway: {company.finviz.fetcher.status()}"]
+    return Outcome(EXIT_OK, "ok", lines=lines)
+
+
+def report_weekly(company: Company) -> Outcome:
+    return Outcome(EXIT_FAILED, "not_built", lines=[
+        "the weekly report is built with the scorecard (build stage 3, after the pre-market price check)"])

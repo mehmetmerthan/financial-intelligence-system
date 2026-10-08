@@ -86,3 +86,13 @@ class Runs:
     @staticmethod
     def steps(s: Session, run_id: str) -> dict[int, RunStepRow]:
         return {r.step: r for r in s.scalars(select(RunStepRow).where(RunStepRow.run_id == run_id))}
+
+
+def cohort_labels(s: Session) -> dict[str, str]:
+    """Cohort key -> c1, c2, ... in order of first appearance among daily runs (decision D35)."""
+    keys = s.scalars(select(RunRow.cohort_key).where(RunRow.kind == "daily", RunRow.cohort_key != "")
+                     .order_by(RunRow.started_at))
+    labels: dict[str, str] = {}
+    for k in keys:
+        labels.setdefault(k, f"c{len(labels) + 1}")
+    return labels

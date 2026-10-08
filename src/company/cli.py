@@ -1,12 +1,78 @@
-"""`company` command (docs/versions/v0.md §11). Stage 3a: `verify-prices`; the other commands follow in stage 5."""
+"""`company` command (docs/versions/v0.md §11).
+
+  company run-daily [--dry-run] [--force] [--calibration]
+  company measure [--dry-run]
+  company report daily [DATE] [--dry-run]
+  company status [--dry-run]
+  company verify-prices
+
+Exit codes: 0 done (or not a trading day), 2 refused (outside the start window, or another run holds the lock),
+1 any failure, late step, block or budget stop. Every run also logs to logs/company.log.
+"""
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
+import logging
 import sys
 
 from company.core.clock import SystemClock, load_calendar
 from company.core.config import Paths
+
+
+def _logging(paths: Paths) -> None:
+    paths.logs_dir.mkdir(parents=True, exist_ok=True)
+    root = logging.getLogger("company")
+    if any(getattr(h, "_company", False) for h in root.handlers):
+        return
+    fh = logging.FileHandler(paths.logs_dir / "company.log", encoding="utf-8")
+    fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    fh._company = True  # type: ignore[attr-defined]
+    eh = logging.StreamHandler(sys.stderr)
+    eh.setLevel(logging.WARNING)
+    eh.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+    eh._company = True  # type: ignore[attr-defined]
+    root.addHandler(fh)
+    root.addHandler(eh)
+    root.setLevel(logging.INFO)
+
+
+def _company(args: argparse.Namespace):
+    from company.app import Company
+    company = Company.build(dry_run=getattr(args, "dry_run", False))
+    _logging(company.paths)
+    return company
+
+
+def _print(outcome) -> int:
+    for line in outcome.lines:
+        print(line)
+    return outcome.exit_code
+
+
+def cmd_run_daily(args: argparse.Namespace) -> int:
+    from company.app import daily
+    return _print(daily(_company(args), force=args.force, calibration=args.calibration))
+
+
+def cmd_measure(args: argparse.Namespace) -> int:
+    from company.app import measure
+    return _print(measure(_company(args)))
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from company.app import report_daily
+    if args.kind == "weekly":
+        from company.app import report_weekly
+        return _print(report_weekly(_company(args)))
+    day = dt.date.fromisoformat(args.date) if args.date else None
+    return _print(report_daily(_company(args), day))
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    from company.app import status
+    return _print(status(_company(args)))
 
 
 def cmd_verify_prices(args: argparse.Namespace) -> int:
@@ -33,12 +99,38 @@ def main(argv: list[str] | None = None) -> int:
         stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="company", description="The v0 prediction lab (docs/versions/v0.md).")
     sub = p.add_subparsers(dest="command", required=True)
+
+    r = sub.add_parser("run-daily", help="the daily run (trading days, 07:00-09:15 New York)")
+    r.add_argument("--dry-run", action="store_true", help="fake LLM, separate database data/dryrun.db")
+    r.add_argument("--force", action="store_true", help="start outside the start window (cutoffs still apply)")
+    r.add_argument("--calibration", action="store_true", help="the measuring run: one-off cap, wide max_tokens")
+    r.set_defaults(func=cmd_run_daily)
+
+    m = sub.add_parser("measure", help="price capture and outcome measurement only")
+    m.add_argument("--dry-run", action="store_true")
+    m.set_defaults(func=cmd_measure)
+
+    rep = sub.add_parser("report", help="write a report to data/reports/ and print its path")
+    rep.add_argument("kind", choices=["daily", "weekly"])
+    rep.add_argument("date", nargs="?", help="trading date of the daily report (default: the latest run)")
+    rep.add_argument("--dry-run", action="store_true")
+    rep.set_defaults(func=cmd_report)
+
+    st = sub.add_parser("status", help="last runs, spend, open measurements, cohort")
+    st.add_argument("--dry-run", action="store_true")
+    st.set_defaults(func=cmd_status)
+
     v = sub.add_parser("verify-prices", help="one-off pre-market check of the screener price columns (3 page loads)")
     v.add_argument("--json", action="store_true")
     v.add_argument("--anytime", action="store_true", help=argparse.SUPPRESS)   # offline tests only
     v.set_defaults(func=cmd_verify_prices)
+
     args = p.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except Exception:                                    # logged with its traceback, then a non-zero exit
+        logging.getLogger("company.cli").exception("company %s failed", args.command)
+        raise
 
 
 if __name__ == "__main__":

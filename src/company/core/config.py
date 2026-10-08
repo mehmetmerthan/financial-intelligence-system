@@ -118,6 +118,7 @@ class StepConfig(_Strict):
     trigger: str
     emits: str
     gate: Optional[Literal["analyst_cutoff", "decision_cutoff"]] = None
+    llm: bool = False                       # the step calls an LLM (stopped together when credit or budget ends)
 
 
 class ScreenLimits(_Strict):

@@ -12,10 +12,10 @@ run:
 steps:
   - {id: 1, name: capture_prices, department: audit, trigger: run.started, emits: prices.captured}
   - {id: 2, name: measure_outcomes, department: audit, trigger: prices.captured, emits: outcomes.measured}
-  - {id: 3, name: screen, department: research, trigger: outcomes.measured, emits: candidates.proposed, gate: analyst_cutoff}
+  - {id: 3, name: screen, department: research, trigger: outcomes.measured, emits: candidates.proposed, gate: analyst_cutoff, llm: true}
   - {id: 6, name: draw_baseline, department: audit, trigger: candidates.proposed, emits: baseline.drawn}
-  - {id: 4, name: assess, department: research, trigger: candidates.proposed, emits: assessments.completed, gate: analyst_cutoff}
-  - {id: 5, name: decide, department: executive, trigger: assessments.completed, emits: decision.made, gate: decision_cutoff}
+  - {id: 4, name: assess, department: research, trigger: candidates.proposed, emits: assessments.completed, gate: analyst_cutoff, llm: true}
+  - {id: 5, name: decide, department: executive, trigger: assessments.completed, emits: decision.made, gate: decision_cutoff, llm: true}
 
 max_candidates: 5             # calibration value (owner decision 2026-10-08); the spec default 15 after calibration
 calibration_max_candidates: 5

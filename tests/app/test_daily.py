@@ -1,0 +1,220 @@
+"""`company run-daily` and friends, offline: slot and start-time rules, preflight, cutoffs, resume, lock, failure
+policy, exit codes and the Turkish daily report."""
+from __future__ import annotations
+
+import datetime as dt
+
+import filelock
+import pytest
+from sqlalchemy import select
+
+from company.app import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Company, daily, measure, prompt_hash_problems, status
+from company.core.clock import NY, FakeClock
+from company.core.contracts import OutcomesMeasured, PricesCaptured
+from company.departments.audit.department import Audit
+from company.departments.executive.department import Executive
+from company.departments.research.department import Research
+from company.llm.providers.base import ProviderBudgetExhausted
+from company.llm.providers.fake import FakeProvider, FakeReply
+from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst
+from company.services.database.repositories import Runs
+from company.services.database.tables import AssessmentRow, LlmCallRow, RunRow, ScreenRow
+from company.services.finviz import FinvizGateway
+from company.services.finviz.fetcher import mock_transport
+from tests.support.finviz_site import ROOT, FixtureSite
+
+MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
+
+
+class StubAudit(Audit):
+    """Steps 1-2 as if prices were captured and outcomes measured (built after the pre-market check)."""
+
+    def capture(self, message, ctx):
+        with ctx.transaction(self.name) as tx:
+            tx.publish(PricesCaptured(status="done"))
+
+    def measure(self, message, ctx):
+        with ctx.transaction(self.name) as tx:
+            tx.publish(OutcomesMeasured(status="done"))
+
+
+def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", billing_day=5):
+    clock = FakeClock(at)
+    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(site or FixtureSite()),
+                           clock=clock.time, sleep=clock.sleep)
+    fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
+    c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
+                      departments=[StubAudit(), Research(), Executive()], env_file=False, environ={})
+    c.settings.budget.billing_cycle_day = billing_day
+    return c
+
+
+def steps(c, run_id):
+    with c.db.session() as s:
+        return {k: v.status for k, v in Runs.steps(s, run_id).items()}
+
+
+def run_row(c, run_id):
+    with c.db.session() as s:
+        return s.get(RunRow, run_id)
+
+
+# ---------------------------------------------------------------------------------------------- full runs
+def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_report(tmp_path):
+    c = make(tmp_path)
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_OK, out.lines
+    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done"}
+    r = run_row(c, out.run_id)
+    assert r.slot and r.calibration and r.trading_date == dt.date(2026, 10, 5) and len(r.cohort_key) == 16
+    specs = r.config_snapshot["specs"]
+    assert specs["news_analyst"]["max_tokens"] == 32000 and specs["ceo"]["max_tokens"] == 32000
+    assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5
+    text = out.report.read_text(encoding="utf-8")
+    for part in ("# Günlük rapor — 2026-10-05 seansı", "## Bugünün tahminleri", "## Adaylar ve değerlendirmeler",
+                 "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS"):
+        assert part in text
+    again = daily(c, calibration=True)
+    assert again.exit_code == EXIT_OK and again.status == "already_done" and again.run_id == out.run_id
+
+
+def test_a_dry_run_uses_its_own_database_and_prefix(tmp_path):
+    c = make(tmp_path, dry_run=True, at=dt.datetime(2026, 10, 3, 12, 0, tzinfo=NY))     # any time, even Saturday
+    out = daily(c)
+    assert out.exit_code == EXIT_OK, out.lines
+    assert c.paths.db_file.name == "dryrun.db" and "dryrun" in str(out.report)
+    r = run_row(c, out.run_id)
+    assert r.kind == "dryrun" and not r.slot and r.config_snapshot["specs"]["ceo"]["model"] == "fake"
+    with c.db.session() as s:
+        assert s.scalars(select(ScreenRow)).first().caller.startswith("dryrun:research.screen:")
+        assert {row.cost_usd for row in s.scalars(select(LlmCallRow))} == {0.0}
+
+
+def test_a_normal_run_waits_until_max_tokens_fit_the_cap(tmp_path):
+    c = make(tmp_path)
+    out = daily(c)                                       # default max_tokens: the smallest day exceeds $4
+    assert out.exit_code == EXIT_FAILED and out.status == "preflight_failed"
+    assert any("smallest useful day" in line for line in out.lines)
+    retry = daily(c, calibration=True)                   # nothing ran: the retry takes today's parameters
+    assert retry.exit_code == EXIT_OK and retry.run_id == out.run_id and run_row(c, out.run_id).calibration
+
+
+# ---------------------------------------------------------------------------------------------- time rules
+def test_start_window_and_force(tmp_path):
+    assert daily(make(tmp_path / "a", at=MONDAY.replace(hour=6, minute=30))).exit_code == EXIT_REFUSED
+    assert daily(make(tmp_path / "b", at=MONDAY.replace(hour=9, minute=20))).exit_code == EXIT_REFUSED
+    c = make(tmp_path / "c", at=MONDAY.replace(hour=9, minute=20))
+    out = daily(c, force=True, calibration=True)
+    assert out.exit_code == EXIT_FAILED
+    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "late", 6: "late", 4: "late", 5: "late"}
+
+
+def test_weekends_only_measure_and_claim_no_slot(tmp_path):
+    c = make(tmp_path, at=dt.datetime(2026, 10, 3, 8, 0, tzinfo=NY))
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_OK and "measurement only" in out.lines[0]
+    r = run_row(c, out.run_id)
+    assert r.kind == "measure" and not r.slot and set(steps(c, out.run_id)) == {0, 1, 2}
+
+
+def test_measure_never_claims_the_slot(tmp_path):
+    c = make(tmp_path)
+    m = measure(c)
+    assert m.exit_code == EXIT_OK and not run_row(c, m.run_id).slot
+    assert daily(c, calibration=True).exit_code == EXIT_OK
+
+
+def test_the_lock_refuses_a_second_process(tmp_path):
+    c = make(tmp_path)
+    c.paths.data_dir.mkdir(parents=True, exist_ok=True)
+    with filelock.FileLock(str(c.paths.lock_file)):
+        out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_REFUSED and "lock" in out.lines[0]
+
+
+# ---------------------------------------------------------------------------------------------- resume and failures
+def test_a_killed_run_resumes_unfinished_work_only(tmp_path):
+    kill = {"on": True}
+
+    def analyst(req):
+        if kill["on"] and "Candidate: MSFT" in req.messages[0]["content"][0]["text"]:
+            raise KeyboardInterrupt                      # the process dies in the middle of step 4
+        return news_analyst(req)
+
+    c = make(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst})
+    with pytest.raises(KeyboardInterrupt):
+        daily(c, calibration=True)
+    (row,) = [r for r in Runs_recent(c)]
+    assert steps(c, row.id)[4] == "running"
+    kill["on"] = False
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_OK and out.run_id == row.id
+    analyst_calls = [r for r in c.provider.requests if r.agent == "news_analyst"]
+    assert [r.messages[0]["content"][0]["text"].split(".")[0] for r in analyst_calls] == [
+        "Candidate: KOSS", "Candidate: MSFT", "Candidate: MSFT", "Candidate: TDUP"]
+    with c.db.session() as s:
+        assert len(s.scalars(select(AssessmentRow)).all()) == 3
+
+
+def Runs_recent(c):
+    with c.db.session() as s:
+        return Runs.recent(s, 5)
+
+
+def test_credit_exhaustion_stops_every_llm_step(tmp_path):
+    c = make(tmp_path, scripts={**DRY_RUN_SCRIPTS, "screener_specialist": [
+        FakeReply(error=ProviderBudgetExhausted("402 billing_error: credit balance too low"))]})
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_FAILED
+    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "budget_reached", 6: "budget_reached",
+                                    4: "budget_reached", 5: "budget_reached"}
+
+
+def test_a_finviz_block_stops_the_run(tmp_path):
+    site = FixtureSite()
+    calls = {"n": 0}
+
+    def blocking(url):
+        calls["n"] += 1
+        return (403, "forbidden", None) if calls["n"] > 2 else site(url)     # health passes, then a block
+
+    c = make(tmp_path, site=blocking)
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_FAILED and out.status == "blocked"
+    st = steps(c, out.run_id)
+    assert st[3] == "blocked" and st[4] == "skipped" and st[5] == "skipped"
+
+
+def test_preflight_needs_a_key_and_the_billing_day(tmp_path):
+    out = daily(make(tmp_path / "a", provider=None), calibration=True)
+    assert out.status == "preflight_failed" and any("ANTHROPIC_API_KEY" in line for line in out.lines)
+    out = daily(make(tmp_path / "b", billing_day=None), calibration=True)
+    assert out.status == "preflight_failed" and any("billing_cycle_day" in line for line in out.lines)
+
+
+def test_no_llm_step_starts_without_budget_headroom(tmp_path):
+    c = make(tmp_path)
+    with c.db.session() as s:
+        s.add(LlmCallRow(agent="x", provider="anthropic", model="claude-opus-5-5", max_tokens=1, timeout_s=1,
+                         reserved_usd=9.5, cost_usd=9.5, cost_status="settled", started_at=MONDAY))
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_FAILED
+    assert {k: v for k, v in steps(c, out.run_id).items() if k in (3, 4, 5)} == {3: "budget_reached",
+                                                                               4: "budget_reached",
+                                                                               5: "budget_reached"}
+
+
+def test_a_prompt_edited_without_a_version_bump_is_refused(tmp_path):
+    c = make(tmp_path)
+    specs = c.specs(False)
+    with c.db.session() as s:
+        s.add(LlmCallRow(agent="ceo", provider="anthropic", model="m", max_tokens=1, timeout_s=1,
+                         prompt_version=specs["ceo"].prompt_version, prompt_hash="0" * 64, started_at=MONDAY))
+    assert prompt_hash_problems(c.db, specs) == ["prompts/ceo.v1.md changed since it was used; save it as a new version"]
+
+
+def test_status_lists_runs_spend_and_cohort(tmp_path):
+    c = make(tmp_path)
+    daily(c, calibration=True)
+    text = "\n".join(status(c).lines)
+    assert "Last runs:" in text and "cohort c1" in text and "Spend this billing cycle" in text
