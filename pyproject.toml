@@ -18,6 +18,7 @@ dependencies = [
     "filelock",
     "tzdata",
     "sqlalchemy>=2,<3",
+    "anthropic>=1.12,<2",
 ]
 
 [project.optional-dependencies]

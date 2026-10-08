@@ -1,0 +1,48 @@
+# LLM gateway configuration (docs/01-architecture.md §6.4, docs/versions/v0.md §9; decisions D24, D26, D36).
+# Read by src/company/llm/settings.py. Agents choose a profile; an agent config may override effort and max_tokens.
+#
+# Fable 5.1 and Opus 5.5 always think: `effort` sets how much (low | medium | high | xhigh | max), and `max_tokens`
+# is a hard limit on thinking plus answer. Thinking is billed as output. Prompts, models and effort stay frozen during
+# the measurement period; any change starts a new cohort (D35).
+
+providers:
+  anthropic:
+    type: anthropic
+    api_key_env: ANTHROPIC_API_KEY      # from .env (never in git)
+    max_retries: 0                      # the gateway retries transient errors itself; each attempt is reserved and logged
+
+profiles:
+  deep:   {provider: anthropic, model: claude-fable-5-1, effort: high,   max_tokens: 16000}
+  strong: {provider: anthropic, model: claude-opus-5-5,  effort: medium, max_tokens: 16000}
+  fast:   {provider: anthropic, model: claude-haiku-5-5, max_tokens: 4000}   # unused in v0; effort support not verified
+
+# Per-agent timeouts in seconds. Set them from the calibration run (about 2 x p95 latency). A call never runs past its
+# step's deadline (analysts: decision_cutoff; CEO: the open - 60 s), whatever the value here.
+timeouts_s:
+  screener_specialist: 300
+  news_analyst: 600
+  ceo: 900
+default_timeout_s: 600
+
+retries:                                # only 429, 5xx and connection errors; never after the step's cutoff
+  max_attempts: 3
+  backoff_s: [2, 6]
+
+chars_per_token: 2.5                    # fixed, conservative input estimate for reservations (D36)
+
+budget:
+  daily_cap_usd: 4.0                    # per America/New_York day
+  cycle_cap_usd: 95.0                   # per billing cycle of the Max subscription ($100 API credit, D26)
+  billing_cycle_day: null               # OWNER: day of month the subscription renews (1-31); real runs refuse to start while unset
+
+calibration:                            # `company run-daily --calibration` (first live run, owner decision 2026-10-08)
+  daily_cap_usd: 10.0
+  max_tokens: {screener_specialist: 16000, news_analyst: 32000, ceo: 32000}
+
+# USD per million tokens, verified 2026-10-08 on platform.claude.com/docs/en/about-claude/pricing.
+# cache_write_5m = 5-minute cache write; cache_read = cache hits and refreshes.
+prices:
+  claude-fable-5-1:  {input: 10.00, output: 50.00, cache_write_5m: 12.50, cache_read: 0.25}
+  claude-opus-5-5:   {input: 4.00,  output: 20.00, cache_write_5m: 5.00,  cache_read: 0.20}
+  claude-sonnet-5-5: {input: 2.00,  output: 10.00, cache_write_5m: 2.50,  cache_read: 0.10}
+  claude-haiku-5-5:  {input: 0.10,  output: 0.50,  cache_write_5m: 0.125, cache_read: 0.01, max_input_tokens: 100000}   # higher tier above 100k prompt tokens: not configured
