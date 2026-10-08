@@ -1,0 +1,63 @@
+# Research department
+
+Research finds and judges candidates. In v0 it has two agents: the **screener specialist** (discovery desk) and the
+**news analyst** (specialist pool). Code: `src/company/departments/research/`. Spec: [v0 §5.1–5.2](../versions/v0.md).
+
+| Step | Trigger → output | What happens |
+|---|---|---|
+| 3 Screen | `outcomes.measured` → `candidates.proposed` | The screener specialist builds and runs 1–3 screens with the screener toolset, then proposes up to `max_candidates` tickers with a one-sentence reason each |
+| 4 Assess | `candidates.proposed` → `assessment.completed` (one per candidate), then `assessments.completed` | Code prepares each candidate's data; the news analyst writes one fixed-format assessment |
+
+**Rule:** research never imports another department ([0002 D19](../decisions/0002-foundation-decisions.md)); it reads
+and publishes typed messages on the board. Its messages and the domain rows behind them are written in one
+transaction.
+
+## Agents
+
+| Agent | Config | Prompt | Profile | Output |
+|---|---|---|---|---|
+| Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v1.md` | `strong` (Opus 5.5, effort medium) | `CandidateList` |
+| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v1.md` | `deep` (Fable 5.1, effort high) | `Assessment` |
+
+Output contracts live in `src/company/core/contracts.py` (every field required). Validators in `schemas.py`: the
+hard rules are exact (count, tickers, screen references); word and item limits are nominal and rejected only above
+1.5 × the nominal value (`src/company/core/limits.py`).
+
+## Step 3: screens and candidates
+
+- **Input:** the mandate and the stock screener tree, both in the stable, cached system prompt. No summary of
+  earlier screens' performance in v0 ([D34](../decisions/0002-foundation-decisions.md)).
+- **Tools** (`tools.py`): `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`,
+  `build_screen`, `run_screen`, `run_preset_screen`, all through `FinvizGateway.call()`.
+- **Limits** (`config/company.yaml`): 3 screens per attempt, 2 pages each, 15 columns per custom screen, the run's
+  Finviz page-load cap; a call beyond a limit gets an error result and is not made.
+- **Error policy:** a `ValidationError` goes back to the model with `problem` and `suggestions`; a `FetchError` once,
+  then the step fails; a `ParseError`, a block or the daily cap stops the step at once.
+- **Every executed screen is stored** (`screens`) with its filters, rows and caller key
+  (`research.screen:<run>:<attempt>:<n>`, the link to the gateway's screen log). The accepted attempt's screens
+  are the random-baseline universe.
+- **Budget:** the screener's step budget is the money left after one CEO call and three analyst calls (worst case).
+  When the next turn would not fit, or at the tool-step limit (12), one final turn asks for the answer without tools.
+- **Times:** no call starts after `analyst_cutoff` (09:00 New York); calls end by `decision_cutoff`.
+
+## Step 4: assessments
+
+- **Inputs prepared by code** ([D33](../decisions/0002-foundation-decisions.md)): `get_quote`, `get_news` (20),
+  `get_analyst_ratings` (10), `get_insider` (10) — one shared page load. Page URLs and news links are removed (agents
+  never browse, D16). Plus the memory brief: the firm's earlier assessments and picks of this ticker and their
+  outcomes as measured at decision time (D34).
+- **The exact input is stored** with the assessment (`assessments.input_blob`) and the complete rendered request with
+  the call (`llm_calls.request_blobs`), so it can be replayed with another model (D38).
+- **Per candidate:** `assessed`, `failed` (data error, invalid output after one repair), `refused`, `truncated`,
+  `late` (after the cutoff) or `budget_skipped`. A failure never stops the other candidates; after a cutoff or the
+  budget limit no new candidate starts. A rerun never assesses a candidate twice.
+- **Budget:** the CEO's worst case is held back, so the analysts cannot use up the CEO's share.
+
+## Tables written
+
+`screens`, `candidates`, `assessments`, `blobs` (input snapshots), `llm_calls` (through the LLM gateway).
+
+## Tests
+
+`tests/departments/test_research_executive.py`, `tests/departments/test_validators.py`,
+`tests/departments/test_agent_configs.py`, `tests/departments/test_memory.py`.

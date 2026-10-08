@@ -1,0 +1,39 @@
+# Executive department
+
+The executive department is the CEO's office: it turns the day's assessments into predictions. Code:
+`src/company/departments/executive/`. Spec: [v0 §5.3](../versions/v0.md).
+
+| Step | Trigger → output | What happens |
+|---|---|---|
+| 5 Decide | `assessments.completed` → `decision.made` | The CEO reads all successful assessments and picks 0–5 long predictions |
+
+**Rule:** the executive department never imports another department; it reads the `assessment.completed` messages
+from the board.
+
+## Agent
+
+| Agent | Config | Prompt | Profile | Output |
+|---|---|---|---|---|
+| CEO | `agents/ceo.yaml` (`max_tokens: 24000` override) | `prompts/executive/ceo.v1.md` | `deep` (Fable 5.1, effort high) | `PredictionSet` |
+
+- **Input:** the day's assessments, the mandate, and each ticker's history (earlier assessments and picks and their
+  outcomes as measured at decision time). No aggregate scorecard numbers in v0
+  ([D34](../decisions/0002-foundation-decisions.md)).
+- **Output:** 0–5 predictions — ticker, `direction` `up` (long only), `conviction` 1–5, `horizon_sessions` 5 (fixed in
+  v0), `rank` 1..n, `thesis`, `invalidation`, `rationale_tr` (Turkish, for the owner), `rejected_note` — and
+  `no_pick_reason` (`""` when there are picks).
+- **Validation** (`schemas.py`): only today's successfully assessed tickers, each once, ranks without gaps, at most 5,
+  a reason when there is no pick; word limits nominal (rejected above 1.5 ×). One repair, then a recorded failure.
+- **Fewer than 3 successful assessments:** the step is `skipped` with decision `insufficient_input` (v0 §10).
+- **Times:** no call starts after `decision_cutoff` (09:15 New York); the call ends by the open − 60 s. The decision
+  time is stored; the entry session is the first regular open strictly after it
+  ([D37](../decisions/0002-foundation-decisions.md)).
+- **Refusals** are recorded failures; no fallback model answers instead ([D39](../decisions/0002-foundation-decisions.md)).
+
+## Tables written
+
+`decisions` (status, `no_pick_reason`, decision time, LLM call), `predictions`.
+
+## Tests
+
+`tests/departments/test_research_executive.py`, `tests/departments/test_validators.py`.
