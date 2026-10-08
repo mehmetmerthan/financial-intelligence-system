@@ -60,6 +60,14 @@ class TrackPricesResult(Result):
     missing_tickers: list[str]
 
 
+class PriceBarsResult(Result):
+    """Library-only (not a capability): daily bars for the v0 audit (docs/versions/v0.md §6.2)."""
+    rows: list[SerializeAsAny[BaseModel]]
+    missing_tickers: list[str]        # requested in a chunk that loaded, but Finviz returned no row
+    failed_tickers: list[str]         # in a chunk whose request failed: nothing is known about them
+    errors: list[str]
+
+
 class PresetScreenResult(Result):
     rows: list[SerializeAsAny[BaseModel]]
 

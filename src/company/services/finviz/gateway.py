@@ -19,7 +19,7 @@ from .errors import FetchError, ParseError, ValidationError
 from .fetcher import Fetcher, FetcherSettings, FetchResult
 from .models import (AnalystRatingsResult, BuildScreenResult, DescribeFilterResult, FindOptionResult, InsiderResult,
                      ListColumnsResult, ListFiltersResult, ListSignalsResult, Meta, Models, NewsResult,
-                     PresetScreenResult, QuoteResult, Result, ScreenResult, TrackPricesResult)
+                     PresetScreenResult, PriceBarsResult, QuoteResult, Result, ScreenResult, TrackPricesResult)
 from .normalize import Context, MarketCalendar, convert, expand_cell, news_datetimes, normalize_record
 from .parsers.quote import HEADER, INSIDER, NEWS, PROFILE, RATINGS, STOCK, WHY, parse_quote_page
 from .parsers.screener import parse_screener_page
@@ -31,6 +31,7 @@ QUOTE_PARSER = "quote_page.v2"        # cache entries are keyed by parser id + U
 SCREENER_PARSER = "screener_page.v1"
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
+PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 67)   # ticker, open, high, low, price, prev close, volume
 COLUMN_REF = "screener.custom_column"
 HEALTH_CORE_HEADER = ("ticker", "company", "price", "price_session", "price_datetime", "change_pct", "sector", "industry",
                       "country", "exchange")
@@ -164,6 +165,34 @@ class FinvizGateway:
         missing = [t for t in tick if t not in returned]
         notes = [f"Finviz returned no row for {', '.join(missing)} (unknown or delisted tickers are dropped silently)"] if missing else []
         return TrackPricesResult(meta=self._meta("track_prices", results, notes=notes), rows=rows, missing_tickers=missing)
+
+    def price_bars(self, tickers: Any) -> PriceBarsResult:
+        """Library-only (not a capability, not in MCP): open/high/low/price/prev close/volume per ticker for the v0
+        audit, track_prices-style: 20 tickers per screener page, no mandatory filters, no screen-log entry.
+
+        A chunk whose request fails is reported in failed_tickers/errors and the other chunks still load; a block
+        or the daily cap still raises (BlockedError, CapExceededError)."""
+        tick = normalize_tickers(tickers)
+        model = self.models.columns_row(PRICE_BAR_COLUMNS, "run_screen")
+        results, rows, failed, errors = [], [], [], []
+        for i in range(0, len(tick), TICKERS_PER_REQUEST):
+            chunk = tick[i:i + TICKERS_PER_REQUEST]
+            b = self.tools.build_screen(tickers=chunk, columns=list(PRICE_BAR_COLUMNS))
+            try:
+                res, _total, raw_rows = self._screen_pages(b["url"], b["parts"]["columns"], 1, "price_bars",
+                                                          parse_as="run_screen")
+            except (FetchError, ParseError) as e:
+                failed += chunk
+                errors.append(f"{', '.join(chunk)}: {type(e).__name__}: {e}")
+                continue
+            results += res
+            ctx = self._ctx(res[0])
+            rows += [model(**self._row(cells, b["parts"]["columns"], "run_screen", ctx)) for cells in raw_rows]
+        returned = {r.ticker for r in rows}
+        missing = [t for t in tick if t not in returned and t not in failed]
+        notes = [f"Finviz returned no row for {', '.join(missing)}"] if missing else []
+        return PriceBarsResult(meta=self._meta("price_bars", results, notes=notes + errors), rows=rows,
+                               missing_tickers=missing, failed_tickers=failed, errors=errors)
 
     # ================================================================== quote page (network, shared)
     def get_quote(self, ticker: str) -> QuoteResult:
@@ -407,7 +436,8 @@ class FinvizGateway:
                 raise ValidationError("ticker", t, "not found on Finviz (HTTP 404)") from None
             raise
 
-    def _screen_pages(self, url: str, ids: list[int], pages: int, capability: str) -> tuple[list[FetchResult], int, list]:
+    def _screen_pages(self, url: str, ids: list[int], pages: int, capability: str,
+                      parse_as: str | None = None) -> tuple[list[FetchResult], int, list]:
         headers = [self.catalog.columns[c]["header_label"] for c in ids]
         results, rows, total = [], [], 0
         for page in range(pages):
@@ -418,7 +448,7 @@ class FinvizGateway:
                     data = parse_screener_page(text, headers)
                     ctx = self._ctx(FetchResult(data, final_url, fetched_at, False, 0))
                     for cells in data["rows"]:
-                        self._row(cells, ids, capability, ctx)
+                        self._row(cells, ids, parse_as or capability, ctx)
                 except ParseError as e:
                     raise self._debug(e, text, final_url, capability) from None
                 return data

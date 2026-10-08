@@ -26,6 +26,7 @@ test = ["pytest"]
 
 [project.scripts]
 finviz = "company.services.finviz.cli:main"
+company = "company.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
