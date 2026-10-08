@@ -14,8 +14,17 @@ Read in this order. These documents are the project's entry point; the v0 build 
 | 2 | [01-architecture.md](01-architecture.md) | Company model, design principles, memory, technical architecture, architecture rules |
 | 3 | [02-glossary.md](02-glossary.md) | Company concepts ↔ code names, finance terms (with Turkish) |
 | 4 | [03-roadmap.md](03-roadmap.md) | Done, v0, v0.5, v1, v2, v3 |
-| 5 | [versions/v0.md](versions/v0.md) | v0 build specification (prediction lab; not built yet) |
+| 5 | [versions/v0.md](versions/v0.md) | v0 build specification (prediction lab; build in progress, brief: [`../V0_BUILD_PROMPT.md`](../V0_BUILD_PROMPT.md)) |
 | 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) |
+
+## The company (v0)
+
+| Doc | What it is |
+|---|---|
+| [departments/research.md](departments/research.md) | Research: screener specialist (step 3) and news analyst (step 4) |
+| [departments/executive.md](departments/executive.md) | Executive: the CEO's decision (step 5) |
+| [departments/audit.md](departments/audit.md) | Audit: prices, outcomes, random baseline, reports |
+| [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md) | Windows Task Scheduler for `company run-daily` (15:05 Istanbul), exit codes |
 
 ## Finviz map (`finviz/`)
 

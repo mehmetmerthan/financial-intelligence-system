@@ -1,0 +1,60 @@
+# Schedule the daily run
+
+`company run-daily` runs once per trading day before the US open (docs/versions/v0.md §4). On Windows, Task Scheduler
+starts it every day at **15:05 Istanbul**. That is 08:05 New York in US summer time and 07:05 New York in US winter
+time (from 2026-11-01); the start window 07:00–09:15 New York covers both, so the task never needs changing.
+
+## Before the first scheduled run (once)
+
+1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
+2. `.env` in the project folder holds `ANTHROPIC_API_KEY=...` (never committed; template `.env.example`).
+3. `config/llm.yaml` → `budget.billing_cycle_day` is the day of the month your Max subscription renews. A real run
+   refuses to start while it is empty.
+4. The calibration run is done (`company run-daily --calibration`, owner present) and its suggested `max_tokens` and
+   timeouts are in the config. Until then a normal run refuses at preflight, because the smallest useful day could
+   cost more than the $4 daily cap at the default `max_tokens`.
+5. A dry run works: `.venv\Scripts\company.exe run-daily --dry-run --force` (fake LLM, live Finviz, separate database
+   `data\dryrun.db`, report in `data\reports\dryrun\`).
+
+## Create the task
+
+Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the settings below):
+
+| Tab | Setting |
+|---|---|
+| General | Name `finviz-map company run-daily`; "Run only when user is logged on" (or "whether user is logged on or not" with your password) |
+| Triggers | New → Daily, start 15:05, recur every 1 day |
+| Actions | New → Start a program. Program: `C:\Projects\Finance\finvizz-map\.venv\Scripts\company.exe`. Arguments: `run-daily`. Start in: `C:\Projects\Finance\finvizz-map` |
+| Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours |
+
+**Never add `--force` or `--calibration` to the scheduled task.** `--force` exists for manual starts outside the
+start window; the calibration run is a one-off with the owner present.
+
+The command finds the project folder from its own installation, so "Start in" is only a convenience. A second process
+is refused anyway (the run lock `data\company.lock`).
+
+## What the exit codes mean
+
+Task Scheduler shows the exit code as "Last Run Result".
+
+| Code | Meaning | What to do |
+|---|---|---|
+| 0 (0x0) | Done, or not a trading day (then it only measured), or today's run was already done | Read the report |
+| 1 (0x1) | Something failed, a step was late, Finviz blocked, or the budget stopped LLM work | Read the report's "Sorunlar" section and `logs\company.log` |
+| 2 (0x2) | Refused: outside the start window (07:00–09:15 New York), or another run holds the lock | Nothing, unless it repeats |
+
+Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A start after
+09:30 New York (for example after the PC was off) only captures prices and measures.
+
+## Where to look
+
+- `data\reports\daily-YYYY-MM-DD.md` — the Turkish daily report (predictions, candidates, measurements, problems,
+  spend and tokens per agent).
+- `.venv\Scripts\company.exe status` — last runs, spend today and in this billing cycle, open measurements, cohort.
+- `.venv\Scripts\company.exe report daily [YYYY-MM-DD]` — rewrite a day's report.
+- `logs\company.log` — every step and every failure with its traceback.
+
+## Yearly upkeep
+
+Add the next year's NYSE holidays to `config/finviz_market_calendar.yaml` before the year starts. Without them every
+run fails (the session arithmetic refuses to guess), and the tests remind you.
