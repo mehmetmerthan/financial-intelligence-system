@@ -338,3 +338,69 @@ class MarketCalendar:
         if t.time() < self.open:
             return "premarket", note
         return ("intraday" if t.time() < close else "after_close"), note
+
+    # ------------------------------------------------------------------ session arithmetic (v0 runtime and audit)
+    # Unlike session(), these never fall back to weekends only: a year without a holiday list raises.
+    def _require_year(self, d: dt.date) -> None:
+        if d.year not in self.years:
+            raise ValueError(f"market calendar has no holiday list for {d.year}; "
+                             "update config/finviz_market_calendar.yaml")
+
+    def is_trading_day(self, d: dt.date) -> bool:
+        self._require_year(d)
+        return d.weekday() < 5 and d not in self.holidays
+
+    def session_open(self, d: dt.date) -> dt.datetime:
+        """Regular-session open of trading day `d` (aware, exchange time zone)."""
+        if not self.is_trading_day(d):
+            raise ValueError(f"{d} is not a trading day")
+        return dt.datetime.combine(d, self.open, self.tz)
+
+    def session_close(self, d: dt.date) -> dt.datetime:
+        """Regular-session close of trading day `d` (early close included)."""
+        if not self.is_trading_day(d):
+            raise ValueError(f"{d} is not a trading day")
+        return dt.datetime.combine(d, self.early_close if d in self.early_closes else self.close, self.tz)
+
+    def next_trading_day(self, d: dt.date) -> dt.date:
+        """First trading day strictly after `d`."""
+        d += dt.timedelta(days=1)
+        while not self.is_trading_day(d):
+            d += dt.timedelta(days=1)
+        return d
+
+    def previous_trading_day(self, d: dt.date) -> dt.date:
+        """Last trading day strictly before `d`."""
+        d -= dt.timedelta(days=1)
+        while not self.is_trading_day(d):
+            d -= dt.timedelta(days=1)
+        return d
+
+    def first_open_after(self, ts: dt.datetime) -> dt.date:
+        """Trading day of the first regular-session open strictly after `ts` (the v0 entry session)."""
+        if ts.tzinfo is None:
+            raise ValueError("first_open_after needs an aware datetime")
+        d = ts.astimezone(self.tz).date()
+        if self.is_trading_day(d) and self.session_open(d) > ts:
+            return d
+        return self.next_trading_day(d)
+
+    def nth_session(self, first: dt.date, n: int) -> dt.date:
+        """Session number `n` counting `first` (a trading day) as session 1."""
+        if n < 1:
+            raise ValueError("n must be >= 1")
+        if not self.is_trading_day(first):
+            raise ValueError(f"{first} is not a trading day")
+        d = first
+        for _ in range(n - 1):
+            d = self.next_trading_day(d)
+        return d
+
+    def last_completed_session(self, ts: dt.datetime) -> dt.date:
+        """Latest trading day whose regular close is at or before `ts` (Monday pre-market -> Friday)."""
+        if ts.tzinfo is None:
+            raise ValueError("last_completed_session needs an aware datetime")
+        d = ts.astimezone(self.tz).date()
+        if self.is_trading_day(d) and self.session_close(d) <= ts:
+            return d
+        return self.previous_trading_day(d)

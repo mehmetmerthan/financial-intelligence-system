@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finviz-map"
-version = "0.2.0"
-description = "Map of finviz.com (pages, sections, fields, screener filters, URL grammar) and the Finviz gateway (company.services.finviz)."
+version = "0.3.0"
+description = "Map of finviz.com, the Finviz gateway (company.services.finviz) and the v0 prediction lab of the AI trading company (company)."
 requires-python = ">=3.10,<3.11"
 dependencies = [
     "playwright",
@@ -17,6 +17,7 @@ dependencies = [
     "mcp",
     "filelock",
     "tzdata",
+    "sqlalchemy>=2,<3",
 ]
 
 [project.optional-dependencies]
