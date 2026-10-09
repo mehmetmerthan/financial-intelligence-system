@@ -94,8 +94,8 @@ def cmd_verify_prices(args: argparse.Namespace) -> int:
     saved = paths.data_dir / f"verify-prices-{now.astimezone(NY):%Y-%m-%d-%H%M}.json"
     saved.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=2) if args.json else report(d))
-    print(f"
-saved: {saved}")
+    print()
+    print(f"saved: {saved}")
     sc = d["screener"]
     return 1 if sc["missing_tickers"] or sc["failed_tickers"] or sc["errors"] else 0
 
