@@ -1,0 +1,8 @@
+{
+  "url": "https://finviz.com/stock?t=AACP&p=d",
+  "section_id": "quote.overview",
+  "capability": "get_quote",
+  "problem": "news table (#news-table) not found",
+  "saved_at": "2026-10-09T18:38:20+00:00",
+  "masked_by": "scripts/mapping/mask_hidden_data.py mask_page"
+}

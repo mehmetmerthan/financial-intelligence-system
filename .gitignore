@@ -13,7 +13,7 @@ dist/
 !.env.example
 
 # Runtime data (stays on disk, never in git)
-data/
+/data/
 logs/
 
 # Tool leftovers

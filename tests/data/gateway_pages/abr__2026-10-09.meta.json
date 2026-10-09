@@ -1,0 +1,8 @@
+{
+  "url": "https://finviz.com/stock?t=ABR&p=d",
+  "section_id": "quote.overview",
+  "capability": "get_quote",
+  "problem": "dividend_est: '0.81 ( 27.98% )' is not a valid two-value cell (paren)",
+  "saved_at": "2026-10-09T18:38:24+00:00",
+  "masked_by": "scripts/mapping/mask_hidden_data.py mask_page"
+}
