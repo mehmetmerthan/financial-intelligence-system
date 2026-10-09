@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 
 from company.core.clock import NY
+from company.llm.budget import BudgetGuard, full_day_worst_case
 from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
@@ -35,7 +36,10 @@ VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karı�
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
 MOVE_TR = {"small": "küçük (<%5)", "medium": "orta (%5–15)", "large": "büyük (>%15)"}
 CALIBRATION_CANDIDATES = 15
-CALIBRATION_CAP = 4.0
+CREDIT_TR = ("**API kredisi bitti.** Anthropic Console'da (platform.claude.com → Billing) kredi yükleyin. Bugünkü LLM "
+             "adımları durdu; kredi yüklendikten sonraki çalıştırmalar normal devam eder.")
+FUSE_TR = ("**Günlük sigorta devreye girdi** (`budget.daily_fuse_usd`): bu, olağan dışı bir harcamaya işaret eder; "
+           "`logs/company.log` dosyasını inceleyin.")
 PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
 
 
@@ -64,8 +68,9 @@ def percentile(values: Sequence[float], q: float) -> float | None:
 
 
 def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
-                prices: dict[str, Price] | None = None, chars_per_token: float = 2.5) -> Path:
-    text = daily_report(db, run_id, calendar, prices, chars_per_token)
+                prices: dict[str, Price] | None = None, chars_per_token: float = 2.5,
+                fuse_usd: float | None = None) -> Path:
+    text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd)
     with db.session() as s:
         day = s.get(RunRow, run_id).trading_date
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -75,7 +80,7 @@ def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
 
 
 def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Price] | None = None,
-                 chars_per_token: float = 2.5) -> str:
+                 chars_per_token: float = 2.5, fuse_usd: float | None = None) -> str:
     with db.session() as s:
         run = s.get(RunRow, run_id)
         steps = {r.step: r for r in s.scalars(select(RunStepRow).where(RunStepRow.run_id == run_id))}
@@ -97,10 +102,11 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _candidates(cands, assessed, screens)
         lines += _baseline(baseline)
         lines += _measurements(measured, captures)
-        lines += _problems(run, steps, cands)
-        lines += _spend(run, calls)
+        lines += _problems(run, steps, cands, calls)
+        spend = BudgetGuard(db, fuse_usd or 0.0).spend(run.ended_at or run.started_at, run_id)
+        lines += _spend(run, calls, spend, fuse_usd)
         if run.calibration:
-            lines += _calibration(run, steps, calls, calendar, prices or {}, chars_per_token)
+            lines += _calibration(run, steps, calls, calendar, prices or {}, chars_per_token, fuse_usd)
     return "\n".join(lines) + "\n"
 
 
@@ -129,7 +135,8 @@ def _predictions(decision: DecisionRow | None, picks: list[PredictionRow]) -> li
         return out + [f"Karar yok: {tr(decision.status)}. {cell(decision.no_pick_reason)}", ""]
     if not picks:
         return out + [f"Bugün tahmin yok. Gerekçe: {cell(decision.no_pick_reason)}", ""]
-    out += ["Tahminler yükseliş yönlüdür, 5 seans için; giriş fiyatı karar anından sonraki ilk açılıştır.", "",
+    out += ["Tahminler yükseliş yönlüdür. Ölçüm kapanıştan kapanışadır: giriş, karar anından sonraki ilk normal "
+            "seansın kapanışı; çıkış, ondan 5 seans sonraki kapanış.", "",
             "| Sıra | Hisse | Kanaat (1–5) | Gerekçe |", "|---|---|---|---|"]
     out += [f"| {p.rank} | {p.ticker} | {p.conviction} | {cell(p.rationale_tr)} |" for p in picks]
     return out + ["", f"Karar zamanı: {decision.decided_at.astimezone(NY):%H:%M:%S} New York", ""]
@@ -184,15 +191,22 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow]) -
     return out + [""]
 
 
-def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow]) -> list[str]:
-    items = list(run.notes)
+def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow],
+              calls: list[LlmCallRow]) -> list[str]:
+    texts = " ".join([*run.notes, *(s.note for s in steps.values())])
+    items = []
+    if "ProviderBudgetExhausted" in texts or "credit_exhausted" in texts:
+        items.append(CREDIT_TR)
+    if "daily fuse" in texts or any(c.status == "budget_blocked" for c in calls):
+        items.append(FUSE_TR)
+    items += list(run.notes)
     items += [f"Aday {c.ticker}: {tr(c.status)}" for c in cands
               if c.status in ("failed", "refused", "truncated", "late", "budget_skipped")]
     out = ["## Sorunlar", ""]
     return out + ([f"- {cell(i)}" for i in dict.fromkeys(items)] or ["Sorun yok."]) + [""]
 
 
-def _spend(run: RunRow, calls: list[LlmCallRow]) -> list[str]:
+def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_usd: float | None) -> list[str]:
     out = ["## Harcama ve token", "", "| Ajan | Çağrı | Girdi | Çıktı | Düşünme* | Önbellek yazma | Önbellek okuma | "
            "Maliyet | Gecikme (ort.) |", "|---|---|---|---|---|---|---|---|---|"]
     for agent in dict.fromkeys(c.agent for c in calls):
@@ -207,53 +221,69 @@ def _spend(run: RunRow, calls: list[LlmCallRow]) -> list[str]:
                    f"{total('cache_read_tokens')} | {usd(cost)} | {mean} |")
     if not calls:
         out.append("| — | 0 | — | — | — | — | — | — | — |")
-    out += ["", f"Çalıştırmanın toplam maliyeti: {usd(run.cost_usd)}; Finviz sayfa yüklemesi: {run.finviz_requests}.",
+    out += ["", f"Harcama: bu çalıştırma {usd(spend.get('run'))}, bugün {usd(spend['today'])}, son 30 gün "
+                f"{usd(spend['last_30_days'])}, başlangıçtan beri {usd(spend['since_start'])}. Bütçe sınırı yoktur; "
+                f"günlük sigorta ({f'${fuse_usd:.2f}' if fuse_usd else '—'}) yalnızca hatalı kaçak harcamayı durdurur.",
+            f"Finviz sayfa yüklemesi: {run.finviz_requests}.",
             "*Düşünme token'ları çıktının içindedir ve yalnızca API bildirdiğinde gösterilir.", ""]
     return out
 
 
 def _calibration(run: RunRow, steps: dict[int, RunStepRow], calls: list[LlmCallRow], calendar: Any,
-                 prices: dict[str, Price], chars_per_token: float) -> list[str]:
-    out = ["## Kalibrasyon", "", "Bu çalıştırma, ajan başına token ve süre ölçmek içindir (sahip kararı 2026-10-08).",
-           "", "| Ajan | Gecikme p50 / p95 / maks (sn) | Çıktı token p50 / p95 / maks | Önerilen max_tokens | "
-           "Önerilen zaman aşımı |", "|---|---|---|---|---|"]
+                 prices: dict[str, Price], chars_per_token: float, fuse_usd: float | None) -> list[str]:
+    out = ["## Kalibrasyon", "", "Bu çalıştırma, ajan başına token ve süre ölçmek içindir (sahip kararı 2026-10-08). "
+           "Öneriler: max_tokens kesilmeyi sıfıra yakın tutacak şekilde (gözlenen en büyük çıktının 1,5 katı), zaman "
+           "aşımı ölçülen gecikmeye göre (p95'in 2 katı). Effort, replay kanıtı olmadıkça profil varsayılanında kalır.",
+           "", "| Ajan | Gecikme p50 / p95 / maks (sn) | Çıktı token p50 / p95 / maks | Kesilen | Önerilen max_tokens | "
+           "Önerilen zaman aşımı |", "|---|---|---|---|---|---|"]
     suggested: dict[str, tuple[str, int]] = {}
     for agent in dict.fromkeys(c.agent for c in calls):
-        rows = [c for c in calls if c.agent == agent and c.status in ("ok", "invalid_output")]
+        rows = [c for c in calls if c.agent == agent and c.status in ("ok", "invalid_output", "truncated")]
         lat = [c.latency_ms / 1000 for c in rows if c.latency_ms is not None]
         outp = [c.output_tokens for c in rows if c.output_tokens is not None]
-        p95_out, p95_lat = percentile(outp, 95), percentile(lat, 95)
-        tokens = int(math.ceil(1.5 * p95_out / 1000) * 1000) if p95_out else None
+        truncated = sum(c.status == "truncated" for c in rows)
+        p95_lat = percentile(lat, 95)
+        tokens = max(1000, int(math.ceil(1.5 * max(outp) / 1000) * 1000)) if outp else None
         timeout = int(math.ceil(2 * p95_lat)) if p95_lat else None
         if tokens:
             suggested[agent] = (rows[0].model, tokens)
         f = lambda v: "—" if v is None else f"{v:.0f}"          # noqa: E731
         out.append(f"| {agent} | {f(percentile(lat, 50))} / {f(p95_lat)} / {f(max(lat) if lat else None)} | "
-                   f"{f(percentile(outp, 50))} / {f(p95_out)} / {f(max(outp) if outp else None)} | "
-                   f"{tokens or '—'} | {timeout or '—'} sn |")
+                   f"{f(percentile(outp, 50))} / {f(percentile(outp, 95))} / {f(max(outp) if outp else None)} | "
+                   f"{truncated} | {tokens or '—'} | {timeout or '—'} sn |")
+    company = run.config_snapshot.get("company", {})
     lat_a = [c.latency_ms / 1000 for c in calls if c.agent == "news_analyst" and c.latency_ms is not None]
     if lat_a and run.trading_date:
         start = dt.datetime.combine(run.trading_date, SCHEDULED_ISTANBUL, IST).astimezone(NY)
         s4 = steps.get(4)
         before4 = ((s4.started_at - run.started_at).total_seconds() / 60) if s4 and s4.started_at else 0.0
-        cutoff_time = dt.time.fromisoformat(str(run.config_snapshot.get("company", {}).get("run", {})
-                                                .get("analyst_cutoff", "09:00")))
-        cutoff = dt.datetime.combine(run.trading_date, cutoff_time, NY)
+        cutoff = dt.datetime.combine(run.trading_date, dt.time.fromisoformat(
+            str(company.get("run", {}).get("analyst_cutoff", "09:00"))), NY)
         available = (cutoff - start).total_seconds() / 60 - before4
         p50, p95 = percentile(lat_a, 50), percentile(lat_a, 95)
-        out += ["", f"Adım 4 için {CALIBRATION_CANDIDATES} adayla tahmini süre: p50 ile "
-                f"{CALIBRATION_CANDIDATES * p50 / 60:.0f} dk, p95 ile {CALIBRATION_CANDIDATES * p95 / 60:.0f} dk. "
-                f"Planlanan başlangıç {start:%H:%M} New York, analist son saati {cutoff:%H:%M}; adım 0–3 bu çalıştırmada "
-                f"{before4:.0f} dk sürdü, adım 4'e kalan süre yaklaşık {available:.0f} dk."]
-    if suggested and prices:
-        need = {"screener_specialist": 2, "news_analyst": 3, "ceo": 1}
-        total = 0.0
-        for agent, (model, tokens) in suggested.items():
-            if agent in need and model in prices:
-                est = estimate_tokens(PLANNING_CHARS[agent], chars_per_token)
-                total += need[agent] * worst_case_usd(prices[model], est, tokens, model)
-        verdict = "sığar" if total <= CALIBRATION_CAP else "sığmaz"
-        out += ["", f"Önerilen max_tokens ile en küçük faydalı gün (2 tarama çağrısı, 3 analist, CEO) en kötü "
-                f"durumda {usd(total)}: ${CALIBRATION_CAP:.0f} günlük tavana **{verdict}**."]
+        need50, need95 = CALIBRATION_CANDIDATES * p50 / 60, CALIBRATION_CANDIDATES * p95 / 60
+        verdict = ("**SIĞAR**" if need95 <= available else
+                   "**SIĞMAZ**" if need50 > available else "**sınırda** (p50'ye göre sığar, p95'e göre sığmaz)")
+        out += ["", f"**Zaman (bağlayıcı kısıt):** {CALIBRATION_CANDIDATES} aday, analist son saatinden "
+                f"({cutoff:%H:%M} New York) önce {verdict}. Adım 4 için tahmini süre: p50 ile {need50:.0f} dk, p95 ile "
+                f"{need95:.0f} dk. Planlanan başlangıç {start:%H:%M} New York; adım 0–3 bu çalıştırmada {before4:.0f} "
+                f"dk sürdü, adım 4'e kalan süre yaklaşık {available:.0f} dk. Hiçbir ayar değiştirilmedi; karar sahibin."]
+    if suggested and prices and {"screener_specialist", "news_analyst", "ceo"} <= set(suggested):
+        w = {}
+        for agent, chars in PLANNING_CHARS.items():
+            model, tokens = suggested[agent]
+            w[agent] = worst_case_usd(prices[model], estimate_tokens(chars, chars_per_token), tokens, model) \
+                if model in prices else 0.0
+        steps_limit = int(company.get("tool_step_limit", 12))
+        day = full_day_worst_case(w["screener_specialist"], w["news_analyst"], w["ceo"], CALIBRATION_CANDIDATES,
+                                  steps_limit)
+        if fuse_usd:
+            fuse_line = (f"sigorta (${fuse_usd:.2f}) **yeterli**." if day <= fuse_usd else
+                         f"sigorta (${fuse_usd:.2f}) **yetmez**; en az ${day:.2f} olmalı.")
+        else:
+            fuse_line = "sigorta değeri bilinmiyor."
+        out += ["", f"**Tam günün en kötü durumu ile sigorta:** önerilen max_tokens ile {CALIBRATION_CANDIDATES} aday, "
+                f"CEO ve tarama döngüsü ({steps_limit} adım), her çağrı bir onarımla, en kötü durumda {usd(day)}; "
+                + fuse_line]
     return out + ["", "Bu değerler sahibin onayıyla `config/llm.yaml` ve ajan dosyalarına işlenir; değişiklik yeni "
                       "bir kohort başlatır.", ""]

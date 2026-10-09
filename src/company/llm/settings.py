@@ -37,13 +37,10 @@ class RetrySettings(_Model):
 
 
 class BudgetSettings(_Model):
-    daily_cap_usd: float = Field(gt=0)
-    cycle_cap_usd: float = Field(gt=0)
-    billing_cycle_day: int | None = Field(default=None, ge=1, le=31)
+    daily_fuse_usd: float = Field(gt=0)         # a fuse against runaway bugs, never a budget (D36)
 
 
 class CalibrationSettings(_Model):
-    daily_cap_usd: float = Field(gt=0)
     max_tokens: dict[str, int]
 
 
@@ -100,6 +97,3 @@ class LLMSettings(_Model):
         return CallSpec(agent=agent, provider=p.provider, model="fake" if dry_run else p.model,
                         effort=effort or p.effort, max_tokens=tokens, timeout_s=self.timeout_for(agent),
                         prompt_version=prompt_version, prompt_hash=prompt_hash)
-
-    def daily_cap(self, calibration: bool = False) -> float:
-        return self.calibration.daily_cap_usd if calibration else self.budget.daily_cap_usd

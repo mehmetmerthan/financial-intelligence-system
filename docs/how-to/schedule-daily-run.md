@@ -50,7 +50,8 @@ Rerunning the same day resumes unfinished steps; finished, failed and late steps
 
 - `data\reports\daily-YYYY-MM-DD.md` — the Turkish daily report (predictions, candidates, measurements, problems,
   spend and tokens per agent).
-- `.venv\Scripts\company.exe status` — last runs, spend today and in this billing cycle, open measurements, cohort.
+- `.venv\Scripts\company.exe status` — last runs, spend (last run, today, last 30 days, since start), open
+  measurements, cohort.
 - `.venv\Scripts\company.exe report daily [YYYY-MM-DD]` — rewrite a day's report.
 - `logs\company.log` — every step and every failure with its traceback.
 

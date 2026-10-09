@@ -38,14 +38,13 @@ class StubAudit(Audit):
             tx.publish(OutcomesMeasured(status="done"))
 
 
-def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", billing_day=5):
+def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake"):
     clock = FakeClock(at)
     finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(site or FixtureSite()),
                            clock=clock.time, sleep=clock.sleep)
     fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
     c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
                       departments=[StubAudit(), Research(), Executive()], env_file=False, environ={})
-    c.settings.budget.billing_cycle_day = billing_day
     return c
 
 
@@ -72,8 +71,10 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5
     text = out.report.read_text(encoding="utf-8")
     for part in ("# Günlük rapor — 2026-10-05 seansı", "## Bugünün tahminleri", "## Adaylar ve değerlendirmeler",
-                 "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS"):
-        assert part in text
+                 "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS", "son 30 gün",
+                 "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa"):
+        assert part in text, part
+    assert "tavan" not in text and "fatura" not in text
     again = daily(c, calibration=True)
     assert again.exit_code == EXIT_OK and again.status == "already_done" and again.run_id == out.run_id
 
@@ -91,8 +92,8 @@ def test_a_dry_run_uses_its_own_database_and_prefix(tmp_path):
 
 
 def test_a_dry_run_skips_the_money_checks(tmp_path):
-    c = make(tmp_path, dry_run=True, billing_day=None)
-    c.settings.budget.daily_cap_usd = 0.01               # would block every real run (smallest day, headroom)
+    c = make(tmp_path, dry_run=True)
+    c.settings.budget.daily_fuse_usd = 0.01              # would stop every real run (fuse below a full day)
     with c.db.session() as s:
         s.add(LlmCallRow(agent="x", provider="fake", model="fake", max_tokens=1, timeout_s=1, reserved_usd=0.0,
                          cost_usd=0.0, cost_status="settled", started_at=MONDAY))
@@ -101,13 +102,16 @@ def test_a_dry_run_skips_the_money_checks(tmp_path):
     assert steps(c, out.run_id)[3] == "done" and steps(c, out.run_id)[5] == "done"
 
 
-def test_a_normal_run_waits_until_max_tokens_fit_the_cap(tmp_path):
+def test_a_normal_run_is_never_cut_by_the_fuse_and_a_too_low_fuse_is_refused_at_preflight(tmp_path):
     c = make(tmp_path)
-    out = daily(c)                                       # default max_tokens: the smallest day exceeds $4
+    c.settings.budget.daily_fuse_usd = 5.0
+    out = daily(c)
     assert out.exit_code == EXIT_FAILED and out.status == "preflight_failed"
-    assert any("smallest useful day" in line for line in out.lines)
-    retry = daily(c, calibration=True)                   # nothing ran: the retry takes today's parameters
-    assert retry.exit_code == EXIT_OK and retry.run_id == out.run_id and run_row(c, out.run_id).calibration
+    assert any("below the worst case of a full day" in line for line in out.lines)
+    c.settings.budget.daily_fuse_usd = 45.0              # the configured fuse covers a full normal day
+    retry = daily(c)                                     # nothing ran: the retry takes today's parameters
+    assert retry.exit_code == EXIT_OK, retry.lines
+    assert retry.run_id == out.run_id and not run_row(c, out.run_id).calibration
 
 
 # ---------------------------------------------------------------------------------------------- time rules
@@ -179,6 +183,7 @@ def test_credit_exhaustion_stops_every_llm_step(tmp_path):
     assert out.exit_code == EXIT_FAILED
     assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "budget_reached", 6: "budget_reached",
                                     4: "budget_reached", 5: "budget_reached"}
+    assert "API kredisi bitti" in out.report.read_text(encoding="utf-8")
 
 
 def test_a_finviz_block_stops_the_run(tmp_path):
@@ -196,18 +201,16 @@ def test_a_finviz_block_stops_the_run(tmp_path):
     assert st[3] == "blocked" and st[4] == "skipped" and st[5] == "skipped"
 
 
-def test_preflight_needs_a_key_and_the_billing_day(tmp_path):
+def test_preflight_needs_an_api_key(tmp_path):
     out = daily(make(tmp_path / "a", provider=None), calibration=True)
     assert out.status == "preflight_failed" and any("ANTHROPIC_API_KEY" in line for line in out.lines)
-    out = daily(make(tmp_path / "b", billing_day=None), calibration=True)
-    assert out.status == "preflight_failed" and any("billing_cycle_day" in line for line in out.lines)
 
 
 def test_no_llm_step_starts_without_budget_headroom(tmp_path):
     c = make(tmp_path)
     with c.db.session() as s:
         s.add(LlmCallRow(agent="x", provider="anthropic", model="claude-opus-5-5", max_tokens=1, timeout_s=1,
-                         reserved_usd=9.5, cost_usd=9.5, cost_status="settled", started_at=MONDAY))
+                         reserved_usd=44.0, cost_usd=44.0, cost_status="settled", started_at=MONDAY))   # a runaway
     out = daily(c, calibration=True)
     assert out.exit_code == EXIT_FAILED
     assert {k: v for k, v in steps(c, out.run_id).items() if k in (3, 4, 5)} == {3: "budget_reached",
@@ -228,4 +231,4 @@ def test_status_lists_runs_spend_and_cohort(tmp_path):
     c = make(tmp_path)
     daily(c, calibration=True)
     text = "\n".join(status(c).lines)
-    assert "Last runs:" in text and "cohort c1" in text and "Spend this billing cycle" in text
+    assert "Last runs:" in text and "cohort c1" in text and "last 30 days" in text and "billing" not in text

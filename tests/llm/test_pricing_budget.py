@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from company.core.clock import NY, UTC
-from company.llm.budget import BudgetExceeded, BudgetGuard, Caps, cycle_window, day_window
-from company.llm.pricing import Price, PricingError, PriceTable, cost_usd, worst_case_usd
+from company.llm.budget import BudgetExceeded, BudgetGuard, day_window, full_day_worst_case
+from company.llm.pricing import Price, PricingError, PriceTable, cost_usd, estimate_tokens, worst_case_usd
 from company.llm.providers.base import Usage
 from company.llm.settings import LLMSettings
 from company.services.database.tables import LlmCallRow
@@ -47,10 +47,9 @@ def test_config_holds_the_verified_prices_incl_cache_rates():
     assert t.get("claude-sonnet-5-5") == Price(2, 10, 2.5, 0.10)
     assert t.get("claude-haiku-5-5") == Price(0.10, 0.50, 0.125, 0.01, 100_000)
     assert s.profiles["fast"].model == "claude-haiku-5-5"
-    assert s.budget.billing_cycle_day is None                 # owner fills it in (Q1)
     assert s.spec("ceo", "deep", max_tokens=24000).max_tokens == 24000
     assert s.spec("ceo", "deep", max_tokens=24000, calibration=True).max_tokens == 32000
-    assert s.daily_cap(calibration=True) == 10.0 and s.daily_cap() == 4.0
+    assert s.budget.daily_fuse_usd > 0 and not hasattr(s.budget, "billing_cycle_day")   # D36: daily fuse only
 
 
 def test_settings_reject_broken_references(tmp_path):
@@ -60,19 +59,6 @@ def test_settings_reject_broken_references(tmp_path):
                  encoding="utf-8")
     with pytest.raises(ValueError, match="unknown provider"):
         LLMSettings.load(p)
-
-
-@pytest.mark.parametrize("now,day,start,end", [
-    ("2026-10-14T12:00", 15, "2026-09-15", "2026-10-15"),
-    ("2026-10-15T00:00", 15, "2026-10-15", "2026-11-15"),
-    ("2026-02-15T12:00", 31, "2026-01-31", "2026-02-28"),     # clamped to the month end
-    ("2026-02-28T00:00", 31, "2026-02-28", "2026-03-31"),
-    ("2026-12-20T00:00", 1, "2026-12-01", "2027-01-01"),
-])
-def test_billing_cycle_window(now, day, start, end):
-    s, e = cycle_window(dt.datetime.fromisoformat(now).replace(tzinfo=UTC), day)
-    assert (s.date().isoformat(), e.date().isoformat()) == (start, end)
-    assert s.tzinfo is not None
 
 
 def test_daily_window_is_the_new_york_day():
@@ -85,22 +71,42 @@ def _row(**kw):
     return LlmCallRow(**{**base, **kw})
 
 
-def test_guard_counts_settled_cost_and_open_reservations(db):
+def test_the_fuse_counts_settled_cost_and_open_reservations_of_today(db):
     with db.session() as s:
-        s.add(_row(reserved_usd=0.9, cost_usd=0.30, cost_status="settled"))
+        s.add(_row(reserved_usd=0.9, cost_usd=0.30, cost_status="settled", run_id=None))
         s.add(_row(reserved_usd=0.8, cost_usd=None, cost_status="reserved"))       # a crash mid-call
-        s.add(_row(reserved_usd=5.0, cost_usd=5.0, started_at=T0 - dt.timedelta(days=2)))   # Oct 3: previous cycle
-    g = BudgetGuard(db, Caps(4.0, 95.0, 5))
-    daily, cycle = g.remaining(T0)
-    assert daily == pytest.approx(4.0 - 1.1) and cycle == pytest.approx(95.0 - 1.1)   # cycle started 2026-10-05
+        s.add(_row(reserved_usd=5.0, cost_usd=5.0, started_at=T0 - dt.timedelta(days=2)))   # another day
+    g = BudgetGuard(db, 4.0)
+    assert g.remaining(T0) == pytest.approx(4.0 - 1.1)
     g.check(1.0, T0, hold_back_usd=1.5)
-    with pytest.raises(BudgetExceeded, match="daily cap"):
+    with pytest.raises(BudgetExceeded, match="daily fuse"):
         g.check(1.5, T0, hold_back_usd=1.5)
-    with pytest.raises(BudgetExceeded, match="billing-cycle"):
-        BudgetGuard(db, Caps(100.0, 2.0, 5)).check(1.0, T0)
 
 
-def test_without_a_billing_day_the_cycle_is_a_conservative_31_day_window():
-    now = dt.datetime(2026, 10, 5, 12, 0, tzinfo=UTC)
-    s, e = cycle_window(now, None)
-    assert s == now - dt.timedelta(days=31) and e > now
+def test_spend_is_shown_for_today_30_days_and_since_start(db):
+    with db.session() as s:
+        s.add(_row(cost_usd=1.0, started_at=T0))
+        s.add(_row(cost_usd=2.0, started_at=T0 - dt.timedelta(days=10)))
+        s.add(_row(cost_usd=4.0, started_at=T0 - dt.timedelta(days=40)))
+    sp = BudgetGuard(db, 45.0).spend(T0)
+    assert (sp["today"], sp["last_30_days"], sp["since_start"]) == (1.0, 3.0, 7.0)
+
+
+def test_full_day_worst_case_counts_the_tool_loop_repairs_and_every_candidate():
+    assert full_day_worst_case(0.4, 1.0, 2.0, max_candidates=15, tool_step_limit=12) == pytest.approx(
+        0.4 * 13 + 2 * 1.0 * 15 + 2 * 2.0)
+
+
+def test_the_proposed_fuse_covers_the_calibration_day_and_a_15_candidate_day():
+    s = LLMSettings.load(find_root() / "config" / "llm.yaml")
+    prices = s.price_table()
+
+    def worst(agent, profile, chars, calibration, max_tokens=None):
+        spec = s.spec(agent, profile, max_tokens=max_tokens, calibration=calibration)
+        return worst_case_usd(prices.get(spec.model), estimate_tokens(chars, s.chars_per_token), spec.max_tokens)
+
+    for calibration, n in ((True, 5), (False, 15)):
+        day = full_day_worst_case(worst("screener_specialist", "strong", 40_000, calibration),
+                                  worst("news_analyst", "deep", 25_000, calibration),
+                                  worst("ceo", "deep", 40_000, calibration, max_tokens=24000), n, 12)
+        assert day < s.budget.daily_fuse_usd, (calibration, n, day)

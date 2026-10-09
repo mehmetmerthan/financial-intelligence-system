@@ -12,7 +12,7 @@ from company.core.config import CompanyConfig, Mandate
 from company.core.department import RunContext, RunPlan
 from company.departments.executive.department import Executive
 from company.departments.research.department import Research
-from company.llm.budget import BudgetGuard, Caps
+from company.llm.budget import BudgetGuard
 from company.llm.gateway import LLMGateway
 from company.llm.providers.fake import FakeProvider
 from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS
@@ -45,7 +45,7 @@ class World:
         self.settings = LLMSettings.load(ROOT / "config" / "llm.yaml")
         self.fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS))
         self.llm = LLMGateway(providers={"anthropic": self.fake}, prices=self.settings.price_table(),
-                              budget=BudgetGuard(self.db, Caps(daily_cap, 95.0, 5)), db=self.db, clock=self.clock,
+                              budget=BudgetGuard(self.db, daily_cap), db=self.db, clock=self.clock,
                               sleep=self.clock.sleep, chars_per_token=self.settings.chars_per_token)
         self.agents = {name: self.agent(dept, name) for dept, name in AGENTS}
         self.board = Board(self.db)

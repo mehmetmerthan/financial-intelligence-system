@@ -33,8 +33,11 @@ Steps 1 and 2 are built after the pre-market price check of [v0 §6.2](../versio
 - `data/reports/daily-YYYY-MM-DD.md`: steps, today's predictions with `rationale_tr`, candidates and verdicts, the
   baseline, price capture and measurements (`missing_data`, `ticker_missing` counts), problems, spend and tokens per
   agent (thinking when the API reports it, cache write/read), latency. Calibration runs add latency and output-token
-  percentiles, suggested `max_tokens` (1.5 × p95) and timeouts (2 × p95), the projected step-4 time for 15 candidates
-  and whether the smallest useful day fits $4.
+  percentiles, suggested `max_tokens` (1.5 × the largest output, so truncation stays near zero) and timeouts (2 × p95
+  latency), the projected step-4 time and whether 15 candidates fit before `analyst_cutoff` (time is the binding
+  constraint), and the worst-case full day
+  against the daily fuse. Every report shows the spend of the run, today, the last 30 days and since the start, and
+  says plainly when the API credit ran out.
 - Dry runs write to `data/reports/dryrun/`.
 
 ## Tables written

@@ -10,7 +10,6 @@ from sqlalchemy import select
 from company.core.clock import NY
 from company.core.contracts import CandidatesProposed, OutcomesMeasured
 from company.core.message import Message
-from company.llm.budget import Caps
 from company.llm.providers.fake import FakeReply
 from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst, screener_specialist
 from company.llm.replay import load_request
@@ -184,7 +183,7 @@ def test_candidates_after_the_cutoff_are_late_and_budget_stops_new_analysis(tmp_
     try:
         step3(w)
         analyst = w.agents["news_analyst"].worst_case_usd(25_000)
-        w.llm.budget.caps = Caps(analyst + w.ctx.plan.ceo_hold_back_usd - 0.01, 95.0, 5)   # the CEO's share is kept
+        w.llm.budget.daily_fuse_usd = analyst + w.ctx.plan.ceo_hold_back_usd - 0.01        # the CEO's share is kept
         done = step4(w)
         assert done.status == "budget_reached" and done.budget_skipped == ["KOSS", "MSFT", "TDUP"]
         assert not [r for r in w.fake.requests if r.agent == "news_analyst"]

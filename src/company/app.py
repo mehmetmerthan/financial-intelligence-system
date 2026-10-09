@@ -28,7 +28,7 @@ from company.core.config import CompanyConfig, Mandate, Paths, read_env_file
 from company.core.contracts import RunCompleted, RunStarted
 from company.core.department import Department, RunContext, RunPlan
 from company.core.runtime import PROBLEMS, Runtime
-from company.llm.budget import BudgetGuard, Caps
+from company.llm.budget import BudgetGuard, day_window, full_day_worst_case
 from company.llm.gateway import CallSpec, LLMGateway
 from company.llm.providers.base import Provider, canonical_json
 from company.llm.schema import api_schema
@@ -129,8 +129,7 @@ class Company:
         return _sha(canonical_json(key_json))[:16], key_json
 
     def llm_gateway(self, calibration: bool) -> LLMGateway:
-        b = self.settings.budget
-        guard = BudgetGuard(self.db, Caps(self.settings.daily_cap(calibration), b.cycle_cap_usd, b.billing_cycle_day))
+        guard = BudgetGuard(self.db, self.settings.budget.daily_fuse_usd)
         return LLMGateway(providers={name: self.provider for name in self.settings.providers},
                           prices=self.settings.price_table(), budget=guard, db=self.db, clock=self.clock,
                           chars_per_token=self.settings.chars_per_token,
@@ -272,7 +271,7 @@ def _frozen(company: Company, calibration: bool) -> tuple[str, dict[str, Any], d
     specs = company.specs(calibration)
     key, key_json = company.cohort(specs, calibration)
     snapshot = {"calibration": calibration, "specs": {n: asdict(sp) for n, sp in specs.items()},
-                "daily_cap_usd": company.settings.daily_cap(calibration),
+                "daily_fuse_usd": company.settings.budget.daily_fuse_usd,
                 "company": company.config.model_dump(mode="json")}
     return key, key_json, snapshot
 
@@ -302,23 +301,25 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
     if not dry:
         if company.provider is None:
             problems.append(f"{company.settings.providers['anthropic'].api_key_env} is not set (.env); refused")
-        if company.settings.budget.billing_cycle_day is None:
-            problems.append("config/llm.yaml budget.billing_cycle_day is not set; the owner must fill it in (Q1)")
     current = {n: p.sha256 for n, (_c, p) in company.agent_parts().items()}
     problems += prompt_hash_problems(company.db, specs, current)
     agents = ctx.service("agents")
     plan = ctx.plan
-    if not dry:                                          # money checks: a dry run uses the free fake model
-        screener = agents["screener_specialist"].worst_case_usd(PLANNING_CHARS["screener_specialist"])
-        smallest = 2 * screener + 3 * plan.analyst_reserve_usd + plan.ceo_hold_back_usd
-        cap = company.settings.daily_cap(calibration)
-        if smallest > cap:
-            problems.append(f"config: the smallest useful day may cost ${smallest:.2f} (2 screener calls, 3 "
-                            f"analysts, the CEO at max_tokens) but the daily cap is ${cap:.2f}; lower max_tokens "
-                            "or raise the cap")
-        daily, cycle = gateway.budget.remaining(company.clock.now())
-        if not problems and min(daily, cycle) < screener + plan.analyst_reserve_usd + plan.ceo_hold_back_usd:
+    if not dry:                                          # the fuse (D36); a dry run uses the free fake model
+        full_day = worst_full_day(agents, plan.max_candidates, ctx.config.tool_step_limit)
+        fuse = company.settings.budget.daily_fuse_usd
+        if full_day > fuse:
+            problems.append(f"config: budget.daily_fuse_usd ${fuse:.2f} is below the worst case of a full day "
+                            f"${full_day:.2f} ({plan.max_candidates} analysts and the CEO with one repair each, the "
+                            f"screener loop at {ctx.config.tool_step_limit} steps); raise the fuse so it can never "
+                            "cut a normal run")
+        now = company.clock.now()
+        others = gateway.budget.booked(*day_window(now)) - gateway.budget.booked(*day_window(now), run_id=ctx.run_id)
+        if not problems and fuse - others < full_day:
             llm_stop = "budget_reached"
+            with company.db.session() as s:
+                Runs.add_note(s, ctx.run_id, f"daily fuse: other calls already booked ${others:.2f} today, so a full "
+                                             f"day (${full_day:.2f}) no longer fits under ${fuse:.2f}; no LLM step runs")
     status = company.finviz.fetcher.status()
     if status["breaker_open"]:
         problems.append(f"Finviz circuit breaker open until {status['breaker_until']} ({status['breaker_reason']})")
@@ -345,6 +346,11 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
     with company.db.session() as s:
         Runs.set_step(s, ctx.run_id, 0, "done", company.clock.now(), "preflight passed")
     return [], llm_stop
+
+
+def worst_full_day(agents: dict[str, Agent], max_candidates: int, tool_step_limit: int) -> float:
+    w = {n: agents[n].worst_case_usd(PLANNING_CHARS[n]) for n in PLANNING_CHARS}
+    return full_day_worst_case(w["screener_specialist"], w["news_analyst"], w["ceo"], max_candidates, tool_step_limit)
 
 
 def prompt_hash_problems(db: Database, specs: dict[str, CallSpec],
@@ -397,7 +403,8 @@ def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
         from company.departments.audit.reports import write_daily
         path = write_daily(company.db, company.paths.reports_dir, ctx.run_id, company.calendar,
                            prices=company.settings.price_table().prices,
-                           chars_per_token=company.settings.chars_per_token)
+                           chars_per_token=company.settings.chars_per_token,
+                           fuse_usd=company.settings.budget.daily_fuse_usd)
     if statuses is not None and ctx.board.latest(ctx.run_id, "run.completed") is None:
         with ctx.transaction("runtime") as tx:
             tx.publish(RunCompleted(status=status, steps={str(k): v for k, v in statuses.items()},
@@ -419,16 +426,15 @@ def report_daily(company: Company, day: dt.date | None = None) -> Outcome:
     if run is None:
         return Outcome(EXIT_FAILED, "no_run", lines=[f"no daily run{f' for {day}' if day else ''} in {company.db.url}"])
     path = write_daily(company.db, company.paths.reports_dir, run.id, company.calendar,
-                       prices=company.settings.price_table().prices, chars_per_token=company.settings.chars_per_token)
+                       prices=company.settings.price_table().prices, chars_per_token=company.settings.chars_per_token,
+                       fuse_usd=company.settings.budget.daily_fuse_usd)
     return Outcome(EXIT_OK, "written", run.id, [str(path)], path)
 
 
 def status(company: Company) -> Outcome:
     from company.services.database.repositories import cohort_labels
     now = company.clock.now()
-    b = company.settings.budget
-    guard = BudgetGuard(company.db, Caps(b.daily_cap_usd, b.cycle_cap_usd, b.billing_cycle_day))
-    daily, cycle = guard.remaining(now)
+    guard = BudgetGuard(company.db, company.settings.budget.daily_fuse_usd)
     lines = ["Last runs:"]
     with company.db.session() as s:
         labels = cohort_labels(s)
@@ -437,11 +443,13 @@ def status(company: Company) -> Outcome:
                          f"finviz {r.finviz_requests}  cohort {labels.get(r.cohort_key, '-')}")
         open_outcomes = s.scalar(select(func.count()).select_from(OutcomeRow).where(OutcomeRow.status == "pending"))
         latest = s.scalars(select(RunRow).where(RunRow.kind == "daily").order_by(RunRow.started_at.desc())).first()
+        latest_any = s.scalars(select(RunRow).order_by(RunRow.started_at.desc())).first()
     if len(lines) == 1:
         lines.append("  (none)")
-    cycle_note = "" if b.billing_cycle_day else " (billing_cycle_day not set: last 31 days)"
-    lines += [f"Spend today: ${b.daily_cap_usd - daily:.4f} of ${b.daily_cap_usd:.2f}",
-              f"Spend this billing cycle: ${b.cycle_cap_usd - cycle:.4f} of ${b.cycle_cap_usd:.2f}{cycle_note}",
+    spend = guard.spend(now, latest_any.id if latest_any else None)
+    lines += [f"Spend: last run ${spend.get('run', 0.0):.4f}, today ${spend['today']:.4f}, last 30 days "
+              f"${spend['last_30_days']:.4f}, since start ${spend['since_start']:.4f} (daily fuse "
+              f"${guard.daily_fuse_usd:.2f} against runaway bugs; no budget limit)",
               f"Open measurements: {open_outcomes}",
               f"Current cohort: {labels.get(latest.cohort_key, '-') if latest else '-'}"
               f"{f' ({latest.cohort_key})' if latest else ''}",

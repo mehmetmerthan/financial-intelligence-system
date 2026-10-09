@@ -6,7 +6,7 @@ import datetime as dt
 import pytest
 
 from company.core.clock import NY, FakeClock
-from company.llm.budget import BudgetGuard, Caps
+from company.llm.budget import BudgetGuard
 from company.llm.gateway import CallSpec, LLMGateway
 from company.llm.pricing import Price, PriceTable
 from company.llm.providers.fake import FakeProvider
@@ -33,10 +33,10 @@ def clock():
 
 @pytest.fixture
 def make_gateway(db, clock):
-    def make(scripts=None, daily=4.0, cycle=95.0, billing_day=5):
+    def make(scripts=None, daily=4.0):
         fake = FakeProvider(scripts)
         gw = LLMGateway(providers={"anthropic": fake}, prices=PriceTable({"claude-opus-5-5": OPUS}),
-                        budget=BudgetGuard(db, Caps(daily, cycle, billing_day)), db=db, clock=clock,
+                        budget=BudgetGuard(db, daily), db=db, clock=clock,
                         sleep=clock.sleep)
         gw.fake = fake
         return gw
