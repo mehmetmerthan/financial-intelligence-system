@@ -7,6 +7,7 @@ stores the exact input and asks the news analyst. Candidates are independent; a 
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 
 from sqlalchemy import func, select
@@ -26,6 +27,7 @@ from .schemas import assessment_validator, candidate_list_validator
 from .tools import ScreenerTools
 
 STATUS_OF = {"refused": "refused", "truncated": "truncated", "invalid_output": "failed", "failed": "failed"}
+log = logging.getLogger("company.research")
 
 
 class Research(Department):
@@ -168,6 +170,8 @@ class Research(Department):
         return result
 
     def _record(self, ctx: RunContext, result: AssessmentCompleted) -> AssessmentCompleted:
+        if result.status != "assessed":                       # every failure is logged, never only stored
+            log.warning("run %s candidate %s: %s - %s", ctx.run_id, result.ticker, result.status, result.note)
         with ctx.transaction(self.name) as tx:
             cand = tx.session.scalars(select(CandidateRow).where(CandidateRow.run_id == ctx.run_id,
                                                                  CandidateRow.ticker == result.ticker)).first()

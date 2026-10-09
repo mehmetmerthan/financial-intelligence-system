@@ -152,7 +152,7 @@ def test_each_candidate_gets_prepared_data_a_stored_snapshot_and_one_assessment(
         assert "Candidate: KOSS" in req.messages[0]["content"][0]["text"] and "Mandate" in req.system
 
 
-def test_a_refused_or_failed_candidate_does_not_stop_the_others(tmp_path):
+def test_a_refused_or_failed_candidate_does_not_stop_the_others(tmp_path, caplog):
     replies = {"KOSS": FakeReply(text="", stop_reason="refusal")}
 
     def analyst(req):
@@ -166,6 +166,7 @@ def test_a_refused_or_failed_candidate_does_not_stop_the_others(tmp_path):
         assert done.failed == ["KOSS"] and done.assessed == ["MSFT", "TDUP"] and done.status == "done"
         koss = [m.parsed() for m in w.board.messages(w.run_id, "assessment.completed") if m.subject == "KOSS"][0]
         assert koss.status == "refused"
+        assert any("candidate KOSS: refused" in r.getMessage() for r in caplog.records)   # logged, not only stored
     finally:
         w.close()
 
