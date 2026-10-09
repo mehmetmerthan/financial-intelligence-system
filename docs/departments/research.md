@@ -52,6 +52,10 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   `late` (after the cutoff) or `budget_skipped`. A failure never stops the other candidates; after a cutoff or the
   budget limit no new candidate starts. A rerun never assesses a candidate twice.
 - **Budget:** the CEO's worst case is held back, so the analysts cannot use up the CEO's share.
+- **Data quality (D40):** cells the gateway kept as raw text reach the analyst as `parse_warnings`; a page without a
+  news table is "no news". When more than half of the run's quote pages (and at least 3) have no news table, the
+  step fails as a probable Finviz layout change and no further candidate is assessed. `assessments.completed`
+  carries the counts.
 
 ## Tables written
 

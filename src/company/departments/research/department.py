@@ -28,6 +28,30 @@ from .tools import ScreenerTools
 
 STATUS_OF = {"refused": "refused", "truncated": "truncated", "invalid_output": "failed", "failed": "failed"}
 log = logging.getLogger("company.research")
+NEWS_TABLE_MISSING = "news_table_missing"
+LAYOUT_MIN_PAGES = 3                         # missing news tables on >half of at least 3 pages = layout change
+
+
+class DataQuality:
+    """Per run: quote pages loaded, pages without a news table, cells kept as raw text (owner decision 2026-10-09)."""
+
+    def __init__(self) -> None:
+        self.pages = 0
+        self.news_missing: list[str] = []
+        self.warnings: dict[str, list[str]] = {}
+        self.layout_change = ""
+
+    def add(self, ticker: str, data: dict[str, Any]) -> None:
+        self.pages += 1
+        if any(n.startswith(NEWS_TABLE_MISSING) for n in data["news"].get("notes", [])):
+            self.news_missing.append(ticker)
+        fields = [w["field"] for w in data["quote"].get("parse_warnings", [])]
+        if fields:
+            self.warnings[ticker] = fields
+        n = len(self.news_missing)
+        if n >= LAYOUT_MIN_PAGES and n > self.pages / 2:
+            self.layout_change = (f"probable Finviz layout change: {n} of {self.pages} quote pages in this run have no "
+                                  f"news table ({', '.join(self.news_missing)})")
 
 
 class Research(Department):
@@ -108,10 +132,14 @@ class Research(Department):
         agent = ctx.service("agents")["news_analyst"]
         done = {m.subject: m.parsed() for m in ctx.board.messages(ctx.run_id, "assessment.completed")}
         lists: dict[str, list[str]] = {"assessed": [], "failed": [], "late": [], "budget_skipped": []}
+        quality = DataQuality()
         stop: str | None = None
         for c in proposed.candidates:
             if c.ticker in done:                                      # resume: never assess twice
                 result = done[c.ticker]
+            elif quality.layout_change:
+                result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
+                                                               note=f"not started: {quality.layout_change}"))
             elif stop is not None:
                 result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status=stop, note="not started"))
             elif ctx.now() >= plan.analyst_cutoff:
@@ -119,16 +147,21 @@ class Research(Department):
                 result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="late",
                                                                note="analyst_cutoff passed"))
             else:
-                result = self._assess_one(ctx, agent, c)
+                result = self._assess_one(ctx, agent, c, quality)
                 if result.status in ("late", "budget_skipped"):
                     stop = result.status
             key = "failed" if result.status in ("failed", "refused", "truncated") else result.status
             lists[key].append(c.ticker)
-        status = "late" if lists["late"] else "budget_reached" if lists["budget_skipped"] else "done"
+        status = ("failed" if quality.layout_change else "late" if lists["late"]
+                  else "budget_reached" if lists["budget_skipped"] else "done")
+        if quality.layout_change:
+            log.error("run %s: %s", ctx.run_id, quality.layout_change)
         with ctx.transaction(self.name) as tx:
-            tx.publish(AssessmentsCompleted(status=status, **lists))
+            tx.publish(AssessmentsCompleted(status=status, note=quality.layout_change, quote_pages=quality.pages,
+                                            news_table_missing=quality.news_missing,
+                                            parse_warnings=quality.warnings, **lists))
 
-    def _assess_one(self, ctx: RunContext, agent: Any, c: CandidateInfo) -> AssessmentCompleted:
+    def _assess_one(self, ctx: RunContext, agent: Any, c: CandidateInfo, quality: DataQuality) -> AssessmentCompleted:
         plan, gw = ctx.plan, ctx.service("finviz")
         if ctx.finviz_left() < 1:
             return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
@@ -138,6 +171,10 @@ class Research(Department):
         except (ValidationError, FetchError, ParseError) as e:
             return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
                                                          note=f"data: {type(e).__name__}: {e}"))
+        quality.add(c.ticker, data)
+        if quality.layout_change:                                     # stop before spending on broken pages
+            return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
+                                                         note=quality.layout_change))
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
         out = agent.run(self._analyst_task(snapshot), mandate=ctx.service("mandate"),
@@ -204,6 +241,8 @@ def _compact(result: dict[str, Any]) -> dict[str, Any]:
     out["fetched_at"] = meta.get("fetched_at")
     if meta.get("notes"):
         out["notes"] = meta["notes"]
+    if meta.get("parse_warnings"):
+        out["parse_warnings"] = meta["parse_warnings"]
     for item in out.get("news") or []:
         item.pop("news_link", None)
     return json.loads(json.dumps(out, default=str))

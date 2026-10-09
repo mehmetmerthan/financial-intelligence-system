@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any
+from typing import Callable, Any
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
@@ -224,8 +224,8 @@ def split_cell(source_key: str, raw: Any) -> list[str | None]:
     if is_null(raw):
         return [None, None]
     s = str(raw).strip()
-    if fmt == "paren":
-        m = re.match(r"^(\S+) \((\S+)\)$", s)
+    if fmt == "paren":                     # "3.90 (0.75%)"; also "0.81 ( 27.98% )" (seen live 2026-10-09, ABR)
+        m = re.match(r"^(\S+) \(\s*(\S+?)\s*\)$", s)
         parts = [m[1], m[2]] if m else None
     elif fmt == "pair":
         parts = s.split()
@@ -273,8 +273,14 @@ def expand_cell(key: str, value: Any, entries: list[tuple[str, dict]], own, ctx:
 
 
 def normalize_record(raw: dict[str, Any], section_id: str, value_types: dict[str, str],
-                     splits: dict[str, list[tuple[str, dict]]], ctx: Context) -> dict[str, Any]:
-    """Convert one record of raw strings; two-value cells are replaced by their computed single-value keys."""
+                     splits: dict[str, list[tuple[str, dict]]], ctx: Context,
+                     lenient: Callable[[str], bool] | None = None,
+                     warnings: list[dict[str, str]] | None = None) -> dict[str, Any]:
+    """Convert one record of raw strings; two-value cells are replaced by their computed single-value keys.
+
+    `lenient(key)` marks cells that only go to an LLM as input (owner decision 2026-10-09): an unrecognised format
+    sets that cell's keys to None and appends {field, raw, problem} to `warnings` (the raw text a free user sees)
+    instead of failing the page. Every other cell stays strict and raises ParseError."""
     out: dict[str, Any] = {}
 
     def own(key: str, value: Any) -> Any:
@@ -290,7 +296,14 @@ def normalize_record(raw: dict[str, Any], section_id: str, value_types: dict[str
 
     for key, value in raw.items():
         entries = splits.get(f"{section_id}:{key}", [])
-        for name, v in expand_cell(key, value, entries, lambda: own(key, value), ctx):
+        try:
+            pairs = expand_cell(key, value, entries, lambda: own(key, value), ctx)
+        except ParseError as e:
+            if lenient is None or warnings is None or not lenient(key):
+                raise
+            warnings.append({"field": key, "raw": str(value), "problem": e.problem})
+            pairs = [(n, None) for n, _d in entries] or [(key, None)]
+        for name, v in pairs:
             if name in out:
                 raise ParseError(f"{section_id}: key {name} appears twice")
             out[name] = v

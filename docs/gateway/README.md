@@ -36,6 +36,8 @@ recorded in [0001-finviz-gateway](../decisions/0001-finviz-gateway.md).
 | `build_screen(filters, signal, sort, descending, view, columns, tickers)` | screener | validated screener URL | 0 |
 | `run_screen(url, pages)` | screener | rows (chosen column keys) + total | pages (1–10) |
 
+**Strict and lenient cells (owner decision 2026-10-09, [0002 D40](../decisions/0002-foundation-decisions.md)):** quote-snapshot cells that only go to an LLM fall back to their raw visible text (value `null`, raw text in `meta.parse_warnings`) instead of failing the page; price, prev close, change, volume, average and relative volume, market cap, float and shares outstanding stay strict. A quote page without a news table returns no news and a `news_table_missing` note.
+
 Library only (not a tool, not in MCP): `price_bars(tickers)` returns open/high/low/price/prev close/volume for the v0 audit, 20 tickers per screener page, without mandatory filters or a screen-log entry; a failed chunk is reported in `failed_tickers` while the others load ([v0 §6.2](../versions/v0.md)).
 
 The AI chooses the filters itself. The flow is: `list_filters`, then `describe_filter` or `find_option`, then

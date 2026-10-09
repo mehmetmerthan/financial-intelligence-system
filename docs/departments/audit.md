@@ -44,7 +44,9 @@ Finviz block is the exception: the runtime stops the run.
   latency), the projected step-4 time and whether 15 candidates fit before `analyst_cutoff` (time is the binding
   constraint), and the worst-case full day
   against the daily fuse. Every report shows the spend of the run, today, the last 30 days and since the start, and
-  says plainly when the API credit ran out.
+  says plainly when the API credit ran out. A "Veri kalitesi" section counts parse warnings and quote pages without a
+  news table; a cost-drift line flags a run that costs more than 2 × the median of the previous 10 runs (at least 3
+  needed); the header lists the anthropic, pydantic and sqlalchemy versions of the run.
 - Dry runs write to `data/reports/dryrun/`.
 
 ## Tables written

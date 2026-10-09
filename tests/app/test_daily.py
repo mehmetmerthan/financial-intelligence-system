@@ -55,10 +55,14 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     specs = r.config_snapshot["specs"]
     assert specs["news_analyst"]["max_tokens"] == 32000 and specs["ceo"]["max_tokens"] == 32000
     assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5
+    assert set(r.config_snapshot["packages"]) == {"anthropic", "pydantic", "sqlalchemy"}
+    assert r.config_snapshot["packages"]["anthropic"] == "1.12.1"
     text = out.report.read_text(encoding="utf-8")
     for part in ("# Günlük rapor — 2026-10-05 seansı", "## Bugünün tahminleri", "## Adaylar ve değerlendirmeler",
                  "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS", "son 30 gün",
-                 "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa"):
+                 "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa",
+                 "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
+                 "Maliyet sapması için en az 3 önceki çalıştırma gerekir"):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
     again = daily(c, calibration=True)
@@ -243,3 +247,29 @@ def test_step_1_captures_only_pre_market_and_reports_failed_chunks(tmp_path):
     m = measure(c)
     assert m.exit_code == EXIT_FAILED and steps(c, m.run_id)[1] == "failed"
     assert any("price capture failed for SPY" in line for line in m.lines)
+
+
+# ---------------------------------------------------------------------------------------------- owner decisions 2026-10-09
+def test_a_changed_package_version_is_noted(tmp_path):
+    c = make(tmp_path)
+    first = daily(c, calibration=True)
+    with c.db.session() as s:
+        row = s.get(RunRow, first.run_id)
+        row.config_snapshot = {**row.config_snapshot, "packages": {**row.config_snapshot["packages"],
+                                                                   "anthropic": "1.0.0"}}
+    c.clock.set(dt.datetime(2026, 10, 6, 8, 0, tzinfo=NY))
+    second = daily(c, calibration=True)
+    notes = run_row(c, second.run_id).notes
+    assert any("anthropic 1.0.0 -> 1.12.1" in n for n in notes), notes
+
+
+def test_max_candidates_override_is_for_dry_runs_only():
+    from company.cli import main
+    assert main(["run-daily", "--max-candidates", "15"]) == 2         # refused before anything is built
+
+
+def test_cost_drift_flags_twice_the_median_of_previous_runs():
+    from company.departments.audit.reports import cost_drift
+    assert cost_drift(5.0, [1.0, 2.0, 1.5]).startswith("**Maliyet sapması:**")
+    assert cost_drift(3.0, [1.0, 2.0, 1.5]) == ""                      # exactly 2 x median is not a drift
+    assert cost_drift(9.0, [1.0, 1.0]) == ""                           # not enough history

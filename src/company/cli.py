@@ -53,7 +53,14 @@ def _print(outcome) -> int:
 
 def cmd_run_daily(args: argparse.Namespace) -> int:
     from company.app import daily
-    return _print(daily(_company(args), force=args.force, calibration=args.calibration))
+    if args.max_candidates is not None and not args.dry_run:
+        print("--max-candidates works only with --dry-run (a real run takes max_candidates from config/company.yaml)",
+              file=sys.stderr)
+        return 2
+    company = _company(args)
+    if args.max_candidates is not None:
+        company.config = company.config.model_copy(update={"max_candidates": args.max_candidates})
+    return _print(daily(company, force=args.force, calibration=args.calibration))
 
 
 def cmd_measure(args: argparse.Namespace) -> int:
@@ -109,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run-daily", help="the daily run (trading days, 07:00-09:15 New York)")
     r.add_argument("--dry-run", action="store_true", help="fake LLM, separate database data/dryrun.db")
     r.add_argument("--force", action="store_true", help="start outside the start window (cutoffs still apply)")
-    r.add_argument("--calibration", action="store_true", help="the measuring run: one-off cap, wide max_tokens")
+    r.add_argument("--calibration", action="store_true", help="the measuring run: 5 candidates, wide max_tokens")
+    r.add_argument("--max-candidates", type=int, help="dry runs only: override max_candidates for this run")
     r.set_defaults(func=cmd_run_daily)
 
     m = sub.add_parser("measure", help="price capture and outcome measurement only")

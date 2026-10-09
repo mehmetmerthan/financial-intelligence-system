@@ -32,6 +32,9 @@ the news `promotional` when promotion dominates, `mixed` when real and promotion
   fetch time.
 - Percent values are in percent points: 0.92 means 0.92 %. K/M/B suffixes are already expanded into plain numbers.
 - `null` means Finviz shows no value. Dates are ISO; date-times carry the New York offset.
+- `parse_warnings` lists cells whose display format the system could not read: their value is `null`, and `raw`
+  is the text Finviz shows. A `news_table_missing` note means the page has no news table at all: there are no
+  headlines to judge.
 - `earnings_date` with `earnings_is_upcoming` true is the next report; a report inside the next five sessions is a red
   flag (the outcome becomes a bet on the report).
 - Your history with the ticker lists the firm's earlier assessments and picks and their outcomes as measured so far;

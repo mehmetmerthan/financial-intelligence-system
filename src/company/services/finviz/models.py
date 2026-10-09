@@ -34,6 +34,7 @@ class Meta(BaseModel):
     mandatory_filters_applied: Optional[list[str]] = None
     total_results: Optional[int] = None
     notes: list[str] = []
+    parse_warnings: list[dict[str, str]] = []   # LLM-only cells kept as their raw visible text (owner, 2026-10-09)
 
 
 class Result(BaseModel):

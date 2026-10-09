@@ -178,6 +178,9 @@ class AssessmentsCompleted(StepResult):
     failed: list[str] = []                   # failed, refused or truncated (see each assessment.completed)
     late: list[str] = []
     budget_skipped: list[str] = []
+    quote_pages: int = 0                     # candidates whose data loaded
+    news_table_missing: list[str] = []       # quote pages without a news table (owner decision 2026-10-09)
+    parse_warnings: dict[str, list[str]] = {}   # ticker -> snapshot cells kept as raw text
 
 
 DecisionStatus = Literal["made", "insufficient_input", "budget_reached", "late", "failed"]

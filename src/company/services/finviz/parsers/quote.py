@@ -66,6 +66,7 @@ def parse_quote_page(html: str, catalog: Catalog) -> dict:
         "snapshot": snapshot,
         "profile": parse_profile(soup) if section == STOCK else None,
         "news": parse_news(soup),
+        "news_table_missing": soup.select_one("#news-table") is None,
         "why_moving": parse_why_moving(soup, why_raw, header["ticker"]),
         "analyst_ratings": isolated(parse_ratings, soup, catalog),
         "insider_trading": isolated(parse_insider, soup, catalog),
@@ -195,9 +196,11 @@ def parse_profile(soup) -> dict | None:
 
 
 def parse_news(soup) -> list[dict]:
+    """News rows. A page without the news table (seen live 2026-10-09: AACP, a SPAC) has no news: [] (owner decision
+    2026-10-09); the gateway adds a `news_table_missing` note and the research department watches the share."""
     t = soup.select_one("#news-table")
     if t is None:
-        raise ParseError("news table (#news-table) not found")
+        return []
     rows = []
     for r in t.find_all("tr"):
         a = r.select_one("a.tab-link-news")

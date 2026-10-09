@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import statistics
 from pathlib import Path
 from typing import Any, Sequence
 from zoneinfo import ZoneInfo
@@ -17,8 +18,8 @@ from company.llm.budget import BudgetGuard, full_day_worst_case
 from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
-                                              OutcomeRow, PredictionRow, PriceCaptureRow, RunRow, RunStepRow,
-                                              ScreenRow)
+                                              MessageRow, OutcomeRow, PredictionRow, PriceCaptureRow, RunRow,
+                                              RunStepRow, ScreenRow)
 
 IST = ZoneInfo("Europe/Istanbul")
 GROUPS = ("ceo", "candidates", "baseline")
@@ -37,6 +38,7 @@ VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karı�
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
 MOVE_TR = {"small": "küçük (<%5)", "medium": "orta (%5–15)", "large": "büyük (>%15)"}
 CALIBRATION_CANDIDATES = 15
+DRIFT_FACTOR, DRIFT_RUNS, DRIFT_MIN_RUNS = 2.0, 10, 3      # cost drift: above 2 x the median of the previous 10 runs
 CREDIT_TR = ("**API kredisi bitti.** Anthropic Console'da (platform.claude.com → Billing) kredi yükleyin. Bugünkü LLM "
              "adımları durdu; kredi yüklendikten sonraki çalıştırmalar normal devam eder.")
 FUSE_TR = ("**Günlük sigorta devreye girdi** (`budget.daily_fuse_usd`): bu, olağan dışı bir harcamaya işaret eder; "
@@ -98,20 +100,55 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
                                                            OutcomeRow.measured_at <= until)
                                   .order_by(OutcomeRow.subject_type, OutcomeRow.ticker, OutcomeRow.horizon)))
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
+        quality = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
+                                                             MessageRow.type == "assessments.completed")).first()
+        previous = [r.cost_usd for r in s.scalars(
+            select(RunRow).where(RunRow.kind.in_(("daily", "dryrun")), RunRow.id != run_id,
+                                 RunRow.started_at < run.started_at).order_by(RunRow.started_at.desc())
+            .limit(DRIFT_RUNS))]
+        drift = cost_drift(run.cost_usd, previous)
         lines = _header(run, steps)
         lines += _predictions(decision, picks)
         lines += _candidates(cands, assessed, screens)
+        lines += _quality(quality)
         lines += _baseline(baseline)
         lines += _measurements(measured, captures)
-        lines += _problems(run, steps, cands, calls)
+        lines += _problems(run, steps, cands, calls, drift)
         spend = BudgetGuard(db, fuse_usd or 0.0).spend(run.ended_at or run.started_at, run_id)
-        lines += _spend(run, calls, spend, fuse_usd)
+        lines += _spend(run, calls, spend, fuse_usd, drift, len(previous))
         if run.calibration:
             lines += _calibration(run, steps, calls, calendar, prices or {}, chars_per_token, fuse_usd)
     return "\n".join(lines) + "\n"
 
 
 # ----------------------------------------------------------------------------- sections
+def cost_drift(cost: float, previous: list[float]) -> str:
+    """A line when a run costs more than 2 x the median of the previous 10 runs (owner decision 2026-10-09)."""
+    if len(previous) < DRIFT_MIN_RUNS:
+        return ""
+    median = statistics.median(previous)
+    if cost > DRIFT_FACTOR * median and cost > 0:
+        return (f"**Maliyet sapması:** bu çalıştırma {usd(cost)}, önceki {len(previous)} çalıştırmanın medyanı "
+                f"{usd(median)}; {DRIFT_FACTOR:.0f} katından fazla. Sigortadan çok önce fark edilsin diye işaretlendi.")
+    return ""
+
+
+def _quality(q: dict | None) -> list[str]:
+    out = ["## Veri kalitesi", ""]
+    if not q:
+        return out + ["Bu çalıştırmada değerlendirme adımı çalışmadı.", ""]
+    warn = q.get("parse_warnings") or {}
+    missing = q.get("news_table_missing") or []
+    out.append(f"- Yüklenen quote sayfası: {q.get('quote_pages', 0)}")
+    out.append(f"- Ayrıştırma uyarısı: {sum(len(v) for v in warn.values())}"
+               + (" (" + "; ".join(f"{t}: {', '.join(f)}" for t, f in sorted(warn.items())) + ")" if warn else "")
+               + " — bu hücreler LLM'e Finviz'in gösterdiği ham metinle gitti.")
+    out.append(f"- Haber tablosu olmayan sayfa: {len(missing)}" + (f" ({', '.join(missing)})" if missing else ""))
+    if q.get("note", "").startswith("probable Finviz layout change"):
+        out.append(f"- **Olası Finviz düzen değişikliği:** {cell(q['note'])}; adım durduruldu.")
+    return out + [""]
+
+
 def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
     started = run.started_at.astimezone(NY)
     out = [f"# Günlük rapor — {run.trading_date} seansı", "",
@@ -120,6 +157,8 @@ def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
            f"- Başlangıç: {started:%H:%M} New York ({run.started_at.astimezone(IST):%H:%M} İstanbul)",
            f"- Kohort anahtarı: `{run.cohort_key or '—'}`" + (" — **kalibrasyon çalıştırması**" if run.calibration
                                                                else ""),
+           "- Paketler: " + (", ".join(f"{k} {v}" for k, v in sorted(run.config_snapshot.get("packages", {})
+                                                                         .items())) or "—"),
            "- Not: v0 işlem yapmaz; bu rapor yalnızca tahminleri ve ölçümleri gösterir.", "", "## Adımlar", "",
            "| Adım | Durum | Not |", "|---|---|---|"]
     for sid in (0, 1, 2, 3, 6, 4, 5):
@@ -193,13 +232,15 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow]) -
 
 
 def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow],
-              calls: list[LlmCallRow]) -> list[str]:
+              calls: list[LlmCallRow], drift: str = "") -> list[str]:
     texts = " ".join([*run.notes, *(s.note for s in steps.values())])
     items = []
     if "ProviderBudgetExhausted" in texts or "credit_exhausted" in texts:
         items.append(CREDIT_TR)
     if "daily fuse" in texts or any(c.status == "budget_blocked" for c in calls):
         items.append(FUSE_TR)
+    if drift:
+        items.append(drift)
     items += list(run.notes)
     items += [f"Aday {c.ticker}: {tr(c.status)}" for c in cands
               if c.status in ("failed", "refused", "truncated", "late", "budget_skipped")]
@@ -207,7 +248,8 @@ def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRo
     return out + ([f"- {cell(i)}" for i in dict.fromkeys(items)] or ["Sorun yok."]) + [""]
 
 
-def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_usd: float | None) -> list[str]:
+def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_usd: float | None,
+           drift: str = "", history: int = 0) -> list[str]:
     out = ["## Harcama ve token", "", "| Ajan | Çağrı | Girdi | Çıktı | Düşünme* | Önbellek yazma | Önbellek okuma | "
            "Maliyet | Gecikme (ort.) |", "|---|---|---|---|---|---|---|---|---|"]
     for agent in dict.fromkeys(c.agent for c in calls):
@@ -225,6 +267,9 @@ def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_u
     out += ["", f"Harcama: bu çalıştırma {usd(spend.get('run'))}, bugün {usd(spend['today'])}, son 30 gün "
                 f"{usd(spend['last_30_days'])}, başlangıçtan beri {usd(spend['since_start'])}. Bütçe sınırı yoktur; "
                 f"günlük sigorta ({f'${fuse_usd:.2f}' if fuse_usd else '—'}) yalnızca hatalı kaçak harcamayı durdurur.",
+            drift or (f"Maliyet sapması yok (önceki {history} çalıştırmaya göre)." if history >= DRIFT_MIN_RUNS
+                      else f"Maliyet sapması için en az {DRIFT_MIN_RUNS} önceki çalıştırma gerekir (şimdilik "
+                           f"{history})."),
             f"Finviz sayfa yüklemesi: {run.finviz_requests}.",
             "*Düşünme token'ları çıktının içindedir ve yalnızca API bildirdiğinde gösterilir.", ""]
     return out

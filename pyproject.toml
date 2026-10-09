@@ -18,7 +18,7 @@ dependencies = [
     "filelock",
     "tzdata",
     "sqlalchemy>=2,<3",
-    "anthropic>=1.12,<2",
+    "anthropic==1.12.1",                # exact: the SDK must not change during the measurement
 ]
 
 [project.optional-dependencies]

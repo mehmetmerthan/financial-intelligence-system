@@ -27,7 +27,7 @@ from .rules import Rules, save_debug_page
 from .screen_log import JsonlScreenLogStore, ScreenLogEntry, ScreenLogStore
 from .screener_tools import ScreenerTools, normalize_tickers
 
-QUOTE_PARSER = "quote_page.v2"        # cache entries are keyed by parser id + URL (v2: ratings + insider blocks)
+QUOTE_PARSER = "quote_page.v3"        # cache entries are keyed by parser id + URL (v3: news_table_missing)
 SCREENER_PARSER = "screener_page.v1"
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
@@ -36,6 +36,11 @@ COLUMN_REF = "screener.custom_column"
 HEALTH_CORE_HEADER = ("ticker", "company", "price", "price_session", "price_datetime", "change_pct", "sector", "industry",
                       "country", "exchange")
 ROW_BLOCKS = {"get_analyst_ratings": (RATINGS, "analyst_ratings"), "get_insider": (INSIDER, "insider_trading")}
+# Quote snapshot keys that code computes with stay strict (owner decision 2026-10-09); every other snapshot cell only
+# goes to an LLM as input, so an unknown format there becomes a parse warning with the raw visible text.
+STRICT_SNAPSHOT_KEYS = frozenset({"price", "prev_close", "change_pct", "volume", "avg_volume", "rel_volume",
+                                  "market_cap", "shares_float", "shares_outstanding"})
+NEWS_TABLE_MISSING = "news_table_missing: the quote page shows no news table"
 
 
 @dataclass
@@ -200,12 +205,13 @@ class FinvizGateway:
         raw, ctx = r.data, self._ctx(r)
         sid = raw["snapshot_section"]
         notes: list[str] = []
+        warnings: list[dict[str, str]] = []
         header = self._record(raw["header"], HEADER, "get_quote", ctx)
         header.update(self._attached("get_quote", HEADER, r, notes))
-        snapshot = self._record(raw["snapshot"], sid, "get_quote", ctx)
+        snapshot = self._record(raw["snapshot"], sid, "get_quote", ctx, warnings)
         profile = self._record(raw["profile"], PROFILE, "get_quote", ctx) if raw.get("profile") else None
         M = self.models
-        return QuoteResult(meta=self._meta("get_quote", [r], notes=notes,
+        return QuoteResult(meta=self._meta("get_quote", [r], notes=notes, parse_warnings=warnings,
                                            sections=[HEADER, sid] + ([PROFILE] if profile else [])),
                            header=M.record(HEADER, "get_quote")(**header), snapshot=M.record(sid, "get_quote")(**snapshot),
                            profile=M.record(PROFILE, "get_quote")(**profile) if profile else None)
@@ -227,19 +233,23 @@ class FinvizGateway:
         item, why_model = self.models.record(NEWS, "get_news"), self.models.record(WHY, "get_news")
         notes = [f"{len(news)} of {total} headlines on the page (limit {limit}"
                  + (f", since_days {since_days}" if since_days else "") + ")"]
+        if raw.get("news_table_missing"):
+            notes.append(NEWS_TABLE_MISSING)
         return NewsResult(meta=self._meta("get_news", [r], notes=notes, sections=[NEWS] + ([WHY] if why else [])),
                           news=[item(**n) for n in news], why_moving=why_model(**why) if why else None)
 
     def get_analyst_ratings(self, ticker: str, limit: int | None = 20) -> AnalystRatingsResult:
         """Latest analyst rating rows (same page as get_quote: no extra request) + consensus recom / target price."""
-        rows, snapshot, r, notes = self._row_block("get_analyst_ratings", ticker, limit)
-        return AnalystRatingsResult(meta=self._meta("get_analyst_ratings", [r], notes=notes, sections=[RATINGS, STOCK]),
+        rows, snapshot, r, notes, warnings = self._row_block("get_analyst_ratings", ticker, limit)
+        return AnalystRatingsResult(meta=self._meta("get_analyst_ratings", [r], notes=notes, parse_warnings=warnings,
+                                                    sections=[RATINGS, STOCK]),
                                     analyst_ratings=rows, snapshot=snapshot)
 
     def get_insider(self, ticker: str, limit: int | None = 20) -> InsiderResult:
         """Latest insider transactions (same page as get_quote: no extra request) + insider ownership / transactions."""
-        rows, snapshot, r, notes = self._row_block("get_insider", ticker, limit)
-        return InsiderResult(meta=self._meta("get_insider", [r], notes=notes, sections=[INSIDER, STOCK]),
+        rows, snapshot, r, notes, warnings = self._row_block("get_insider", ticker, limit)
+        return InsiderResult(meta=self._meta("get_insider", [r], notes=notes, parse_warnings=warnings,
+                                             sections=[INSIDER, STOCK]),
                              insider_trading=rows, snapshot=snapshot)
 
     # ================================================================== dispatch and health
@@ -303,6 +313,7 @@ class FinvizGateway:
         return Context(fetched_at=r.fetched_at.astimezone(tz), today=self._today(), base_url=self.fetcher.base_url, tz=tz)
 
     def _meta(self, capability: str, results: list[FetchResult], notes: list[str] | None = None, **kw) -> Meta:
+        kw.setdefault("parse_warnings", [])
         return Meta(capability=capability, source_urls=[r.url for r in results],
                     fetched_at=min((r.fetched_at for r in results), default=None),
                     from_cache=bool(results) and all(r.from_cache for r in results),
@@ -312,8 +323,11 @@ class FinvizGateway:
     def _value_types(self, section_id: str) -> dict[str, str]:
         return {f["key"]: f["value_type"] for f in self.catalog.sections[section_id]["fields"]}
 
-    def _record(self, raw: dict, section_id: str, capability: str, ctx: Context) -> dict:
-        return normalize_record(raw, section_id, self._value_types(section_id), self.catalog.splits(capability), ctx)
+    def _record(self, raw: dict, section_id: str, capability: str, ctx: Context,
+                warnings: list[dict[str, str]] | None = None) -> dict:
+        lenient = (lambda key: key not in STRICT_SNAPSHOT_KEYS) if warnings is not None else None
+        return normalize_record(raw, section_id, self._value_types(section_id), self.catalog.splits(capability), ctx,
+                                lenient=lenient, warnings=warnings)
 
     def _attached(self, capability: str, section_id: str, r: FetchResult, notes: list[str]) -> dict:
         """Computed values that come from no cell (attach_to): price_session from the fetch time + market calendar."""
@@ -326,7 +340,8 @@ class FinvizGateway:
                 notes.append(note)
         return out
 
-    def _row_block(self, capability: str, ticker: str, limit: Any) -> tuple[list, Any, FetchResult, list[str]]:
+    def _row_block(self, capability: str, ticker: str, limit: Any) -> tuple[list, Any, FetchResult, list[str],
+                                                                            list[dict[str, str]]]:
         """Rows of an isolated quote-page block (ratings, insider) + the capability's snapshot fields."""
         section_id, block = ROW_BLOCKS[capability]
         limit = self._int_input(capability, "limit", limit)
@@ -341,11 +356,12 @@ class FinvizGateway:
             [f"{len(rows)} of {len(b['rows'])} rows on the page (limit {limit})"]
         keys = [ref.split(":", 1)[1] for ref in self.catalog.output_refs(capability, STOCK)]
         snap = {k: None for k in keys}
+        warnings: list[dict[str, str]] = []
         if raw["snapshot_section"] == STOCK:
-            snap = self._record({k: raw["snapshot"].get(k) for k in keys}, STOCK, capability, ctx)
+            snap = self._record({k: raw["snapshot"].get(k) for k in keys}, STOCK, capability, ctx, warnings)
         else:
             notes.append(f"ETF page: {', '.join(keys)} are not in its snapshot")
-        return rows, self.models.record(STOCK, capability)(**snap), r, notes
+        return rows, self.models.record(STOCK, capability)(**snap), r, notes, warnings
 
     def _news(self, rows: list[dict], ctx: Context) -> list[dict]:
         vt = self._value_types(NEWS)
@@ -404,8 +420,9 @@ class FinvizGateway:
                 ctx = self._ctx(probe)
                 for sid, rec in ((HEADER, raw["header"]), (raw["snapshot_section"], raw["snapshot"]),
                                  (PROFILE, raw["profile"]), (WHY, raw["why_moving"])):
-                    if rec:
-                        self._record(rec, sid, "get_quote" if sid != WHY else "get_news", ctx)
+                    if rec:   # snapshot cells that only go to an LLM are lenient here too; strict keys raise
+                        self._record(rec, sid, "get_quote" if sid != WHY else "get_news", ctx,
+                                     [] if sid == raw["snapshot_section"] else None)
                 self._news(raw["news"], ctx)
             except ParseError as e:
                 raise self._debug(e, text, final_url, capability) from None

@@ -285,3 +285,45 @@ def test_the_ceo_sees_the_assessments_and_ticker_history_only(world):
     text = req.messages[0]["content"][0]["text"]
     assert "Today's assessments" in text and "history with these tickers" in text
     assert "scorecard" not in text.lower() and req.effort == "high"
+
+
+# ---------------------------------------------------------------------------------------------- data quality guards
+def without_news_table(ticker):
+    from bs4 import BeautifulSoup
+    from tests.support.finviz_site import QUOTE_FIXTURES, html
+    soup = BeautifulSoup(html(QUOTE_FIXTURES[ticker][0]), "lxml")
+    soup.select_one("#news-table").decompose()
+    return str(soup)
+
+
+def test_one_page_without_news_is_just_no_news(tmp_path):
+    from tests.support.finviz_site import FixtureSite
+    site = FixtureSite()
+    site.quote_override["KOSS"] = without_news_table("KOSS")
+    w = World(tmp_path, site=site)
+    try:
+        step3(w)
+        done = step4(w)
+        assert done.status == "done" and done.assessed == ["KOSS", "MSFT", "TDUP"]
+        assert done.news_table_missing == ["KOSS"] and done.quote_pages == 3 and done.parse_warnings == {}
+        koss = [r for r in w.fake.requests if r.agent == "news_analyst"][0]
+        assert "news_table_missing" in koss.messages[0]["content"][0]["text"]
+    finally:
+        w.close()
+
+
+def test_most_pages_without_news_is_a_probable_layout_change_and_fails_the_step(tmp_path, caplog):
+    from tests.support.finviz_site import FixtureSite
+    site = FixtureSite()
+    for t in ("KOSS", "MSFT", "TDUP"):
+        site.quote_override[t] = without_news_table(t)
+    w = World(tmp_path, site=site)
+    try:
+        step3(w)
+        done = step4(w)
+        assert done.status == "failed" and done.note.startswith("probable Finviz layout change: 3 of 3")
+        assert done.assessed == ["KOSS", "MSFT"] and done.failed == ["TDUP"]
+        assert len([r for r in w.fake.requests if r.agent == "news_analyst"]) == 2    # no spend on the third
+        assert any("probable Finviz layout change" in r.getMessage() for r in caplog.records)
+    finally:
+        w.close()

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import importlib.metadata
 import json
 import logging
 import os
@@ -47,6 +48,11 @@ AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("e
 TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
 # Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
 PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
+TRACKED_PACKAGES = ("anthropic", "pydantic", "sqlalchemy")     # recorded per run: the SDK cannot change silently
+
+
+def package_versions() -> dict[str, str]:
+    return {p: importlib.metadata.version(p) for p in TRACKED_PACKAGES}
 FINAL = frozenset({"completed", "completed_with_issues"})      # a failed preflight or a block can be rerun
 
 
@@ -272,7 +278,7 @@ def _frozen(company: Company, calibration: bool) -> tuple[str, dict[str, Any], d
     specs = company.specs(calibration)
     key, key_json = company.cohort(specs, calibration)
     snapshot = {"calibration": calibration, "specs": {n: asdict(sp) for n, sp in specs.items()},
-                "daily_fuse_usd": company.settings.budget.daily_fuse_usd,
+                "packages": package_versions(), "daily_fuse_usd": company.settings.budget.daily_fuse_usd,
                 "company": company.config.model_dump(mode="json")}
     return key, key_json, snapshot
 
@@ -304,6 +310,7 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
             problems.append(f"{company.settings.providers['anthropic'].api_key_env} is not set (.env); refused")
     current = {n: p.sha256 for n, (_c, p) in company.agent_parts().items()}
     problems += prompt_hash_problems(company.db, specs, current)
+    _note_package_changes(company, ctx.run_id)
     agents = ctx.service("agents")
     plan = ctx.plan
     if not dry:                                          # the fuse (D36); a dry run uses the free fake model
@@ -347,6 +354,20 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
     with company.db.session() as s:
         Runs.set_step(s, ctx.run_id, 0, "done", company.clock.now(), "preflight passed")
     return [], llm_stop
+
+
+def _note_package_changes(company: Company, run_id: str) -> None:
+    """A run note when anthropic, pydantic or sqlalchemy differ from the previous run (visible in the report)."""
+    with company.db.session() as s:
+        row = Runs.get(s, run_id)
+        prev = s.scalars(select(RunRow).where(RunRow.kind.in_(("daily", "dryrun")), RunRow.id != run_id,
+                                              RunRow.started_at < row.started_at)
+                         .order_by(RunRow.started_at.desc())).first()
+        now, before = row.config_snapshot.get("packages", {}), (prev.config_snapshot.get("packages", {}) if prev
+                                                                else {})
+        changed = [f"{k} {before[k]} -> {v}" for k, v in sorted(now.items()) if k in before and before[k] != v]
+        if changed:
+            Runs.add_note(s, run_id, "package versions changed since the previous run: " + ", ".join(changed))
 
 
 def worst_full_day(agents: dict[str, Agent], max_candidates: int, tool_step_limit: int) -> float:

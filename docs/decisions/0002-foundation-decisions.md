@@ -97,3 +97,13 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 **D38. Fable vs Opus by replay.** Each LLM call stores its complete rendered request (system text including the mandate, every message incl. the memory brief, tools, output schema and parameters) as content-addressed blobs. D25's comparison replays the news analyst's and the CEO's stored requests with another model, with no Finviz requests. Screener replay is out of scope: it depends on live tool results.
 
 **D39. No refusal fallback.** If a model refuses a request (`stop_reason: refusal`), the call is a recorded failure; no fallback model answers instead. An answer from another model would break the cohort (D35) and the replay (D38). This deliberately departs from the SDK's default advice to enable fallbacks.
+
+**D40. Strict where code computes, lenient where only an LLM reads (owner decision 2026-10-09).** The live dry run
+found page variants not in the fixtures. Quote-snapshot cells that only go to an LLM as input fall back to the raw text
+a free user sees (the value is null, the raw text is in `meta.parse_warnings`) instead of failing the page; the keys
+code computes with (price, prev close, change, volume, average and relative volume, market cap, float, shares
+outstanding, and everything `price_bars()`, measurement, screen filters and validators use) stay strict and raise. A
+quote page without a news table means no news (`news_table_missing` note); when more than half of a run's quote pages,
+and at least 3, lack the table, the research step fails as a probable Finviz layout change before more is spent. The
+daily report counts parse warnings and missing news tables per run. The two-value format `0.81 ( 27.98% )` (a coloured
+span inside the parentheses) is a known format. Tests use the masked gateway debug copies, no new page loads.
