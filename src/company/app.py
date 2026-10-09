@@ -459,5 +459,8 @@ def status(company: Company) -> Outcome:
 
 
 def report_weekly(company: Company) -> Outcome:
-    return Outcome(EXIT_FAILED, "not_built", lines=[
-        "the weekly report is built with the scorecard (build stage 3, after the pre-market price check)"])
+    from company.departments.audit.reports import write_weekly
+    cfg, b = company.config, company.config.bootstrap
+    path = write_weekly(company.db, company.paths.reports_dir, company.clock.now(), list(cfg.horizons),
+                        cfg.primary_horizon, b.resamples, b.level, b.seed)
+    return Outcome(EXIT_OK, "written", lines=[str(path)], report=path)

@@ -89,8 +89,9 @@ class Runs:
 
 
 def cohort_labels(s: Session) -> dict[str, str]:
-    """Cohort key -> c1, c2, ... in order of first appearance among daily runs (decision D35)."""
-    keys = s.scalars(select(RunRow.cohort_key).where(RunRow.kind == "daily", RunRow.cohort_key != "")
+    """Cohort key -> c1, c2, ... in order of first appearance among daily runs (decision D35; dry runs live in their
+    own database, where their runs count)."""
+    keys = s.scalars(select(RunRow.cohort_key).where(RunRow.kind.in_(("daily", "dryrun")), RunRow.cohort_key != "")
                      .order_by(RunRow.started_at))
     labels: dict[str, str] = {}
     for k in keys:

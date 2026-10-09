@@ -21,6 +21,7 @@ from company.services.database.tables import (AssessmentRow, BaselineRow, Candid
                                               ScreenRow)
 
 IST = ZoneInfo("Europe/Istanbul")
+GROUPS = ("ceo", "candidates", "baseline")
 FAR_FUTURE = dt.datetime(9999, 1, 1, tzinfo=dt.timezone.utc)
 SCHEDULED_ISTANBUL = dt.time(15, 5)                     # Task Scheduler time (docs/how-to/schedule-daily-run.md)
 STEP_NAMES = {0: "Ön kontrol", 1: "Fiyat yakalama", 2: "Sonuç ölçümü", 3: "Tarama ve adaylar", 6: "Rastgele kıyas grubu",
@@ -287,3 +288,97 @@ def _calibration(run: RunRow, steps: dict[int, RunStepRow], calls: list[LlmCallR
                 + fuse_line]
     return out + ["", "Bu değerler sahibin onayıyla `config/llm.yaml` ve ajan dosyalarına işlenir; değişiklik yeni "
                       "bir kohort başlatır.", ""]
+
+
+# ============================================================================ weekly report
+GROUP_TR = {"ceo": "CEO tahminleri", "candidates": "Tüm değerlendirilen adaylar", "baseline": "Rastgele kıyas grubu"}
+
+
+def _ci(ci: tuple[float, float] | None) -> str:
+    return "—" if ci is None else f"[{pct(ci[0])}; {pct(ci[1])}]"
+
+
+def _share(x: float | None) -> str:
+    return "—" if x is None else f"%{x * 100:.0f}"
+
+
+def write_weekly(db: Database, reports_dir: Path, now: dt.datetime, horizons: list[int], primary: int,
+                 resamples: int, level: float, seed: int) -> Path:
+    from .scorecard import build, current_cohort
+    with db.session() as s:
+        cards = build(s, horizons, primary, resamples, level, seed)
+        current = current_cohort(s)
+    year, week, _ = now.astimezone(NY).date().isocalendar()
+    lines = [f"# Haftalık karne — {year}-W{week:02d}", "",
+             f"Hazırlanma: {now.astimezone(NY):%Y-%m-%d %H:%M} New York. v0 işlem yapmaz; bu karne tahminlerin "
+             "ölçülen sonuçlarını gösterir.", "",
+             "**Nasıl okunur:** getiriler kapanıştan kapanışadır (giriş: karar anından sonraki ilk normal seansın "
+             "kapanışı). *Fazla getiri* = hissenin getirisi − aynı seanslarda SPY'nin getirisi. Asıl soru: CEO'nun "
+             "seçimleri, aynı taramalardan rastgele seçilen hisseleri ve tüm değerlendirilen adayları geçiyor mu? "
+             f"Belirsizlik aralıkları (%{level * 100:.0f}) çalıştırma günlerini yeniden örnekler (aynı günün "
+             "seçimleri aynı piyasa hareketini paylaşır). Ardışık günlerin 5 ve 10 seanslık pencereleri örtüşür; "
+             "bu yüzden aralıklar bile biraz iyimserdir.", ""]
+    if not cards:
+        return _write(reports_dir, year, week, lines + ["Henüz ölçülecek bir çalıştırma yok.", ""])
+    for card in sorted(cards, key=lambda c: c.first_day or dt.date.min, reverse=True):
+        lines += _cohort(card, horizons, primary, card.key == current)
+    return _write(reports_dir, year, week, lines)
+
+
+def _write(reports_dir: Path, year: int, week: int, lines: list[str]) -> Path:
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    path = reports_dir / f"weekly-{year}-W{week:02d}.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> list[str]:
+    out = [f"## Kohort {card.label} (`{card.key}`){' — güncel' if is_current else ''}", "",
+           f"{card.first_day} – {card.last_day}, {card.runs} çalıştırma, {card.picks} CEO tahmini.", ""]
+    if is_current:
+        if card.verdict_ready:
+            out += ["**Karar için yeterli veri var** (en az 4 hafta ve yaklaşık 60 CEO tahmini). Sonuçlar yine de "
+                    "aralıklarıyla birlikte okunmalı.", ""]
+        else:
+            out += [f"> **Henüz hüküm yok.** Karar için en az 4 hafta ve yaklaşık 60 CEO tahmini gerekir (bu kohort: "
+                    f"{card.picks} tahmin). Aşağıdaki sayılar şimdilik yalnızca gidişatı gösterir.", ""]
+    st = {g: card.groups[(g, primary)] for g in GROUPS}
+    out += [f"### Ana karşılaştırma ({primary} seans)", "",
+            "| Grup | Ölçülen / toplam | Ort. getiri | Medyan getiri | Ort. fazla getiri | Aralık | Getirisi > 0 | "
+            "SPY'yi geçen | Veri eksik | Hisse yok | İşaretli |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for g in GROUPS:
+        s = st[g]
+        out.append(f"| {GROUP_TR[g]} | {s.measured} / {s.n} | {pct(s.mean_ret)} | {pct(s.median_ret)} | "
+                   f"{pct(s.mean_excess)} | {_ci(s.ci)} | {_share(s.share_up)} | {_share(s.share_beat_spy)} | "
+                   f"{s.missing_data} | {s.ticker_missing} | {s.flagged} |")
+    spy = card.spy[primary]
+    out.append(f"| SPY (aynı günler) | {spy.measured} gün | {pct(spy.mean_ret)} | {pct(spy.median_ret)} | — | — | "
+               f"{_share(spy.share_up)} | — | — | — | — |")
+    p = card.paired[primary]
+    out += ["", f"Aynı günlerde ({p['days']} gün, üç grubun da ölçüldüğü günler):",
+            f"- CEO − rastgele: ortalama fazla getiri farkı {pct(p['baseline']['mean_diff'])}, aralık "
+            f"{_ci(p['baseline']['ci'])}",
+            f"- CEO − tüm adaylar: {pct(p['candidates']['mean_diff'])}, aralık {_ci(p['candidates']['ci'])}",
+            "  (Aralık sıfırı içeriyorsa fark henüz şanstan ayırt edilemiyor.)", "",
+            "### Tüm ufuklar: ortalama fazla getiri ve aralığı", "",
+            "| Ufuk | " + " | ".join(GROUP_TR[g] for g in GROUPS) + " |", "|---|---|---|---|"]
+    for h in horizons:
+        out.append(f"| {h} seans | " + " | ".join(
+            f"{pct(card.groups[(g, h)].mean_excess)} {_ci(card.groups[(g, h)].ci)} (n={card.groups[(g, h)].measured})"
+            for g in GROUPS) + " |")
+    out += ["", f"### Analist kalibrasyonu ({primary} seans)", "",
+            "Güven puanı yükseldikçe isabet artıyor mu? İsabet: yön yukarı iken getiri > 0, aşağı iken getiri < 0.", "",
+            "| Güven | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
+    out += [f"| {r['confidence']} | {DIRECTION_TR[r['direction']]} | {r['n']} | {pct(r['mean_ret'])} | "
+            f"{_share(r['hit_rate'])} |" for r in card.by_confidence] or ["| — | — | 0 | — | — |"]
+    out += ["", "| Haber hükmü | n | Ort. getiri | Ort. fazla getiri |", "|---|---|---|---|"]
+    out += [f"| {VERDICT_TR[r['verdict']]} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} |"
+            for r in card.by_verdict] or ["| — | 0 | — | — |"]
+    out += ["", f"### Taramalar ({primary} seans, adaylar)", "", "| Tarama | n | Ort. fazla getiri | SPY'yi geçen |",
+            "|---|---|---|---|"]
+    out += [f"| {cell(r['screen'])} | {r['n']} | {pct(r['mean_excess'])} | {_share(r['share_beat_spy'])} |"
+            for r in card.screens] or ["| — | 0 | — | — |"]
+    c = card.cost
+    out += ["", "### Maliyet", "", f"{c['runs']} çalıştırma, toplam {usd(c['total_usd'])}; çalıştırma başına "
+            f"{usd(c['per_run_usd'])}, tahmin başına {usd(c['per_prediction_usd'])}.", ""]
+    return out
