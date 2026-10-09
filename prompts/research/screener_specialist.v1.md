@@ -28,8 +28,12 @@ states today's limits (screens, pages, columns, candidates); a call beyond a lim
 
 ## Data conventions
 
-- The run happens before the 09:30 open (New York time). Before the open Finviz shows the last completed session:
-  price, change, gap, volume and relative volume refer to that session, not to today.
+- The run happens before the 09:30 open (New York time). Before the open, Price, Change, Open/High/Low, Volume and
+  Relative Volume reflect pre-market trading, which is often thin; a stock without pre-market trades repeats its
+  last price. Fields derived from the price (gap, distance from moving averages or 52-week levels, performance) may
+  reflect pre-market trading too. Prev Close is the last regular-session close.
+- Volume and relative-volume filters therefore reflect only pre-market activity before the open; a low value does
+  not mean that the stock was quiet in its last session.
 - Percent values are in percent points: 0.92 means 0.92 %. K/M/B suffixes are already expanded into plain numbers.
 - `null` means Finviz shows no value. Dates are ISO (YYYY-MM-DD); date-times carry the New York offset.
 

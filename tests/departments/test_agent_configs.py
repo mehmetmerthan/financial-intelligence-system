@@ -15,7 +15,8 @@ from tests.support.finviz_site import ROOT
 
 SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
-REQUIRED = ["percent points", "null", "before the 09:30 open", "promot", "pump-and-dump"]
+REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
+            "promot", "pump-and-dump"]
 FORBIDDEN = re.compile(r"step[- ]by[- ]step|chain of thought|explain your reasoning|show your (work|reasoning)|"
                        r"think (out loud|aloud)", re.I)
 

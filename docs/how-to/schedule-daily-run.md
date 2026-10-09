@@ -6,17 +6,14 @@ time (from 2026-11-01); the start window 07:00–09:15 New York covers both, so 
 
 ## Before the first scheduled run (once)
 
-**Create the scheduled task only after the calibration run (step 4 below) is done and its values are in the
-config.** Before that, a scheduled normal run would only be refused at preflight.
+**Create the scheduled task only after the calibration run (step 3 below) is done and its values are in the
+config:** `max_tokens` and timeouts come from that run, and every run before it needs the owner present anyway.
 
 1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
 2. `.env` in the project folder holds `ANTHROPIC_API_KEY=...` (never committed; template `.env.example`).
-3. `config/llm.yaml` → `budget.billing_cycle_day` is the day of the month your Max subscription renews. A real run
-   refuses to start while it is empty.
-4. The calibration run is done (`company run-daily --calibration`, owner present) and its suggested `max_tokens` and
-   timeouts are in the config. Until then a normal run refuses at preflight, because the smallest useful day could
-   cost more than the $4 daily cap at the default `max_tokens`.
-5. A dry run works: `.venv\Scripts\company.exe run-daily --dry-run --force` (fake LLM, live Finviz, separate database
+3. The calibration run is done (`company run-daily --calibration`, owner present and giving the go) and its
+   suggested `max_tokens` and timeouts are in the config.
+4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force` (fake LLM, live Finviz, separate database
    `data\dryrun.db`, report in `data\reports\dryrun\`).
 
 ## Create the task
@@ -43,7 +40,7 @@ Task Scheduler shows the exit code as "Last Run Result".
 | Code | Meaning | What to do |
 |---|---|---|
 | 0 (0x0) | Done, or not a trading day (then it only measured), or today's run was already done | Read the report |
-| 1 (0x1) | Something failed, a step was late, Finviz blocked, or the budget stopped LLM work | Read the report's "Sorunlar" section and `logs\company.log` |
+| 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out | Read the report's "Sorunlar" section and `logs\company.log` |
 | 2 (0x2) | Refused: outside the start window (07:00–09:15 New York), or another run holds the lock | Nothing, unless it repeats |
 
 Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A start after

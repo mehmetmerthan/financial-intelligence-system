@@ -7,8 +7,9 @@ fixed-format assessment. The CEO reads all assessments and picks the day's predi
 
 ## The question for each candidate
 
-Is the recent news a real development, and is the stock likely to move over the next five trading sessions, counted
-from the next regular-session open? Judge from the data you are given; never invent a headline, number or date.
+Is the recent news a real development, and is the stock likely to move over the next five trading sessions,
+measured from the close of the next regular session to the close five sessions later? Judge from the data you are
+given; never invent a headline, number or date.
 
 ## The firm's stance on promotional news
 
@@ -22,9 +23,13 @@ the news `promotional` when promotion dominates, `mixed` when real and promotion
 
 ## Data conventions
 
-- The data was fetched before the 09:30 open (New York time). Before the open, `price`, `change_pct`, `volume`,
-  `rel_volume` and the gap refer to the last completed session; `ext_price` (when present) is the latest extended-hours
-  price. `price_session` tells the session at fetch time.
+- The data was fetched before the 09:30 open (New York time). Before the open, `price`, `change_pct`, open/high/low,
+  `volume` and `rel_volume` reflect pre-market trading, which is often thin; without pre-market trades they repeat
+  the last price. `prev_close` is the last regular-session close. `price_label` may read "Last Close" even for a
+  pre-market price, so do not rely on it: `price_datetime` tells when the shown price traded. Fields derived from
+  the price (gap, distances from moving averages and 52-week levels, performance, market cap) may reflect
+  pre-market trading too. `ext_price` (when present) is an extended-hours price; `price_session` is the session at
+  fetch time.
 - Percent values are in percent points: 0.92 means 0.92 %. K/M/B suffixes are already expanded into plain numbers.
 - `null` means Finviz shows no value. Dates are ISO; date-times carry the New York offset.
 - `earnings_date` with `earnings_is_upcoming` true is the next report; a report inside the next five sessions is a red

@@ -153,7 +153,7 @@ Round 2 (approved):
     v0 §6.2.
 14. **Verdict banner:** counts the current cohort only.
 15. **E2E late variant:** the fake clock passes `analyst_cutoff` after step 3 completes.
-16. **[Owner] Missed close.** If the bar for session S is missing but the bar for S+1 was captured, S+1's `prev_close` is
+16. *(Superseded 2026-10-09 by item 21.)* **[Owner] Missed close.** If the bar for session S is missing but the bar for S+1 was captured, S+1's `prev_close` is
     used as the close of S for exits.
     - Such outcomes are flagged `close_from_next_prev_close`; their ±60% and split checks are "incomplete".
     - The open of S stays unrecoverable, so entries remain `missing_data`.
@@ -170,6 +170,36 @@ Round 3 notes (architecture desk, 2026-10-09):
     and G4. If the fixture finding is confirmed, the owner decides the entry-price definition (D30) before
     `measure.py` is written.
 
+Round 4 (architecture desk review of the verify-prices result, and owner decisions, 2026-10-09):
+
+20. **Verification result** (v0 §6.2): before the open only Prev Close refers to the last completed session; Open,
+    High, Low, Price and Volume are pre-market values, and a stock without pre-market trades repeats its last trade.
+    The quote page's "Last Close" label is unreliable; its timestamp is reliable. G4 as written is invalid.
+21. **[Owner] D30 revised: closes only.** Entry = the regular-session close of the first session after the decision;
+    exit for horizon N = the close N sessions after the entry session; close to close for every group (CEO,
+    candidates, baseline, SPY). Each pre-market run stores Prev Close as the close of `last_completed_session` for
+    every tracked ticker and SPY; pre-market Open/High/Low/Price/Volume are never stored. A missed morning run makes
+    that close `missing_data`. Item 16 is superseded. Flags: ±60% close-to-close between consecutive stored closes;
+    the prev-close-jump check is dropped. "Built" notes that open-based results can be backfilled later (v0.5).
+22. **Prompts' data convention** (edited in place in v1; no run has used them): before the open, Price, Change,
+    Open/High/Low, Volume and Relative Volume reflect pre-market trading (often thin; without pre-market trades they
+    repeat the last price); Prev Close is the last regular close; do not rely on the "Last Close" label; fields derived
+    from price may reflect pre-market trading; for the screener specialist, volume and relative-volume filters reflect
+    only pre-market activity before the open.
+23. **[Owner] No budget-based self-limitation.** The billing-cycle cap is removed (Q1 revoked: `billing_cycle_day` is
+    no longer required). The daily cap stays only as a fuse against runaway bugs; preflight refuses only if the fuse
+    is below the worst case of a full normal day (`max_candidates` analysts + the screener's tool loop at its step
+    limit + the CEO, at reservation values). The calibration run uses the same fuse. Cost levers are no longer
+    defaults; after calibration `max_tokens` keeps truncation near zero and timeouts follow measured latency; effort
+    stays at the profile default unless replay evidence (D38) shows a better setting. Reports and `company status`
+    show spend for the run, today, the last 30 days and since start; an exhausted API credit is a recorded stop, and
+    the Turkish report says plainly that it must be topped up in the Console.
+24. **Time is the binding constraint:** the calibration report states clearly whether 15 candidates fit before
+    `analyst_cutoff`; nothing changes before the owner decides.
+25. **Process rules** (CLAUDE.md): every live action (LLM API call, Finviz load outside a normal scheduled run,
+    anything irreversible, a change to an owner-set value) needs the owner's explicit go; tests and commits are
+    chained with `&&`, never committed red.
+
 ### Context
 - **Why:** v0 answers "can AI pick small stocks that beat random picks from the same screens?" (v0.md §1). Core, llm,
   database and departments do not exist yet (01-architecture §9).
@@ -184,7 +214,7 @@ Round 3 notes (architecture desk, 2026-10-09):
   `src/company/llm/providers/*.py`. Stage 0 only re-checks the wording.
 
 ### Owner decisions (2026-10-08)
-- **Q1** `billing_cycle_day` stays empty until the owner sets it.
+- **Q1** `billing_cycle_day` stays empty until the owner sets it. *(Revoked 2026-10-09, item 23: no billing-cycle cap; the value is no longer required.)*
   - A real run refuses to start while it is empty.
   - Cycle boundaries are UTC midnight; days 29–31 are clamped to the month end.
 - **Q2** The baseline shares the picks' entry session. Implemented by drawing it right after step 3 (Revision 2.1), so
@@ -194,7 +224,7 @@ Round 3 notes (architecture desk, 2026-10-09):
 - **Q4** `--dry-run` writes to `data/dryrun.db` and `data/reports/dryrun/`.
   - It uses the fake LLM and live Finviz with a `dryrun:` caller prefix.
   - It never touches measurement data or the once-per-day slot.
-- **Q5** `company run-daily --calibration` runs with a one-off $10 daily cap and wide max_tokens: analyst 32k, CEO 32k,
+- **Q5** `company run-daily --calibration` runs with a one-off $10 daily cap *(superseded 2026-10-09, item 23: the same daily fuse as every run)* and wide max_tokens: analyst 32k, CEO 32k,
   screener call 16k, `max_candidates` 5.
   - Afterwards max_tokens ≈ 1.5 × observed p95 and the cap returns to $4.
   - Timeouts ≈ 2 × p95 latency.
@@ -273,7 +303,7 @@ Round 3 notes (architecture desk, 2026-10-09):
   never import each other.
 - **G3** The runtime owns an ordered step table from `company.yaml`, and each trigger message is always published with
   a status. `ctx.publish()` writes the message and the domain rows in one transaction.
-- **G4** Prices are captured only pre-market on a trading day. `last_completed_session(ts)` is the latest session whose
+- **G4** *(Superseded 2026-10-09, item 21: each pre-market run stores only Prev Close, as the close of the last completed session.)* Prices are captured only pre-market on a trading day. `last_completed_session(ts)` is the latest session whose
   close is ≤ ts (on Monday that is Friday).
 - **G5** Target session = the first regular session opening after the run start.
   - A run claims the slot only when the New York date equals the target date; otherwise it runs measurement only.

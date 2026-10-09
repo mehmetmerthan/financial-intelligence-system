@@ -150,7 +150,7 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 - Adapters: `anthropic` and `fake` (recorded answers for tests). An `openai_compatible` adapter (OpenAI, Ollama, LM Studio, vLLM) is added when a second provider is needed; v0 uses one provider (`decisions/0002-foundation-decisions.md` D24).
 - The gateway handles: tool-use loops with a step limit (append-only history), timeouts and retries for transient errors, schema validation with one repair attempt, prompt caching where supported, and **logging every call** (agent, model, effort, max_tokens, prompt version, tokens incl. cache, cost, latency, status) together with the complete rendered request, so a call can be replayed with another model (D38).
 - **Thinking:** Fable 5.1 and Opus 5.5 always think. Thinking is billed as output tokens and counts toward `max_tokens`. The price table (input, output, cache write, cache read) is in `config/llm.yaml` and `versions/v0.md` §9.
-- **Budget guard:** before each call it reserves the worst case (estimated input + `max_tokens` × output price) and settles with the actual usage afterwards. A daily cap and a cap per subscription billing cycle come from config. When a cap would be crossed, no new analysis starts and the run records why.
+- **Budget guard:** before each call it reserves the worst case (estimated input + `max_tokens` × output price) and settles with the actual usage afterwards. The only cap is a daily fuse against runaway bugs, set so it never cuts a normal run; there is no budget-based self-limitation (owner decision 2026-10-09, D36). When the fuse or the API credit runs out, no new analysis starts and the run records why.
 
 ### 6.5 Finviz gateway (exists)
 
