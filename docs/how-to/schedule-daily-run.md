@@ -11,9 +11,9 @@ config:** `max_tokens` and timeouts come from that run, and every run before it 
 
 1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
 2. `.env` in the project folder holds `ANTHROPIC_API_KEY=...` (never committed; template `.env.example`).
-3. The calibration run is done (`company run-daily --calibration`, owner present and giving the go) and its
+3. The calibration run is done (`company run-daily --calibration --go`, owner present and giving the go) and its
    suggested `max_tokens` and timeouts are in the config.
-4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force` (fake LLM, live Finviz, separate database
+4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force --go` (fake LLM, live Finviz, separate database
    `data\dryrun.db`, report in `data\reports\dryrun\`).
 
 ## Create the task
@@ -24,11 +24,15 @@ Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the se
 |---|---|
 | General | Name `finviz-map company run-daily`; "Run only when user is logged on" (or "whether user is logged on or not" with your password) |
 | Triggers | New → Daily, start 15:05, recur every 1 day |
-| Actions | New → Start a program. Program: `C:\Projects\Finance\finvizz-map\.venv\Scripts\company.exe`. Arguments: `run-daily`. Start in: `C:\Projects\Finance\finvizz-map` |
+| Actions | New → Start a program. Program: `C:\Projects\Finance\finvizz-map\.venv\Scripts\company.exe`. Arguments: `run-daily --go`. Start in: `C:\Projects\Finance\finvizz-map` |
 | Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours |
 
 **Never add `--force` or `--calibration` to the scheduled task.** `--force` exists for manual starts outside the
 start window; the calibration run is a one-off with the owner present.
+
+**The task's arguments include `--go`.** Every command that can make live requests (`run-daily`, `measure`,
+`verify-prices`) refuses without it, with exit code 2 and nothing done (docs/decisions/0002-foundation-decisions.md
+D41). Setting up the task is the owner's go for the scheduled runs; any other live run needs the owner's go for that run.
 
 The command finds the project folder from its own installation, so "Start in" is only a convenience. A second process
 is refused anyway (the run lock `data\company.lock`).
@@ -41,7 +45,7 @@ Task Scheduler shows the exit code as "Last Run Result".
 |---|---|---|
 | 0 (0x0) | Done, or not a trading day (then it only measured), or today's run was already done | Read the report |
 | 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out | Read the report's "Sorunlar" section and `logs\company.log` |
-| 2 (0x2) | Refused: outside the start window (07:00–09:15 New York), or another run holds the lock | Nothing, unless it repeats |
+| 2 (0x2) | Refused: `--go` missing from the arguments, outside the start window (07:00–09:15 New York), or another run holds the lock | If `--go` is missing, fix the task's arguments; otherwise nothing, unless it repeats |
 
 Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A start after
 09:30 New York (for example after the PC was off) only captures prices and measures.

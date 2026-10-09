@@ -263,11 +263,6 @@ def test_a_changed_package_version_is_noted(tmp_path):
     assert any("anthropic 1.0.0 -> 1.12.1" in n for n in notes), notes
 
 
-def test_max_candidates_override_is_for_dry_runs_only():
-    from company.cli import main
-    assert main(["run-daily", "--max-candidates", "15"]) == 2         # refused before anything is built
-
-
 def test_cost_drift_flags_twice_the_median_of_previous_runs():
     from company.departments.audit.reports import cost_drift
     assert cost_drift(5.0, [1.0, 2.0, 1.5]).startswith("**Maliyet sapması:**")

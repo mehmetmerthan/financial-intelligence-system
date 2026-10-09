@@ -107,3 +107,13 @@ quote page without a news table means no news (`news_table_missing` note); when 
 and at least 3, lack the table, the research step fails as a probable Finviz layout change before more is spent. The
 daily report counts parse warnings and missing news tables per run. The two-value format `0.81 ( 27.98% )` (a coloured
 span inside the parentheses) is a known format. Tests use the masked gateway debug copies, no new page loads.
+
+**D41. Live commands run only with `--go` (architecture desk, 2026-10-09).** Every `company` command that can make live
+requests (`run-daily` with or without `--dry-run`, `measure` and `verify-prices`) refuses with exit code 2 unless `--go`
+is given. The check comes first: before any network call, database write, `.env` read, log file or run lock, so a
+refusal is always harmless and a refusal path is tested by leaving `--go` out. `--go` stands for the owner's go for that
+specific run; an agent never passes it without one (CLAUDE.md approval rule). The scheduled task carries it, because the
+owner sets the task up (docs/how-to/schedule-daily-run.md). `report` and `status` only read local data and take no
+`--go`. Built with it: the unused hidden `--anytime` switch of `verify-prices`, which lifted its time window, is
+removed. Reason: the approval rule alone did not stop a live `verify-prices` (3 page loads) that ran without the owner's
+go while the wiring was being tested on 2026-10-09.

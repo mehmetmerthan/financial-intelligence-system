@@ -1,13 +1,16 @@
 """`company` command (docs/versions/v0.md §11).
 
-  company run-daily [--dry-run] [--force] [--calibration]
-  company measure [--dry-run]
+  company run-daily --go [--dry-run] [--force] [--calibration]
+  company measure --go [--dry-run]
   company report daily [DATE] [--dry-run]
   company status [--dry-run]
-  company verify-prices
+  company verify-prices --go
 
-Exit codes: 0 done (or not a trading day), 2 refused (outside the start window, or another run holds the lock),
-1 any failure, late step, block or budget stop. Every run also logs to logs/company.log.
+The commands that can make live requests (run-daily, measure, verify-prices) refuse without --go, before any network
+call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
+
+Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
+lock), 1 any failure, late step, block or budget stop. Every run also logs to logs/company.log.
 """
 from __future__ import annotations
 
@@ -45,6 +48,15 @@ def _company(args: argparse.Namespace):
     return company
 
 
+def _refused_without_go(args: argparse.Namespace) -> bool:
+    """The first check of every live command: without --go nothing is built, loaded, written or locked (D41)."""
+    if args.go:
+        return False
+    print(f"company {args.command} can make live requests (Finviz page loads, LLM API calls) and runs only with --go, "
+          "the owner's go for this run (docs/decisions/0002 D41); refused, nothing was done", file=sys.stderr)
+    return True
+
+
 def _print(outcome) -> int:
     for line in outcome.lines:
         print(line)
@@ -57,6 +69,8 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
         print("--max-candidates works only with --dry-run (a real run takes max_candidates from config/company.yaml)",
               file=sys.stderr)
         return 2
+    if _refused_without_go(args):
+        return 2
     company = _company(args)
     if args.max_candidates is not None:
         company.config = company.config.model_copy(update={"max_candidates": args.max_candidates})
@@ -65,6 +79,8 @@ def cmd_run_daily(args: argparse.Namespace) -> int:
 
 def cmd_measure(args: argparse.Namespace) -> int:
     from company.app import measure
+    if _refused_without_go(args):
+        return 2
     return _print(measure(_company(args)))
 
 
@@ -86,9 +102,11 @@ def cmd_verify_prices(args: argparse.Namespace) -> int:
     from company.services.finviz import FinvizGateway, FinvizGatewayError
     from company.services.prices.verify import in_window, report, verify
 
+    if _refused_without_go(args):
+        return 2
     paths = Paths.default()
     calendar, now = load_calendar(paths.root), SystemClock().now()
-    if not in_window(now, calendar) and not args.anytime:
+    if not in_window(now, calendar):
         print("verify-prices runs only on trading days between 07:00 and 09:15 New York time (docs/versions/v0.md "
               "§6.2); refused", file=sys.stderr)
         return 2
@@ -107,9 +125,12 @@ def cmd_verify_prices(args: argparse.Namespace) -> int:
     return 1 if sc["missing_tickers"] or sc["failed_tickers"] or sc["errors"] else 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+def _go(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--go", action="store_true",
+                   help="required: the owner's go for this live run (Finviz page loads, LLM API calls)")
+
+
+def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="company", description="The v0 prediction lab (docs/versions/v0.md).")
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -118,10 +139,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--force", action="store_true", help="start outside the start window (cutoffs still apply)")
     r.add_argument("--calibration", action="store_true", help="the measuring run: 5 candidates, wide max_tokens")
     r.add_argument("--max-candidates", type=int, help="dry runs only: override max_candidates for this run")
+    _go(r)
     r.set_defaults(func=cmd_run_daily)
 
     m = sub.add_parser("measure", help="price capture and outcome measurement only")
     m.add_argument("--dry-run", action="store_true")
+    _go(m)
     m.set_defaults(func=cmd_measure)
 
     rep = sub.add_parser("report", help="write a report to data/reports/ and print its path")
@@ -136,10 +159,15 @@ def main(argv: list[str] | None = None) -> int:
 
     v = sub.add_parser("verify-prices", help="one-off pre-market check of the screener price columns (3 page loads)")
     v.add_argument("--json", action="store_true")
-    v.add_argument("--anytime", action="store_true", help=argparse.SUPPRESS)   # offline tests only
+    _go(v)
     v.set_defaults(func=cmd_verify_prices)
+    return p
 
-    args = p.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    args = parser().parse_args(argv)
     try:
         return args.func(args)
     except Exception:                                    # logged with its traceback, then a non-zero exit

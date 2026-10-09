@@ -36,7 +36,7 @@ Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` for the live runs. `.e
 ```
 .venv/Scripts/company.exe --help
 .venv/Scripts/company.exe status
-.venv/Scripts/company.exe run-daily --dry-run --force   # fake LLM, live Finviz: needs the owner's go
+.venv/Scripts/company.exe run-daily --dry-run --force --go   # fake LLM, live Finviz: only with the owner's go
 ```
 
 ## Layout

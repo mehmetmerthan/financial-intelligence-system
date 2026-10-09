@@ -8,7 +8,7 @@ and the v0 prediction lab (`src/company/`, `company` command).
 ## Current phase
 **v0 built offline (2026-10-09; spec + "Built" section: docs/versions/v0.md; finished brief and approved plan:
 `docs/history/briefs/V0_BUILD_PROMPT.md`). Next: the live steps, each with the owner's go — the calibration run
-(`company run-daily --calibration`), then one normal run; then the owner sets max_tokens, timeouts and
+(`company run-daily --calibration --go`), then one normal run; then the owner sets max_tokens, timeouts and
 `max_candidates`, and the scheduled task (docs/how-to/schedule-daily-run.md).** Done before (docs/03-roadmap.md):
 Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never trades; no broker code.
 Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml`
@@ -67,6 +67,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
     calls); anything irreversible (deleting data or the database, rewriting git history, pushing); changing a value or
     decision the owner set (config decisions, D-records).
   - Never run a live command to test wiring; test offline (fixtures) or with `--help`.
+  - In code (0002 D41): `company run-daily` (also with `--dry-run`), `measure` and `verify-prices` refuse with exit
+    code 2 and do nothing unless `--go` is given, so testing a refusal path without `--go` is always harmless. Never
+    pass `--go` unless the owner has said go for that specific run; only the scheduled task carries it.
   - When a go is needed: stop, ask in one line, and wait.
 - **Permanent owner rule (2026-10-09): chain tests and commit with `&&`, never `;`. Never commit while tests are red.**
 
