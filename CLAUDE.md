@@ -55,6 +55,16 @@ coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_m
   masked before it is saved to `data/debug/`.
 - Repo files in English, except `aciklama_tr` fields / "Açıklama (TR)" columns (Turkish).
 - Chat with the owner in Turkish.
+- **Permanent owner rule (2026-10-09): live actions need the owner's explicit go.** The owner runs Claude Code with
+  bypass permissions, so these rules are the only brake.
+  - No go needed: offline work (code, tests, docs, commits) and reading local files.
+  - Explicit owner go needed, every time: any LLM API call (calibration run, first normal run, any live model test);
+    any Finviz page load outside a normal scheduled run (`company verify-prices`, a live `--dry-run`, ad-hoc gateway
+    calls); anything irreversible (deleting data or the database, rewriting git history, pushing); changing a value or
+    decision the owner set (config decisions, D-records).
+  - Never run a live command to test wiring; test offline (fixtures) or with `--help`.
+  - When a go is needed: stop, ask in one line, and wait.
+- **Permanent owner rule (2026-10-09): chain tests and commit with `&&`, never `;`. Never commit while tests are red.**
 
 ## Tooling
 - Python 3.10.3 venv in `.venv` (deps in `pyproject.toml`; `pip install -e ".[test]"`); run with `.venv/Scripts/python`.
