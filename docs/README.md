@@ -14,7 +14,7 @@ Read in this order. These documents are the project's entry point; the v0 build 
 | 2 | [01-architecture.md](01-architecture.md) | Company model, design principles, memory, technical architecture, architecture rules |
 | 3 | [02-glossary.md](02-glossary.md) | Company concepts ↔ code names, finance terms (with Turkish) |
 | 4 | [03-roadmap.md](03-roadmap.md) | Done, v0, v0.5, v1, v2, v3 |
-| 5 | [versions/v0.md](versions/v0.md) | v0 build specification (prediction lab; build in progress, brief: [`../V0_BUILD_PROMPT.md`](../V0_BUILD_PROMPT.md)) |
+| 5 | [versions/v0.md](versions/v0.md) | v0 specification and "Built" section (prediction lab; built offline 2026-10-09, live runs pending) |
 | 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) |
 
 ## The company (v0)
@@ -65,7 +65,7 @@ Read in this order. These documents are the project's entry point; the v0 build 
 
 | Doc | What it is |
 |---|---|
-| [history/briefs/](history/briefs/) | Finished task briefs: [mapping](history/briefs/FINVIZ_MAPPING_PROMPT.md), [capability catalog](history/briefs/CAPABILITY_CATALOG_PROMPT.md), [gateway](history/briefs/FINVIZ_GATEWAY_PROMPT.md), [repository cleanup](history/briefs/REPO_CLEANUP_PROMPT.md), [foundation docs integration](history/briefs/DOCS_INTEGRATION_PROMPT.md) |
+| [history/briefs/](history/briefs/) | Finished task briefs: [mapping](history/briefs/FINVIZ_MAPPING_PROMPT.md), [capability catalog](history/briefs/CAPABILITY_CATALOG_PROMPT.md), [gateway](history/briefs/FINVIZ_GATEWAY_PROMPT.md), [repository cleanup](history/briefs/REPO_CLEANUP_PROMPT.md), [foundation docs integration](history/briefs/DOCS_INTEGRATION_PROMPT.md), [v0 build](history/briefs/V0_BUILD_PROMPT.md) (incl. the desk reviews and the approved plan) |
 | [history/cleanup.md](history/cleanup.md) | Repository cleanup record (2026-10-08) |
 | [history/mapping-requests.log](history/mapping-requests.log), [history/mapping-script-runs.log](history/mapping-script-runs.log), [history/mapping-mcp-network.txt](history/mapping-mcp-network.txt) | Frozen mapping-phase logs (in git), read by the mapping scripts and checks |
 | [cleanup/inventory.md](cleanup/inventory.md) | Repository inventory made before the cleanup |

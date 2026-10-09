@@ -194,5 +194,5 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 |---|---|
 | Finviz map (`catalog/`, `docs/finviz/`) | done |
 | Finviz gateway: library, CLI, MCP server, 13 v0 capabilities | done |
-| core / llm / database / memory / departments | not started — built in v0 |
+| core / llm / database / memory / prices / departments (research, executive, audit) | built in v0 (offline, 2026-10-09); live runs pending |
 | Alpaca, SEC EDGAR, FRED | not started |

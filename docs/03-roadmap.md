@@ -10,8 +10,9 @@
 | Capability catalog | 28 capability contracts, role views, site and screener trees |
 | Finviz gateway | One gate to Finviz: library, CLI, MCP server; 13 capabilities live and tested |
 | Repository cleanup | Git, clean layout, frozen mapping logs, clean-clone test |
+| v0 build (offline) | Agents, LLM gateway, storage, audit, daily run and reports; calibration run next (`versions/v0.md` §15) |
 
-## v0 — Prediction lab (next)
+## v0 — Prediction lab (built offline 2026-10-09; live runs next)
 
 **Question:** can AI, reading news and company data, pick small stocks that rise in the following days better than random picks from the same screens?
 

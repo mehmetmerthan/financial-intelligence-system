@@ -2,16 +2,20 @@
 
 ## Purpose
 An AI trading company built in measured stages (docs/00-vision.md). Exists today: the finviz.com map (`catalog/`,
-`docs/finviz/`) and the Finviz gateway (`src/company/services/finviz/`, `FinvizGateway`), the only way to query Finviz.
+`docs/finviz/`), the Finviz gateway (`src/company/services/finviz/`, `FinvizGateway`), the only way to query Finviz,
+and the v0 prediction lab (`src/company/`, `company` command).
 
 ## Current phase
-**v0 build in progress (started 2026-10-08; brief + approved plan: `V0_BUILD_PROMPT.md`; spec: docs/versions/v0.md).**
-Done before (docs/03-roadmap.md): Finviz map, capability catalog, Finviz gateway (library + CLI + MCP server, 13 v0
-capabilities), repository cleanup, foundation docs. v0 never trades; no broker code. Ideas for later:
-coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml` (NYSE holidays).
+**v0 built offline (2026-10-09; spec + "Built" section: docs/versions/v0.md; finished brief and approved plan:
+`docs/history/briefs/V0_BUILD_PROMPT.md`). Next: the live steps, each with the owner's go — the calibration run
+(`company run-daily --calibration`), then one normal run; then the owner sets max_tokens, timeouts and
+`max_candidates`, and the scheduled task (docs/how-to/schedule-daily-run.md).** Done before (docs/03-roadmap.md):
+Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never trades; no broker code.
+Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml`
+(NYSE holidays).
 
 ## Start of every session
-1. Read this file, the active brief (`V0_BUILD_PROMPT.md`; finished: `docs/history/briefs/`), docs/finviz/PROGRESS.md
+1. Read this file, the active brief (none; finished: `docs/history/briefs/`), docs/finviz/PROGRESS.md
    and the foundation docs in order: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap → versions/v0 → decisions/.
 2. Check page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status` (mapping budget + gateway loads).
 
@@ -95,3 +99,11 @@ coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_m
   rules, errors, screen_log, cli, mcp_server) · `config/finviz_gateway.yaml`, `config/finviz_rules.yaml`
   (required_filters), `config/finviz_market_calendar.yaml` · `tests/finviz/` · runtime data in `data/` (cache, gateway
   state/lock, debug, screen_log.jsonl) · docs: `docs/gateway/README.md`, `docs/decisions/`, `docs/how-to/`.
+- v0 company: `src/company/` — `core/` (messages, contracts, board, department, agent, runtime, clock, config,
+  limits), `llm/` (gateway, budget = daily fuse, pricing, replay, schema, settings, providers/{anthropic, fake,
+  fake_responders}), `services/` (database, memory, prices), `departments/{research,executive,audit}/` (agents/*.yaml,
+  CLAUDE.md), `app.py` (composition root), `cli.py` (`company` command) · `prompts/` (versioned agent prompts) ·
+  `config/company.yaml`, `config/mandate.yaml`, `config/llm.yaml` · docs: `docs/departments/`,
+  `docs/how-to/schedule-daily-run.md` · tests: `tests/{core,llm,audit,departments,app,e2e}/`,
+  `tests/test_architecture_company.py`, helpers in `tests/support/` · runtime data in `data/` (company.db, dryrun.db,
+  backups/, reports/, verify-prices-*.json) and `logs/company.log`.
