@@ -39,6 +39,7 @@ from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow
 from company.services.finviz.errors import FinvizGatewayError
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.memory.briefs import MemoryService
+from company.services.prices.finviz_source import FinvizPriceSource
 
 log = logging.getLogger("company.app")
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
@@ -168,7 +169,7 @@ class Company:
     def context(self, run_id: str, config: CompanyConfig, plan: RunPlan | None, agents: dict[str, Agent],
                 board: Board) -> RunContext:
         services = {"finviz": self.finviz, "agents": agents, "memory": MemoryService(self.db, config.memory),
-                    "mandate": self.mandate.text(), **self.services}
+                    "mandate": self.mandate.text(), "prices": FinvizPriceSource(self.finviz), **self.services}
         return RunContext(run_id=run_id, clock=self.clock, calendar=self.calendar, db=self.db, board=board,
                           config=config, services=services, plan=plan)
 

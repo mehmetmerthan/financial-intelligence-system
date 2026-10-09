@@ -16,11 +16,18 @@ Step 6 runs right after step 3, so the baseline exists whenever screens do and s
 traceback and stored in the message), so a gap in price capture or measurement never stops the day's analysis. A
 Finviz block is the exception: the runtime stops the run.
 
-## Status
+## Prices and outcomes (closes only, D30)
 
-Steps 1 and 2 are built after the pre-market price check of [v0 §6.2](../versions/v0.md) (owner and architecture desk,
-2026-10-08). Until then they publish `failed` with the note "not built yet". `FinvizGateway.price_bars()` and
-`company verify-prices` exist.
+- **Step 1** runs only pre-market on a trading day (07:00–09:30 New York); otherwise it is `skipped`. It stores
+  Finviz's **Prev Close as the close of the last completed session** (`price_bars.close`) for SPY and for every open
+  subject whose window (entry session to its last exit) contains that session; pre-market Open/High/Low/Price/Volume
+  are never stored (verified 2026-10-09, v0 §6.2). Every capture is recorded (`price_captures`: requested, returned,
+  failed chunks). A failed chunk makes the step `failed`; the run continues.
+- **Step 2** measures every subject close to close: entry = the close of the first session after the subject's
+  timestamp, exit = the close N sessions later (N = 1, 3, 5, 10), SPY over the same sessions. Statuses: `measured`,
+  `pending`, `missing_data` (a needed close was not captured the next morning; never interpolated) and
+  `ticker_missing` (a capture that worked did not return the ticker). Flags: `move_over_60pct` between consecutive
+  stored closes, `closes_incomplete`. A final outcome never changes (`measured_at`).
 
 ## Random baseline
 

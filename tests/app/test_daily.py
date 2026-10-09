@@ -10,41 +10,27 @@ from sqlalchemy import select
 
 from company.app import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Company, daily, measure, prompt_hash_problems, status
 from company.core.clock import NY, FakeClock
-from company.core.contracts import OutcomesMeasured, PricesCaptured
-from company.departments.audit.department import Audit
-from company.departments.executive.department import Executive
-from company.departments.research.department import Research
 from company.llm.providers.base import ProviderBudgetExhausted
 from company.llm.providers.fake import FakeProvider, FakeReply
 from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst
 from company.services.database.repositories import Runs
-from company.services.database.tables import AssessmentRow, LlmCallRow, RunRow, ScreenRow
+from company.services.database.tables import AssessmentRow, LlmCallRow, PriceBarRow, RunRow, ScreenRow
 from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
 from tests.support.finviz_site import ROOT, FixtureSite
+from tests.support.prices import ScriptedPrices
 
 MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
 
 
-class StubAudit(Audit):
-    """Steps 1-2 as if prices were captured and outcomes measured (built after the pre-market check)."""
-
-    def capture(self, message, ctx):
-        with ctx.transaction(self.name) as tx:
-            tx.publish(PricesCaptured(status="done"))
-
-    def measure(self, message, ctx):
-        with ctx.transaction(self.name) as tx:
-            tx.publish(OutcomesMeasured(status="done"))
-
-
-def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake"):
+def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None):
     clock = FakeClock(at)
     finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(site or FixtureSite()),
                            clock=clock.time, sleep=clock.sleep)
     fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
     c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
-                      departments=[StubAudit(), Research(), Executive()], env_file=False, environ={})
+                      env_file=False, environ={})
+    c.services["prices"] = prices if prices is not None else ScriptedPrices()
     return c
 
 
@@ -232,3 +218,28 @@ def test_status_lists_runs_spend_and_cohort(tmp_path):
     daily(c, calibration=True)
     text = "\n".join(status(c).lines)
     assert "Last runs:" in text and "cohort c1" in text and "last 30 days" in text and "billing" not in text
+
+
+# ---------------------------------------------------------------------------------------------- audit steps 1-2
+def test_step_1_stores_prev_close_as_last_sessions_close_once(tmp_path):
+    prices = ScriptedPrices({("SPY", dt.date(2026, 10, 2)): 769.64})
+    c = make(tmp_path, prices=prices)
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_OK, out.lines
+    assert prices.calls == [(["SPY"], dt.date(2026, 10, 2))]            # Monday pre-market -> Friday's close
+    with c.db.session() as s:
+        (bar,) = s.scalars(select(PriceBarRow)).all()
+        assert (bar.ticker, bar.session, bar.close, bar.open, bar.volume) == ("SPY", dt.date(2026, 10, 2), 769.64,
+                                                                           None, None)
+    m = measure(c)                                                     # same morning: nothing left to capture
+    assert m.exit_code == EXIT_OK and len(prices.calls) == 1
+
+
+def test_step_1_captures_only_pre_market_and_reports_failed_chunks(tmp_path):
+    c = make(tmp_path, at=MONDAY.replace(hour=10), prices=ScriptedPrices())
+    m = measure(c)
+    assert m.exit_code == EXIT_OK and steps(c, m.run_id)[1] == "skipped"
+    c = make(tmp_path / "b", prices=ScriptedPrices(fail={"SPY"}))
+    m = measure(c)
+    assert m.exit_code == EXIT_FAILED and steps(c, m.run_id)[1] == "failed"
+    assert any("price capture failed for SPY" in line for line in m.lines)
