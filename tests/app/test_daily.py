@@ -90,6 +90,17 @@ def test_a_dry_run_uses_its_own_database_and_prefix(tmp_path):
         assert {row.cost_usd for row in s.scalars(select(LlmCallRow))} == {0.0}
 
 
+def test_a_dry_run_skips_the_money_checks(tmp_path):
+    c = make(tmp_path, dry_run=True, billing_day=None)
+    c.settings.budget.daily_cap_usd = 0.01               # would block every real run (smallest day, headroom)
+    with c.db.session() as s:
+        s.add(LlmCallRow(agent="x", provider="fake", model="fake", max_tokens=1, timeout_s=1, reserved_usd=0.0,
+                         cost_usd=0.0, cost_status="settled", started_at=MONDAY))
+    out = daily(c)
+    assert out.exit_code == EXIT_OK, out.lines
+    assert steps(c, out.run_id)[3] == "done" and steps(c, out.run_id)[5] == "done"
+
+
 def test_a_normal_run_waits_until_max_tokens_fit_the_cap(tmp_path):
     c = make(tmp_path)
     out = daily(c)                                       # default max_tokens: the smallest day exceeds $4

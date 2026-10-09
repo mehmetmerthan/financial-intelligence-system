@@ -6,6 +6,9 @@ time (from 2026-11-01); the start window 07:00–09:15 New York covers both, so 
 
 ## Before the first scheduled run (once)
 
+**Create the scheduled task only after the calibration run (step 4 below) is done and its values are in the
+config.** Before that, a scheduled normal run would only be refused at preflight.
+
 1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
 2. `.env` in the project folder holds `ANTHROPIC_API_KEY=...` (never committed; template `.env.example`).
 3. `config/llm.yaml` → `budget.billing_cycle_day` is the day of the month your Max subscription renews. A real run

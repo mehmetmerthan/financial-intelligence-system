@@ -31,7 +31,7 @@ QUOTE_PARSER = "quote_page.v2"        # cache entries are keyed by parser id + U
 SCREENER_PARSER = "screener_page.v1"
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
-PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 67)   # ticker, open, high, low, price, prev close, volume
+PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 66, 67)   # ticker, open, high, low, price, prev close, change, volume
 COLUMN_REF = "screener.custom_column"
 HEALTH_CORE_HEADER = ("ticker", "company", "price", "price_session", "price_datetime", "change_pct", "sector", "industry",
                       "country", "exchange")
@@ -167,7 +167,7 @@ class FinvizGateway:
         return TrackPricesResult(meta=self._meta("track_prices", results, notes=notes), rows=rows, missing_tickers=missing)
 
     def price_bars(self, tickers: Any) -> PriceBarsResult:
-        """Library-only (not a capability, not in MCP): open/high/low/price/prev close/volume per ticker for the v0
+        """Library-only (not a capability, not in MCP): open/high/low/price/prev close/change/volume per ticker for v0
         audit, track_prices-style: 20 tickers per screener page, no mandatory filters, no screen-log entry.
 
         A chunk whose request fails is reported in failed_tickers/errors and the other chunks still load; a block

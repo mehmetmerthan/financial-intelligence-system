@@ -1,9 +1,12 @@
-"""One-off check of what the screener's price columns mean before the open (docs/versions/v0.md §6.2).
+"""One-off check of what the screener's price columns show before the open (docs/versions/v0.md §6.2).
 
-Three page loads: one screener page with the price-bar columns for SPY + two liquid stocks, and the quote pages of
-SPY and the first stock, which label the regular-session price separately from the extended-hours price. The
-comparison shows whether Open/High/Low/Price/Volume refer to the last completed session or to the pre-market, and
-whether Prev Close is the last completed session's close. A person confirms the result against a public chart.
+Three page loads: one screener page with the price-bar columns (Open, High, Low, Price, Prev Close, Change, Volume)
+for SPY, a liquid large cap (MSFT) and a thinly traded small cap (KOSS), and the quote pages of MSFT and KOSS, which
+show the regular-session price and the extended-hours price separately with their timestamps.
+
+The output is raw and uninterpreted: values as the gateway parsed them (catalog keys; percent values in percent
+points), the capture time in New York, and each page's fetch time. People compare it with official data for the last
+session; no conclusion is drawn here.
 """
 from __future__ import annotations
 
@@ -12,9 +15,13 @@ from typing import Any
 
 from company.core.clock import NY
 
-TICKERS = ("SPY", "MSFT", "AAPL")
-QUOTES = ("SPY", "MSFT")
+TICKERS = ("SPY", "MSFT", "KOSS")
+QUOTES = ("MSFT", "KOSS")
 WINDOW = (dt.time(7, 0), dt.time(9, 15))
+HEADER_FIELDS = ("price_label", "price", "price_datetime", "change_usd", "change_pct", "ext_price_label", "ext_price",
+                 "ext_price_datetime", "ext_change_usd", "ext_change_pct")
+SNAPSHOT_FIELDS = ("prev_close", "price", "change_pct", "volume", "avg_volume", "rel_volume")
+SCREENER_FIELDS = ("open_price", "high_price", "low_price", "price", "prev_close", "change_pct", "volume")
 
 
 def in_window(now: dt.datetime, calendar: Any) -> bool:
@@ -22,55 +29,48 @@ def in_window(now: dt.datetime, calendar: Any) -> bool:
     return calendar.is_trading_day(t.date()) and WINDOW[0] <= t.time() < WINDOW[1]
 
 
-def _same(a: Any, b: Any) -> bool:
-    return a is not None and b is not None and abs(float(a) - float(b)) < 0.005
+def _page(meta: Any) -> dict[str, Any]:
+    return {"urls": list(meta.source_urls), "fetched_at": meta.fetched_at.astimezone(NY).isoformat()
+            if meta.fetched_at else None, "from_cache": meta.from_cache, "page_loads": meta.requests_used,
+            "notes": list(meta.notes)}
 
 
-def verify(gw: Any, now: dt.datetime, calendar: Any) -> dict[str, Any]:
+def verify(gw: Any, now: dt.datetime) -> dict[str, Any]:
     bars = gw.price_bars(list(TICKERS))
-    out: dict[str, Any] = {"checked_at": now.astimezone(NY).isoformat(),
-                           "last_completed_session": calendar.last_completed_session(now).isoformat(),
-                           "requests_used": bars.meta.requests_used, "tickers": {}, "errors": list(bars.errors)}
-    screener = {r.ticker: r.model_dump(mode="json") for r in bars.rows}
+    rows = {r.ticker: r.model_dump(mode="json") for r in bars.rows}
+    out: dict[str, Any] = {
+        "captured_at_ny": now.astimezone(NY).isoformat(),
+        "screener": {**_page(bars.meta),
+                     "rows": {t: {k: rows.get(t, {}).get(k) for k in SCREENER_FIELDS} for t in TICKERS},
+                     "missing_tickers": bars.missing_tickers, "failed_tickers": bars.failed_tickers,
+                     "errors": list(bars.errors)},
+        "quotes": {}}
     for t in QUOTES:
         q = gw.get_quote(t)
-        out["requests_used"] += q.meta.requests_used
         h, s = q.header.model_dump(mode="json"), q.snapshot.model_dump(mode="json")
-        sc = screener.get(t, {})
-        out["tickers"][t] = {
-            "screener": sc,
-            "quote": {"price": h.get("price"), "price_datetime": h.get("price_datetime"),
-                      "price_session": h.get("price_session"), "ext_price": h.get("ext_price"),
-                      "ext_price_datetime": h.get("ext_price_datetime"), "prev_close": s.get("prev_close"),
-                      "volume": s.get("volume")},
-            "findings": {
-                "prev_close_is_last_regular_close": _same(sc.get("prev_close"), h.get("price")),
-                "price_is_last_regular_close": _same(sc.get("price"), h.get("price")),
-                "price_is_extended_hours_price": _same(sc.get("price"), h.get("ext_price")),
-                "volume_is_last_session_volume": sc.get("volume") is not None and s.get("volume") is not None
-                and int(sc["volume"]) == int(s["volume"])},
-        }
-    for t in TICKERS:
-        if t not in QUOTES:
-            out["tickers"][t] = {"screener": screener.get(t, {})}
-    out["missing"] = bars.missing_tickers + bars.failed_tickers
+        out["quotes"][t] = {**_page(q.meta), "header": {k: h.get(k) for k in HEADER_FIELDS},
+                            "snapshot": {k: s.get(k) for k in SNAPSHOT_FIELDS},
+                            "computed_price_session": h.get("price_session")}
+    out["page_loads"] = bars.meta.requests_used + sum(q["page_loads"] for q in out["quotes"].values())
     return out
 
 
 def report(d: dict[str, Any]) -> str:
-    lines = [f"verify-prices at {d['checked_at']} (last completed session {d['last_completed_session']}), "
-             f"{d['requests_used']} page loads"]
-    for t, v in d["tickers"].items():
-        sc = v["screener"]
-        lines.append(f"  {t} screener: open {sc.get('open_price')} high {sc.get('high_price')} low {sc.get('low_price')} "
-                     f"price {sc.get('price')} prev_close {sc.get('prev_close')} volume {sc.get('volume')}")
-        if "quote" in v:
-            q = v["quote"]
-            lines.append(f"  {t} quote:    price {q['price']} at {q['price_datetime']} ({q['price_session']}), "
-                         f"ext {q['ext_price']} at {q['ext_price_datetime']}, prev_close {q['prev_close']}, "
-                         f"volume {q['volume']}")
-            lines.append("  " + t + " findings: " + ", ".join(f"{k}={'yes' if ok else 'no'}"
-                                                            for k, ok in v["findings"].items()))
-    if d["missing"] or d["errors"]:
-        lines.append(f"  PROBLEMS: missing {d['missing']}, errors {d['errors']}")
+    sc = d["screener"]
+    lines = [f"verify-prices — captured {d['captured_at_ny']} (New York), {d['page_loads']} page loads",
+             "Values as parsed by the gateway; percent values in percent points; no interpretation.", "",
+             f"Screener page (fetched {sc['fetched_at']}, from cache: {sc['from_cache']}):",
+             "  ticker  " + "  ".join(f"{k:>12}" for k in SCREENER_FIELDS)]
+    for t, row in sc["rows"].items():
+        lines.append(f"  {t:<6}  " + "  ".join(f"{str(row[k]):>12}" for k in SCREENER_FIELDS))
+    for t, q in d["quotes"].items():
+        lines += ["", f"Quote page {t} (fetched {q['fetched_at']}, from cache: {q['from_cache']}):"]
+        lines += [f"  header.{k}: {v}" for k, v in q["header"].items()]
+        lines += [f"  snapshot.{k}: {v}" for k, v in q["snapshot"].items()]
+        lines.append(f"  price_session (computed by the gateway from the fetch time, not shown by Finviz): "
+                     f"{q['computed_price_session']}")
+    problems = sc["missing_tickers"] + sc["failed_tickers"] + sc["errors"]
+    if problems:
+        lines += ["", f"PROBLEMS: missing {sc['missing_tickers']}, failed {sc['failed_tickers']}, "
+                      f"errors {sc['errors']}"]
     return "\n".join(lines)

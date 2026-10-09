@@ -17,7 +17,7 @@ import json
 import logging
 import sys
 
-from company.core.clock import SystemClock, load_calendar
+from company.core.clock import NY, SystemClock, load_calendar
 from company.core.config import Paths
 
 
@@ -86,12 +86,18 @@ def cmd_verify_prices(args: argparse.Namespace) -> int:
               "§6.2); refused", file=sys.stderr)
         return 2
     try:
-        d = verify(FinvizGateway(paths.root), now, calendar)
+        d = verify(FinvizGateway(paths.root), now)
     except FinvizGatewayError as e:
         print(json.dumps(e.to_dict(), ensure_ascii=False), file=sys.stderr)
         return 1
+    paths.data_dir.mkdir(parents=True, exist_ok=True)
+    saved = paths.data_dir / f"verify-prices-{now.astimezone(NY):%Y-%m-%d-%H%M}.json"
+    saved.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=2) if args.json else report(d))
-    return 1 if d["missing"] or d["errors"] else 0
+    print(f"
+saved: {saved}")
+    sc = d["screener"]
+    return 1 if sc["missing_tickers"] or sc["failed_tickers"] or sc["errors"] else 0
 
 
 def main(argv: list[str] | None = None) -> int:

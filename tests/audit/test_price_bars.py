@@ -31,7 +31,8 @@ def test_bars_have_ohlc_prev_close_and_volume_without_rules_or_screen_log(tmp_pa
     r = gw.price_bars(["koss", "MSFT", "TDUP", "SPY", "ZZZZ"])
     bars = {b.ticker: b.model_dump() for b in r.rows}
     assert set(bars) == {"KOSS", "MSFT", "TDUP", "SPY"}
-    assert set(bars["MSFT"]) == {"ticker", "open_price", "high_price", "low_price", "price", "prev_close", "volume"}
+    assert set(bars["MSFT"]) == {"ticker", "open_price", "high_price", "low_price", "price", "prev_close", "change_pct",
+                                 "volume"}
     assert r.missing_tickers == ["ZZZZ"] and r.failed_tickers == [] and r.meta.requests_used == 1
     assert "f=" not in site.calls[0] and r.meta.capability == "price_bars"
     assert not (tmp_path / "data" / "screen_log.jsonl").exists()
@@ -59,13 +60,20 @@ def test_a_block_still_stops_everything(tmp_path):
         gateway(tmp_path, lambda url: (403, "forbidden", None)).price_bars(["MSFT"])
 
 
-def test_verify_prices_uses_three_page_loads(tmp_path):
+def test_verify_prices_uses_three_page_loads_and_reports_raw_values(tmp_path):
     site = FixtureSite()
-    d = verify(gateway(tmp_path, site), dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY), CAL)
-    assert len(site.calls) == 3 and d["requests_used"] == 3 and d["last_completed_session"] == "2026-10-02"
-    assert set(d["tickers"]["MSFT"]["findings"]) == {"prev_close_is_last_regular_close", "price_is_last_regular_close",
-                                                     "price_is_extended_hours_price", "volume_is_last_session_volume"}
-    assert "MSFT screener" in report(d) and d["missing"] == ["AAPL"]        # no AAPL fixture
+    d = verify(gateway(tmp_path, site), dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY))
+    assert len(site.calls) == 3 and d["page_loads"] == 3
+    assert "t=SPY,MSFT,KOSS" in site.calls[0] and site.calls[1].endswith("t=MSFT&p=d") and "t=KOSS" in site.calls[2]
+    assert d["captured_at_ny"] == "2026-10-05T08:00:00-04:00"
+    assert set(d["screener"]["rows"]) == {"SPY", "MSFT", "KOSS"}
+    assert set(d["screener"]["rows"]["KOSS"]) == {"open_price", "high_price", "low_price", "price", "prev_close",
+                                                  "change_pct", "volume"}
+    msft = d["quotes"]["MSFT"]
+    assert msft["header"]["price_datetime"] and "ext_price_datetime" in msft["header"] and msft["fetched_at"]
+    assert "findings" not in str(d)                                   # raw and uninterpreted
+    text = report(d)
+    assert "KOSS" in text and "no interpretation" in text and "PROBLEMS" not in text
 
 
 @pytest.mark.parametrize("when,ok", [("2026-10-08T07:00", True), ("2026-10-08T09:14", True),

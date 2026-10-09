@@ -308,15 +308,17 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
     problems += prompt_hash_problems(company.db, specs, current)
     agents = ctx.service("agents")
     plan = ctx.plan
-    screener = agents["screener_specialist"].worst_case_usd(PLANNING_CHARS["screener_specialist"])
-    smallest = 2 * screener + 3 * plan.analyst_reserve_usd + plan.ceo_hold_back_usd
-    cap = company.settings.daily_cap(calibration)
-    if smallest > cap:
-        problems.append(f"config: the smallest useful day may cost ${smallest:.2f} (2 screener calls, 3 analysts, "
-                        f"the CEO at max_tokens) but the daily cap is ${cap:.2f}; lower max_tokens or raise the cap")
-    daily, cycle = gateway.budget.remaining(company.clock.now())
-    if not problems and min(daily, cycle) < screener + plan.analyst_reserve_usd + plan.ceo_hold_back_usd:
-        llm_stop = "budget_reached"
+    if not dry:                                          # money checks: a dry run uses the free fake model
+        screener = agents["screener_specialist"].worst_case_usd(PLANNING_CHARS["screener_specialist"])
+        smallest = 2 * screener + 3 * plan.analyst_reserve_usd + plan.ceo_hold_back_usd
+        cap = company.settings.daily_cap(calibration)
+        if smallest > cap:
+            problems.append(f"config: the smallest useful day may cost ${smallest:.2f} (2 screener calls, 3 "
+                            f"analysts, the CEO at max_tokens) but the daily cap is ${cap:.2f}; lower max_tokens "
+                            "or raise the cap")
+        daily, cycle = gateway.budget.remaining(company.clock.now())
+        if not problems and min(daily, cycle) < screener + plan.analyst_reserve_usd + plan.ceo_hold_back_usd:
+            llm_stop = "budget_reached"
     status = company.finviz.fetcher.status()
     if status["breaker_open"]:
         problems.append(f"Finviz circuit breaker open until {status['breaker_until']} ({status['breaker_reason']})")

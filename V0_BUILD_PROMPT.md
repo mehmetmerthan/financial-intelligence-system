@@ -119,7 +119,7 @@ estimates" (point 1) with a fixed conservative ratio; see section 8, Revision 2 
 2. **Separate cutoffs:**
    - `analyst_cutoff` (09:00 NY) for steps 3 and 4; `decision_cutoff` (09:15) for the CEO.
    - Per-agent timeouts.
-   - Retries only for transient errors, and only if the retry can finish before the step's cutoff.
+   - Retries only for transient errors (429, 5xx, connection). *(Superseded by item 11: the earlier clause "only if the retry can finish before the step's cutoff" no longer applies — cutoffs limit starts, deadlines limit ends.)*
 3. **Calibration report:** latency per agent (p50/p95/max) and the projected step-4 duration for 15 candidates.
 4. **Refusal risk:**
    - `reasoning` → `rationale`; every explanatory field has a length limit.
@@ -159,6 +159,16 @@ Round 2 (approved):
     - The open of S stays unrecoverable, so entries remain `missing_data`.
     - This is a deviation: it uses the reported close, not interpolation.
 17. **`filelock`** is already a declared dependency (gateway lock); the run lock reuses it.
+
+Round 3 notes (architecture desk, 2026-10-09):
+
+18. **verify-prices:** SPY + MSFT (liquid large cap) + KOSS (thinly traded small cap); 1 screener page + quote pages of
+    MSFT and KOSS (3 loads). Raw, uninterpreted output: the capture time in New York; per ticker Open, High, Low, Price,
+    Prev Close, Change, Volume; from the quote pages the separately shown extended-hours fields and every displayed
+    timestamp. The desk compares the values with official data for the 2026-10-08 session.
+19. **Provisional until reviewed:** the prompts' data-convention line ("pre-open prices = the last completed session")
+    and G4. If the fixture finding is confirmed, the owner decides the entry-price definition (D30) before
+    `measure.py` is written.
 
 ### Context
 - **Why:** v0 answers "can AI pick small stocks that beat random picks from the same screens?" (v0.md §1). Core, llm,
