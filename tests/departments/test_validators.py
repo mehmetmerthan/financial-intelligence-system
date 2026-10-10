@@ -12,6 +12,7 @@ def text(n):
 
 def assessment(**kw):
     base = dict(ticker="KOSS", direction="up", confidence=3, expected_move="small", news_verdict="genuine",
+                pricing_case="under_reaction",
                 catalyst="Earnings beat", evidence=[], red_flags=[], thesis_breakers=[], summary=text(80))
     return Assessment(**{**base, **kw})
 
@@ -104,3 +105,21 @@ def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
 def test_the_input_headlines_include_the_why_moving_line_only_when_present():
     assert input_headlines(DATA)[-1] == ("2026-10-10", "Richardson Electronics posts strong Q1 with 19% growth")
     assert input_headlines({"news": {"news": [], "why_moving": None}}) == []
+
+
+def test_the_pricing_case_is_a_required_enum():
+    import pytest
+    from pydantic import ValidationError
+    for case in ("under_reaction", "over_reaction", "fully_priced", "no_catalyst"):
+        assert assessment(pricing_case=case).pricing_case == case
+    with pytest.raises(ValidationError):
+        assessment(pricing_case="partially_priced")
+    data = assessment().model_dump()
+    del data["pricing_case"]
+    with pytest.raises(ValidationError):
+        Assessment(**data)
+    from company.llm.schema import api_schema
+    schema = api_schema(Assessment)
+    assert "pricing_case" in schema["required"]
+    assert schema["properties"]["pricing_case"]["enum"] == ["under_reaction", "over_reaction", "fully_priced",
+                                                            "no_catalyst"]

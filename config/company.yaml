@@ -17,8 +17,8 @@ steps:
   - {id: 4, name: assess, department: research, trigger: candidates.proposed, emits: assessments.completed, gate: analyst_cutoff, llm: true}
   - {id: 5, name: decide, department: executive, trigger: assessments.completed, emits: decision.made, gate: decision_cutoff, llm: true}
 
-max_candidates: 5             # calibration value (owner decision 2026-10-08); the spec default 15 after calibration
-calibration_max_candidates: 5
+max_candidates: 15            # the spec default (owner decision 2026-10-11: no separate calibration run)
+calibration_max_candidates: 5 # `--calibration` stays available but is unused (owner decision 2026-10-11)
 baseline_size: 5
 horizons: [1, 3, 5, 10]
 primary_horizon: 5

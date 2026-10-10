@@ -23,6 +23,7 @@ from company.services.database.tables import (AssessmentRow, CandidateRow, Decis
 
 GROUPS = ("ceo", "candidates", "baseline")
 SUBJECT_GROUP = {"prediction": "ceo", "candidate": "candidates", "baseline": "baseline"}
+PRICING_CASES = ("under_reaction", "over_reaction", "fully_priced", "no_catalyst")
 VERDICT_WEEKS, VERDICT_PICKS = 4, 60
 
 
@@ -39,6 +40,7 @@ class Item:
     flags: list[str]
     confidence: int | None = None
     conviction: int | None = None                       # CEO picks
+    pricing_case: str | None = None                     # the analyst's case (candidates, and CEO picks via theirs)
     direction: str | None = None
     news_verdict: str | None = None
     screen: str | None = None
@@ -73,6 +75,8 @@ class CohortCard:
     paired: dict[int, dict[str, Any]] = field(default_factory=dict)
     by_confidence: list[dict[str, Any]] = field(default_factory=list)
     by_conviction: list[dict[str, Any]] = field(default_factory=list)
+    by_pricing_case: list[dict[str, Any]] = field(default_factory=list)          # assessments
+    picks_by_pricing_case: list[dict[str, Any]] = field(default_factory=list)    # CEO picks
     by_verdict: list[dict[str, Any]] = field(default_factory=list)
     screens: list[dict[str, Any]] = field(default_factory=list)
     cost: dict[str, Any] = field(default_factory=dict)
@@ -95,11 +99,14 @@ def load(s: Session) -> list[Item]:
         if o.subject_type == "candidate" and o.subject_id in assess:
             a = assess[o.subject_id]
             item.confidence, item.direction, item.news_verdict = a.confidence, a.direction, a.news_verdict
+            item.pricing_case = a.pricing_case or None
             c = cands.get(a.candidate_id)
             sc = screens.get(c.screen_id) if c else None
             item.screen = (sc.preset or ", ".join(sc.filters) or "custom") if sc else None
         if o.subject_type == "prediction" and o.subject_id in picks:
             item.conviction = picks[o.subject_id].conviction
+            source = assess.get(picks[o.subject_id].assessment_id)
+            item.pricing_case = (source.pricing_case or None) if source else None
         items.append(item)
     return items
 
@@ -208,6 +215,21 @@ def build(s: Session, horizons: list[int], primary: int, resamples: int, level: 
                                            "mean_ret": statistics.fmean(i.ret for i in rows),
                                            "mean_excess": statistics.fmean(i.excess for i in rows),
                                            "share_beat_spy": sum(i.excess > 0 for i in rows) / len(rows)})
+        for case in PRICING_CASES:                       # which pricing case works? (desk, 2026-10-11)
+            for direction in ("up", "down", "unclear"):
+                rows = [i for i in prim if i.pricing_case == case and i.direction == direction]
+                if rows:
+                    hits = [((i.ret > 0) if direction == "up" else (i.ret < 0)) for i in rows] \
+                        if direction != "unclear" else []
+                    card.by_pricing_case.append({"pricing_case": case, "direction": direction, "n": len(rows),
+                                                 "mean_ret": statistics.fmean(i.ret for i in rows),
+                                                 "hit_rate": sum(hits) / len(hits) if hits else None})
+            rows = [i for i in ceo if i.pricing_case == case]
+            if rows:
+                card.picks_by_pricing_case.append({"pricing_case": case, "n": len(rows),
+                                                   "mean_ret": statistics.fmean(i.ret for i in rows),
+                                                   "mean_excess": statistics.fmean(i.excess for i in rows),
+                                                   "share_beat_spy": sum(i.excess > 0 for i in rows) / len(rows)})
         for verdict in ("genuine", "promotional", "mixed", "no_recent_news"):
             rows = [i for i in prim if i.news_verdict == verdict]
             if rows:

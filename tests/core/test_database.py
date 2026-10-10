@@ -93,3 +93,35 @@ def test_backup_per_new_york_date_keeps_the_newest(db, tmp_path):
     assert removed == []
     with sqlite3.connect(path) as c:
         assert c.execute("select id from runs").fetchall() == [("r1",)]
+
+
+def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(tmp_path):
+    path = tmp_path / "v2.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:                                   # shape it like a version-2 database
+        c.execute("ALTER TABLE assessments DROP COLUMN pricing_case")
+        c.execute("INSERT INTO blobs (sha256, text) VALUES ('h', '{}')")
+        c.execute("PRAGMA user_version = 2")
+        c.execute("PRAGMA foreign_keys = OFF")
+        c.execute("INSERT INTO assessments (run_id, candidate_id, ticker, direction, confidence, expected_move, "
+                  "news_verdict, catalyst, evidence, red_flags, thesis_breakers, summary, input_blob, llm_call_id, "
+                  "assessed_at) VALUES ('r', 1, 'KOSS', 'up', 3, 'small', 'genuine', 'c', '[]', '[]', '[]', 's', 'h', "
+                  "1, '2026-10-10T12:00:00+00:00')")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert c.execute("SELECT ticker, pricing_case FROM assessments").fetchall() == [("KOSS", "")]
+
+
+def test_version_1_is_still_refused(tmp_path):
+    path = tmp_path / "v1.db"
+    with sqlite3.connect(path) as c:
+        c.execute("PRAGMA user_version = 1")
+    d = Database.for_file(path)
+    with pytest.raises(RuntimeError, match="schema version 1, this code expects 3"):
+        d.create_schema()
+    d.dispose()

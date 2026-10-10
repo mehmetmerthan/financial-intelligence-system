@@ -92,11 +92,14 @@ def test_a_full_day_then_eleven_mornings_of_closes_give_every_outcome_and_a_week
     assert w.exit_code == EXIT_OK and w.report.name == "weekly-2026-W43.md"
     for part in ("# Haftalık karne", "Kohort c1", "Henüz hüküm yok", "Ana karşılaştırma (5 seans)", "CEO tahminleri",
                  "Rastgele kıyas grubu", "Analist kalibrasyonu", "Taramalar", "Maliyet", "| 3 / 3 |",
-                 "### CEO tahminleri kanaate göre (5 seans)", "| 2 | 3 |"):
+                 "### CEO tahminleri kanaate göre (5 seans)", "| 2 | 3 |", "### Fiyatlama durumuna göre (5 seans)",
+                 "| katalizör yok | yukarı | 3 |", "| CEO tahmini, fiyatlama |"):
         assert part in text, part
     from company.departments.audit.scorecard import build
     with c.db.session() as s:
         (card,) = build(s, [1, 3, 5, 10], 5, 100, 0.95, 1)
+    assert [(r["pricing_case"], r["direction"], r["n"]) for r in card.by_pricing_case] == [("no_catalyst", "up", 3)]
+    assert [(r["pricing_case"], r["n"]) for r in card.picks_by_pricing_case] == [("no_catalyst", 3)]
     (row,) = card.by_conviction                                         # the fake CEO picks all three at conviction 2
     assert (row["conviction"], row["n"]) == (2, 3) and row["share_beat_spy"] == pytest.approx(2 / 3)
     assert row["mean_excess"] == pytest.approx(((1.02 ** 5) + (1.005 ** 5) + (0.99 ** 5)) / 3 - 1.002 ** 5)

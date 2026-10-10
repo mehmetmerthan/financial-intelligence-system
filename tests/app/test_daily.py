@@ -65,7 +65,8 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
                  "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
                  "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run).",
-                 "## Taramalar", "| 1.1 | sh_relvol_o2, geo_usa | 4 | 4 | 0 (0) | 4 | evet |"):
+                 "## Taramalar", "| 1.1 | sh_relvol_o2, geo_usa | 4 | 4 | 0 (0) | 4 | evet |",
+                 "| Güven | Fiyatlama |", "| 3 | katalizör yok |"):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
     again = daily(c, calibration=True)
@@ -218,7 +219,7 @@ def test_a_prompt_edited_without_a_version_bump_is_refused(tmp_path):
         s.add(LlmCallRow(agent="ceo", provider="anthropic", model="m", max_tokens=1, timeout_s=1,
                          prompt_version=specs["ceo"].prompt_version, prompt_hash="0" * 64, started_at=MONDAY))
     assert prompt_hash_problems(c.db, specs) == [
-        "prompts/ceo.v2.md changed since it was used; save it as a new version"]
+        "prompts/ceo.v3.md changed since it was used; save it as a new version"]
 
 
 def test_status_lists_runs_spend_and_cohort(tmp_path):

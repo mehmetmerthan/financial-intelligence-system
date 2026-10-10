@@ -16,8 +16,9 @@ profiles:
   strong: {provider: anthropic, model: claude-opus-5-5,  effort: medium, max_tokens: 16000}
   fast:   {provider: anthropic, model: claude-haiku-5-5, max_tokens: 4000}   # unused in v0; effort support not verified
 
-# Per-agent timeouts in seconds. Set them from the calibration run (about 2 x p95 latency). A call never runs past its
-# step's deadline (analysts: decision_cutoff; CEO: the open - 60 s), whatever the value here.
+# Per-agent timeouts in seconds; kept as they are (owner decision 2026-10-11: rehearsal latency was 30-48 s per
+# analysis, far below). A call never runs past its step's deadline (analysts: decision_cutoff; CEO: the open - 60 s),
+# whatever the value here.
 timeouts_s:
   screener_specialist: 300
   news_analyst: 600
@@ -37,7 +38,7 @@ chars_per_token: 2.5                    # fixed, conservative input estimate for
 budget:
   daily_fuse_usd: 45.0                  # per America/New_York day
 
-calibration:                            # `company run-daily --calibration` (first live run); same fuse as every run
+calibration:                            # `run-daily --calibration`: available, unused (owner decision 2026-10-11)
   max_tokens: {screener_specialist: 16000, news_analyst: 32000, ceo: 32000}
 # Fuse (approved 2026-10-09): the worst-case full day is about $26 for the calibration run (5 candidates, the wide
 # max_tokens above) and about $36 for a normal day with 15 candidates at the profile max_tokens; $45 covers both with

@@ -38,6 +38,8 @@ VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karı�
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
 KIND_TR = {"dryrun": "deneme / dry run", "rehearsal": "prova: gerçek modeller, ölçülmez ve karneye girmez"}
 MOVE_TR = {"small": "küçük (<%5)", "medium": "orta (%5–15)", "large": "büyük (>%15)"}
+PRICING_TR = {"under_reaction": "az tepki", "over_reaction": "aşırı tepki", "fully_priced": "tam fiyatlanmış",
+              "no_catalyst": "katalizör yok", "": "—"}
 CALIBRATION_CANDIDATES = 15
 DRIFT_FACTOR, DRIFT_RUNS, DRIFT_MIN_RUNS = 2.0, 10, 3      # cost drift: above 2 x the median of the previous 10 runs
 CREDIT_TR = ("**API kredisi bitti.** Anthropic Console'da (platform.claude.com → Billing) kredi yükleyin. Bugünkü LLM "
@@ -210,15 +212,16 @@ def _candidates(cands: list[CandidateRow], assessed: dict[str, AssessmentRow],
     out = ["## Adaylar ve değerlendirmeler", ""]
     if not cands:
         return out + ["Bu çalıştırmada aday önerilmedi.", ""]
-    out += ["| Hisse | Tarama | Durum | Yön | Güven | Beklenen hareket | Haber | Özet |",
-            "|---|---|---|---|---|---|---|---|"]
+    out += ["| Hisse | Tarama | Durum | Yön | Güven | Fiyatlama | Beklenen hareket | Haber | Özet |",
+            "|---|---|---|---|---|---|---|---|---|"]
     for c in cands:
         a = assessed.get(c.ticker)
         sc = screens.get(c.screen_id)
         screen = (sc.preset or ", ".join(sc.filters) or "—") if sc else "—"
         if a:
             out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | {DIRECTION_TR[a.direction]} | "
-                       f"{a.confidence} | {MOVE_TR[a.expected_move]} | {VERDICT_TR[a.news_verdict]} | "
+                       f"{a.confidence} | {PRICING_TR.get(a.pricing_case, a.pricing_case)} | "
+                       f"{MOVE_TR[a.expected_move]} | {VERDICT_TR[a.news_verdict]} | "
                        f"{cell(a.summary)} |")
         else:
             out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | — | — | — | — | — |")
@@ -444,6 +447,16 @@ def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> l
             "| Kanaat | n | Ort. getiri | Ort. fazla getiri | SPY'yi geçen |", "|---|---|---|---|---|"]
     out += [f"| {r['conviction']} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} | "
             f"{_share(r['share_beat_spy'])} |" for r in card.by_conviction] or ["| — | 0 | — | — | — |"]
+    out += ["", f"### Fiyatlama durumuna göre ({primary} seans)", "",
+            "Analistin seçtiği durum (az tepki, aşırı tepki, tam fiyatlanmış, katalizör yok) hangi sonucu "
+            "veriyor?", "",
+            "| Fiyatlama | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
+    out += [f"| {PRICING_TR[r['pricing_case']]} | {DIRECTION_TR[r['direction']]} | {r['n']} | {pct(r['mean_ret'])} | "
+            f"{_share(r['hit_rate'])} |" for r in card.by_pricing_case] or ["| — | — | 0 | — | — |"]
+    out += ["", "| CEO tahmini, fiyatlama | n | Ort. getiri | Ort. fazla getiri | SPY'yi geçen |",
+            "|---|---|---|---|---|"]
+    out += [f"| {PRICING_TR[r['pricing_case']]} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} | "
+            f"{_share(r['share_beat_spy'])} |" for r in card.picks_by_pricing_case] or ["| — | 0 | — | — | — |"]
     out += ["", "| Haber hükmü | n | Ort. getiri | Ort. fazla getiri |", "|---|---|---|---|"]
     out += [f"| {VERDICT_TR[r['verdict']]} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} |"
             for r in card.by_verdict] or ["| — | 0 | — | — |"]

@@ -6,13 +6,13 @@ time (from 2026-11-01); the start window 07:00–09:15 New York covers both, so 
 
 ## Before the first scheduled run (once)
 
-**Create the scheduled task only after the calibration run (step 3 below) is done and its values are in the
-config:** `max_tokens` and timeouts come from that run, and every run before it needs the owner present anyway.
+**Create the scheduled task only after the owner and the architecture desk have reviewed the report of the first
+normal run (step 3 below).** Every run before that needs the owner present anyway.
 
 1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
 2. `.env` in the project folder holds `ANTHROPIC_API_KEY=...` (never committed; template `.env.example`).
-3. The calibration run is done (`company run-daily --calibration --go`, owner present and giving the go) and its
-   suggested `max_tokens` and timeouts are in the config.
+3. The first normal run is done (`company run-daily --go`, owner present and giving the go; planned for 2026-10-12)
+   and its report has been reviewed. There is no separate calibration run (owner decision 2026-10-11).
 4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force --go` (fake LLM, live Finviz, separate database
    `data\dryrun.db`, report in `data\reports\dryrun\`).
 
@@ -28,7 +28,7 @@ Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the se
 | Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours |
 
 **Never add `--force` or `--calibration` to the scheduled task.** `--force` exists for manual starts outside the
-start window; the calibration run is a one-off with the owner present.
+start window; `--calibration` stays available but is unused.
 
 **The task's arguments include `--go`.** Every command that can make live requests (`run-daily`, `measure`,
 `verify-prices`) refuses without it, with exit code 2 and nothing done (docs/decisions/0002-foundation-decisions.md

@@ -70,12 +70,16 @@ class Evidence(Agentic):
     why: str                     # why it matters, one short sentence
 
 
+PricingCase = Literal["under_reaction", "over_reaction", "fully_priced", "no_catalyst"]   # desk, 2026-10-11
+
+
 class Assessment(Agentic):
     ticker: str
     direction: Direction
     confidence: int = Field(ge=1, le=5)
     expected_move: Literal["small", "medium", "large"]
     news_verdict: Literal["genuine", "promotional", "mixed", "no_recent_news"]
+    pricing_case: PricingCase
     catalyst: str
     evidence: list[Evidence]
     red_flags: list[str]

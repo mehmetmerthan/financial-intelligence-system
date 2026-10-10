@@ -324,8 +324,8 @@ def _analyst_input(snapshot: dict[str, Any]) -> list[str]:
 
 def _assessment(a: AssessmentRow) -> list[str]:
     out = ["#### Assessment", "",
-           f"- Direction **{a.direction}**, confidence **{a.confidence}**, expected move {a.expected_move}, news "
-           f"verdict {a.news_verdict}",
+           f"- Direction **{a.direction}**, confidence **{a.confidence}**, pricing case **{a.pricing_case or '—'}**, "
+           f"expected move {a.expected_move}, news verdict {a.news_verdict}",
            f"- Catalyst: {cell(a.catalyst)}",
            f"- Summary: {cell(a.summary)}",
            "- Red flags: " + ("; ".join(cell(x) for x in a.red_flags) or "none"),

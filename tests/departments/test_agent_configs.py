@@ -17,7 +17,8 @@ SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
 REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
             "promot", "pump-and-dump", "mandate"]
-# Desk reviews of the prompts (v1 2026-10-10; v2 after the rehearsal of 2026-10-10): what each prompt must say.
+VERSIONS = {"screener_specialist": 2, "news_analyst": 3, "ceo": 3}     # desk review of rehearsal 72a5a6 (2026-10-11)
+# Desk reviews of the prompts (v1 2026-10-10; v2 and v3 after the rehearsals): what each prompt must say.
 PRICED = ["the key judgment", "judge whether the market has priced the news correctly",
           "under-reaction: the news is bigger than the move so far, or not yet understood; this favours continuation",
           "over-reaction: the move is bigger than the news warrants; this can favour a reversal",
@@ -33,13 +34,17 @@ REQUIRED_BY_AGENT = {
                             "every screen automatically", "do not add them yourself",
                             "a candidate's reason describes what its row shows",
                             "never claim that a catalyst is positive or real"],
-    "news_analyst": PRICED + ["state in `summary` which of the three applies", "7 calendar days", "`no_recent_news`",
+    "news_analyst": PRICED + ["the case is no catalyst",
+                              "`pricing_case`: `under_reaction`, `over_reaction`, `fully_priced` or `no_catalyst`",
+                              "one line that explains the `pricing_case`", "7 calendar days", "`no_recent_news`",
                               "10b5-1", "short float", "initiation", "1 = no edge (normally with `unclear`)",
                               "4 = clear edge", "5 = strong, well-supported view", "not the articles",
                               "never fill in details from memory",
                               "state only facts that appear in a headline title, the `why_moving` line or a data field",
                               "a summary written by finviz, not an independent source"],
-    "ceo": PRICED + ["each `thesis` states which of the three applies", "pick only candidates the analyst rated `up`",
+    "ceo": PRICED + ["each `thesis` states which case applies", "the analyst's `pricing_case`",
+                     'describe the conviction with exactly these turkish words: 1 "avantaj yok", 2 "zayıf", 3 "hafif '
+                     'avantaj", 4 "belirgin avantaj", 5 "güçlü"', "pick only candidates the analyst rated `up`",
                      "same catalyst or theme", "one bet", "1 = no edge", "4 = clear edge",
                      "`rejected_note`: once for the day", "a summary, not an independent source"],
 }
@@ -57,8 +62,10 @@ def test_agent_config_points_to_existing_parts(dept, name):
     cfg = AgentConfig.load(agent_config_path(ROOT, dept, name))
     assert (cfg.name, cfg.department) == (name, dept)
     assert cfg.model_profile in SETTINGS.profiles and cfg.output_schema in OUTPUT_SCHEMAS
-    assert (ROOT / "prompts" / cfg.prompt).exists() and Prompt.load(ROOT, cfg.prompt).version.endswith(".v2")
-    assert (ROOT / "prompts" / cfg.prompt.replace(".v2.md", ".v1.md")).exists()     # v1 stays as the rehearsal saw it
+    version = VERSIONS[name]
+    assert (ROOT / "prompts" / cfg.prompt).exists() and Prompt.load(ROOT, cfg.prompt).version.endswith(f".v{version}")
+    for earlier in range(1, version):                    # earlier versions stay as the rehearsals saw them
+        assert (ROOT / "prompts" / cfg.prompt.replace(f".v{version}.md", f".v{earlier}.md")).exists()
     assert set(cfg.tools + cfg.inputs) <= set(CATALOG.v0_ids)
     assert set(cfg.input_limits) <= set(cfg.inputs)
 

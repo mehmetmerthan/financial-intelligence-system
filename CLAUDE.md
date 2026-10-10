@@ -7,9 +7,10 @@ and the v0 prediction lab (`src/company/`, `company` command).
 
 ## Current phase
 **v0 built offline (2026-10-09; spec + "Built" section: docs/versions/v0.md; finished brief and approved plan:
-`docs/history/briefs/V0_BUILD_PROMPT.md`). Next: the live steps, each with the owner's go — the calibration run
-(`company run-daily --calibration --go`), then one normal run; then the owner sets max_tokens, timeouts and
-`max_candidates`, and the scheduled task (docs/how-to/schedule-daily-run.md).** Done before (docs/03-roadmap.md):
+`docs/history/briefs/V0_BUILD_PROMPT.md`); two live rehearsals done (2026-10-10). Next, with the owner's go: the first
+normal run on Monday 2026-10-12 around 15:05 Istanbul (`company run-daily --go`, `max_candidates` 15; no separate
+calibration run, owner decision 2026-10-11); the scheduled task only after the owner and the desk have reviewed its
+report (docs/how-to/schedule-daily-run.md).** Done before (docs/03-roadmap.md):
 Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never trades; no broker code.
 Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml`
 (NYSE holidays).

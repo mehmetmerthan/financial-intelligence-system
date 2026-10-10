@@ -5,7 +5,7 @@
   company report daily [DATE] [--dry-run]
   company status [--dry-run]
   company verify-prices --go
-  company rehearsal --go
+  company rehearsal --go [--max-candidates N]
 
 The commands that can make live requests (run-daily, measure, verify-prices, rehearsal) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
@@ -165,6 +165,7 @@ def parser() -> argparse.ArgumentParser:
 
     rh = sub.add_parser("rehearsal", help="the screener, the analysts and the CEO with the real models on today's "
                                           "data, for review (costs API money; data/dryrun.db, never measured)")
+    rh.add_argument("--max-candidates", type=int, help="candidates for this rehearsal (default 8)")
     _go(rh)
     rh.set_defaults(func=cmd_rehearsal)
     return p
@@ -172,11 +173,16 @@ def parser() -> argparse.ArgumentParser:
 
 def cmd_rehearsal(args: argparse.Namespace) -> int:
     from company.app import Company, rehearsal
+    if args.max_candidates is not None and args.max_candidates < 1:
+        print("--max-candidates must be at least 1", file=sys.stderr)
+        return 2
     if _refused_without_go(args):
         return 2
     company = Company.build(rehearsal=True)
     _logging(company.paths)
-    return _print(rehearsal(company))
+    if args.max_candidates is None:
+        return _print(rehearsal(company))
+    return _print(rehearsal(company, max_candidates=args.max_candidates))
 
 
 def main(argv: list[str] | None = None) -> int:

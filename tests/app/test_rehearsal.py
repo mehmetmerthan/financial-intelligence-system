@@ -78,7 +78,7 @@ def test_a_rehearsal_runs_every_agent_with_the_real_models_and_writes_the_review
                  f"Task-message note: {REHEARSAL_NOTE}", "claude-opus-5-5",
                  "Why is it moving (Finviz's one-line note", "— Microsoft expands Foundry with GPT-6.1 Sol GA",
                  "none on the page.", "<details><summary>Complete input as the analyst received it (JSON)</summary>",
-                 '"debt_eq"', '"why_moving_headline"'):
+                 '"debt_eq"', '"why_moving_headline"', "pricing case **no_catalyst**"):
         assert part in text, part
 
 
@@ -151,3 +151,10 @@ def test_the_real_fuse_covers_a_rehearsal_day_with_eight_candidates(tmp_path):
     c, _, _ = make(tmp_path)
     agents = c.agents(c.specs(False), c.llm_gateway(False))
     assert worst_full_day(agents, 8, c.config.tool_step_limit) <= c.settings.budget.daily_fuse_usd
+
+
+def test_the_rehearsal_size_can_be_set_for_one_run(tmp_path):
+    c, fake, _ = make(tmp_path)
+    out = rehearsal(c, max_candidates=3)
+    assert out.exit_code == EXIT_OK and only_run(c).config_snapshot["rehearsal"]["max_candidates"] == 3
+    assert "at most 3 candidates" in first_task(fake, "screener_specialist")

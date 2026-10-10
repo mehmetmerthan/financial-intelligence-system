@@ -1,7 +1,8 @@
 """Database engine, sessions, schema version and backups.
 
 Selected by a URL (config/company.yaml); v0 uses SQLite in data/ (decision D28). The schema version lives in
-`PRAGMA user_version`; a database written by another schema version is refused instead of being guessed at.
+`PRAGMA user_version`. A database of an older version is brought up to date only by an additive migration listed
+in MIGRATIONS (new columns; no row or column is removed); any other version is refused instead of being guessed at.
 """
 from __future__ import annotations
 
@@ -19,7 +20,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .tables import Base
 
-SCHEMA_VERSION = 2          # 2 (2026-10-10): rejected_note on decisions; screens' row counts
+SCHEMA_VERSION = 3          # 2 (2026-10-10): rejected_note on decisions; screens' row counts. 3: pricing_case
+# version -> SQL that brings it to version + 1, additive only (2026-10-11: assessments.pricing_case)
+MIGRATIONS = {2: ["ALTER TABLE assessments ADD COLUMN pricing_case VARCHAR(16) NOT NULL DEFAULT ''"]}
 BACKUP_NAME = re.compile(r"^company-(\d{4}-\d{2}-\d{2})\.db$")
 
 
@@ -51,12 +54,17 @@ class Database:
         return Path(u.database) if u.get_backend_name() == "sqlite" and u.database else None
 
     def create_schema(self) -> None:
-        """Create missing tables; refuse a database from another schema version."""
+        """Create missing tables; migrate an older version additively; refuse any other version."""
         with self.engine.begin() as c:
             version = c.exec_driver_sql("PRAGMA user_version").scalar() if self.engine.dialect.name == "sqlite" else 0
-            if version not in (0, SCHEMA_VERSION):
+            if version not in (0, SCHEMA_VERSION) and version not in MIGRATIONS:
                 raise RuntimeError(f"{self.url}: schema version {version}, this code expects {SCHEMA_VERSION}; "
                                    "migrate the database first")
+            while version in MIGRATIONS:
+                for statement in MIGRATIONS[version]:
+                    c.exec_driver_sql(statement)
+                version += 1
+                c.exec_driver_sql(f"PRAGMA user_version = {version}")
         Base.metadata.create_all(self.engine)
         if self.engine.dialect.name == "sqlite":
             with self.engine.begin() as c:

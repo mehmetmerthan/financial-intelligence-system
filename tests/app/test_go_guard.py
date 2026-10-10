@@ -26,6 +26,7 @@ LIVE = [
     ["verify-prices"],
     ["verify-prices", "--json"],
     ["rehearsal"],
+    ["rehearsal", "--max-candidates", "3"],
 ]
 
 
@@ -84,3 +85,8 @@ def test_the_scheduled_task_passes_go_and_nothing_else():
     text = (ROOT / "docs" / "how-to" / "schedule-daily-run.md").read_text(encoding="utf-8")
     (arguments,) = re.findall(r"Arguments: `([^`]*)`", text)
     assert arguments.split() == ["run-daily", "--go"]
+
+
+def test_a_rehearsal_size_below_one_is_refused_first(tripwires, capsys):
+    assert cli.main(["rehearsal", "--max-candidates", "0"]) == 2
+    assert tripwires == [] and "--max-candidates must be at least 1" in capsys.readouterr().err

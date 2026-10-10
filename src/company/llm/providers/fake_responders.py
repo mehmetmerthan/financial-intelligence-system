@@ -51,7 +51,8 @@ def news_analyst(req: LLMRequest) -> FakeReply:
     ticker = re.search(r"Candidate: ([A-Z0-9.\-]+)\.", text).group(1)
     return FakeReply(json={
         "ticker": ticker, "direction": "up", "confidence": 3, "expected_move": "small",
-        "news_verdict": "no_recent_news", "catalyst": f"{LABEL}: none identified", "evidence": [],
+        "news_verdict": "no_recent_news", "pricing_case": "no_catalyst", "catalyst": f"{LABEL}: none identified",
+        "evidence": [],
         "red_flags": [f"{LABEL}: not a real assessment"], "thesis_breakers": ["the price falls"],
         "summary": f"{LABEL}; no model was called."})
 

@@ -131,6 +131,7 @@ class AssessmentRow(Base):
     confidence: Mapped[int] = mapped_column(Integer)
     expected_move: Mapped[str] = mapped_column(String(8))
     news_verdict: Mapped[str] = mapped_column(String(16))
+    pricing_case: Mapped[str] = mapped_column(String(16), default="")    # "" in rows written before 2026-10-11
     catalyst: Mapped[str] = mapped_column(Text)
     evidence: Mapped[list[Any]]
     red_flags: Mapped[list[Any]]

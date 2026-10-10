@@ -2,7 +2,7 @@ name: news_analyst
 department: research
 role: Reads a candidate's data and news; judges whether the news is genuine and whether a move can continue
 model_profile: deep
-prompt: research/news_analyst.v2.md
+prompt: research/news_analyst.v3.md
 inputs: [get_quote, get_news, get_analyst_ratings, get_insider]   # prepared by code, stored as the input snapshot
 input_limits: {get_news: 20, get_analyst_ratings: 10, get_insider: 10}
 tools: []                                                          # same data every time, so no tools (D33)

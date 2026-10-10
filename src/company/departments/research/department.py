@@ -197,6 +197,7 @@ class Research(Department):
             cand.status = "assessed"
             row = AssessmentRow(run_id=ctx.run_id, candidate_id=cand.id, ticker=c.ticker, direction=a.direction,
                                 confidence=a.confidence, expected_move=a.expected_move, news_verdict=a.news_verdict,
+                                pricing_case=a.pricing_case,
                                 catalyst=a.catalyst, evidence=[e.model_dump() for e in a.evidence],
                                 red_flags=a.red_flags, thesis_breakers=a.thesis_breakers, summary=a.summary,
                                 input_blob=Blobs.put(tx.session, canonical_json(snapshot)),

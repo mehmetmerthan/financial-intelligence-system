@@ -46,7 +46,7 @@ Finviz block is the exception: the runtime stops the run.
   against the daily fuse. Every report shows the spend of the run, today, the last 30 days and since the start, and
   says plainly when the API credit ran out. A "Taramalar" section lists every screen with Finviz's total, the rows
   loaded, dropped by the row bound (empty values included) and left. A "Veri kalitesi" section counts parse warnings
-  and quote pages without a news table; a cost-drift line flags a run that costs more than 2 × the median of the
+  and quote pages without a news table; the candidates table shows each assessment's pricing case; a cost-drift line flags a run that costs more than 2 × the median of the
   previous 10 runs (at least 3 needed); the header lists the anthropic, pydantic and sqlalchemy versions of the run.
 - Dry runs write to `data/reports/dryrun/`. A rehearsal (`company rehearsal`) writes its daily report and a review
   (`review.py`: hand-offs, tool calls, inputs, outputs and every LLM call) to `data/reports/rehearsal/`.
