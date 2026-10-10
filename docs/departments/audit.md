@@ -48,7 +48,8 @@ Finviz block is the exception: the runtime stops the run.
   loaded, dropped by the row bound (empty values included) and left. A "Veri kalitesi" section counts parse warnings
   and quote pages without a news table; a cost-drift line flags a run that costs more than 2 × the median of the
   previous 10 runs (at least 3 needed); the header lists the anthropic, pydantic and sqlalchemy versions of the run.
-- Dry runs write to `data/reports/dryrun/`.
+- Dry runs write to `data/reports/dryrun/`. A rehearsal (`company rehearsal`) writes its daily report and a review
+  (`review.py`: hand-offs, tool calls, inputs, outputs and every LLM call) to `data/reports/rehearsal/`.
 
 ## Tables written
 

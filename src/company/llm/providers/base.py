@@ -113,6 +113,10 @@ class Provider(Protocol):
 
     def complete(self, request: LLMRequest) -> LLMResponse: ...
 
+    def check_access(self, models: list[str]) -> list[str]:
+        """A zero-cost check that the credentials work and each model is available (no tokens are billed)."""
+        ...
+
 
 def canonical_json(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

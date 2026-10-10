@@ -25,6 +25,7 @@ LIVE = [
     ["measure", "--dry-run"],
     ["verify-prices"],
     ["verify-prices", "--json"],
+    ["rehearsal"],
 ]
 
 
@@ -44,6 +45,7 @@ def tripwires(monkeypatch):
     monkeypatch.setattr(company.app.Company, "build", wire("Company.build"))
     monkeypatch.setattr(company.app, "daily", wire("daily"))
     monkeypatch.setattr(company.app, "measure", wire("measure"))
+    monkeypatch.setattr(company.app, "rehearsal", wire("rehearsal"))
     monkeypatch.setattr(FinvizGateway, "__init__", wire("FinvizGateway"))
     monkeypatch.setattr(Paths, "default", wire("Paths.default"))
     monkeypatch.setattr(filelock.BaseFileLock, "acquire", wire("lock"))

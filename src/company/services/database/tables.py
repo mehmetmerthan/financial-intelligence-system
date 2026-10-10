@@ -36,7 +36,7 @@ class Base(DeclarativeBase):
 class RunRow(Base):
     __tablename__ = "runs"
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    kind: Mapped[str] = mapped_column(String(16))                        # daily | measure | dryrun
+    kind: Mapped[str] = mapped_column(String(16))                        # daily | measure | dryrun | rehearsal
     trading_date: Mapped[Optional[dt.date]] = mapped_column(Date)        # the target session
     slot: Mapped[bool] = mapped_column(Boolean, default=False)           # owns the once-per-day slot
     calibration: Mapped[bool] = mapped_column(Boolean, default=False)

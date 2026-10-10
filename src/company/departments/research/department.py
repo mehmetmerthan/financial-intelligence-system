@@ -115,8 +115,8 @@ class Research(Department):
     def _screener_task(self, ctx: RunContext) -> str:
         p, s = ctx.plan, ctx.config.screens
         last = ctx.calendar.last_completed_session(ctx.now())
-        return (f"Today's run is for the regular session that opens {p.open_at.isoformat()} (New York). The last "
-                f"completed session is {last.isoformat()}; Prev Close is its close.\n\n"
+        return (_note(p.task_note) + f"Today's run is for the regular session that opens {p.open_at.isoformat()} "
+                f"(New York). The last completed session is {last.isoformat()}; Prev Close is its close.\n\n"
                 f"Limits today: at most {s.max_screens} screens (run_screen or run_preset_screen calls), "
                 f"{s.max_pages} pages each, {s.max_columns} columns per custom screen; at most {p.max_candidates} "
                 "candidates.\n\nBuild and run your screens, then answer with the candidate list.")
@@ -177,7 +177,7 @@ class Research(Department):
                                                          note=quality.layout_change))
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
-        out = agent.run(self._analyst_task(snapshot), mandate=ctx.service("mandate"),
+        out = agent.run(self._analyst_task(snapshot, plan.task_note), mandate=ctx.service("mandate"),
                         validators=[assessment_validator(c.ticker)], run_id=ctx.run_id, subject=c.ticker,
                         cutoff=plan.analyst_cutoff, deadline=plan.decision_cutoff,
                         hold_back_usd=plan.ceo_hold_back_usd)
@@ -227,11 +227,16 @@ class Research(Department):
                 "insider": call("get_insider", limit=limits.get("get_insider", 10))}
 
     @staticmethod
-    def _analyst_task(snapshot: dict[str, Any]) -> str:
-        return (f"Candidate: {snapshot['ticker']}. The screener specialist proposed it because: "
+    def _analyst_task(snapshot: dict[str, Any], note: str = "") -> str:
+        return (_note(note) + f"Candidate: {snapshot['ticker']}. The screener specialist proposed it because: "
                 f"{snapshot['screener_reason']}\n\nData (fetched before the open):\n```json\n"
                 f"{to_json_text(snapshot['data'])}\n```\n\nThe firm's history with this ticker:\n```json\n"
                 f"{to_json_text(snapshot['history'])}\n```\n\nWrite the assessment.")
+
+
+def _note(note: str) -> str:
+    """A run's extra task line (a rehearsal), placed first so it frames the data below."""
+    return f"{note}\n\n" if note else ""
 
 
 def _compact(result: dict[str, Any]) -> dict[str, Any]:

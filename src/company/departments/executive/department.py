@@ -80,7 +80,8 @@ class Executive(Department):
 
     @staticmethod
     def _task(ctx: RunContext, inputs: dict[str, Any]) -> str:
-        return (f"Decision for the regular session that opens {ctx.plan.open_at.isoformat()} (New York).\n\n"
+        note = f"{ctx.plan.task_note}\n\n" if ctx.plan.task_note else ""
+        return (note + f"Decision for the regular session that opens {ctx.plan.open_at.isoformat()} (New York).\n\n"
                 f"Today's assessments:\n```json\n{to_json_text(inputs['assessments'])}\n```\n\n"
                 f"The firm's history with these tickers:\n```json\n{to_json_text(inputs['history'])}\n```\n\n"
                 "Choose today's predictions.")

@@ -35,6 +35,14 @@ class FakeProvider:
         self.default = default
         self.requests: list[LLMRequest] = []
         self._n = 0
+        self.access_error: Exception | None = None          # tests: what check_access raises
+        self.access_checks: list[list[str]] = []
+
+    def check_access(self, models: list[str]) -> list[str]:
+        self.access_checks.append(list(models))
+        if self.access_error is not None:
+            raise self.access_error
+        return [f"{m}: fake provider" for m in models]
 
     def _reply(self, req: LLMRequest) -> FakeReply:
         script = self.scripts.get(req.agent, self.default)

@@ -67,9 +67,10 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
     calls); anything irreversible (deleting data or the database, rewriting git history, pushing); changing a value or
     decision the owner set (config decisions, D-records).
   - Never run a live command to test wiring; test offline (fixtures) or with `--help`.
-  - In code (0002 D41): `company run-daily` (also with `--dry-run`), `measure` and `verify-prices` refuse with exit
-    code 2 and do nothing unless `--go` is given, so testing a refusal path without `--go` is always harmless. Never
-    pass `--go` unless the owner has said go for that specific run; only the scheduled task carries it.
+  - In code (0002 D41): `company run-daily` (also with `--dry-run`), `measure`, `verify-prices` and `rehearsal`
+    refuse with exit code 2 and do nothing unless `--go` is given, so testing a refusal path without `--go` is always
+    harmless. Never pass `--go` unless the owner has said go for that specific run; only the scheduled task carries
+    it.
   - When a go is needed: stop, ask in one line, and wait.
 - **Permanent owner rule (2026-10-09): chain tests and commit with `&&`, never `;`. Never commit while tests are red.**
 

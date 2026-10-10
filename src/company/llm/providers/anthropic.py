@@ -46,6 +46,20 @@ class AnthropicProvider:
             raise ValueError(f"parameters {bad} must never be sent to these models")
         return p
 
+    def check_access(self, models: list[str]) -> list[str]:
+        """Zero cost: the Models API bills no tokens. Checks the key and each model; not the credit balance, which
+        only a paid call shows (a credit error then stops the run as `budget_reached`)."""
+        out = []
+        for model in models:
+            try:
+                info = self.client.models.retrieve(model)
+            except anthropic.APIConnectionError as e:
+                raise ProviderError(f"connection error: {e}", kind="connection") from e
+            except anthropic.APIStatusError as e:
+                raise classify_status_error(e, started=False) from e
+            out.append(f"{model}: {getattr(info, 'display_name', '') or info.id}")
+        return out
+
     def complete(self, req: LLMRequest) -> LLMResponse:
         started = False
         try:

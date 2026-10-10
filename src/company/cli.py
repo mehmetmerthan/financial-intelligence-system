@@ -5,9 +5,10 @@
   company report daily [DATE] [--dry-run]
   company status [--dry-run]
   company verify-prices --go
+  company rehearsal --go
 
-The commands that can make live requests (run-daily, measure, verify-prices) refuse without --go, before any network
-call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
+The commands that can make live requests (run-daily, measure, verify-prices, rehearsal) refuse without --go, before
+any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
 
 Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
 lock), 1 any failure, late step, block or budget stop. Every run also logs to logs/company.log.
@@ -161,7 +162,21 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("--json", action="store_true")
     _go(v)
     v.set_defaults(func=cmd_verify_prices)
+
+    rh = sub.add_parser("rehearsal", help="the screener, the analysts and the CEO with the real models on today's "
+                                          "data, for review (costs API money; data/dryrun.db, never measured)")
+    _go(rh)
+    rh.set_defaults(func=cmd_rehearsal)
     return p
+
+
+def cmd_rehearsal(args: argparse.Namespace) -> int:
+    from company.app import Company, rehearsal
+    if _refused_without_go(args):
+        return 2
+    company = Company.build(rehearsal=True)
+    _logging(company.paths)
+    return _print(rehearsal(company))
 
 
 def main(argv: list[str] | None = None) -> int:

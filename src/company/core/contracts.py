@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .message import message_type
 
 StepStatus = Literal["pending", "running", "done", "failed", "skipped", "late", "blocked", "budget_reached"]
-RunKind = Literal["daily", "measure", "dryrun"]
+RunKind = Literal["daily", "measure", "dryrun", "rehearsal"]
 
 
 class Contract(BaseModel):

@@ -99,3 +99,37 @@ def test_errors_after_the_stream_started_may_be_billed():
     with pytest.raises(ProviderError) as got:
         AnthropicProvider(client=Client(Stream(final_error=timeout_error()))).complete(req())
     assert got.value.kind == "timeout" and got.value.billed and not got.value.transient
+
+
+# ---------------------------------------------------------------------------------------------- zero-cost access check
+class Models:
+    """The SDK's Models API (no tokens billed); a client with no `messages` proves no paid call is made."""
+
+    def __init__(self, error: Exception | None = None) -> None:
+        self.error, self.asked = error, []
+
+    def retrieve(self, model: str):
+        from types import SimpleNamespace
+        self.asked.append(model)
+        if self.error is not None:
+            raise self.error
+        return SimpleNamespace(id=model, display_name=f"Display {model}")
+
+
+def test_the_access_check_reads_only_the_models_api():
+    from types import SimpleNamespace
+    models = Models()
+    out = AnthropicProvider(client=SimpleNamespace(models=models)).check_access(["claude-fable-5-1", "claude-opus-5-5"])
+    assert out == ["claude-fable-5-1: Display claude-fable-5-1", "claude-opus-5-5: Display claude-opus-5-5"]
+    assert models.asked == ["claude-fable-5-1", "claude-opus-5-5"]
+
+
+@pytest.mark.parametrize("error,cls,text", [
+    (status_error(401, "authentication_error", "invalid x-api-key"), ProviderUnavailable,
+     "401 authentication_error: invalid x-api-key"),
+    (status_error(404, "not_found_error", "model: claude-x"), ProviderError, "404 not_found_error: model: claude-x")])
+def test_a_failed_access_check_raises_with_the_api_message(error, cls, text):
+    from types import SimpleNamespace
+    with pytest.raises(cls) as e:
+        AnthropicProvider(client=SimpleNamespace(models=Models(error))).check_access(["claude-x"])
+    assert str(e.value) == text

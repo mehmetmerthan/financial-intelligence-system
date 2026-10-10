@@ -10,7 +10,7 @@ import datetime as dt
 from abc import ABC, abstractmethod
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterator
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterator, Optional
 
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -61,10 +61,12 @@ class RunPlan:
     ceo_hold_back_usd: float = 0.0         # the CEO's worst case, kept free from step 3 on
     analyst_reserve_usd: float = 0.0       # one analyst call's worst case (screener step budget)
     finviz_cap: int = 50                   # page loads per run
+    task_note: str = ""                    # one extra line for every agent's task message (a rehearsal)
+    deadline_override: Optional[dt.datetime] = None    # a rehearsal ignores the cutoffs: the CEO's deadline too
 
     @property
     def ceo_deadline(self) -> dt.datetime:
-        return self.open_at - dt.timedelta(seconds=60)
+        return self.deadline_override or self.open_at - dt.timedelta(seconds=60)
 
 
 @dataclass

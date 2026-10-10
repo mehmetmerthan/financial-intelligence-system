@@ -36,6 +36,7 @@ STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "
              "measured": "ölçüldü", "missing_data": "veri eksik", "ticker_missing": "hisse bulunamadı"}
 VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karışık", "no_recent_news": "yeni haber yok"}
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
+KIND_TR = {"dryrun": "deneme / dry run", "rehearsal": "prova: gerçek modeller, ölçülmez ve karneye girmez"}
 MOVE_TR = {"small": "küçük (<%5)", "medium": "orta (%5–15)", "large": "büyük (>%15)"}
 CALIBRATION_CANDIDATES = 15
 DRIFT_FACTOR, DRIFT_RUNS, DRIFT_MIN_RUNS = 2.0, 10, 3      # cost drift: above 2 x the median of the previous 10 runs
@@ -72,12 +73,12 @@ def percentile(values: Sequence[float], q: float) -> float | None:
 
 def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
                 prices: dict[str, Price] | None = None, chars_per_token: float = 2.5,
-                fuse_usd: float | None = None) -> Path:
+                fuse_usd: float | None = None, name: str | None = None) -> Path:
     text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd)
     with db.session() as s:
         day = s.get(RunRow, run_id).trading_date
     reports_dir.mkdir(parents=True, exist_ok=True)
-    path = reports_dir / f"daily-{day.isoformat()}.md"
+    path = reports_dir / (name or f"daily-{day.isoformat()}.md")
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
 
@@ -172,7 +173,7 @@ def _quality(q: dict | None) -> list[str]:
 def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
     started = run.started_at.astimezone(NY)
     out = [f"# Günlük rapor — {run.trading_date} seansı", "",
-           f"- Çalıştırma: `{run.id}` ({'deneme / dry run' if run.kind == 'dryrun' else run.kind}) — durum: "
+           f"- Çalıştırma: `{run.id}` ({KIND_TR.get(run.kind, run.kind)}) — durum: "
            f"**{tr(run.status)}**",
            f"- Başlangıç: {started:%H:%M} New York ({run.started_at.astimezone(IST):%H:%M} İstanbul)",
            f"- Kohort anahtarı: `{run.cohort_key or '—'}`" + (" — **kalibrasyon çalıştırması**" if run.calibration

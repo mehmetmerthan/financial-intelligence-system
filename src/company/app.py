@@ -2,8 +2,9 @@
 
 `daily()` is `company run-daily`: run lock, target session and once-per-day slot, start-time check, preflight
 (credentials, billing day, prompt hashes, cohort, budget plan, Finviz breaker and health, backup), the step engine,
-the daily report and `run.completed`. `measure()` runs steps 1-2 only and never claims a slot. All parameters an LLM
-call depends on are frozen in the run's config snapshot, so a resumed run uses exactly the same ones.
+the daily report and `run.completed`. `measure()` runs steps 1-2 only and never claims a slot. `rehearsal()` is
+`company rehearsal`: the screener, analysts and CEO with the real models, for review, in the dry-run database. All
+parameters an LLM call depends on are frozen in the run's config snapshot, so a resumed run uses exactly the same ones.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ import logging
 import os
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -26,12 +27,12 @@ from company.core.agent import Agent, AgentConfig, Prompt, agent_config_path
 from company.core.board import Board
 from company.core.clock import NY, Clock, SystemClock, load_calendar, ny_date
 from company.core.config import CompanyConfig, Mandate, Paths, read_env_file
-from company.core.contracts import RunCompleted, RunStarted
+from company.core.contracts import OutcomesMeasured, PricesCaptured, RunCompleted, RunStarted
 from company.core.department import Department, RunContext, RunPlan
 from company.core.runtime import PROBLEMS, Runtime
 from company.llm.budget import BudgetGuard, day_window, full_day_worst_case
 from company.llm.gateway import CallSpec, LLMGateway
-from company.llm.providers.base import Provider, canonical_json
+from company.llm.providers.base import Provider, ProviderError, canonical_json
 from company.llm.schema import api_schema
 from company.llm.settings import LLMSettings
 from company.services.database.engine import Database, backup_daily
@@ -49,6 +50,11 @@ TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
 # Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
 PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
 TRACKED_PACKAGES = ("anthropic", "pydantic", "sqlalchemy")     # recorded per run: the SDK cannot change silently
+# `company rehearsal` (owner request 2026-10-10): the real models on today's data, for review before live runs
+REHEARSAL_CANDIDATES = 8
+REHEARSAL_NOTE = ("Rehearsal on a non-trading day: prices and volumes reflect the last regular session, not "
+                  "pre-market trading.")
+REHEARSAL_HOURS = 6        # the run window and cutoffs do not apply: every gate and deadline is now + 6 h
 
 
 def package_versions() -> dict[str, str]:
@@ -79,13 +85,14 @@ class Company:
     provider: Provider | None
     departments: list[Department]
     services: dict[str, Any] = field(default_factory=dict)
+    rehearsal: bool = False                # the dry-run database and reports with the real models
 
     @classmethod
     def build(cls, root: Path | None = None, *, data_dir: Path | None = None, dry_run: bool = False,
-              clock: Clock | None = None, finviz: Any = None, provider: Provider | None = None,
-              departments: list[Department] | None = None, env_file: Path | None | bool = True,
-              environ: Mapping[str, str] | None = None) -> "Company":
-        paths = Paths.default(root, data_dir, dryrun=dry_run)
+              rehearsal: bool = False, clock: Clock | None = None, finviz: Any = None,
+              provider: Provider | None = None, departments: list[Department] | None = None,
+              env_file: Path | None | bool = True, environ: Mapping[str, str] | None = None) -> "Company":
+        paths = Paths.default(root, data_dir, dryrun=dry_run or rehearsal)
         if env_file is True:
             read_env_file(paths.env_file)
         elif env_file:
@@ -93,7 +100,8 @@ class Company:
         config = CompanyConfig.load(paths.root / "config" / "company.yaml")
         settings = LLMSettings.load(paths.root / "config" / "llm.yaml")
         mandate = Mandate.load(paths.root / "config" / "mandate.yaml")
-        db = Database(config.database_url) if config.database_url and not dry_run else Database.for_file(paths.db_file)
+        db = (Database(config.database_url) if config.database_url and not paths.dryrun
+              else Database.for_file(paths.db_file))
         db.create_schema()
         if finviz is None:
             from company.services.finviz import FinvizGateway
@@ -102,8 +110,9 @@ class Company:
             provider = _provider(settings, dry_run, environ if environ is not None else os.environ)
         if departments is None:
             departments = default_departments(paths, config)
+        prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
         return cls(paths, config, settings, mandate, db, clock or SystemClock(), load_calendar(paths.root), finviz,
-                   provider, departments, {"caller_prefix": "dryrun:research.screen" if dry_run else "research.screen"})
+                   provider, departments, {"caller_prefix": prefix + "research.screen"}, rehearsal)
 
     # ------------------------------------------------------------------ agents, specs, cohort
     def agent_parts(self) -> dict[str, tuple[AgentConfig, Prompt]]:
@@ -116,7 +125,7 @@ class Company:
     def specs(self, calibration: bool) -> dict[str, CallSpec]:
         return {name: self.settings.spec(name, cfg.model_profile, effort=cfg.effort, max_tokens=cfg.max_tokens,
                                          prompt_version=p.version, prompt_hash=p.sha256, calibration=calibration,
-                                         dry_run=self.paths.dryrun)
+                                         dry_run=self.paths.dryrun and not self.rehearsal)
                 for name, (cfg, p) in self.agent_parts().items()}
 
     def cohort(self, specs: dict[str, CallSpec], calibration: bool) -> tuple[str, dict[str, Any]]:
@@ -308,7 +317,7 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
     """-> (problems that stop the run, status for all LLM steps when they cannot run)."""
     problems: list[str] = []
     llm_stop: str | None = None
-    dry = company.paths.dryrun
+    dry = company.paths.dryrun and not company.rehearsal      # a rehearsal pays: key and fuse checks apply
     if not dry:
         if company.provider is None:
             problems.append(f"{company.settings.providers['anthropic'].api_key_env} is not set (.env); refused")
@@ -393,11 +402,12 @@ def prompt_hash_problems(db: Database, specs: dict[str, CallSpec],
     return out
 
 
-def _finish(company: Company, ctx: RunContext, statuses: dict[int, str], report: bool = True) -> Outcome:
+def _finish(company: Company, ctx: RunContext, statuses: dict[int, str], report: bool = True,
+            reports_dir: Path | None = None, report_name: str | None = None) -> Outcome:
     problems = [f"step {sid}: {st}" for sid, st in sorted(statuses.items()) if st in PROBLEMS]
     problems += _candidate_failures(ctx)
     status = "blocked" if "blocked" in statuses.values() else ("completed_with_issues" if problems else "completed")
-    return _close(company, ctx, status, problems, statuses, report)
+    return _close(company, ctx, status, problems, statuses, report, reports_dir, report_name)
 
 
 def _candidate_failures(ctx: RunContext) -> list[str]:
@@ -414,7 +424,8 @@ def _candidate_failures(ctx: RunContext) -> list[str]:
 
 
 def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
-           statuses: dict[int, str] | None = None, report: bool = True) -> Outcome:
+           statuses: dict[int, str] | None = None, report: bool = True, reports_dir: Path | None = None,
+           report_name: str | None = None) -> Outcome:
     now = company.clock.now()
     with company.db.session() as s:
         row = Runs.get(s, ctx.run_id)
@@ -427,10 +438,10 @@ def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
     path = None
     if report:
         from company.departments.audit.reports import write_daily
-        path = write_daily(company.db, company.paths.reports_dir, ctx.run_id, company.calendar,
+        path = write_daily(company.db, reports_dir or company.paths.reports_dir, ctx.run_id, company.calendar,
                            prices=company.settings.price_table().prices,
                            chars_per_token=company.settings.chars_per_token,
-                           fuse_usd=company.settings.budget.daily_fuse_usd)
+                           fuse_usd=company.settings.budget.daily_fuse_usd, name=report_name)
     if statuses is not None and ctx.board.latest(ctx.run_id, "run.completed") is None:
         with ctx.transaction("runtime") as tx:
             tx.publish(RunCompleted(status=status, steps={str(k): v for k, v in statuses.items()},
@@ -440,6 +451,76 @@ def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
     if path:
         lines.append(f"report: {path}")
     return Outcome(code, status, ctx.run_id, lines, path)
+
+
+def rehearsal(company: Company, max_candidates: int = REHEARSAL_CANDIDATES) -> Outcome:
+    """`company rehearsal`: the full pipeline with the real models, for review (owner request 2026-10-10).
+
+    Writes only to the dry-run database (run kind `rehearsal`): no slot, no run window or cutoffs, no price capture or
+    measurement, never in a scorecard, cohort or memory brief; the daily fuse applies. A zero-cost check of the API key
+    and the models comes before any page load or paid call. Output: the daily report and a review of every hand-off,
+    tool call, input, output and LLM call in data/reports/rehearsal/."""
+    if not company.rehearsal:
+        raise ValueError("a rehearsal needs Company.build(rehearsal=True): the dry-run database with the real models")
+    lock = filelock.FileLock(str(company.paths.lock_file), timeout=0)
+    company.paths.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        lock.acquire()
+    except filelock.Timeout:
+        return Outcome(EXIT_REFUSED, "refused", lines=["another company run holds the lock; refused"])
+    try:
+        return _rehearsal(company, max_candidates)
+    finally:
+        lock.release()
+
+
+def _rehearsal(company: Company, max_candidates: int) -> Outcome:
+    from company.departments.audit.review import write_review
+    key_env = company.settings.providers["anthropic"].api_key_env
+    if company.provider is None:
+        return Outcome(EXIT_FAILED, "key_check_failed", lines=[f"{key_env} is not set (.env); nothing was done"])
+    company.config = company.config.model_copy(update={"max_candidates": max_candidates})
+    models = sorted({sp.model for sp in company.specs(False).values()})
+    try:
+        access = company.provider.check_access(models)
+    except ProviderError as e:
+        return Outcome(EXIT_FAILED, "key_check_failed", lines=[
+            "API key check failed (zero cost; no page load and no paid call was made):", f"  {e}"])
+    now = company.clock.now()
+    target = company.calendar.first_open_after(now)
+    far = now + dt.timedelta(hours=REHEARSAL_HOURS)
+    note = "" if company.calendar.is_trading_day(ny_date(now)) else REHEARSAL_NOTE
+    with company.db.session() as s:
+        run_id = _new_run(s, company, target, False, False, kind="rehearsal", slot=False)
+        row = Runs.get(s, run_id)
+        row.config_snapshot = {**row.config_snapshot, "rehearsal": {
+            "max_candidates": max_candidates, "task_note": note, "key_check": access,
+            "gates_and_deadlines": far.astimezone(NY).isoformat()}}
+        snapshot = row.config_snapshot
+    specs = {n: CallSpec(**d) for n, d in snapshot["specs"].items()}
+    gateway = company.llm_gateway(False)
+    agents = company.agents(specs, gateway)
+    plan = replace(company.plan(target, company.config, agents, False), analyst_cutoff=far, decision_cutoff=far,
+                   deadline_override=far, task_note=note)
+    ctx = company.context(run_id, company.config, plan, agents, company.board())
+    out_dir = company.paths.data_dir / "reports" / "rehearsal"
+    problems, llm_stop = _preflight(company, ctx, specs, gateway, False, False)
+    if problems:
+        with company.db.session() as s:
+            Runs.set_step(s, run_id, 0, "failed", company.clock.now(), "; ".join(problems)[:2000])
+        out = _close(company, ctx, "preflight_failed", problems, report=False)
+    else:
+        with ctx.transaction("runtime") as tx:              # no price capture or measurement in a rehearsal
+            tx.publish(PricesCaptured(status="skipped", note="rehearsal: no price capture"))
+            tx.publish(OutcomesMeasured(status="skipped", note="rehearsal: no outcome measurement"))
+            Runs.set_step(tx.session, run_id, 1, "skipped", now, "rehearsal: no price capture")
+            Runs.set_step(tx.session, run_id, 2, "skipped", now, "rehearsal: no outcome measurement")
+        statuses = Runtime([st for st in company.config.steps if st.id not in (1, 2)]).run(ctx, llm_stop=llm_stop)
+        out = _finish(company, ctx, statuses, reports_dir=out_dir, report_name=f"daily-{run_id}.md")
+    review = write_review(company.db, out_dir, run_id)
+    out.lines.insert(1, "  API key check (zero cost): " + "; ".join(access))
+    out.lines.append(f"review: {review}")
+    return out
 
 
 def report_daily(company: Company, day: dt.date | None = None) -> Outcome:
