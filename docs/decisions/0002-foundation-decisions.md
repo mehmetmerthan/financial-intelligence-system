@@ -146,5 +146,6 @@ own `cap_largeover`) is refused and is not offered in the tool description or in
 gateway's health screen sets no filter of its own.
 Before the open, price and market cap reflect pre-market trading (v0 §6.2), so those bounds use pre-market values;
 average volume is the historical average. `ind_stocksonlyspac` was chosen over `ind_stocksonly` because the mandate
-avoids shell companies (the SPAC AACP came up in the first dry run); its total was not counted live (the 2026-10-05
-validation counted `ind_stocksonly`: 5,615 rows). The screen rules are part of the cohort key (D35).
+avoids shell companies (the SPAC AACP came up in the first dry run). Finviz applies the code: alone it returned
+5,291 rows on 2026-10-10 (owner's go, 1 page load), against 5,615 for `ind_stocksonly` on 2026-10-05; an ignored code
+returns the unfiltered universe (about 11,700). The screen rules are part of the cohort key (D35).
