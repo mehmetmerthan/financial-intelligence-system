@@ -26,13 +26,14 @@ def site() -> FixtureSite:
 
 @pytest.fixture
 def make_gateway(tmp_path, site):
-    """make_gateway(at=<capture datetime>, rules=[...]) -> offline FinvizGateway writing only to tmp_path."""
+    """make_gateway(at=<capture datetime>, rules=[...]) -> offline FinvizGateway writing only to tmp_path.
+
+    The gateway tests check mechanics, so they run without screen rules unless a test passes `rules`; the firm's
+    universe (config/finviz_rules.yaml) is tested in test_universe_rules.py."""
     def make(at: dt.datetime | None = None, rules: list[str] | None = None, responder=None) -> FinvizGateway:
         clock = Clock(at or captured(QUOTE_FIXTURES["MSFT"][0]))
-        rules_path = None
-        if rules is not None:
-            rules_path = tmp_path / "rules.yaml"
-            rules_path.write_text("required_filters: " + json.dumps(rules) + "\n", encoding="utf-8")
+        rules_path = tmp_path / "rules.yaml"
+        rules_path.write_text("required_filters: " + json.dumps(rules or []) + "\n", encoding="utf-8")
         gw = FinvizGateway(ROOT, data_dir=tmp_path / "data", rules_path=rules_path,
                            transport=mock_transport(responder or site), clock=clock, sleep=clock.sleep)
         gw.test_clock = clock

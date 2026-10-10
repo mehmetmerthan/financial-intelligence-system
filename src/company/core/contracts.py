@@ -92,11 +92,11 @@ class Prediction(Agentic):
     thesis: str
     invalidation: str
     rationale_tr: str
-    rejected_note: str
 
 
 class PredictionSet(Agentic):
     predictions: list[Prediction]
+    rejected_note: str                       # once per day: why other strong candidates were not picked
     no_pick_reason: str                      # "" when there are picks
 
 
@@ -190,5 +190,6 @@ DecisionStatus = Literal["made", "insufficient_input", "budget_reached", "late",
 class DecisionMade(StepResult):
     decision: DecisionStatus = "failed"
     predictions: list[Prediction] = []
+    rejected_note: str = ""
     no_pick_reason: str = ""
     decided_at: Optional[dt.datetime] = None

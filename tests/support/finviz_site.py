@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+import yaml
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,18 @@ QUOTE_FIXTURES = {  # name -> (fixture, catalog example field)
     "SPY": ("quote.etf/spy__2026-10-05.html", "example_etf"),
 }
 RAW_MSFT = "quote.overview/msft__raw_http__2026-10-05.html"
+
+
+def fixture_rules(tmp_path: Path) -> Path:
+    """The company tests' screen rules: the real mandatory filters (config/finviz_rules.yaml), so every screen URL
+    carries them and a conflicting screen fails as it would live, but no row bounds: the fixture rows KOSS ($36.5M
+    market cap) and SPY (none) fall outside the market-cap floor, and the fixture site ignores Finviz filters anyway.
+    The bounds are tested in tests/finviz/test_universe_rules.py."""
+    real = yaml.safe_load((ROOT / "config" / "finviz_rules.yaml").read_text(encoding="utf-8"))
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    path = tmp_path / "fixture_rules.yaml"
+    path.write_text(yaml.safe_dump({"required_filters": real["required_filters"]}), encoding="utf-8")
+    return path
 ALL_COLUMNS = "screener.custom_columns/all_columns_samples__2026-10-05.html"
 
 

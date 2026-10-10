@@ -19,7 +19,7 @@ from company.services.database.tables import (AssessmentRow, BaselineRow, LlmCal
                                               ScreenRow)
 from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
-from tests.support.finviz_site import ROOT, FixtureSite
+from tests.support.finviz_site import ROOT, FixtureSite, fixture_rules
 from tests.support.prices import ScriptedPrices
 
 CAL = load_calendar(ROOT)
@@ -39,8 +39,8 @@ def synthetic_closes(first: dt.date, sessions: int) -> dict[tuple[str, dt.date],
 
 def company(tmp_path, scripts=None, at=MONDAY, prices=None):
     clock = FakeClock(at)
-    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(FixtureSite()),
-                           clock=clock.time, sleep=clock.sleep)
+    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
+                           transport=mock_transport(FixtureSite()), clock=clock.time, sleep=clock.sleep)
     c = Company.build(ROOT, data_dir=tmp_path / "data", clock=clock, finviz=finviz,
                       provider=FakeProvider(scripts or dict(DRY_RUN_SCRIPTS)), env_file=False, environ={})
     c.services["prices"] = prices or ScriptedPrices()

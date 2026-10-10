@@ -17,7 +17,7 @@ from company.services.database.repositories import Runs
 from company.services.database.tables import AssessmentRow, LlmCallRow, PriceBarRow, RunRow, ScreenRow
 from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
-from tests.support.finviz_site import ROOT, FixtureSite
+from tests.support.finviz_site import ROOT, FixtureSite, fixture_rules
 from tests.support.prices import ScriptedPrices
 
 MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
@@ -25,8 +25,8 @@ MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
 
 def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None):
     clock = FakeClock(at)
-    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(site or FixtureSite()),
-                           clock=clock.time, sleep=clock.sleep)
+    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
+                           transport=mock_transport(site or FixtureSite()), clock=clock.time, sleep=clock.sleep)
     fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
     c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
                       env_file=False, environ={})
@@ -52,6 +52,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done"}
     r = run_row(c, out.run_id)
     assert r.slot and r.calibration and r.trading_date == dt.date(2026, 10, 5) and len(r.cohort_key) == 16
+    assert {"mandate", "screen_rules"} <= set(r.cohort)                 # the universe is part of the cohort (D35, D43)
     specs = r.config_snapshot["specs"]
     assert specs["news_analyst"]["max_tokens"] == 32000 and specs["ceo"]["max_tokens"] == 32000
     assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5
@@ -62,7 +63,8 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
                  "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS", "son 30 gün",
                  "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa",
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
-                 "Maliyet sapması için en az 3 önceki çalıştırma gerekir"):
+                 "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
+                 "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run)."):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
     again = daily(c, calibration=True)

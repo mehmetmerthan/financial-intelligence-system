@@ -115,11 +115,6 @@ def test_required_filters_validated_at_startup(make_gateway, rules, problem):
         make_gateway(rules=rules)
 
 
-def test_default_rules_file_is_empty():
-    import yaml
-    assert yaml.safe_load((ROOT / "config" / "finviz_rules.yaml").read_text(encoding="utf-8")) == {"required_filters": []}
-
-
 @pytest.mark.parametrize("url,problem", [
     ("https://example.com/screener?v=151&c=1", "not a finviz.com URL"),
     ("https://finviz.com/stock?t=MSFT", "not a screener URL"),

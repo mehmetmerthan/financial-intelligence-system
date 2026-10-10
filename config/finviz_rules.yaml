@@ -1,9 +1,25 @@
 # Mandatory screen rules (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md §1, §4.3) - read by src/company/services/finviz/rules.py.
 #
+# The firm's universe (owner decision 2026-10-10, docs/decisions/0002 D43), stated in plain words in
+# config/mandate.yaml: change both files together. Every executed screen (run_screen and run_preset_screen, incl. the
+# MCP server and the finviz CLI) gets these rules; price_bars() and track_prices do not (they track known tickers).
+#
 # required_filters: filter option codes (catalog/screener/filters.json, availability free) that the gateway adds
-# to every executed screen (run_screen and run_preset_screen). Validated against the catalog at startup: unknown
-# or Elite-only codes, or two options of one filter, stop the gateway. A caller's option of the same filter that
-# differs from the mandatory one is an error. Every screen result lists the mandatory filters it applied.
-# Empty by default (owner decision).
+# to every executed screen. Validated against the catalog at startup: unknown or Elite-only codes, or two options of
+# one filter, stop the gateway. A caller's option of the same filter that differs from the mandatory one is an error
+# (so a screen cannot narrow these filters further). Every screen result lists the mandatory filters it applied.
+#
+# row_bounds: bounds on numeric screener columns that no single free option expresses (column key -> min and/or max).
+# The gateway adds the column to every executed screen and drops rows outside a bound, or without a value, before
+# returning or logging them; the result's notes say how many. Market cap $50M-$2B: Finviz offers Micro ($50M-$300M)
+# and Small ($300M-$2B) as separate options and custom ranges only on Elite, so -Small (under $2bln) is a filter and
+# the $50M floor is a row bound. Before the open, price and market cap reflect pre-market trading.
 
-required_filters: []
+required_filters:
+  - cap_smallunder        # Market Cap. -Small (under $2bln)
+  - sh_price_o1           # Price $ Over $1
+  - sh_avgvol_o200        # Average Volume Over 200K (the historical average, unaffected by pre-market trading)
+  - ind_stocksonlyspac    # Industry: Stocks only (ex-Funds & Shell Companies)
+
+row_bounds:
+  market_cap: {min: 50000000}

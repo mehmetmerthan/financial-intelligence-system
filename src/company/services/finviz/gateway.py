@@ -127,14 +127,16 @@ class FinvizGateway:
         built = self.tools.build_screen(**self.tools.parse_screen_url(url))     # re-validated, never trusted
         parts = built["parts"]
         merged, applied = self.rules.merge(parts["filters"])
-        final = self.tools.build_screen(**{**parts, "filters": merged})
+        final = self.tools.build_screen(**{**parts, "filters": merged,
+                                           "columns": self.rules.with_bound_columns(parts["columns"])})
         ids = final["parts"]["columns"]
         results, total, raw_rows = self._screen_pages(final["url"], ids, pages, "run_screen")
         ctx = self._ctx(results[0])
         model = self.models.columns_row(tuple(ids), "run_screen")
-        rows = [model(**self._row(cells, ids, "run_screen", ctx)).model_dump() for cells in raw_rows]
+        kept, notes = self.rules.apply_bounds([self._row(cells, ids, "run_screen", ctx) for cells in raw_rows])
+        rows = [model(**r).model_dump() for r in kept]
         self._log_screen("run_screen", caller, None, parts, applied, results, total, rows)
-        return ScreenResult(meta=self._meta("run_screen", results, mandatory_filters_applied=applied,
+        return ScreenResult(meta=self._meta("run_screen", results, notes, mandatory_filters_applied=applied,
                                             total_results=total), rows=rows, total=total)
 
     def run_preset_screen(self, name: str, pages: int = 1, caller: str | None = None) -> PresetScreenResult:
@@ -144,16 +146,18 @@ class FinvizGateway:
         pages = self._int_input("run_preset_screen", "pages", pages)
         parts = self.tools.parse_screen_url(self.catalog.preset(name)["url"])
         merged, applied = self.rules.merge(parts["filters"])
-        final = self.tools.build_screen(**{**parts, "filters": merged})
+        final = self.tools.build_screen(**{**parts, "filters": merged,
+                                           "columns": self.rules.with_bound_columns(parts["columns"])})
         ids = final["parts"]["columns"]
         results, total, raw_rows = self._screen_pages(final["url"], ids, pages, "run_preset_screen")
         ctx = self._ctx(results[0])
         model = self.models.columns_row(tuple(ids), "run_preset_screen")
-        rows = [model(**self._row(cells, ids, "run_preset_screen", ctx)) for cells in raw_rows]
+        kept, notes = self.rules.apply_bounds([self._row(cells, ids, "run_preset_screen", ctx) for cells in raw_rows])
+        rows = [model(**r) for r in kept]
         self._log_screen("run_preset_screen", caller, name, final["parts"] | {"filters": parts["filters"]}, applied,
                          results, total, [r.model_dump() for r in rows])
-        return PresetScreenResult(meta=self._meta("run_preset_screen", results, mandatory_filters_applied=applied,
-                                                  total_results=total), rows=rows)
+        return PresetScreenResult(meta=self._meta("run_preset_screen", results, notes,
+                                                  mandatory_filters_applied=applied, total_results=total), rows=rows)
 
     def track_prices(self, tickers: Any) -> TrackPricesResult:
         tick = normalize_tickers(tickers)
@@ -270,7 +274,10 @@ class FinvizGateway:
         return getattr(self, capability)(**args)
 
     def health(self) -> dict:
-        """About two requests: get_quote(MSFT) + one-page screen. Every expected key must parse."""
+        """About two requests: get_quote(MSFT) + one-page screen. Every expected key must parse.
+
+        The screen sets no filter of its own, so it can never conflict with the mandatory filters
+        (config/finviz_rules.yaml): it returns the first page of the configured universe."""
         problems: list[str] = []
         used = 0
         q = self.get_quote("MSFT")
@@ -297,7 +304,7 @@ class FinvizGateway:
             problems.append("get_news returned no headline")
         problems += [f"get_news row {i} misses {k}" for i, r in enumerate(n.news)
                      for k, v in r.model_dump().items() if v in (None, "") and k != "news_source"]
-        s = self.run_screen(self.build_screen(filters=["cap_mega"]).url, pages=1, caller="health")
+        s = self.run_screen(self.build_screen().url, pages=1, caller="health")
         used += s.meta.requests_used
         if s.total <= 0 or not s.rows:
             problems.append(f"run_screen returned total {s.total} and {len(s.rows)} rows")

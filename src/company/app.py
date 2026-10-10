@@ -130,7 +130,10 @@ class Company:
                             "effort": s.effort, "max_tokens": s.max_tokens,
                             "output_schema": _sha(canonical_json(api_schema(cfg.output_model))),
                             "tool_specs": _sha(canonical_json(tools)), "input_limits": cfg.input_limits}
+        rules = self.finviz.rules                       # the universe every screen gets (D43)
         key_json = {"agents": agents, "mandate": _sha(self.mandate.text()),
+                    "screen_rules": _sha(canonical_json({"required_filters": rules.required,
+                                                         "row_bounds": rules.row_bounds})),
                     "max_candidates": self.max_candidates(self.config, calibration),
                     "memory": self.config.memory.model_dump()}
         return _sha(canonical_json(key_json))[:16], key_json

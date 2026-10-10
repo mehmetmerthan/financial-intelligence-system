@@ -12,7 +12,7 @@ from typing import Any
 from .base import LLMRequest
 from .fake import FakeReply
 
-DRY_SCREEN = {"filters": ["cap_smallunder", "sh_relvol_o2", "sh_price_o1", "geo_usa"], "columns": [1, 2, 6, 65, 66, 67]}
+DRY_SCREEN = {"filters": ["sh_relvol_o2", "geo_usa"], "columns": [1, 2, 6, 65, 66, 67]}   # + the mandatory filters
 LABEL = "fake answer (dry run)"
 
 
@@ -61,9 +61,10 @@ def ceo(req: LLMRequest) -> FakeReply:
     assessments = json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
     ups = [a for a in assessments if a["direction"] == "up"][:3]
     picks = [{"ticker": a["ticker"], "direction": "up", "conviction": 2, "horizon_sessions": 5, "rank": i + 1,
-              "thesis": f"{LABEL}.", "invalidation": "the price falls", "rationale_tr": "Deneme cevabı (dry run).",
-              "rejected_note": f"{LABEL}."} for i, a in enumerate(ups)]
-    return FakeReply(json={"predictions": picks, "no_pick_reason": "" if picks else f"{LABEL}: nothing to pick"})
+              "thesis": f"{LABEL}.", "invalidation": "the price falls", "rationale_tr": "Deneme cevabı (dry run)."}
+             for i, a in enumerate(ups)]
+    return FakeReply(json={"predictions": picks, "rejected_note": f"{LABEL}.",
+                           "no_pick_reason": "" if picks else f"{LABEL}: nothing to pick"})
 
 
 DRY_RUN_SCRIPTS = {"screener_specialist": screener_specialist, "news_analyst": news_analyst, "ceo": ceo}

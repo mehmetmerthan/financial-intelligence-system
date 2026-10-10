@@ -19,11 +19,14 @@ from the board.
 - **Input:** the day's assessments, the mandate, and each ticker's history (earlier assessments and picks and their
   outcomes as measured at decision time). No aggregate scorecard numbers in v0
   ([D34](../decisions/0002-foundation-decisions.md)).
-- **Output:** 0–5 predictions — ticker, `direction` `up` (long only), `conviction` 1–5, `horizon_sessions` 5 (fixed in
-  v0), `rank` 1..n, `thesis`, `invalidation`, `rationale_tr` (Turkish, for the owner), `rejected_note` — and
-  `no_pick_reason` (`""` when there are picks).
-- **Validation** (`schemas.py`): only today's successfully assessed tickers, each once, ranks without gaps, at most 5,
-  a reason when there is no pick; word limits nominal (rejected above 1.5 ×). One repair, then a recorded failure.
+- **Output:** 0–5 predictions — ticker, `direction` `up` (long only), `conviction` 1–5 (fixed anchors, as the
+  analyst's confidence), `horizon_sessions` 5 (fixed in v0), `rank` 1..n, `thesis`, `invalidation`, `rationale_tr`
+  (Turkish, for the owner) — plus one `rejected_note` for the day and `no_pick_reason` (`""` when there are picks).
+- **Validation** (`schemas.py`): only today's successfully assessed tickers that the analyst rated `up` (the CEO has
+  no data beyond the assessments, so it cannot overrule the direction), each once, ranks without gaps, at most 5, a
+  reason when there is no pick; word limits nominal (rejected above 1.5 ×). One repair, then a recorded failure.
+- **What the CEO weighs:** whether the move can continue beyond the first session (the firm enters at the next
+  session's close), and picks that rest on different catalysts (correlated picks are one bet).
 - **Fewer than 3 successful assessments:** the step is `skipped` with decision `insufficient_input` (v0 §10).
 - **Times:** no call starts after `decision_cutoff` (09:15 New York); the call ends by the open − 60 s. The decision
   time is stored; the entry session is the first regular open strictly after it
@@ -32,7 +35,7 @@ from the board.
 
 ## Tables written
 
-`decisions` (status, `no_pick_reason`, decision time, LLM call), `predictions`.
+`decisions` (status, `rejected_note`, `no_pick_reason`, decision time, LLM call), `predictions`.
 
 ## Tests
 

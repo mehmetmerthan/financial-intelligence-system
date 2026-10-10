@@ -51,7 +51,7 @@ def prediction(s, ticker, decided_at, run_id="r1"):
     s.add_all([a, d])
     s.flush()
     p = PredictionRow(decision_id=d.id, run_id=run_id, assessment_id=a.id, ticker=ticker, direction="up", conviction=3,
-                      horizon_sessions=5, rank=1, thesis="t", invalidation="i", rationale_tr="r", rejected_note="-")
+                      horizon_sessions=5, rank=1, thesis="t", invalidation="i", rationale_tr="r")
     s.add(p)
     s.add(BaselineRow(run_id=run_id, tickers=[ticker, "ZZZ"], seed=1, universe_size=2, drawn_at=decided_at))
     s.flush()

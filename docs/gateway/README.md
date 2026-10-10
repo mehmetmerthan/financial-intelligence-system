@@ -144,9 +144,16 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
   - Elite-only options and filters are rejected;
   - two options of one filter are rejected.
   - v0 executes only the custom view 151, whose rows map to column keys.
-- **Mandatory filters.** `config/finviz_rules.yaml` → `required_filters` (empty by default) is validated at
-  startup and appended to every `run_screen` and `run_preset_screen`. If a caller passes another option of the same
-  filter, that is an error.
+- **Mandatory filters and row bounds.** `config/finviz_rules.yaml` holds the firm's universe (owner decision
+  2026-10-10, [0002 D43](../decisions/0002-foundation-decisions.md)), applied to every `run_screen` and
+  `run_preset_screen`:
+  - `required_filters` (`cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200`, `ind_stocksonlyspac`) is validated at
+    startup and appended to every screen. If a caller passes another option of the same filter, that is an error, so
+    the preset `large_cap_gainers` is always refused.
+  - `row_bounds` (`market_cap` >= 50,000,000) covers what no single free option expresses: the column is added to
+    every screen, and rows outside the bound or without a value are dropped before they are returned or logged; the
+    result notes count them.
+  - `price_bars()` and `track_prices` are not screens and are not limited.
 - **Screen log.** Every executed screen is written to `data/screen_log.jsonl`. The `ScreenLogStore` interface lets a
   database replace it later. Each record holds:
   - caller, filters, signal, sort, columns

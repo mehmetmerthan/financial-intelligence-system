@@ -41,14 +41,36 @@ def test_candidate_list_rules_are_exact():
 
 
 def test_prediction_set_rules():
-    v = prediction_set_validator({"KOSS", "MSFT", "TDUP"})
+    v = prediction_set_validator({"KOSS": "up", "MSFT": "up", "TDUP": "down", "ABC": "unclear"})
 
     def pick(t, rank):
         return {"ticker": t, "direction": "up", "conviction": 3, "horizon_sessions": 5, "rank": rank,
-                "thesis": "news", "invalidation": "falls", "rationale_tr": "haber", "rejected_note": "-"}
+                "thesis": "news", "invalidation": "falls", "rationale_tr": "haber"}
 
-    assert v(PredictionSet(predictions=[pick("KOSS", 1), pick("MSFT", 2)], no_pick_reason="")) == []
-    errors = v(PredictionSet(predictions=[pick("AAPL", 1), pick("KOSS", 3)], no_pick_reason=""))
+    def ps(picks, rejected_note="", no_pick_reason=""):
+        return PredictionSet(predictions=picks, rejected_note=rejected_note, no_pick_reason=no_pick_reason)
+
+    assert v(ps([pick("KOSS", 1), pick("MSFT", 2)], rejected_note="TDUP: rated down.")) == []
+    errors = v(ps([pick("AAPL", 1), pick("KOSS", 3)]))
     assert any("AAPL: not one of today's" in e for e in errors) and any("ranks" in e for e in errors)
-    assert v(PredictionSet(predictions=[], no_pick_reason="")) == ["no_pick_reason: explain why there is no pick today"]
-    assert v(PredictionSet(predictions=[], no_pick_reason="Nothing qualifies.")) == []
+    assert v(ps([])) == ["no_pick_reason: explain why there is no pick today"]
+    assert v(ps([], no_pick_reason="Nothing qualifies.")) == []
+
+
+def test_the_ceo_can_pick_only_candidates_the_analyst_rated_up():
+    v = prediction_set_validator({"KOSS": "up", "TDUP": "down", "ABC": "unclear"})
+    pick = {"direction": "up", "conviction": 3, "horizon_sessions": 5, "thesis": "x", "invalidation": "y",
+            "rationale_tr": "z"}
+    errors = v(PredictionSet(predictions=[{**pick, "ticker": "tdup", "rank": 1}, {**pick, "ticker": "ABC", "rank": 2}],
+                             rejected_note="", no_pick_reason=""))
+    assert errors == ["prediction TDUP: the analyst rated it down; only candidates rated up can be picked (KOSS)",
+                      "prediction ABC: the analyst rated it unclear; only candidates rated up can be picked (KOSS)"]
+
+
+def test_the_rejected_note_is_one_field_for_the_day_with_a_nominal_limit():
+    v = prediction_set_validator({"KOSS": "up"})
+    pick = {"ticker": "KOSS", "direction": "up", "conviction": 3, "horizon_sessions": 5, "rank": 1, "thesis": "x",
+            "invalidation": "y", "rationale_tr": "z"}
+    assert v(PredictionSet(predictions=[pick], rejected_note=" ".join(["w"] * 60), no_pick_reason="")) == []
+    (error,) = v(PredictionSet(predictions=[pick], rejected_note=" ".join(["w"] * 61), no_pick_reason=""))
+    assert error.startswith("rejected_note")

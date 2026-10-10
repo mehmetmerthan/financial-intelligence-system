@@ -99,9 +99,10 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
 - `catalog/` (index, screener/, sections/, capabilities, role_views, screener_tree, site_tree) · `docs/finviz/` (README
   = entry point; PROGRESS; capabilities, roles/, screener-tree.*, site-tree; map docs).
 - Gateway: `src/company/services/finviz/` (gateway, catalog, screener_tools, fetcher, parsers/, normalize, models,
-  rules, errors, screen_log, cli, mcp_server) · `config/finviz_gateway.yaml`, `config/finviz_rules.yaml`
-  (required_filters), `config/finviz_market_calendar.yaml` · `tests/finviz/` · runtime data in `data/` (cache, gateway
-  state/lock, debug, screen_log.jsonl) · docs: `docs/gateway/README.md`, `docs/decisions/`, `docs/how-to/`.
+  rules, errors, screen_log, cli, mcp_server) · `config/finviz_gateway.yaml`, `config/finviz_rules.yaml` (the
+  firm's universe: required_filters + row_bounds, 0002 D43), `config/finviz_market_calendar.yaml` · `tests/finviz/` ·
+  runtime data in `data/` (cache, gateway state/lock, debug, screen_log.jsonl) · docs: `docs/gateway/README.md`,
+  `docs/decisions/`, `docs/how-to/`.
 - v0 company: `src/company/` — `core/` (messages, contracts, board, department, agent, runtime, clock, config,
   limits), `llm/` (gateway, budget = daily fuse, pricing, replay, schema, settings, providers/{anthropic, fake,
   fake_responders}), `services/` (database, memory, prices), `departments/{research,executive,audit}/` (agents/*.yaml,

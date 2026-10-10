@@ -23,7 +23,8 @@ the site.
    `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`, `build_screen`, `run_screen`).
    Every code is validated against the catalog before any request, because Finviz ignores unknown codes silently.
 
-3. **Mandatory rules exist but are empty.** `config/finviz_rules.yaml` holds `required_filters: []`.
+3. **Mandatory rules exist but are empty.** `config/finviz_rules.yaml` holds `required_filters: []`. *(Changed
+   2026-10-10: the file holds the firm's universe, mandatory filters plus a row bound; 0002 D43.)*
    - The list is validated at startup: unknown codes, Elite-only codes and two options of one filter are errors.
    - The filters are appended to every `run_screen` and `run_preset_screen`.
    - A caller's other option of the same filter is an error.

@@ -115,8 +115,8 @@ class Research(Department):
     def _screener_task(self, ctx: RunContext) -> str:
         p, s = ctx.plan, ctx.config.screens
         last = ctx.calendar.last_completed_session(ctx.now())
-        return (f"Today's run is for the regular session that opens {p.open_at.isoformat()} (New York). Finviz data "
-                f"now describes the last completed session, {last.isoformat()}.\n\n"
+        return (f"Today's run is for the regular session that opens {p.open_at.isoformat()} (New York). The last "
+                f"completed session is {last.isoformat()}; Prev Close is its close.\n\n"
                 f"Limits today: at most {s.max_screens} screens (run_screen or run_preset_screen calls), "
                 f"{s.max_pages} pages each, {s.max_columns} columns per custom screen; at most {p.max_candidates} "
                 "candidates.\n\nBuild and run your screens, then answer with the candidate list.")

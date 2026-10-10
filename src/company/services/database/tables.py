@@ -144,6 +144,7 @@ class DecisionRow(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), unique=True)
     status: Mapped[str] = mapped_column(String(32))     # made | insufficient_input | budget_reached | late | failed
+    rejected_note: Mapped[str] = mapped_column(Text, default="")    # once per day: strong candidates not picked
     no_pick_reason: Mapped[str] = mapped_column(Text, default="")
     decided_at: Mapped[dt.datetime]
     llm_call_id: Mapped[Optional[int]] = mapped_column(ForeignKey("llm_calls.id"))
@@ -163,7 +164,6 @@ class PredictionRow(Base):
     thesis: Mapped[str] = mapped_column(Text)
     invalidation: Mapped[str] = mapped_column(Text)
     rationale_tr: Mapped[str] = mapped_column(Text)
-    rejected_note: Mapped[str] = mapped_column(Text)
     __table_args__ = (UniqueConstraint("decision_id", "ticker"), UniqueConstraint("decision_id", "rank"))
 
 

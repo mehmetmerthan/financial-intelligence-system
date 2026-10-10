@@ -42,7 +42,7 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 
 **D16. Agents never browse Finviz pages.** They ask for data through capabilities; only the screener specialist uses the step-by-step screener toolset.
 
-**D17. The AI chooses the screen filters.** No fixed screen is imposed. `config/finviz_rules.yaml` holds mandatory filters (empty for now) so the owner can add safety rules later without code changes. Every executed screen is logged.
+**D17. The AI chooses the screen filters.** No fixed screen is imposed. `config/finviz_rules.yaml` holds mandatory filters (empty for now) so the owner can add safety rules later without code changes. Every executed screen is logged. *(2026-10-10: the mandatory filters now hold the firm's universe, D43; the AI still chooses its screens inside it.)*
 
 ## Engineering
 
@@ -117,3 +117,31 @@ owner sets the task up (docs/how-to/schedule-daily-run.md). `report` and `status
 `--go`. Built with it: the unused hidden `--anytime` switch of `verify-prices`, which lifted its time window, is
 removed. Reason: the approval rule alone did not stop a live `verify-prices` (3 page loads) that ran without the owner's
 go while the wiring was being tested on 2026-10-09.
+
+**D42. Prompts say how agents work; the mandate says what the firm looks for (owner decision 2026-10-10).** Prompts
+contain only how each agent works and the firm's fixed principles: the stance on promotion and the red-flag lists, the
+data conventions and the output format. What the firm looks for (company size, price range, liquidity, risk profile,
+horizon) lives only in `config/mandate.yaml` and in the screen rules of `config/finviz_rules.yaml` (D43); the prompts
+refer to the mandate instead. Changing the target later, for example to a medium-risk profile, means editing those two
+files; a mandate change starts a new cohort (D35). The output schema still fixes `horizon_sessions` at 5, so a
+different horizon would also need that schema and `primary_horizon` in `config/company.yaml`. The mandate no longer
+says how results are judged: a screener specialist that knows the random baseline is drawn from its own screen rows
+could make its screens broad and weaken the baseline; the CEO's prompt explains how picks are judged. A test keeps
+target definitions and filter or signal codes out of the prompts.
+
+**D43. The universe is enforced on every screen (owner decision 2026-10-10).** US-listed stocks only, without funds or
+shell companies, with a market cap of $50M–$2B, a price over $1 and an average volume over 200,000 shares.
+`config/finviz_rules.yaml` holds the mandatory filters `cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200` and
+`ind_stocksonlyspac` (free catalog options) and the row bound `market_cap >= 50,000,000`. Finviz offers Micro
+($50M–$300M) and Small ($300M–$2B) only as separate options, custom ranges are Elite-only, and a screen takes one option
+per filter, so the floor is enforced in code: the gateway adds the bounded column to every executed screen and drops
+rows below the bound, or without a value, before returning or logging them; the result notes count them (Finviz's
+total still includes them). The rules apply to `run_screen` and `run_preset_screen` for every caller (agents, MCP,
+CLI), so every screen, and therefore the baseline universe, is consistent from day to day; `price_bars()` and
+`track_prices` are not screens and keep tracking known tickers. Consequences: a screen cannot set another option of a
+mandatory filter, even a narrower one (Micro, over $5, an industry); presets run inside the universe, and
+`large_cap_gainers` (its own `cap_largeover`) is always refused; the gateway's health screen sets no filter of its own.
+Before the open, price and market cap reflect pre-market trading (v0 §6.2), so those bounds use pre-market values;
+average volume is the historical average. `ind_stocksonlyspac` was chosen over `ind_stocksonly` because the mandate
+avoids shell companies (the SPAC AACP came up in the first dry run); its total was not counted live (the 2026-10-05
+validation counted `ind_stocksonly`: 5,615 rows). The screen rules are part of the cohort key (D35).

@@ -292,6 +292,9 @@ class ScreenerTools:
         params.append(("c", ",".join(map(str, ids))))
         url = self.base_url + "/screener?" + "&".join(f"{k}={v}" for k, v in params)
         notes = [f"mandatory filters added when the screen runs: {', '.join(self.rules.required)}"] if self.rules.required else []
+        if self.rules.row_bounds:
+            notes.append(f"row bounds applied when the screen runs: {self.rules.describe_bounds()} (rows outside them "
+                         "or without a value are dropped)")
         return {"url": url, "parts": {"filters": codes, "signal": signal, "sort": sort, "descending": bool(descending and sort),
                                       "view": view, "columns": ids, "tickers": tick},
                 "mandatory_filters": list(self.rules.required), "notes": notes}

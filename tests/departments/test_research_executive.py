@@ -5,18 +5,22 @@ import datetime as dt
 import json
 
 import pytest
+import yaml
 from sqlalchemy import select
 
 from company.core.clock import NY
 from company.core.contracts import CandidatesProposed, OutcomesMeasured
 from company.core.message import Message
 from company.llm.providers.fake import FakeReply
-from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst, screener_specialist
+from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, DRY_SCREEN, news_analyst, screener_specialist
 from company.llm.replay import load_request
 from company.services.database.repositories import Blobs
 from company.services.database.tables import (AssessmentRow, CandidateRow, DecisionRow, LlmCallRow, PredictionRow,
                                               ScreenRow)
 from tests.support.company import World
+from tests.support.finviz_site import ROOT
+
+UNIVERSE = yaml.safe_load((ROOT / "config" / "finviz_rules.yaml").read_text(encoding="utf-8"))["required_filters"]
 
 
 @pytest.fixture
@@ -60,6 +64,7 @@ def test_screens_are_stored_and_the_accepted_attempt_is_the_baseline_universe(wo
     with world.db.session() as s:
         (screen,) = s.scalars(select(ScreenRow)).all()
         assert screen.accepted and screen.filters == DRY_RUN_FILTERS and len(screen.rows) == 4
+        assert all(code in screen.urls[0] for code in UNIVERSE)            # the mandatory filters were applied
         assert screen.caller == "research.screen:r1:1:1" and screen.rationale
         assert [c.ticker for c in s.scalars(select(CandidateRow))] == ["KOSS", "MSFT", "TDUP"]
     first = world.fake.requests[0]
@@ -69,7 +74,7 @@ def test_screens_are_stored_and_the_accepted_attempt_is_the_baseline_universe(wo
     assert world.ctx.finviz_used() == 1
 
 
-DRY_RUN_FILTERS = ["cap_smallunder", "sh_relvol_o2", "sh_price_o1", "geo_usa"]
+DRY_RUN_FILTERS = DRY_SCREEN["filters"]
 
 
 def tool_script(*steps):
@@ -252,8 +257,8 @@ def test_ceo_needs_three_assessments(tmp_path):
 
 def test_ceo_answers_are_repaired_once_then_recorded(tmp_path):
     bad = {"predictions": [{"ticker": "AAPL", "direction": "up", "conviction": 3, "horizon_sessions": 5, "rank": 1,
-                            "thesis": "x", "invalidation": "y", "rationale_tr": "z", "rejected_note": "-"}],
-           "no_pick_reason": ""}
+                            "thesis": "x", "invalidation": "y", "rationale_tr": "z"}],
+           "rejected_note": "-", "no_pick_reason": ""}
     w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "ceo": [FakeReply(json=bad), FakeReply(json=bad)]})
     try:
         step3(w)
@@ -325,5 +330,36 @@ def test_most_pages_without_news_is_a_probable_layout_change_and_fails_the_step(
         assert done.assessed == ["KOSS", "MSFT"] and done.failed == ["TDUP"]
         assert len([r for r in w.fake.requests if r.agent == "news_analyst"]) == 2    # no spend on the third
         assert any("probable Finviz layout change" in r.getMessage() for r in caplog.records)
+    finally:
+        w.close()
+
+
+# ---------------------------------------------------------------------------------------------- CEO rules (2026-10-10)
+def test_the_rejected_note_is_stored_once_for_the_day(world):
+    step3(world)
+    step4(world)
+    d = step5(world)
+    assert d.status == "done" and d.rejected_note == "fake answer (dry run)."
+    with world.db.session() as s:
+        assert s.scalars(select(DecisionRow)).one().rejected_note == "fake answer (dry run)."
+
+
+def test_a_pick_the_analyst_did_not_rate_up_is_repaired_once_then_recorded(tmp_path):
+    def analyst(req):
+        reply = news_analyst(req)
+        if "Candidate: TDUP" in req.messages[0]["content"][0]["text"]:
+            reply.json["direction"] = "down"
+        return reply
+    pick = {"ticker": "TDUP", "direction": "up", "conviction": 3, "horizon_sessions": 5, "rank": 1, "thesis": "x",
+            "invalidation": "y", "rationale_tr": "z"}
+    bad = {"predictions": [pick], "rejected_note": "", "no_pick_reason": ""}
+    w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst,
+                                 "ceo": [FakeReply(json=bad), FakeReply(json=bad)]})
+    try:
+        step3(w)
+        step4(w)
+        d = step5(w)
+        assert (d.status, d.decision) == ("failed", "failed")
+        assert "TDUP: the analyst rated it down; only candidates rated up can be picked (KOSS, MSFT)" in d.note
     finally:
         w.close()

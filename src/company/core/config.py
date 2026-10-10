@@ -179,7 +179,10 @@ class CompanyConfig(_Strict):
 
 
 class Mandate(_Strict):
+    """What the firm looks for (owner decision 2026-10-10, 0002 D42): the prompts hold only how each agent works and the
+    firm's fixed principles; the universe is enforced on every screen by config/finviz_rules.yaml."""
     goal: str
+    universe: str
     risk_profile: Literal["high", "medium", "low"]
     horizon_sessions: int
     long_only: bool
@@ -191,7 +194,7 @@ class Mandate(_Strict):
 
     def text(self) -> str:
         """The mandate as it appears in every agent's system prompt."""
-        lines = [f"Goal: {self.goal}", f"Risk profile: {self.risk_profile}.",
+        lines = [f"Goal: {self.goal}", f"Universe: {self.universe}", f"Risk profile: {self.risk_profile}.",
                  f"Horizon: {self.horizon_sessions} trading sessions.",
                  "Long only." if self.long_only else "Long and short."]
         return "\n".join(lines + [f"- {n}" for n in self.notes])

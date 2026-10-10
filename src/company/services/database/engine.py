@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .tables import Base
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2          # 2: rejected_note moved from predictions to decisions (2026-10-10)
 BACKUP_NAME = re.compile(r"^company-(\d{4}-\d{2}-\d{2})\.db$")
 
 

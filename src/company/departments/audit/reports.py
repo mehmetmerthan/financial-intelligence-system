@@ -179,6 +179,8 @@ def _predictions(decision: DecisionRow | None, picks: list[PredictionRow]) -> li
             "seansın kapanışı; çıkış, ondan 5 seans sonraki kapanış.", "",
             "| Sıra | Hisse | Kanaat (1–5) | Gerekçe |", "|---|---|---|---|"]
     out += [f"| {p.rank} | {p.ticker} | {p.conviction} | {cell(p.rationale_tr)} |" for p in picks]
+    if decision.rejected_note.strip():
+        out += ["", f"Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): {cell(decision.rejected_note)}"]
     return out + ["", f"Karar zamanı: {decision.decided_at.astimezone(NY):%H:%M:%S} New York", ""]
 
 

@@ -56,5 +56,6 @@ def test_live_preset(gw):
 
 
 def test_live_run_screen(gw):
-    r = gw.run_screen(gw.build_screen(filters=["cap_mega", "geo_usa"], columns=[1, 2, 6, 65]).url, caller="pytest-live")
+    r = gw.run_screen(gw.build_screen(filters=["geo_usa"], columns=[1, 2, 6, 65]).url,   # + the universe rules
+                      caller="pytest-live")
     assert r.total > 0 and all(row["ticker"] for row in r.rows) and r.meta.requests_used <= 1

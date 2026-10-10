@@ -2,6 +2,9 @@
 
 - required_filters (config/finviz_rules.yaml): validated against the catalog at startup, appended to every
   executed screen; a caller's other option of the same filter is an error.
+- row_bounds (config/finviz_rules.yaml): a lower and/or upper bound on a numeric screener column that no single free
+  option expresses (owner decision 2026-10-10, 0002 D43). The column is added to every executed screen; rows outside
+  the bound, or without a value, are dropped before anything is returned or logged.
 - Elite guard: only free option codes are ever sent (Finviz ignores unknown codes silently).
 - Debug pages: a page that failed to parse is saved to data/debug/ only after masking with the existing
   scripts/mapping/mask_hidden_data.py. That module is imported lazily here, on this error path only; the normal
@@ -22,6 +25,7 @@ from .catalog import Catalog, nearest
 from .errors import ValidationError
 
 SECTION_BY_PATH = {"/stock": "quote.overview", "/quote.ashx": "quote.overview", "/screener": "screener.views"}
+NUMERIC_TYPES = {"decimal", "integer", "number_with_suffix", "percent"}
 
 
 def check_filter_code(catalog: Catalog, code: str, input_name: str = "filters") -> tuple[dict, dict]:
@@ -59,6 +63,62 @@ class Rules:
                                       f"two options of filter {f['code_prefix']} in {self.path}")
             seen[f["code_prefix"]] = str(code)
         self.required: list[str] = [str(c) for c in req]
+        self.row_bounds: dict[str, dict[str, float]] = self._row_bounds((cfg or {}).get("row_bounds") or {})
+
+    def _row_bounds(self, raw: object) -> dict[str, dict[str, float]]:
+        if not isinstance(raw, dict):
+            raise ValidationError("row_bounds", raw, f"must be a mapping of column key -> {{min, max}} in {self.path}")
+        out: dict[str, dict[str, float]] = {}
+        for key, spec in raw.items():
+            col = self.catalog.column_by_key.get(key)
+            if col is None or col["value_type"] not in NUMERIC_TYPES:
+                raise ValidationError("row_bounds", key, f"not a numeric screener column key in {self.path}",
+                                      nearest(str(key), [k for k, c in self.catalog.column_by_key.items()
+                                                         if c["value_type"] in NUMERIC_TYPES]))
+            if not isinstance(spec, dict) or not spec or set(spec) - {"min", "max"} or \
+                    not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in spec.values()):
+                raise ValidationError("row_bounds", {key: spec}, f"needs a numeric min and/or max in {self.path}")
+            if "min" in spec and "max" in spec and spec["min"] > spec["max"]:
+                raise ValidationError("row_bounds", {key: spec}, f"min above max in {self.path}")
+            out[str(key)] = {k: float(v) for k, v in spec.items()}
+        return out
+
+    def describe_bounds(self) -> str:
+        def num(v: float) -> str:
+            return f"{v:,.0f}" if v == int(v) else f"{v:g}"
+        parts = []
+        for key, b in self.row_bounds.items():
+            parts += [f"{key} >= {num(b['min'])}"] if "min" in b else []
+            parts += [f"{key} <= {num(b['max'])}"] if "max" in b else []
+        return ", ".join(parts)
+
+    def with_bound_columns(self, columns: list[int]) -> list[int]:
+        """The screen's columns plus the column of every row bound (appended when missing)."""
+        ids = list(columns)
+        def cid_of(c: object) -> int | None:
+            s = str(c).strip()
+            return int(s) if s.isdigit() else (self.catalog.column_by_key.get(s) or {}).get("id")
+        present = {cid_of(c) for c in ids}
+        for key in self.row_bounds:
+            cid = self.catalog.column_by_key[key]["id"]
+            if cid not in present:
+                ids.append(cid)
+        return ids
+
+    def apply_bounds(self, rows: list[dict]) -> tuple[list[dict], list[str]]:
+        """-> (rows inside every bound, a note); a row without a value for a bounded column is dropped."""
+        if not self.row_bounds:
+            return rows, []
+
+        def inside(row: dict) -> bool:
+            for key, b in self.row_bounds.items():
+                v = row.get(key)
+                if v is None or ("min" in b and v < b["min"]) or ("max" in b and v > b["max"]):
+                    return False
+            return True
+        kept = [r for r in rows if inside(r)]
+        return kept, [f"row bounds from {self.path.name} ({self.describe_bounds()}): {len(rows) - len(kept)} of "
+                      f"{len(rows)} rows outside the bounds or without a value were dropped; the total counts them"]
 
     def merge(self, filters: list[str]) -> tuple[list[str], list[str]]:
         """-> (filters + mandatory ones, mandatory filters applied). Conflict -> ValidationError."""

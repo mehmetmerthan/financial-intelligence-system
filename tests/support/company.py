@@ -24,7 +24,7 @@ from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
 from company.services.memory.briefs import MemoryService
 
-from .finviz_site import ROOT, FixtureSite
+from .finviz_site import ROOT, FixtureSite, fixture_rules
 
 MONDAY_PREMARKET = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)       # bars of Friday 2026-10-02, entry 2026-10-05
 AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("executive", "ceo"))
@@ -36,7 +36,8 @@ class World:
                  daily_cap: float = 20.0, run_id: str = "r1", site: FixtureSite | None = None) -> None:
         self.clock = FakeClock(at)
         self.site = site or FixtureSite()
-        self.finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", transport=mock_transport(self.site),
+        self.finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
+                                    transport=mock_transport(self.site),
                                     clock=self.clock.time, sleep=self.clock.sleep)
         self.db = Database.for_file(tmp_path / "company.db")
         self.db.create_schema()

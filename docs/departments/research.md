@@ -26,7 +26,12 @@ hard rules are exact (count, tickers, screen references); word and item limits a
 ## Step 3: screens and candidates
 
 - **Input:** the mandate and the stock screener tree, both in the stable, cached system prompt. No summary of
-  earlier screens' performance in v0 ([D34](../decisions/0002-foundation-decisions.md)).
+  earlier screens' performance in v0 ([D34](../decisions/0002-foundation-decisions.md)). What the firm looks for is in the mandate, never in the prompt
+  ([D42](../decisions/0002-foundation-decisions.md)).
+- **Universe:** the gateway applies it to every screen: mandatory filters plus the market-cap floor
+  (`config/finviz_rules.yaml`, [D43](../decisions/0002-foundation-decisions.md)). The specialist never sets those filters; another option of one of them is
+  refused. The prompt names the catalyst screens that work before the open (earnings since yesterday's close, major
+  news, upgrades, insider buying, unusual pre-market movers) as concepts; the specialist finds the codes with its tools.
 - **Tools** (`tools.py`): `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`,
   `build_screen`, `run_screen`, `run_preset_screen`, all through `FinvizGateway.call()`.
 - **Limits** (`config/company.yaml`): 3 screens per attempt, 2 pages each, 15 columns per custom screen, the run's
@@ -52,6 +57,9 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   `late` (after the cutoff) or `budget_skipped`. A failure never stops the other candidates; after a cutoff or the
   budget limit no new candidate starts. A rerun never assesses a candidate twice.
 - **Budget:** the CEO's worst case is held back, so the analysts cannot use up the CEO's share.
+- **What the analyst judges:** whether a move can continue beyond the first session after the news, because the firm
+  enters at the next session's close; recent news means the last 7 calendar days; confidence has fixed anchors
+  (1 = no edge … 5 = strong, well-supported view).
 - **Data quality (D40):** cells the gateway kept as raw text reach the analyst as `parse_warnings`; a page without a
   news table is "no news". When more than half of the run's quote pages (and at least 3) have no news table, the
   step fails as a probable Finviz layout change and no further candidate is assessed. `assessments.completed`

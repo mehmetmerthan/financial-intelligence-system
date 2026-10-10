@@ -1,7 +1,8 @@
 """Executive department: step 5, the CEO's decision (docs/versions/v0.md §5.3).
 
 Reads the day's assessments from the board, adds each ticker's history (D34), and asks the CEO for 0-5 long
-predictions. The decision time is stored; the entry session is the first regular open strictly after it (D37).
+predictions, only among candidates the analyst rated `up`. The decision time is stored; the entry session is the
+first regular open strictly after it (D37).
 Fewer than 3 successful assessments: the step is skipped with `insufficient_input` (v0 §10).
 """
 from __future__ import annotations
@@ -45,7 +46,8 @@ class Executive(Department):
         inputs = {"assessments": [r.assessment.model_dump(mode="json") for r in assessed],
                   "history": {r.ticker: memory.ticker_history(r.ticker, now, ctx.run_id) for r in assessed}}
         out = agent.run(self._task(ctx, inputs), mandate=ctx.service("mandate"),
-                        validators=[prediction_set_validator({r.ticker for r in assessed})], run_id=ctx.run_id,
+                        validators=[prediction_set_validator({r.ticker: r.assessment.direction for r in assessed})],
+                        run_id=ctx.run_id,
                         cutoff=plan.decision_cutoff, deadline=plan.ceo_deadline)
         if out.status != "ok":
             decision = out.status if out.status in ("late", "budget_reached") else "failed"
@@ -55,14 +57,15 @@ class Executive(Department):
         ids = {r.ticker: r.assessment_id for r in assessed}
         picks = [p.model_copy(update={"ticker": p.ticker.upper()}) for p in out.value.predictions]
         self._close(ctx, "done", "made", call_id=out.last_call_id, picks=picks, ids=ids,
-                    no_pick_reason=out.value.no_pick_reason)
+                    rejected_note=out.value.rejected_note, no_pick_reason=out.value.no_pick_reason)
 
     def _close(self, ctx: RunContext, status: str, decision: str, *, note: str = "", call_id: int | None = None,
-               picks: list[Any] = (), ids: dict[str, int] | None = None, no_pick_reason: str = "") -> None:
+               picks: list[Any] = (), ids: dict[str, int] | None = None, rejected_note: str = "",
+               no_pick_reason: str = "") -> None:
         decided_at = ctx.now()
         with ctx.transaction(self.name) as tx:
-            row = DecisionRow(run_id=ctx.run_id, status=decision, no_pick_reason=no_pick_reason or note,
-                              decided_at=decided_at, llm_call_id=call_id)
+            row = DecisionRow(run_id=ctx.run_id, status=decision, rejected_note=rejected_note,
+                              no_pick_reason=no_pick_reason or note, decided_at=decided_at, llm_call_id=call_id)
             tx.session.add(row)
             tx.session.flush()
             for p in picks:
@@ -70,10 +73,10 @@ class Executive(Department):
                 tx.session.add(PredictionRow(decision_id=row.id, run_id=ctx.run_id, assessment_id=assessment_id,
                                              ticker=p.ticker, direction=p.direction, conviction=p.conviction,
                                              horizon_sessions=p.horizon_sessions, rank=p.rank, thesis=p.thesis,
-                                             invalidation=p.invalidation, rationale_tr=p.rationale_tr,
-                                             rejected_note=p.rejected_note))
+                                             invalidation=p.invalidation, rationale_tr=p.rationale_tr))
             tx.publish(DecisionMade(status=status, decision=decision, predictions=list(picks),
-                                    no_pick_reason=no_pick_reason, decided_at=decided_at, note=note))
+                                    rejected_note=rejected_note, no_pick_reason=no_pick_reason,
+                                    decided_at=decided_at, note=note))
 
     @staticmethod
     def _task(ctx: RunContext, inputs: dict[str, Any]) -> str:
