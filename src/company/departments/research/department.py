@@ -78,7 +78,7 @@ class Research(Department):
                               max_screens=cfg.screens.max_screens, max_pages=cfg.screens.max_pages,
                               max_columns=cfg.screens.max_columns,
                               caller_prefix=ctx.services.get("caller_prefix", "research.screen"))
-        specs = [ToolSpec(**d) for d in tool_definitions(gw.catalog, gw.root, agent.config.tools)]
+        specs = [ToolSpec(**d) for d in tool_definitions(gw.catalog, gw.root, agent.config.tools, gw.rules)]
         left = agent.gateway.budget.remaining(ctx.now())
         step_budget = left - (3 * plan.analyst_reserve_usd + plan.ceo_hold_back_usd)
         out = agent.run(self._screener_task(ctx), mandate=ctx.service("mandate"),

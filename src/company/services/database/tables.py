@@ -101,8 +101,11 @@ class ScreenRow(Base):
     preset: Mapped[str] = mapped_column(String(64), default="")
     rationale: Mapped[str] = mapped_column(Text, default="")
     urls: Mapped[list[Any]] = mapped_column(default=list)
-    total: Mapped[Optional[int]] = mapped_column(Integer)
-    rows: Mapped[list[Any]] = mapped_column(default=list)
+    total: Mapped[Optional[int]] = mapped_column(Integer)                # Finviz's total for the screen
+    rows_loaded: Mapped[Optional[int]] = mapped_column(Integer)          # rows parsed from the loaded pages
+    rows_dropped: Mapped[Optional[int]] = mapped_column(Integer)         # dropped by the row bounds (D43)
+    rows_dropped_empty: Mapped[Optional[int]] = mapped_column(Integer)   # ... of which without a value
+    rows: Mapped[list[Any]] = mapped_column(default=list)                # the rows left (the baseline universe)
     accepted: Mapped[bool] = mapped_column(Boolean, default=False)       # part of the accepted CandidateList
     created_at: Mapped[dt.datetime]
 

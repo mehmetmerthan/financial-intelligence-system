@@ -36,8 +36,8 @@ INSTRUCTIONS = (
 
 def build_tools(gw: FinvizGateway) -> list[types.Tool]:
     blocks = role_blocks(gw.root)
-    return [types.Tool(name=cid, description=tool_description(gw.catalog, cid, blocks),
-                       input_schema=input_schema(gw.catalog, cid)) for cid in gw.catalog.v0_ids]
+    return [types.Tool(name=cid, description=tool_description(gw.catalog, cid, blocks, gw.rules),
+                       input_schema=input_schema(gw.catalog, cid, gw.rules)) for cid in gw.catalog.v0_ids]
 
 
 def build_server(gw: FinvizGateway | None = None) -> Server:

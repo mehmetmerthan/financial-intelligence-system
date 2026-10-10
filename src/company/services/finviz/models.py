@@ -33,6 +33,9 @@ class Meta(BaseModel):
     sections: list[str] = []
     mandatory_filters_applied: Optional[list[str]] = None
     total_results: Optional[int] = None
+    rows_loaded: Optional[int] = None           # screens: rows parsed from the loaded pages (before row bounds)
+    rows_dropped: Optional[int] = None          # screens: rows dropped by row bounds, incl. rows without a value
+    rows_dropped_empty: Optional[int] = None    # screens: the part of rows_dropped without a value
     notes: list[str] = []
     parse_warnings: list[dict[str, str]] = []   # LLM-only cells kept as their raw visible text (owner, 2026-10-09)
 

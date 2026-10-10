@@ -133,11 +133,11 @@ class FinvizGateway:
         results, total, raw_rows = self._screen_pages(final["url"], ids, pages, "run_screen")
         ctx = self._ctx(results[0])
         model = self.models.columns_row(tuple(ids), "run_screen")
-        kept, notes = self.rules.apply_bounds([self._row(cells, ids, "run_screen", ctx) for cells in raw_rows])
+        kept, counts, notes = self.rules.apply_bounds([self._row(cells, ids, "run_screen", ctx) for cells in raw_rows])
         rows = [model(**r).model_dump() for r in kept]
         self._log_screen("run_screen", caller, None, parts, applied, results, total, rows)
         return ScreenResult(meta=self._meta("run_screen", results, notes, mandatory_filters_applied=applied,
-                                            total_results=total), rows=rows, total=total)
+                                            total_results=total, **counts), rows=rows, total=total)
 
     def run_preset_screen(self, name: str, pages: int = 1, caller: str | None = None) -> PresetScreenResult:
         names = [p["name"] for p in self.catalog.capability("run_preset_screen").get("presets") or []]
@@ -152,12 +152,14 @@ class FinvizGateway:
         results, total, raw_rows = self._screen_pages(final["url"], ids, pages, "run_preset_screen")
         ctx = self._ctx(results[0])
         model = self.models.columns_row(tuple(ids), "run_preset_screen")
-        kept, notes = self.rules.apply_bounds([self._row(cells, ids, "run_preset_screen", ctx) for cells in raw_rows])
+        kept, counts, notes = self.rules.apply_bounds([self._row(cells, ids, "run_preset_screen", ctx)
+                                                       for cells in raw_rows])
         rows = [model(**r) for r in kept]
         self._log_screen("run_preset_screen", caller, name, final["parts"] | {"filters": parts["filters"]}, applied,
                          results, total, [r.model_dump() for r in rows])
         return PresetScreenResult(meta=self._meta("run_preset_screen", results, notes,
-                                                  mandatory_filters_applied=applied, total_results=total), rows=rows)
+                                                  mandatory_filters_applied=applied, total_results=total, **counts),
+                                  rows=rows)
 
     def track_prices(self, tickers: Any) -> TrackPricesResult:
         tick = normalize_tickers(tickers)

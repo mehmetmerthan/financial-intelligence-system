@@ -110,6 +110,7 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines = _header(run, steps)
         lines += _predictions(decision, picks)
         lines += _candidates(cands, assessed, screens)
+        lines += _screens(screens)
         lines += _quality(quality)
         lines += _baseline(baseline)
         lines += _measurements(measured, captures)
@@ -131,6 +132,25 @@ def cost_drift(cost: float, previous: list[float]) -> str:
         return (f"**Maliyet sapması:** bu çalıştırma {usd(cost)}, önceki {len(previous)} çalıştırmanın medyanı "
                 f"{usd(median)}; {DRIFT_FACTOR:.0f} katından fazla. Sigortadan çok önce fark edilsin diye işaretlendi.")
     return ""
+
+
+def _screens(screens: dict[int, ScreenRow]) -> list[str]:
+    """Every executed screen with its row counts: nothing is dropped silently (desk, 2026-10-10)."""
+    out = ["## Taramalar", ""]
+    if not screens:
+        return out + ["Bu çalıştırmada tarama yapılmadı.", ""]
+    out += ["| No | Tarama | Finviz toplamı | Yüklenen satır | Sınırla atılan (boş değer) | Kalan "
+            "| Kabul edilen deneme |", "|---|---|---|---|---|---|---|"]
+    for sc in sorted(screens.values(), key=lambda r: (r.attempt, r.n)):
+        name = sc.preset or ", ".join(sc.filters) or "—"
+        if sc.signal and not sc.preset:
+            name += f" (sinyal {sc.signal})"
+        dropped = "—" if sc.rows_dropped is None else f"{sc.rows_dropped} ({sc.rows_dropped_empty or 0})"
+        loaded = "—" if sc.rows_loaded is None else str(sc.rows_loaded)
+        out.append(f"| {sc.attempt}.{sc.n} | {cell(name)} | {sc.total if sc.total is not None else '—'} | {loaded} | "
+                   f"{dropped} | {len(sc.rows)} | {'evet' if sc.accepted else 'hayır'} |")
+    return out + ["", "Sınır: config/finviz_rules.yaml içindeki satır sınırı (row_bounds); değeri boş satırlar "
+                      "da atılır. Finviz toplamı atılan satırları da sayar.", ""]
 
 
 def _quality(q: dict | None) -> list[str]:

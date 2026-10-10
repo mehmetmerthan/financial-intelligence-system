@@ -148,11 +148,12 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
   2026-10-10, [0002 D43](../decisions/0002-foundation-decisions.md)), applied to every `run_screen` and
   `run_preset_screen`:
   - `required_filters` (`cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200`, `ind_stocksonlyspac`) is validated at
-    startup and appended to every screen. If a caller passes another option of the same filter, that is an error, so
-    the preset `large_cap_gainers` is always refused.
+    startup and appended to every screen. If a caller passes another option of the same filter, that is an error
+    (even a narrower option: a known v0 limitation). A preset that contradicts the rules (`large_cap_gainers`) is
+    refused and is not offered in the tool description or input schema (agents and MCP).
   - `row_bounds` (`market_cap` >= 50,000,000) covers what no single free option expresses: the column is added to
-    every screen, and rows outside the bound or without a value are dropped before they are returned or logged; the
-    result notes count them.
+    every screen, and rows outside the bound or without a value are dropped before they are returned or logged.
+    `meta.rows_loaded`, `meta.rows_dropped` and `meta.rows_dropped_empty` count them, and a note says so.
   - `price_bars()` and `track_prices` are not screens and are not limited.
 - **Screen log.** Every executed screen is written to `data/screen_log.jsonl`. The `ScreenLogStore` interface lets a
   database replace it later. Each record holds:

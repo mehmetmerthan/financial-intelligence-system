@@ -39,8 +39,10 @@ hard rules are exact (count, tickers, screen references); word and item limits a
 - **Error policy:** a `ValidationError` goes back to the model with `problem` and `suggestions`; a `FetchError` once,
   then the step fails; a `ParseError`, a block or the daily cap stops the step at once.
 - **Every executed screen is stored** (`screens`) with its filters, rows and caller key
-  (`research.screen:<run>:<attempt>:<n>`, the link to the gateway's screen log). The accepted attempt's screens
-  are the random-baseline universe.
+  (`research.screen:<run>:<attempt>:<n>`, the link to the gateway's screen log), and with Finviz's total, the rows
+  loaded, the rows dropped by the row bound (incl. those without a value) and the rows left; the daily report shows
+  these counts. The accepted attempt's screens are the random-baseline universe. Presets that contradict the screen
+  rules are not offered to the specialist.
 - **Budget:** the screener's step budget is the money left after one CEO call and three analyst calls (worst case).
   When the next turn would not fit, or at the tool-step limit (12), one final turn asks for the answer without tools.
 - **Times:** no call starts after `analyst_cutoff` (09:00 New York); calls end by `decision_cutoff`.

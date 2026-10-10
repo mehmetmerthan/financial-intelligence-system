@@ -65,11 +65,14 @@ def test_screens_are_stored_and_the_accepted_attempt_is_the_baseline_universe(wo
         (screen,) = s.scalars(select(ScreenRow)).all()
         assert screen.accepted and screen.filters == DRY_RUN_FILTERS and len(screen.rows) == 4
         assert all(code in screen.urls[0] for code in UNIVERSE)            # the mandatory filters were applied
+        assert (screen.total, screen.rows_loaded, screen.rows_dropped, screen.rows_dropped_empty) == (4, 4, 0, 0)
         assert screen.caller == "research.screen:r1:1:1" and screen.rationale
         assert [c.ticker for c in s.scalars(select(CandidateRow))] == ["KOSS", "MSFT", "TDUP"]
     first = world.fake.requests[0]
     assert {t.name for t in first.tools} == {"list_filters", "describe_filter", "find_option", "list_signals",
                                               "list_columns", "build_screen", "run_screen", "run_preset_screen"}
+    presets = next(t for t in first.tools if t.name == "run_preset_screen")
+    assert "large_cap_gainers" not in presets.description + str(presets.input_schema)   # conflicts with the rules
     assert "Stock screener tree" in first.system and "Mandate" in first.system and first.effort == "medium"
     assert world.ctx.finviz_used() == 1
 

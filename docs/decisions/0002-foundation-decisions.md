@@ -135,12 +135,15 @@ shell companies, with a market cap of $50M–$2B, a price over $1 and an average
 `ind_stocksonlyspac` (free catalog options) and the row bound `market_cap >= 50,000,000`. Finviz offers Micro
 ($50M–$300M) and Small ($300M–$2B) only as separate options, custom ranges are Elite-only, and a screen takes one option
 per filter, so the floor is enforced in code: the gateway adds the bounded column to every executed screen and drops
-rows below the bound, or without a value, before returning or logging them; the result notes count them (Finviz's
-total still includes them). The rules apply to `run_screen` and `run_preset_screen` for every caller (agents, MCP,
+rows below the bound, or without a value, before returning or logging them. Nothing is dropped silently: each
+result's meta counts the rows loaded, dropped and dropped for lack of a value (Finviz's total still includes them),
+the `screens` table stores the counts, and the daily report shows them per screen. The rules apply to `run_screen` and `run_preset_screen` for every caller (agents, MCP,
 CLI), so every screen, and therefore the baseline universe, is consistent from day to day; `price_bars()` and
 `track_prices` are not screens and keep tracking known tickers. Consequences: a screen cannot set another option of a
-mandatory filter, even a narrower one (Micro, over $5, an industry); presets run inside the universe, and
-`large_cap_gainers` (its own `cap_largeover`) is always refused; the gateway's health screen sets no filter of its own.
+mandatory filter, even a narrower one (Micro, over $5, an industry), a known v0 limitation (sector filters and
+signals remain); presets run inside the universe, and a preset that contradicts the rules (`large_cap_gainers`, its
+own `cap_largeover`) is refused and is not offered in the tool description or input schema (agents and MCP); the
+gateway's health screen sets no filter of its own.
 Before the open, price and market cap reflect pre-market trading (v0 §6.2), so those bounds use pre-market values;
 average volume is the historical average. `ind_stocksonlyspac` was chosen over `ind_stocksonly` because the mandate
 avoids shell companies (the SPAC AACP came up in the first dry run); its total was not counted live (the 2026-10-05

@@ -64,7 +64,8 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
                  "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa",
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
                  "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
-                 "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run)."):
+                 "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run).",
+                 "## Taramalar", "| 1.1 | sh_relvol_o2, geo_usa | 4 | 4 | 0 (0) | 4 | evet |"):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
     again = daily(c, calibration=True)

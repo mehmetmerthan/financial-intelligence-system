@@ -51,7 +51,8 @@ def test_every_screen_gets_the_mandatory_filters_and_the_market_cap_floor(tmp_pa
     # KOSS ($36.5M) is under the floor and SPY has no market cap; MSFT stays only because the fixture site ignores
     # cap_smallunder, which Finviz applies live
     assert [row["ticker"] for row in r.rows] == ["MSFT", "TDUP"] and r.total == 4
-    assert any("2 of 4 rows" in n for n in r.meta.notes)
+    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 2, 1)
+    assert any("2 of 4 loaded rows dropped (1 without a value)" in n for n in r.meta.notes)
     log = json.loads((tmp_path / "data" / "screen_log.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert log["returned_tickers"] == ["MSFT", "TDUP"] and log["mandatory_filters_applied"] == UNIVERSE
 
@@ -61,6 +62,7 @@ def test_presets_run_inside_the_universe_and_one_preset_always_conflicts(tmp_pat
     r = gw.run_preset_screen("top_gainers")
     assert r.meta.mandatory_filters_applied == UNIVERSE and all(c in r.meta.source_urls[0] for c in UNIVERSE)
     assert {row.ticker for row in r.rows} == {"MSFT", "TDUP"}
+    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 2, 1)
     with pytest.raises(ValidationError, match="mandatory filter cap_smallunder"):
         gw.run_preset_screen("large_cap_gainers")                      # its own cap_largeover is outside the universe
 
@@ -84,8 +86,13 @@ def test_bounds_keep_rows_inside_and_drop_rows_without_a_value(tmp_path):
     path.write_text(yaml.safe_dump({"required_filters": [], "row_bounds": {"price": {"min": 1, "max": 5}}}),
                     encoding="utf-8")
     rules = Rules(CATALOG, path)
-    kept, (note,) = rules.apply_bounds([{"price": 0.5}, {"price": 1}, {"price": 5}, {"price": 5.01}, {"price": None}])
-    assert kept == [{"price": 1}, {"price": 5}] and "3 of 5 rows" in note
+    kept, counts, (note,) = rules.apply_bounds([{"price": 0.5}, {"price": 1}, {"price": 5}, {"price": 5.01},
+                                                {"price": None}])
+    assert kept == [{"price": 1}, {"price": 5}] and "3 of 5 loaded rows dropped (1 without a value)" in note
+    assert counts == {"rows_loaded": 5, "rows_dropped": 3, "rows_dropped_empty": 1}
+    rules_without_bounds = Rules(CATALOG, tmp_path / "missing.yaml")
+    assert rules_without_bounds.apply_bounds([{"price": None}]) == (
+        [{"price": None}], {"rows_loaded": 1, "rows_dropped": 0, "rows_dropped_empty": 0}, [])
     assert rules.with_bound_columns(["1", "65"]) == ["1", "65"] and rules.with_bound_columns([1]) == [1, 65]
 
 
@@ -98,3 +105,16 @@ def test_row_bounds_are_validated_at_startup(tmp_path, bounds, problem):
     path.write_text(yaml.safe_dump({"required_filters": [], "row_bounds": bounds}), encoding="utf-8")
     with pytest.raises(ValidationError, match=problem):
         Rules(CATALOG, path)
+
+
+def test_presets_that_conflict_with_the_rules_are_never_offered():
+    from company.services.finviz.tool_specs import input_schema, role_blocks, tool_description, tool_definitions
+    rules, blocks = Rules(CATALOG, RULES), role_blocks(ROOT)
+    for r in (None, rules):
+        text = tool_description(CATALOG, "run_preset_screen", blocks, r)
+        enum = input_schema(CATALOG, "run_preset_screen", r)["properties"]["name"]["enum"]
+        offered = r is None
+        assert ("large_cap_gainers" in text) == offered and ("large_cap_gainers" in enum) == offered
+        assert "top_gainers" in text and "top_gainers" in enum and "earnings_before_open" in enum
+    (tool,) = tool_definitions(CATALOG, ROOT, ["run_preset_screen"], rules)
+    assert "large_cap_gainers" not in str(tool) and len(tool["input_schema"]["properties"]["name"]["enum"]) == 16

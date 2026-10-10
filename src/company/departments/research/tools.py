@@ -99,7 +99,9 @@ class ScreenerTools:
                             sort=built.get("sort") or "", descending=bool(built.get("descending")),
                             columns=list(built.get("columns") or []), preset=args.get("name") or "",
                             urls=res.meta.source_urls, total=res.meta.total_results if res.meta.total_results
-                            is not None else getattr(res, "total", None), rows=rows, created_at=self.ctx.now())
+                            is not None else getattr(res, "total", None), rows_loaded=res.meta.rows_loaded,
+                            rows_dropped=res.meta.rows_dropped, rows_dropped_empty=res.meta.rows_dropped_empty,
+                            rows=rows, created_at=self.ctx.now())
             s.add(row)
             s.flush()
             screen_id = row.id

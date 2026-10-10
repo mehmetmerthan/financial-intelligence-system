@@ -105,10 +105,12 @@ class Rules:
                 ids.append(cid)
         return ids
 
-    def apply_bounds(self, rows: list[dict]) -> tuple[list[dict], list[str]]:
-        """-> (rows inside every bound, a note); a row without a value for a bounded column is dropped."""
-        if not self.row_bounds:
-            return rows, []
+    def apply_bounds(self, rows: list[dict]) -> tuple[list[dict], dict[str, int], list[str]]:
+        """-> (rows inside every bound, counts, a note). A row without a value for a bounded column is dropped too.
+
+        counts: rows_loaded (parsed from the pages), rows_dropped (outside a bound or without a value) and
+        rows_dropped_empty (the part of rows_dropped without a value); rows left = rows_loaded - rows_dropped."""
+        empty = [r for r in rows if any(r.get(key) is None for key in self.row_bounds)]
 
         def inside(row: dict) -> bool:
             for key, b in self.row_bounds.items():
@@ -117,8 +119,22 @@ class Rules:
                     return False
             return True
         kept = [r for r in rows if inside(r)]
-        return kept, [f"row bounds from {self.path.name} ({self.describe_bounds()}): {len(rows) - len(kept)} of "
-                      f"{len(rows)} rows outside the bounds or without a value were dropped; the total counts them"]
+        counts = {"rows_loaded": len(rows), "rows_dropped": len(rows) - len(kept), "rows_dropped_empty": len(empty)}
+        if not self.row_bounds:
+            return kept, counts, []
+        return kept, counts, [f"row bounds from {self.path.name} ({self.describe_bounds()}): {counts['rows_dropped']} "
+                              f"of {len(rows)} loaded rows dropped ({len(empty)} without a value); the total counts "
+                              "them"]
+
+    def conflicts(self, filters: list[str]) -> list[str]:
+        """The mandatory filters that `filters` contradict (another option of the same filter)."""
+        out = []
+        for code in self.required:
+            prefix = self.catalog.option_by_code[code][0]["code_prefix"]
+            if any(self.catalog.option_by_code.get(mine, ({},))[0].get("code_prefix") == prefix and mine != code
+                   for mine in filters):
+                out.append(code)
+        return out
 
     def merge(self, filters: list[str]) -> tuple[list[str], list[str]]:
         """-> (filters + mandatory ones, mandatory filters applied). Conflict -> ValidationError."""

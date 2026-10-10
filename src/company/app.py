@@ -125,7 +125,8 @@ class Company:
         agents = {}
         for name, (cfg, prompt) in parts.items():
             s = specs[name]
-            tools = tool_definitions(self.finviz.catalog, self.paths.root, cfg.tools) if cfg.tools else []
+            tools = (tool_definitions(self.finviz.catalog, self.paths.root, cfg.tools, self.finviz.rules)
+                     if cfg.tools else [])
             agents[name] = {"prompt_version": prompt.version, "prompt_hash": prompt.sha256, "model": s.model,
                             "effort": s.effort, "max_tokens": s.max_tokens,
                             "output_schema": _sha(canonical_json(api_schema(cfg.output_model))),

@@ -8,8 +8,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from .catalog import Catalog
+from .rules import Rules
 
 INTENT_PROPERTIES = {
     "operator": {"type": "string", "description": ">, <, >=, <=, =, between, ..."},
@@ -31,14 +33,32 @@ def role_blocks(root: Path) -> dict[str, str]:
     return out
 
 
-def tool_description(catalog: Catalog, cid: str, blocks: dict[str, str]) -> str:
+def allowed_presets(catalog: Catalog, rules: Rules | None) -> list[dict]:
+    """The presets whose own filters do not contradict the mandatory filters (all of them without rules); a preset
+    that always conflicts (e.g. large_cap_gainers under a market-cap filter) is never offered (desk, 2026-10-10)."""
+    presets = catalog.capability("run_preset_screen").get("presets") or []
+    if rules is None:
+        return list(presets)
+    return [p for p in presets
+            if not rules.conflicts([f for f in parse_qs(urlparse(p["url"]).query).get("f", [""])[0].split(",") if f])]
+
+
+def tool_description(catalog: Catalog, cid: str, blocks: dict[str, str], rules: Rules | None = None) -> str:
     if cid not in blocks:
         raise KeyError(f"no role card describes {cid}; run scripts/mapping/build_capabilities.py")
     text = blocks[cid]
-    presets = catalog.capability(cid).get("presets")
-    if presets:
+    if catalog.capability(cid).get("presets"):
+        presets = allowed_presets(catalog, rules)
+        listed = ", ".join(_preset_enum(catalog))
+        if listed not in text:
+            raise ValueError(f"the role card of {cid} no longer lists the preset names as '{listed}'")
+        text = text.replace(listed, ", ".join(p["name"] for p in presets))
         text += "\n- Presets: " + "; ".join(f"{p['name']} = {p['description']}" for p in presets)
     return text
+
+
+def _preset_enum(catalog: Catalog) -> list[str]:
+    return list(next(i for i in catalog.capability("run_preset_screen")["inputs"] if i["name"] == "name")["validation"])
 
 
 def _input_description(catalog: Catalog, i: dict) -> str:
@@ -51,7 +71,7 @@ def _input_description(catalog: Catalog, i: dict) -> str:
     return "; ".join(x for x in (text, i.get("note")) if x)
 
 
-def input_schema(catalog: Catalog, cid: str) -> dict[str, Any]:
+def input_schema(catalog: Catalog, cid: str, rules: Rules | None = None) -> dict[str, Any]:
     props: dict[str, Any] = {}
     required: list[str] = []
     ticker_re = re.search(r"regex (\S+)", catalog.validators["ticker"])[1]
@@ -59,6 +79,9 @@ def input_schema(catalog: Catalog, cid: str) -> dict[str, Any]:
         t, v = i["type"], i.get("validation")
         if t == "enum":
             s: dict[str, Any] = {"type": "string", "enum": list(v)}
+            if cid == "run_preset_screen" and i["name"] == "name":
+                allowed = {p["name"] for p in allowed_presets(catalog, rules)}
+                s["enum"] = [x for x in v if x in allowed]
         elif t == "integer":
             s = {"type": "integer"}
             m = re.fullmatch(r"(\d+)-(\d+)", str(v or ""))
@@ -91,11 +114,13 @@ def input_schema(catalog: Catalog, cid: str) -> dict[str, Any]:
     return {"type": "object", "properties": props, "required": required, "additionalProperties": False}
 
 
-def tool_definitions(catalog: Catalog, root: Path, names: list[str]) -> list[dict[str, Any]]:
-    """name / description / input_schema of each capability in `names`, for an LLM tool loop."""
+def tool_definitions(catalog: Catalog, root: Path, names: list[str],
+                     rules: Rules | None = None) -> list[dict[str, Any]]:
+    """name / description / input_schema of each capability in `names`, for an LLM tool loop; with `rules`, only
+    the presets that pass them are offered."""
     blocks = role_blocks(root)
     unknown = [n for n in names if n not in catalog.v0_ids]
     if unknown:
         raise KeyError(f"not v0 capabilities: {unknown}")
-    return [{"name": n, "description": tool_description(catalog, n, blocks), "input_schema": input_schema(catalog, n)}
-            for n in names]
+    return [{"name": n, "description": tool_description(catalog, n, blocks, rules),
+             "input_schema": input_schema(catalog, n, rules)} for n in names]
