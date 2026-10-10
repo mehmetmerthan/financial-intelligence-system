@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from company.core.contracts import Assessment, CandidateList, PredictionSet
 from company.departments.executive.schemas import prediction_set_validator
-from company.departments.research.schemas import assessment_validator, candidate_list_validator
+from company.departments.research.schemas import assessment_validator, candidate_list_validator, input_headlines
 
 
 def text(n):
@@ -17,7 +17,7 @@ def assessment(**kw):
 
 
 def test_word_limits_tolerate_half_again_the_nominal_value():
-    v = assessment_validator("KOSS")
+    v = assessment_validator("KOSS", [])
     assert v(assessment(summary=text(120))) == []
     assert v(assessment(summary=text(121))) == ["summary has 121 words; keep it to about 80"]
     assert v(assessment(red_flags=[text(5)] * 8)) == []                # 5 items nominal -> 8 allowed
@@ -74,3 +74,33 @@ def test_the_rejected_note_is_one_field_for_the_day_with_a_nominal_limit():
     assert v(PredictionSet(predictions=[pick], rejected_note=" ".join(["w"] * 60), no_pick_reason="")) == []
     (error,) = v(PredictionSet(predictions=[pick], rejected_note=" ".join(["w"] * 61), no_pick_reason=""))
     assert error.startswith("rejected_note")
+
+
+# ---------------------------------------------------------------------------------------------- evidence (2026-10-10)
+DATA = {"news": {"news": [{"news_datetime": "2026-10-07T16:05:00-04:00", "news_source": "GlobeNewswire",
+                           "news_headline": "Richardson Electronics Reports Strong First Quarter Results"},
+                          {"news_datetime": None, "news_source": "X", "news_headline": "Undated"}],
+                 "why_moving": {"why_moving_datetime": "2026-10-10T04:02:00-04:00",
+                                "why_moving_headline": "Richardson Electronics posts strong Q1 with 19% growth"}}}
+
+
+def evidence(headline, date, source="GlobeNewswire"):
+    return {"headline": headline, "date": date, "source": source, "why": "it matters"}
+
+
+def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
+    v = assessment_validator("RELL", input_headlines(DATA))
+    ok = [evidence("richardson  electronics reports STRONG first quarter results ", "2026-10-07"),
+          evidence("Richardson Electronics posts strong Q1 with 19% growth", "2026-10-10", "why_moving")]
+    assert v(assessment(ticker="RELL", evidence=ok)) == []                 # whitespace and case are normalised
+    bad = [evidence("Richardson Electronics Reports Strong First Quarter Results", "2026-10-08"),    # wrong date
+           evidence("Richardson posts 5x operating income and record backlog", "2026-10-10"),        # not a title
+           evidence("Undated", "2026-10-07")]
+    errors = v(assessment(ticker="RELL", evidence=bad))
+    assert [e.split(":")[0] for e in errors] == ["evidence 1", "evidence 2", "evidence 3"]
+    assert "quote a headline title or the why_moving line exactly, with the date it shows" in errors[0]
+
+
+def test_the_input_headlines_include_the_why_moving_line_only_when_present():
+    assert input_headlines(DATA)[-1] == ("2026-10-10", "Richardson Electronics posts strong Q1 with 19% growth")
+    assert input_headlines({"news": {"news": [], "why_moving": None}}) == []

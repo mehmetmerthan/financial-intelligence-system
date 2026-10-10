@@ -2,7 +2,7 @@ name: screener_specialist
 department: research
 role: Builds 1-3 screens with the screener toolset from the mandate and picks the candidates
 model_profile: strong
-prompt: research/screener_specialist.v1.md
+prompt: research/screener_specialist.v2.md
 inputs: []
 tools: [list_filters, describe_filter, find_option, list_signals, list_columns, build_screen, run_screen, run_preset_screen]
 output_schema: CandidateList

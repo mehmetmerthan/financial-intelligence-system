@@ -279,6 +279,11 @@ def _analyst_input(snapshot: dict[str, Any]) -> list[str]:
             out.append(f"- {block} note: {cell(n)}")
         for w in extra.get("parse_warnings") or []:
             out.append(f"- {block} parse warning: {cell(w)}")
+    why = data.get("news", {}).get("why_moving") or {}
+    line = (f"{why.get('why_moving_datetime', '—')} — {cell(why['why_moving_headline'])}"
+            if why.get("why_moving_headline") else "none on the page.")
+    out += ["", "Why is it moving (Finviz's one-line note, shown above the price on the quote page; a summary, not an "
+            "independent source): " + line]
     news = data.get("news", {}).get("news") or []
     out += ["", f"Headlines ({len(news)}):", ""]
     if news:
@@ -311,7 +316,9 @@ def _analyst_input(snapshot: dict[str, Any]) -> list[str]:
     else:
         out.append("No insider rows.")
     history = snapshot.get("history")
-    out += ["", "History with this ticker: " + (f"`{_short(history, 400)}`" if history else "none."), ""]
+    out += ["", "History with this ticker: " + (f"`{_short(history, 400)}`" if history else "none."), "",
+            "<details><summary>Complete input as the analyst received it (JSON)</summary>", "", "```json",
+            json.dumps(data, ensure_ascii=False, indent=1), "```", "", "</details>", ""]
     return out
 
 

@@ -16,8 +16,8 @@ transaction.
 
 | Agent | Config | Prompt | Profile | Output |
 |---|---|---|---|---|
-| Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v1.md` | `strong` (Opus 5.5, effort medium) | `CandidateList` |
-| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v1.md` | `deep` (Fable 5.1, effort high) | `Assessment` |
+| Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v2.md` | `strong` (Opus 5.5, effort medium) | `CandidateList` |
+| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v2.md` | `deep` (Fable 5.1, effort high) | `Assessment` |
 
 Output contracts live in `src/company/core/contracts.py` (every field required). Validators in `schemas.py`: the
 hard rules are exact (count, tickers, screen references); word and item limits are nominal and rejected only above
@@ -59,9 +59,12 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   `late` (after the cutoff) or `budget_skipped`. A failure never stops the other candidates; after a cutoff or the
   budget limit no new candidate starts. A rerun never assesses a candidate twice.
 - **Budget:** the CEO's worst case is held back, so the analysts cannot use up the CEO's share.
-- **What the analyst judges:** whether a move can continue beyond the first session after the news, because the firm
-  enters at the next session's close; recent news means the last 7 calendar days; confidence has fixed anchors
-  (1 = no edge … 5 = strong, well-supported view).
+- **What the analyst judges (v2):** whether the market has priced the news correctly (under-reaction, over-reaction
+  or fully priced; the summary says which), because the firm enters at the next session's close; recent news means
+  the last 7 calendar days; confidence has fixed anchors (1 = no edge … 5 = strong, well-supported view). It states
+  only facts from a headline title, the `why_moving` line or a data field.
+- **Evidence (exact rule):** every evidence item quotes a headline title or the `why_moving` line of the input with
+  its date (case and whitespace aside); otherwise the output is invalid and gets the one repair.
 - **Data quality (D40):** cells the gateway kept as raw text reach the analyst as `parse_warnings`; a page without a
   news table is "no news". When more than half of the run's quote pages (and at least 3) have no news table, the
   step fails as a probable Finviz layout change and no further candidate is assessed. `assessments.completed`

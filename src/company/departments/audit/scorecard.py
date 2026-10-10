@@ -38,6 +38,7 @@ class Item:
     excess: float | None
     flags: list[str]
     confidence: int | None = None
+    conviction: int | None = None                       # CEO picks
     direction: str | None = None
     news_verdict: str | None = None
     screen: str | None = None
@@ -71,6 +72,7 @@ class CohortCard:
     spy: dict[int, Stats] = field(default_factory=dict)
     paired: dict[int, dict[str, Any]] = field(default_factory=dict)
     by_confidence: list[dict[str, Any]] = field(default_factory=list)
+    by_conviction: list[dict[str, Any]] = field(default_factory=list)
     by_verdict: list[dict[str, Any]] = field(default_factory=list)
     screens: list[dict[str, Any]] = field(default_factory=list)
     cost: dict[str, Any] = field(default_factory=dict)
@@ -82,6 +84,7 @@ def load(s: Session) -> list[Item]:
     assess = {a.id: a for a in s.scalars(select(AssessmentRow))}
     cands = {c.id: c for c in s.scalars(select(CandidateRow))}
     screens = {sc.id: sc for sc in s.scalars(select(ScreenRow))}
+    picks = {p.id: p for p in s.scalars(select(PredictionRow))}
     items = []
     for o in s.scalars(select(OutcomeRow)):
         run = runs.get(o.run_id)
@@ -95,6 +98,8 @@ def load(s: Session) -> list[Item]:
             c = cands.get(a.candidate_id)
             sc = screens.get(c.screen_id) if c else None
             item.screen = (sc.preset or ", ".join(sc.filters) or "custom") if sc else None
+        if o.subject_type == "prediction" and o.subject_id in picks:
+            item.conviction = picks[o.subject_id].conviction
         items.append(item)
     return items
 
@@ -195,6 +200,14 @@ def build(s: Session, horizons: list[int], primary: int, resamples: int, level: 
                     card.by_confidence.append({"confidence": conf, "direction": direction, "n": len(rows),
                                                "mean_ret": statistics.fmean(i.ret for i in rows),
                                                "hit_rate": sum(hits) / len(hits) if hits else None})
+        ceo = [i for i in mine if i.group == "ceo" and i.horizon == primary and i.status == "measured"]
+        for conv in range(1, 6):                         # do low-conviction picks add anything? (desk, 2026-10-10)
+            rows = [i for i in ceo if i.conviction == conv]
+            if rows:
+                card.by_conviction.append({"conviction": conv, "n": len(rows),
+                                           "mean_ret": statistics.fmean(i.ret for i in rows),
+                                           "mean_excess": statistics.fmean(i.excess for i in rows),
+                                           "share_beat_spy": sum(i.excess > 0 for i in rows) / len(rows)})
         for verdict in ("genuine", "promotional", "mixed", "no_recent_news"):
             rows = [i for i in prim if i.news_verdict == verdict]
             if rows:

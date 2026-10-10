@@ -366,3 +366,39 @@ def test_a_pick_the_analyst_did_not_rate_up_is_repaired_once_then_recorded(tmp_p
         assert "TDUP: the analyst rated it down; only candidates rated up can be picked (KOSS, MSFT)" in d.note
     finally:
         w.close()
+
+
+# ---------------------------------------------------------------------------------------------- evidence (2026-10-10)
+def test_evidence_that_quotes_no_input_headline_is_repaired_once_then_recorded(tmp_path):
+    def analyst(req):
+        reply = news_analyst(req)
+        if "Candidate: TDUP" in req.messages[0]["content"][0]["text"]:
+            reply.json["evidence"] = [{"headline": "ThredUp posts record backlog", "date": "2026-10-01",
+                                       "source": "GlobeNewswire", "why": "invented"}]
+        return reply
+    w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst})
+    try:
+        step3(w)
+        done = step4(w)
+        assert done.assessed == ["KOSS", "MSFT"] and done.failed == ["TDUP"]
+        tdup = [r for r in w.fake.requests
+                if r.agent == "news_analyst" and "TDUP" in r.messages[0]["content"][0]["text"]]
+        assert len(tdup) == 2 and "no headline in the input reads 'ThredUp posts record backlog'" in \
+            tdup[1].messages[-1]["content"][0]["text"]                     # the one repair, then a recorded failure
+    finally:
+        w.close()
+
+
+def test_a_real_headline_with_its_date_is_accepted(tmp_path):
+    def analyst(req):
+        reply = news_analyst(req)
+        if "Candidate: TDUP" in req.messages[0]["content"][0]["text"]:
+            reply.json["evidence"] = [{"headline": "ThredUp Expands Into Live Shopping with Whatnot",
+                                       "date": "2026-09-29", "source": "GlobeNewswire", "why": "a new channel"}]
+        return reply
+    w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst})
+    try:
+        step3(w)
+        assert step4(w).assessed == ["KOSS", "MSFT", "TDUP"]
+    finally:
+        w.close()

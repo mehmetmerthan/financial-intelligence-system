@@ -75,7 +75,10 @@ def test_a_rehearsal_runs_every_agent_with_the_real_models_and_writes_the_review
                  "screen_id", "| 1.1 |", "### KOSS — assessed", "### TDUP — assessed", "Headlines (", "| Date | Source |",
                  "Analyst ratings (", "Insider rows (", "#### Assessment", "- Direction **up**",
                  "rejected_note: fake answer (dry run).", "The CEO's final answer", "**all**",
-                 f"Task-message note: {REHEARSAL_NOTE}", "claude-opus-5-5"):
+                 f"Task-message note: {REHEARSAL_NOTE}", "claude-opus-5-5",
+                 "Why is it moving (Finviz's one-line note", "— Microsoft expands Foundry with GPT-6.1 Sol GA",
+                 "none on the page.", "<details><summary>Complete input as the analyst received it (JSON)</summary>",
+                 '"debt_eq"', '"why_moving_headline"'):
         assert part in text, part
 
 

@@ -54,6 +54,9 @@ def tool_description(catalog: Catalog, cid: str, blocks: dict[str, str], rules: 
             raise ValueError(f"the role card of {cid} no longer lists the preset names as '{listed}'")
         text = text.replace(listed, ", ".join(p["name"] for p in presets))
         text += "\n- Presets: " + "; ".join(f"{p['name']} = {p['description']}" for p in presets)
+    if cid == "build_screen":                   # the sort codes are not discoverable with another tool
+        text += ("\n- Sort codes for `sort` (`descending` true sorts high to low): "
+                 + "; ".join(f"{o['code']} = {o['label']}" for o in catalog.sort_options))
     return text
 
 

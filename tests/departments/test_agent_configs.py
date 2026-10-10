@@ -17,16 +17,31 @@ SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
 REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
             "promot", "pump-and-dump", "mandate"]
-# Review of the v1 prompts by the architecture desk (2026-10-10): what each prompt must say.
+# Desk reviews of the prompts (v1 2026-10-10; v2 after the rehearsal of 2026-10-10): what each prompt must say.
+PRICED = ["the key judgment", "judge whether the market has priced the news correctly",
+          "under-reaction: the news is bigger than the move so far, or not yet understood; this favours continuation",
+          "over-reaction: the move is bigger than the news warrants; this can favour a reversal",
+          "fully priced: the move matches the news; there is no edge"]
 REQUIRED_BY_AGENT = {
     "screener_specialist": ["mandatory filters", "earnings reported after yesterday's close or before today's open",
                             "major news", "analyst upgrades", "insider buying", "unusual pre-market movers",
-                            "only the first pages of each screen are loaded", "sort order"],
-    "news_analyst": ["the key judgment", "beyond that session", "priced in", "drift", "7 calendar days",
-                     "`no_recent_news`", "10b5-1", "short float", "initiation", "1 = no edge (normally with `unclear`)",
-                     "4 = clear edge", "5 = strong, well-supported view"],
-    "ceo": ["the key judgment", "beyond that session", "pick only candidates the analyst rated `up`",
-            "same catalyst or theme", "one bet", "1 = no edge", "4 = clear edge", "`rejected_note`: once for the day"],
+                            "only the first pages of each screen are loaded", "sort order",
+                            "propose up to the number of candidates the task message allows",
+                            "the news analyst and the ceo do the filtering",
+                            "do not sort every screen by today's change", "relative volume",
+                            "the universe filters (market cap, price, average volume, stocks only) are applied to "
+                            "every screen automatically", "do not add them yourself",
+                            "a candidate's reason describes what its row shows",
+                            "never claim that a catalyst is positive or real"],
+    "news_analyst": PRICED + ["state in `summary` which of the three applies", "7 calendar days", "`no_recent_news`",
+                              "10b5-1", "short float", "initiation", "1 = no edge (normally with `unclear`)",
+                              "4 = clear edge", "5 = strong, well-supported view", "not the articles",
+                              "never fill in details from memory",
+                              "state only facts that appear in a headline title, the `why_moving` line or a data field",
+                              "a summary written by finviz, not an independent source"],
+    "ceo": PRICED + ["each `thesis` states which of the three applies", "pick only candidates the analyst rated `up`",
+                     "same catalyst or theme", "one bet", "1 = no edge", "4 = clear edge",
+                     "`rejected_note`: once for the day", "a summary, not an independent source"],
 }
 # Separation of concerns (0002 D42): what the firm looks for lives in config/mandate.yaml and config/finviz_rules.yaml,
 # never in a prompt; prompts name screen concepts, never filter or signal codes.
@@ -42,7 +57,8 @@ def test_agent_config_points_to_existing_parts(dept, name):
     cfg = AgentConfig.load(agent_config_path(ROOT, dept, name))
     assert (cfg.name, cfg.department) == (name, dept)
     assert cfg.model_profile in SETTINGS.profiles and cfg.output_schema in OUTPUT_SCHEMAS
-    assert (ROOT / "prompts" / cfg.prompt).exists() and Prompt.load(ROOT, cfg.prompt).version.endswith(".v1")
+    assert (ROOT / "prompts" / cfg.prompt).exists() and Prompt.load(ROOT, cfg.prompt).version.endswith(".v2")
+    assert (ROOT / "prompts" / cfg.prompt.replace(".v2.md", ".v1.md")).exists()     # v1 stays as the rehearsal saw it
     assert set(cfg.tools + cfg.inputs) <= set(CATALOG.v0_ids)
     assert set(cfg.input_limits) <= set(cfg.inputs)
 

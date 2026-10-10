@@ -91,8 +91,15 @@ def test_a_full_day_then_eleven_mornings_of_closes_give_every_outcome_and_a_week
     text = w.report.read_text(encoding="utf-8")
     assert w.exit_code == EXIT_OK and w.report.name == "weekly-2026-W43.md"
     for part in ("# Haftalık karne", "Kohort c1", "Henüz hüküm yok", "Ana karşılaştırma (5 seans)", "CEO tahminleri",
-                 "Rastgele kıyas grubu", "Analist kalibrasyonu", "Taramalar", "Maliyet", "| 3 / 3 |"):
+                 "Rastgele kıyas grubu", "Analist kalibrasyonu", "Taramalar", "Maliyet", "| 3 / 3 |",
+                 "### CEO tahminleri kanaate göre (5 seans)", "| 2 | 3 |"):
         assert part in text, part
+    from company.departments.audit.scorecard import build
+    with c.db.session() as s:
+        (card,) = build(s, [1, 3, 5, 10], 5, 100, 0.95, 1)
+    (row,) = card.by_conviction                                         # the fake CEO picks all three at conviction 2
+    assert (row["conviction"], row["n"]) == (2, 3) and row["share_beat_spy"] == pytest.approx(2 / 3)
+    assert row["mean_excess"] == pytest.approx(((1.02 ** 5) + (1.005 ** 5) + (0.99 ** 5)) / 3 - 1.002 ** 5)
 
 
 def test_a_late_morning_after_the_screens_still_draws_the_baseline(tmp_path):

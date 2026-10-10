@@ -118,3 +118,11 @@ def test_presets_that_conflict_with_the_rules_are_never_offered():
         assert "top_gainers" in text and "top_gainers" in enum and "earnings_before_open" in enum
     (tool,) = tool_definitions(CATALOG, ROOT, ["run_preset_screen"], rules)
     assert "large_cap_gainers" not in str(tool) and len(tool["input_schema"]["properties"]["name"]["enum"]) == 16
+
+
+def test_build_screen_lists_the_sort_codes():
+    from company.services.finviz.tool_specs import role_blocks, tool_description
+    text = tool_description(CATALOG, "build_screen", role_blocks(ROOT))
+    for part in ("relativevolume = Relative Volume", "news_date = Latest News", "earningsdate = Earnings Date",
+                 "change = Change"):
+        assert part in text, part

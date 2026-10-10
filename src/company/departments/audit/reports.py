@@ -439,6 +439,11 @@ def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> l
             "| Güven | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
     out += [f"| {r['confidence']} | {DIRECTION_TR[r['direction']]} | {r['n']} | {pct(r['mean_ret'])} | "
             f"{_share(r['hit_rate'])} |" for r in card.by_confidence] or ["| — | — | 0 | — | — |"]
+    out += ["", f"### CEO tahminleri kanaate göre ({primary} seans)", "",
+            "Düşük kanaatli tahminler bir şey katıyor mu? Fazla getiri: getiri eksi SPY.", "",
+            "| Kanaat | n | Ort. getiri | Ort. fazla getiri | SPY'yi geçen |", "|---|---|---|---|---|"]
+    out += [f"| {r['conviction']} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} | "
+            f"{_share(r['share_beat_spy'])} |" for r in card.by_conviction] or ["| — | 0 | — | — | — |"]
     out += ["", "| Haber hükmü | n | Ort. getiri | Ort. fazla getiri |", "|---|---|---|---|"]
     out += [f"| {VERDICT_TR[r['verdict']]} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} |"
             for r in card.by_verdict] or ["| — | 0 | — | — |"]

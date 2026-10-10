@@ -1,10 +1,11 @@
 """Research validators: code checks what the screener specialist and the news analyst return.
 
-Hard rules (counts, tickers, screen references) are exact; word and item limits are nominal (core/limits.py).
+Hard rules (counts, tickers, screen references, evidence that quotes an input headline) are exact; word and item limits
+are nominal (core/limits.py).
 """
 from __future__ import annotations
 
-from typing import Callable
+from typing import Any, Callable
 
 from company.core.contracts import Assessment, CandidateList
 from company.core.limits import check_items, check_words
@@ -43,11 +44,33 @@ def candidate_list_validator(executed: Callable[[], dict[int, set[str]]], max_ca
     return validate
 
 
-def assessment_validator(ticker: str):
+def _norm(text: str) -> str:
+    return " ".join(str(text).split()).casefold()
+
+
+def input_headlines(data: dict[str, Any]) -> list[tuple[str, str]]:
+    """(date, title) of every headline the analyst was given, plus the why_moving line: what evidence may cite."""
+    news = data.get("news") or {}
+    out = [(str(n.get("news_datetime") or "")[:10], n.get("news_headline") or "") for n in news.get("news") or []]
+    why = news.get("why_moving") or {}
+    if why.get("why_moving_headline"):
+        out.append((str(why.get("why_moving_datetime") or "")[:10], why["why_moving_headline"]))
+    return out
+
+
+def assessment_validator(ticker: str, headlines: list[tuple[str, str]]):
+    """`headlines`: input_headlines() of the analyst's input. Every evidence item must quote one of them, with the
+    same date and the same title after whitespace and case normalisation (desk review 2026-10-10)."""
+    known = {(date, _norm(title)) for date, title in headlines}
+
     def validate(a: Assessment) -> list[str]:
         errors: list[str] = []
         if a.ticker.upper() != ticker.upper():
             errors.append(f"ticker: this assessment is for {ticker}, not {a.ticker}")
+        for i, e in enumerate(a.evidence):
+            if (e.date.strip(), _norm(e.headline)) not in known:
+                errors.append(f"evidence {i + 1}: no headline in the input reads {e.headline!r} on {e.date}; quote a "
+                              "headline title or the why_moving line exactly, with the date it shows")
         check_words(errors, "catalyst", a.catalyst, NOMINAL["catalyst"])
         check_words(errors, "summary", a.summary, NOMINAL["summary"])
         check_items(errors, "evidence", a.evidence, NOMINAL["evidence_items"])

@@ -23,7 +23,7 @@ from company.services.database.tables import AssessmentRow, CandidateRow, Screen
 from company.services.finviz.errors import FetchError, ParseError, ValidationError
 from company.services.finviz.tool_specs import tool_definitions
 
-from .schemas import assessment_validator, candidate_list_validator
+from .schemas import assessment_validator, candidate_list_validator, input_headlines
 from .tools import ScreenerTools
 
 STATUS_OF = {"refused": "refused", "truncated": "truncated", "invalid_output": "failed", "failed": "failed"}
@@ -178,7 +178,8 @@ class Research(Department):
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
         out = agent.run(self._analyst_task(snapshot, plan.task_note), mandate=ctx.service("mandate"),
-                        validators=[assessment_validator(c.ticker)], run_id=ctx.run_id, subject=c.ticker,
+                        validators=[assessment_validator(c.ticker, input_headlines(data))], run_id=ctx.run_id,
+                        subject=c.ticker,
                         cutoff=plan.analyst_cutoff, deadline=plan.decision_cutoff,
                         hold_back_usd=plan.ceo_hold_back_usd)
         if out.status == "late":
