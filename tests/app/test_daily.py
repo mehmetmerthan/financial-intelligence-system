@@ -273,3 +273,14 @@ def test_cost_drift_flags_twice_the_median_of_previous_runs():
     assert cost_drift(5.0, [1.0, 2.0, 1.5]).startswith("**Maliyet sapması:**")
     assert cost_drift(3.0, [1.0, 2.0, 1.5]) == ""                      # exactly 2 x median is not a drift
     assert cost_drift(9.0, [1.0, 1.0]) == ""                           # not enough history
+
+
+def test_a_daily_run_review_says_it_is_measured_and_not_a_rehearsal(tmp_path):
+    from company.departments.audit.review import write_review
+    c = make(tmp_path)
+    out = daily(c, calibration=True)
+    text = write_review(c.db, tmp_path / "reviews", out.run_id).read_text(encoding="utf-8")
+    assert text.startswith(f"# Run review — run `{out.run_id}`")
+    assert "cutoffs (New York): analysts 09:00:00, CEO 09:15:00; calibration: yes" in text
+    assert "Measured and part of the scorecard: cohort key" in text and "owns the day slot" in text
+    assert "Rehearsal" not in text and "Excluded from every scorecard" not in text and "API key check" not in text

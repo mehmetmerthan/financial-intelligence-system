@@ -1,4 +1,5 @@
-"""Rehearsal review (owner request 2026-10-10): one Markdown file showing how the agents worked in one run.
+"""Run review (owner request 2026-10-10): one Markdown file showing how the agents worked in one run, written for
+every rehearsal and, on request, for a daily run (the header says which; nothing is loaded from Finviz).
 
 Sections, in order: (1) the board messages, so the hand-offs are visible; (2) the screener's tool calls, screens and
 candidates; (3) per candidate the input the analyst saw and the full assessment; (4) the CEO's output in full; (5)
@@ -101,18 +102,28 @@ def _header(run: RunRow, calls: list[LlmCallRow]) -> list[str]:
     reh = snap.get("rehearsal", {})
     specs = snap.get("specs", {})
     ended = f", ended {_t(run.ended_at)}" if run.ended_at else ""
-    out = [f"# Rehearsal review — run `{run.id}`", "",
+    rehearsal = run.kind == "rehearsal"
+    company = snap.get("company", {})
+    out = [f"# {'Rehearsal' if rehearsal else 'Run'} review — run `{run.id}`", "",
            f"- Kind: {run.kind}; status: **{run.status}**; target session {run.trading_date}; started "
-           f"{run.started_at.astimezone(NY):%Y-%m-%d %H:%M:%S} New York{ended}",
-           f"- Candidates allowed: {reh.get('max_candidates', snap.get('company', {}).get('max_candidates'))}; "
-           f"gates and deadlines: {reh.get('gates_and_deadlines', '—')} (run window and cutoffs ignored)",
-           f"- Task-message note: {reh.get('task_note') or '(none)'}",
-           f"- API key check (zero cost): {'; '.join(reh.get('key_check', [])) or '—'}",
-           "- Models: " + "; ".join(f"{n} {d.get('model')} (effort {d.get('effort')}, max_tokens "
-                                    f"{d.get('max_tokens')}, timeout {d.get('timeout_s')} s)"
-                                    for n, d in sorted(specs.items())),
-           f"- Finviz page loads: {run.finviz_requests}; LLM calls: {len(calls)}; cost {usd(run.cost_usd)}",
-           "- Excluded from every scorecard, cohort and memory brief; written to the dry-run database.", ""]
+           f"{run.started_at.astimezone(NY):%Y-%m-%d %H:%M:%S} New York{ended}"]
+    if rehearsal:
+        out += [f"- Candidates allowed: {reh.get('max_candidates', company.get('max_candidates'))}; gates and "
+                f"deadlines: {reh.get('gates_and_deadlines', '—')} (run window and cutoffs ignored)",
+                f"- Task-message note: {reh.get('task_note') or '(none)'}",
+                f"- API key check (zero cost): {'; '.join(reh.get('key_check', [])) or '—'}"]
+    else:
+        cuts = company.get("run", {})
+        out += [f"- Candidates allowed: {company.get('max_candidates')}; cutoffs (New York): analysts "
+                f"{cuts.get('analyst_cutoff', '—')}, CEO {cuts.get('decision_cutoff', '—')}; calibration: "
+                f"{'yes' if run.calibration else 'no'}"]
+    out += ["- Models: " + "; ".join(f"{n} {d.get('model')} (effort {d.get('effort')}, max_tokens "
+                                     f"{d.get('max_tokens')}, timeout {d.get('timeout_s')} s)"
+                                     for n, d in sorted(specs.items())),
+            f"- Finviz page loads: {run.finviz_requests}; LLM calls: {len(calls)}; cost {usd(run.cost_usd)}",
+            "- Excluded from every scorecard, cohort and memory brief; written to the dry-run database." if rehearsal
+            else f"- Measured and part of the scorecard: cohort key `{run.cohort_key or '—'}`, "
+                 f"{'owns the day slot' if run.slot else 'no slot'}.", ""]
     if run.notes:
         out += ["Run notes:", ""] + [f"- {cell(n)}" for n in run.notes] + [""]
     return out
