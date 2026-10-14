@@ -237,7 +237,9 @@ bench in v0. Recorded in [decisions/0002](decisions/0002-foundation-decisions.md
 ## 9. Context that lives only in the conversation so far
 
 - **Roles.**
-  - The owner chats in Turkish and gives every go.
+  - The owner gives every go. Since 2026-10-14 everything Claude writes (replies, reports, documents, commit
+    messages, code comments) is in English (CLAUDE.md); the system's Turkish outputs (daily report, `rationale_tr`)
+    stay as they are.
   - Messages headed "Architecture desk" are reviews relayed by the owner (English). Their accepted points become
     commits, "Built" entries and D-records.
   - Every live run so far was started on the owner's explicit go, one run at a time.

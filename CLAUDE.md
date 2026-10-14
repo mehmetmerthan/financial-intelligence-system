@@ -60,7 +60,10 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
   scratchpad, browser cache). The gateway caches parsed visible values only (no HTML); a page that fails to parse is
   masked before it is saved to `data/debug/`.
 - Repo files in English, except `aciklama_tr` fields / "Açıklama (TR)" columns (Turkish).
-- Chat with the owner in Turkish.
+- **Permanent owner rule (2026-10-14): write everything in English:** replies and chat with the owner, reports and
+  documents, commit messages and code comments. The rule does not change the system's own outputs: the Turkish
+  daily report (and the weekly report, both from `departments/audit/reports.py`) and the CEO's `rationale_tr` field
+  are part of the frozen measurement and stay as they are.
 - **Permanent owner rule (2026-10-09): live actions need the owner's explicit go.** The owner runs Claude Code with
   bypass permissions, so these rules are the only brake.
   - No go needed: offline work (code, tests, docs, commits) and reading local files.
