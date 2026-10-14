@@ -52,7 +52,8 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 ```
 
 It prints the run id and the report path. Exit codes: 0 done (or not a trading-day morning, then measurement only);
-1 a failure, late step, block or fuse stop; 2 refused (no `--go`, outside the start window, or the lock is held).
+1 a failure, late step, block or fuse stop, or a start on a day whose run is blocked (refused, nothing done; known
+issue (k)); 2 refused (no `--go`, outside the start window, or the lock is held).
 [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md) has the full table. The scheduled task is not created;
 the owner starts each run.
 
@@ -82,6 +83,7 @@ The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual st
 - **In the review file:** section 5 lists every call with its status and `stop_reason`. Look for `invalid_output` /
   `repair`, `max_tokens` (truncated) and `refusal`, and for API errors quoted verbatim.
 - **Status:** `company status` shows spend (run, today, 30 days, since start) and open measurements.
+- **A run that ends `blocked`:** do not rerun it; tell the owner first (known issue (k)).
 
 **Review file for a daily run** (no Finviz load; no CLI command exists for it yet):
 
@@ -215,6 +217,26 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
 - **(i) Overwritten dry-run report.** `data/reports/dryrun/daily-2026-10-12.md` was overwritten by each dry run for
   the same target session; the dry runs' data is in `data/dryrun-v1.db`.
 - **(j) No CLI for the review of a daily run.** It is written with the one-line command in section 3.
+- **(k) No resume of a blocked run (full resume deferred until after the measurement period; owner decision
+  2026-10-14).**
+  - **Why.** After a Finviz block (403, 429, CAPTCHA, or the gateway's daily cap) the runtime marks every later step
+    `skipped`, and `skipped` steps are never retried (`NEVER_RETRIED` in
+    [core/runtime.py](../src/company/core/runtime.py)). Reproduced offline on 2026-10-14:
+    - A resume reran only the blocked step (the screener, paid again). It then ended `completed` with exit code 0 and
+      no baseline, assessments or decision; the slot was used up.
+    - A rerun while the breaker was open failed its preflight and overwrote `blocked` with `preflight_failed`. The
+      next rerun crashed on a duplicate `run.started` message.
+  - **What the code does now** (`_blocked_refusal` in [app.py](../src/company/app.py)). `run-daily` refuses a day
+    whose run is `blocked`, or has a blocked step, before any check or page load:
+    - exit code 1 and a message that names the blocked step and the time of the block (New York);
+    - the run's status and steps stay unchanged.
+
+    `company measure --go` still works that day: it saves the previous session's closes before 09:30 New York once
+    the gateway's breaker (30 minutes) has closed. Tests in [tests/app/test_daily.py](../tests/app/test_daily.py):
+    - `test_a_blocked_run_is_refused_before_any_check_and_left_unchanged`;
+    - `test_a_run_left_running_with_a_blocked_step_is_refused_too`;
+    - `test_measure_still_saves_the_closes_on_a_blocked_day`.
+  - **Rule: if a run ends `blocked`, do not rerun it; tell the owner first.**
 
 ## 7. Pending owner items
 

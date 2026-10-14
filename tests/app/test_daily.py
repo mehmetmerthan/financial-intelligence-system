@@ -6,7 +6,7 @@ import datetime as dt
 
 import filelock
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from company.app import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, Company, daily, measure, prompt_hash_problems, status
 from company.core.clock import NY, FakeClock
@@ -14,9 +14,11 @@ from company.llm.providers.base import ProviderBudgetExhausted
 from company.llm.providers.fake import FakeProvider, FakeReply
 from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst
 from company.services.database.repositories import Runs
-from company.services.database.tables import AssessmentRow, LlmCallRow, PriceBarRow, RunRow, ScreenRow
+from company.services.database.tables import (AssessmentRow, LlmCallRow, MessageRow, PriceBarRow, PriceCaptureRow,
+                                              RunRow, ScreenRow)
 from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
+from company.services.prices.finviz_source import FinvizPriceSource
 from tests.support.finviz_site import ROOT, FixtureSite, fixture_rules
 from tests.support.prices import ScriptedPrices
 
@@ -193,6 +195,73 @@ def test_a_finviz_block_stops_the_run(tmp_path):
     assert out.exit_code == EXIT_FAILED and out.status == "blocked"
     st = steps(c, out.run_id)
     assert st[3] == "blocked" and st[4] == "skipped" and st[5] == "skipped"
+
+
+# a blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/handoff.md)
+def blocked_day(tmp_path):
+    """A run blocked by Finviz in step 3 (the health check passes, then HTTP 403); afterwards Finviz answers again and
+    the gateway's breaker (30 min) is closed. Returns the company, the run id and the transport call counter."""
+    site, state = FixtureSite(), {"n": 0, "block": True}
+
+    def blocking(url):
+        state["n"] += 1
+        return (403, "forbidden", None) if state["block"] and state["n"] > 2 else site(url)
+
+    c = make(tmp_path, site=blocking)
+    out = daily(c)
+    assert out.exit_code == EXIT_FAILED and out.status == "blocked", out.lines
+    state["block"] = False
+    c.clock.advance(31 * 60)
+    return c, out.run_id, state
+
+
+def run_state(c, run_id):
+    """Everything a resume would change: the run row, its steps and its board messages."""
+    with c.db.session() as s:
+        r = s.get(RunRow, run_id)
+        st = {k: (v.status, v.note, v.started_at, v.ended_at) for k, v in Runs.steps(s, run_id).items()}
+        messages = s.scalar(select(func.count()).select_from(MessageRow).where(MessageRow.run_id == run_id))
+        return r.status, r.ended_at, list(r.notes), r.cost_usd, r.cohort_key, r.config_snapshot, st, messages
+
+
+def test_a_blocked_run_is_refused_before_any_check_and_left_unchanged(tmp_path):
+    c, run_id, state = blocked_day(tmp_path)
+    before, loads, llm = run_state(c, run_id), state["n"], len(c.provider.requests)
+    for force in (False, True):
+        out = daily(c, force=force)
+        assert out.exit_code == EXIT_FAILED and out.status == "refused_blocked" and out.run_id == run_id
+        assert out.lines[0].startswith(
+            f"the run {run_id} for 2026-10-05 is blocked: step 3 (screen) was blocked at 2026-10-05 08:00 New York "
+            "(BlockedError: Finviz access blocked: HTTP 403"), out.lines
+        assert out.lines[1].startswith("refused: v0 does not resume a blocked run (known issue (k)")
+    assert run_state(c, run_id) == before                                     # status, steps, notes, messages
+    assert state["n"] == loads and len(c.provider.requests) == llm            # no preflight, page load or LLM call
+
+
+def test_a_run_left_running_with_a_blocked_step_is_refused_too(tmp_path):
+    c, run_id, state = blocked_day(tmp_path)
+    with c.db.session() as s:
+        s.get(RunRow, run_id).status = "running"           # the process died after the block, before closing the run
+    before, loads = run_state(c, run_id), state["n"]
+    out = daily(c)
+    assert out.exit_code == EXIT_FAILED and out.status == "refused_blocked" and "step 3 (screen)" in out.lines[0]
+    assert run_state(c, run_id) == before and state["n"] == loads
+
+
+def test_measure_still_saves_the_closes_on_a_blocked_day(tmp_path):
+    c, run_id, state = blocked_day(tmp_path)
+    before = run_state(c, run_id)
+    c.services["prices"] = FinvizPriceSource(c.finviz)       # the real price source on the recorded pages
+    m = measure(c)
+    assert m.exit_code == EXIT_OK, m.lines
+    assert steps(c, m.run_id)[1] == "done" and not run_row(c, m.run_id).slot
+    with c.db.session() as s:
+        (bar,) = s.scalars(select(PriceBarRow)).all()        # step 1 of the blocked run had no close for SPY
+        capture = s.get(PriceCaptureRow, bar.capture_id)
+        assert (bar.ticker, bar.session, capture.run_id) == ("SPY", dt.date(2026, 10, 2), m.run_id)
+        assert bar.close > 0
+    assert run_state(c, run_id) == before
+    assert daily(c).status == "refused_blocked"              # measuring neither takes nor clears the day's slot
 
 
 def test_preflight_needs_an_api_key(tmp_path):

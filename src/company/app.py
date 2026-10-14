@@ -26,7 +26,7 @@ from sqlalchemy import func, select
 from company.core.agent import Agent, AgentConfig, Prompt, agent_config_path
 from company.core.board import Board
 from company.core.clock import NY, Clock, SystemClock, load_calendar, ny_date
-from company.core.config import CompanyConfig, Mandate, Paths, read_env_file
+from company.core.config import CompanyConfig, Mandate, Paths, StepConfig, read_env_file
 from company.core.contracts import OutcomesMeasured, PricesCaptured, RunCompleted, RunStarted
 from company.core.department import Department, RunContext, RunPlan
 from company.core.runtime import PROBLEMS, Runtime
@@ -59,7 +59,7 @@ REHEARSAL_HOURS = 6        # the run window and cutoffs do not apply: every gate
 
 def package_versions() -> dict[str, str]:
     return {p: importlib.metadata.version(p) for p in TRACKED_PACKAGES}
-FINAL = frozenset({"completed", "completed_with_issues"})      # a failed preflight or a block can be rerun
+FINAL = frozenset({"completed", "completed_with_issues"})      # a failed preflight can be rerun; a block is refused
 
 
 @dataclass
@@ -249,6 +249,9 @@ def _daily(company: Company, *, force: bool, calibration: bool) -> Outcome:
         holder = None if dry else Runs.slot_holder(s, target)
         if holder is not None and holder.status in FINAL:
             return Outcome(EXIT_OK, "already_done", holder.id, [f"the run for {target} is done ({holder.status})"])
+        refused = _blocked_refusal(s, holder, cfg.steps) if holder is not None else None
+        if refused is not None:
+            return refused
         retry_preflight = holder is not None and holder.status == "preflight_failed"
         if retry_preflight:
             _refresh(holder, company, calibration)          # nothing ran yet: take today's parameters
@@ -269,6 +272,31 @@ def _daily(company: Company, *, force: bool, calibration: bool) -> Outcome:
         return _close(company, ctx, "preflight_failed", problems, report=False)
     statuses = Runtime(run_config.steps).run(ctx, llm_stop=llm_stop)
     return _finish(company, ctx, statuses)
+
+
+def _blocked_refusal(s: Any, holder: RunRow, steps: list[StepConfig]) -> Outcome | None:
+    """A blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/handoff.md): the steps
+    after a block stay `skipped`, so a resume would end `completed` without the day's analysis. run-daily refuses
+    before any check or page load and leaves the run's status and steps as they are; `measure` still works."""
+    rows = Runs.steps(s, holder.id)
+    blocked = [rows[st.id] for st in steps if st.id in rows and rows[st.id].status == "blocked"]
+    if holder.status != "blocked" and not blocked:
+        return None
+    names = {st.id: st.name for st in steps}
+    if blocked:
+        row = blocked[0]
+        at = row.ended_at or row.started_at or holder.ended_at
+        when = f"{at.astimezone(NY):%Y-%m-%d %H:%M} New York" if at else "an unknown time"
+        what = f"step {row.step} ({names[row.step]}) was blocked at {when} ({row.note[:300]})"
+    else:
+        what = "no step is marked blocked"
+    lines = [f"the run {holder.id} for {holder.trading_date} is blocked: {what}",
+             "refused: v0 does not resume a blocked run (known issue (k), docs/handoff.md §6); its status and steps "
+             "are unchanged and nothing was done",
+             "do not rerun it until the owner has decided; `company measure --go` still saves the previous session's "
+             "closes before 09:30 New York once Finviz allows requests again"]
+    log.warning("run-daily refused: %s", lines[0])
+    return Outcome(EXIT_FAILED, "refused_blocked", holder.id, lines)
 
 
 def measure(company: Company) -> Outcome:

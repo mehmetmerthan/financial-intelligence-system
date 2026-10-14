@@ -44,10 +44,12 @@ Task Scheduler shows the exit code as "Last Run Result".
 | Code | Meaning | What to do |
 |---|---|---|
 | 0 (0x0) | Done, or not a trading day (then it only measured), or today's run was already done | Read the report |
-| 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out | Read the report's "Sorunlar" section and `logs\company.log` |
+| 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out; also every later start on a day whose run is blocked (refused, nothing done) | Read the report's "Sorunlar" section and `logs\company.log`. After a block, do not rerun; the owner decides (known issue (k) in docs/handoff.md) |
 | 2 (0x2) | Refused: `--go` missing from the arguments, outside the start window (07:00–09:15 New York), or another run holds the lock | If `--go` is missing, fix the task's arguments; otherwise nothing, unless it repeats |
 
-Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A start after
+Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A blocked run is
+not resumed: `run-daily` refuses it with exit code 1 and leaves it unchanged, while `company measure --go` still saves
+the previous session's closes before 09:30 New York (known issue (k) in docs/handoff.md). A start after
 09:30 New York (for example after the PC was off) only captures prices and measures.
 
 ## Where to look
