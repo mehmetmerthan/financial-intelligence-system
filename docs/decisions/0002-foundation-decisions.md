@@ -149,3 +149,8 @@ average volume is the historical average. `ind_stocksonlyspac` was chosen over `
 avoids shell companies (the SPAC AACP came up in the first dry run). Finviz applies the code: alone it returned
 5,291 rows on 2026-10-10 (owner's go, 1 page load), against 5,615 for `ind_stocksonly` on 2026-10-05; an ignored code
 returns the unfiltered universe (about 11,700). The screen rules are part of the cohort key (D35).
+
+**D44. Live forward measurement only in v0 (owner decision 2026-10-14).** v0 continues with live forward measurement:
+each trading-day morning's predictions are measured on the closes that follow. There is no historical backtest bench
+in v0. The question of v0 (does the AI beat random picks from the same screens) is answered from the live cohort that
+started on 2026-10-13 (`55154a9d7325192f`).

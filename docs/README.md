@@ -1,6 +1,7 @@
 # Documentation index
 
-Start with [`../README.md`](../README.md) and [`../CLAUDE.md`](../CLAUDE.md). Several docs are generated: by
+Start with [`handoff.md`](handoff.md) (current state, daily routine, rules, history), then
+[`../README.md`](../README.md) and [`../CLAUDE.md`](../CLAUDE.md). Several docs are generated: by
 `scripts/mapping/build_docs.py`, by `build_capabilities.py` and by the checks. Edit their sources in `config/`, not
 the generated `.md` files.
 

@@ -6,18 +6,19 @@ An AI trading company built in measured stages (docs/00-vision.md). Exists today
 and the v0 prediction lab (`src/company/`, `company` command).
 
 ## Current phase
-**v0 built offline (2026-10-09; spec + "Built" section: docs/versions/v0.md; finished brief and approved plan:
-`docs/history/briefs/V0_BUILD_PROMPT.md`); two live rehearsals done (2026-10-10). Next, with the owner's go: the first
-normal run on Monday 2026-10-12 around 15:05 Istanbul (`company run-daily --go`, `max_candidates` 15; no separate
-calibration run, owner decision 2026-10-11); the scheduled task only after the owner and the desk have reviewed its
-report (docs/how-to/schedule-daily-run.md).** Done before (docs/03-roadmap.md):
-Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never trades; no broker code.
+**v0 measurement running since 2026-10-13 (cohort `55154a9d7325192f`; live forward measurement only, D44); the
+owner starts each daily run (`company run-daily --go`) with an explicit go; decision meeting ~17–20 November 2026.
+State, daily routine, missed-day behaviour, freeze and history: docs/handoff.md.** v0 spec + "Built" section:
+docs/versions/v0.md; finished brief and approved plan: `docs/history/briefs/V0_BUILD_PROMPT.md`. Done before
+(docs/03-roadmap.md): Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never
+trades; no broker code.
 Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml`
 (NYSE holidays).
 
 ## Start of every session
-1. Read this file, the active brief (none; finished: `docs/history/briefs/`), docs/finviz/PROGRESS.md
-   and the foundation docs in order: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap → versions/v0 → decisions/.
+1. Read docs/handoff.md first, then this file, the active brief (none; finished: `docs/history/briefs/`),
+   docs/finviz/PROGRESS.md and the foundation docs in order: docs/00-vision → 01-architecture → 02-glossary →
+   03-roadmap → versions/v0 → decisions/.
 2. Check page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status` (mapping budget + gateway loads).
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons: docs/decisions/0002)
@@ -74,6 +75,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
     it.
   - When a go is needed: stop, ask in one line, and wait.
 - **Permanent owner rule (2026-10-09): chain tests and commit with `&&`, never `;`. Never commit while tests are red.**
+- **Measurement freeze (owner, 2026-10-14, until the decision meeting):** no change to prompts, output schemas,
+  configs, `config/finviz_rules.yaml` or model settings, because any such change starts a new cohort. Only operational
+  bug fixes that leave the cohort key and every agent-visible input unchanged are allowed (docs/handoff.md §4).
 
 ## Tooling
 - Python 3.10.3 venv in `.venv` (deps in `pyproject.toml`; `pip install -e ".[test]"`); run with `.venv/Scripts/python`.
