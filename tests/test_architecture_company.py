@@ -25,7 +25,11 @@ from tests.support.finviz_site import ROOT
 SRC = ROOT / "src" / "company"
 DEPTS = SRC / "departments"
 PROVIDER_SDKS = {"anthropic", "openai"}
-BROKER_PARTS = {"broker", "brokers", "trading", "orders", "alpaca"}
+# "alpaca" left the list on 2026-10-16 (owner decision, D47): Alpaca is the market-data source for daily bars; its
+# trading API stays out (test_alpaca_is_market_data_only).
+BROKER_PARTS = {"broker", "brokers", "trading", "orders"}
+ALPACA_TRADING = re.compile(r"(paper-)?api\.alpaca\.markets|/v2/(orders|positions|account)\b|submit_order|"
+                            r"TradingClient", re.I)
 BROKER_MODULES = {"alpaca", "alpaca_trade_api", "ib_insync", "ibapi", "ccxt", "robin_stocks", "schwab",
                   "tda", "tdameritrade", "webull", "tastytrade", "ib_async"}
 
@@ -92,6 +96,16 @@ def test_no_broker_or_trading_code_exists():
     assert used == []
     deps = re.findall(r'^\s*"([A-Za-z0-9_.\-]+)', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), flags=re.M)
     assert not {d.lower().replace("-", "_") for d in deps} & BROKER_MODULES
+
+
+def test_alpaca_is_market_data_only():
+    """D47: one module talks to Alpaca, only to its market-data host; no trading endpoint, client or order appears."""
+    named = sorted(str(p.relative_to(ROOT)) for p in SRC.rglob("*.py") if "alpaca" in p.stem.lower())
+    assert named == [str((SRC / "services" / "prices" / "alpaca.py").relative_to(ROOT))]
+    texts = [(p, p.read_text(encoding="utf-8")) for p in [*SRC.rglob("*.py"), *(ROOT / "config").glob("*.yaml")]]
+    assert [str(p.relative_to(ROOT)) for p, t in texts if ALPACA_TRADING.search(t)] == []
+    prices = (ROOT / "config" / "prices.yaml").read_text(encoding="utf-8")
+    assert re.search(r"^\s*base_url:\s*https://data\.alpaca\.markets\s*$", prices, re.M)
 
 
 def test_every_agent_config_points_to_existing_parts():

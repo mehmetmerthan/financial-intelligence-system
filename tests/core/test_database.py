@@ -95,12 +95,25 @@ def test_backup_per_new_york_date_keeps_the_newest(db, tmp_path):
         assert c.execute("select id from runs").fetchall() == [("r1",)]
 
 
+V4_COLUMNS = ("open_source", "close_source", "alpaca_close", "close_diff_pct", "close_check")
+V4_TABLES = ("news_items", "news_articles", "open_outcomes", "corporate_actions")
+
+
+def _shape_as_version_3(c) -> None:
+    """Undo schema 4 on a fresh database: the price_bars columns and the tables it added."""
+    for col in V4_COLUMNS:
+        c.execute(f"ALTER TABLE price_bars DROP COLUMN {col}")
+    for table in V4_TABLES:
+        c.execute(f"DROP TABLE {table}")
+
+
 def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(tmp_path):
     path = tmp_path / "v2.db"
     d = Database.for_file(path)
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:                                   # shape it like a version-2 database
+        _shape_as_version_3(c)
         c.execute("ALTER TABLE assessments DROP COLUMN pricing_case")
         c.execute("INSERT INTO blobs (sha256, text) VALUES ('h', '{}')")
         c.execute("PRAGMA user_version = 2")
@@ -113,8 +126,36 @@ def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(t
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 4
         assert c.execute("SELECT ticker, pricing_case FROM assessments").fetchall() == [("KOSS", "")]
+
+
+def test_a_version_3_database_gains_the_news_and_price_source_parts_and_keeps_every_row(tmp_path):
+    """Schema 4 (D46, D47) is additive: the cohort-c1 database keeps every row and value; its closes are labelled as
+    Finviz Prev Close; the new tables start empty."""
+    path = tmp_path / "v3.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        _shape_as_version_3(c)
+        c.execute("PRAGMA foreign_keys = OFF")
+        c.execute("INSERT INTO price_captures (id, run_id, session, source, requested, returned, failed_chunks, "
+                  "session_state, captured_at) VALUES (1, NULL, '2026-10-14', 'finviz.prev_close', '[\"OPK\"]', "
+                  "'[\"OPK\"]', '[]', 'premarket', '2026-10-15T12:25:27.000000+00:00')")
+        c.execute("INSERT INTO price_bars (ticker, session, close, capture_id) VALUES ('OPK', '2026-10-14', 1.37, 1)")
+        c.execute("PRAGMA user_version = 3")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert c.execute("SELECT ticker, session, close, open, close_source, open_source, alpaca_close, close_check "
+                         "FROM price_bars").fetchall() == [("OPK", "2026-10-14", 1.37, None, "finviz.prev_close", "",
+                                                            None, "")]
+        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert set(V4_TABLES) <= tables
+        assert all(c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] == 0 for t in V4_TABLES)
 
 
 def test_version_1_is_still_refused(tmp_path):
@@ -122,6 +163,6 @@ def test_version_1_is_still_refused(tmp_path):
     with sqlite3.connect(path) as c:
         c.execute("PRAGMA user_version = 1")
     d = Database.for_file(path)
-    with pytest.raises(RuntimeError, match="schema version 1, this code expects 3"):
+    with pytest.raises(RuntimeError, match="schema version 1, this code expects 4"):
         d.create_schema()
     d.dispose()

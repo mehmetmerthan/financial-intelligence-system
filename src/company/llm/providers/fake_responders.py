@@ -46,13 +46,28 @@ def screener_specialist(req: LLMRequest) -> FakeReply:
                            "candidates": picks[:_max_candidates(req)]})
 
 
+def _analyst_data(text: str) -> dict[str, Any]:
+    m = re.search(r"```json\n(.*?)\n```", text, re.S)
+    try:
+        return json.loads(m.group(1)) if m else {}
+    except ValueError:
+        return {}
+
+
 def news_analyst(req: LLMRequest) -> FakeReply:
     text = req.messages[0]["content"][0]["text"]
     ticker = re.search(r"Candidate: ([A-Z0-9.\-]+)\.", text).group(1)
+    evidence = []
+    articles = _analyst_data(text).get("articles") or []
+    if articles:                                  # cite the first full text with an exact quote (D46)
+        a = articles[0]
+        evidence.append({"headline": a["headline"], "date": a["date"], "source": a.get("source") or "",
+                         "article": a["id"], "quote": " ".join(a["text"].split()[:12]),
+                         "why": f"{LABEL}: quoted from the article text."})
     return FakeReply(json={
         "ticker": ticker, "direction": "up", "confidence": 3, "expected_move": "small",
         "news_verdict": "no_recent_news", "pricing_case": "no_catalyst", "catalyst": f"{LABEL}: none identified",
-        "evidence": [],
+        "evidence": evidence,
         "red_flags": [f"{LABEL}: not a real assessment"], "thesis_breakers": ["the price falls"],
         "summary": f"{LABEL}; no model was called."})
 

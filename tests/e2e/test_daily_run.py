@@ -105,6 +105,83 @@ def test_a_full_day_then_eleven_mornings_of_closes_give_every_outcome_and_a_week
     assert row["mean_excess"] == pytest.approx(((1.02 ** 5) + (1.005 ** 5) + (0.99 ** 5)) / 3 - 1.002 ** 5)
 
 
+def synthetic_bars(first: dt.date, sessions: int, differ: dict | None = None, base: dt.date = dt.date(2026, 10, 5)) -> dict:
+    """Alpaca's daily bars for the synthetic closes (the same close as Finviz on every session, counted from `base`):
+    each session opens 1 % below its close (a +1 % day-1 move); `differ` {(ticker, date): factor} moves Alpaca's close
+    away from Finviz's for the cross-check."""
+    out, d, k = {}, first, 0
+    while d < base:
+        d, k = CAL.next_trading_day(d), k - 1
+    d = first
+    for n in range(sessions):
+        for t, move in DAILY_MOVE.items():
+            close = START[t] * (1 + move) ** (k + n)
+            out[(t, d)] = (close / 1.01, close * (differ or {}).get((t, d), 1.0))
+        d = CAL.next_trading_day(d)
+    return out
+
+
+def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_mornings(tmp_path):
+    """D46 and D47 end to end, offline: the analysts read texts (fake browser and the fixture site's Finviz-hosted
+    articles), the review shows them, the report has the coverage and Alpaca lines; Alpaca fills a close Finviz missed,
+    flags a close that differs, and the open-based measures come out next to the close-to-close ones."""
+    from company.departments.audit.review import write_review
+    from company.services.database.tables import NewsArticleRow, OpenOutcomeRow, PriceBarRow
+    from tests.support.alpaca import FakeAlpaca, alpaca_client
+
+    finviz_closes = synthetic_closes(dt.date(2026, 10, 5), 12)
+    del finviz_closes[("TDUP", dt.date(2026, 10, 7))]                  # Finviz misses one close: Alpaca fills it
+    clock = FakeClock(MONDAY)
+    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
+                           transport=mock_transport(FixtureSite()), clock=clock.time, sleep=clock.sleep)
+    fake = FakeAlpaca(synthetic_bars(dt.date(2026, 10, 2), 14, {("MSFT", dt.date(2026, 10, 6)): 1.01}))
+    c = Company.build(ROOT, data_dir=tmp_path / "data", clock=clock, finviz=finviz,
+                      provider=FakeProvider(dict(DRY_RUN_SCRIPTS)), env_file=False, environ={},
+                      bars=alpaca_client(fake, clock.now))
+    c.services["prices"] = ScriptedPrices(finviz_closes)
+    out = daily(c, calibration=True)
+    assert out.exit_code == EXIT_OK, out.lines
+    with c.db.session() as s:
+        arts = list(s.scalars(select(NewsArticleRow)))
+    assert arts and {a.method for a in arts} <= {"gateway", "browser"}
+    review = write_review(c.db, tmp_path / "reviews", out.run_id).read_text(encoding="utf-8")
+    assert "#### News reading (full texts)" in review and f"##### {arts[0].ref} — " in review
+    assert arts[0].text.splitlines()[0] in review and "| Article | Quote |" in review
+    report = out.report.read_text(encoding="utf-8")
+    assert "## Haber kapsamı" in report and "Taze başlık" in report and "Okuma süresi" in report
+    assert "- Alpaca günlük çubukları" in report
+
+    day = dt.date(2026, 10, 6)
+    for _ in range(11):
+        c.clock.set(dt.datetime.combine(day, dt.time(8, 0), NY))
+        m = measure(c)
+        assert m.exit_code == EXIT_OK, m.lines
+        day = CAL.next_trading_day(day)
+    with c.db.session() as s:
+        closes = list(s.scalars(select(OutcomeRow)))
+        opens = list(s.scalars(select(OpenOutcomeRow)))
+        tdup = s.scalars(select(PriceBarRow).where(PriceBarRow.ticker == "TDUP",
+                                                   PriceBarRow.session == dt.date(2026, 10, 7))).one()
+        msft = s.scalars(select(PriceBarRow).where(PriceBarRow.ticker == "MSFT",
+                                                   PriceBarRow.session == dt.date(2026, 10, 6))).one()
+        koss5 = s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.subject_type == "prediction",
+                                                       OpenOutcomeRow.ticker == "KOSS",
+                                                       OpenOutcomeRow.horizon == 5)).one()
+        koss0 = s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.subject_type == "prediction",
+                                                       OpenOutcomeRow.ticker == "KOSS",
+                                                       OpenOutcomeRow.horizon == 0)).one()
+    assert {o.status for o in closes} == {"measured"} and len(closes) == (3 + 3 + 4) * 4
+    assert {o.status for o in opens} == {"measured"} and len(opens) == (3 + 3 + 4) * 5   # day 1 and 4 horizons
+    assert tdup.close_source == "alpaca.sip.daily_bar"                  # filled, so TDUP's outcomes are measured
+    assert msft.close_check == "differs" and msft.close_diff_pct == pytest.approx(1.0)
+    assert koss0.ret == pytest.approx(0.01) and koss0.excess == pytest.approx(0.0)
+    assert koss5.ret == pytest.approx(1.01 * 1.02 ** 5 - 1)
+    assert koss5.excess == pytest.approx(1.01 * (1.02 ** 5 - 1.002 ** 5))
+    c.clock.set(dt.datetime(2026, 10, 21, 8, 0, tzinfo=NY))
+    weekly = report_weekly(c).report.read_text(encoding="utf-8")
+    assert "### Açılış bazlı ölçüler (ek ölçü, D47)" in weekly and "| 1. gün |" in weekly
+
+
 def test_a_late_morning_after_the_screens_still_draws_the_baseline(tmp_path):
     holder = {}
 

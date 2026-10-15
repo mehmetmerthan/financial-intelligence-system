@@ -1,35 +1,42 @@
 """Research department: step 3 (screens and candidates) and step 4 (one assessment per candidate).
 
 Step 3 runs the screener specialist's tool loop; the accepted attempt's screens become the baseline universe.
-Step 4 prepares each candidate's data in code (quote, news, ratings, insider: one page load), adds the memory brief,
-stores the exact input and asks the news analyst. Candidates are independent; a failed one does not stop the step.
+Step 4 prepares each candidate's data in code (quote, news, ratings, insider: one page load), has the news reader
+fetch the full text of the recent news (D46: the article pages behind the headlines, read by code), adds the memory
+brief, stores the exact input and asks the news analyst in one call. Candidates are independent; a failed one does
+not stop the step.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import logging
-from typing import Any
+from collections import Counter
+from typing import Any, Optional
 
 from sqlalchemy import func, select
 
 from company.core.agent import to_json_text
+from company.core.clock import NY
 from company.core.contracts import (AssessmentCompleted, AssessmentsCompleted, CandidateInfo, CandidatesProposed,
                                     ScreenInfo)
 from company.core.department import Department, RunContext
 from company.core.message import Message
 from company.llm.providers.base import ToolSpec, canonical_json
-from company.services.database.repositories import Blobs
-from company.services.database.tables import AssessmentRow, CandidateRow, ScreenRow
+from company.services.database.repositories import Blobs, Runs
+from company.services.database.tables import AssessmentRow, CandidateRow, NewsArticleRow, NewsItemRow, ScreenRow
 from company.services.finviz.errors import FetchError, ParseError, ValidationError
 from company.services.finviz.tool_specs import tool_definitions
+from company.services.news import Article, InputLimits, ItemOutcome, NewsPack
 
-from .schemas import assessment_validator, candidate_list_validator, input_headlines
+from .schemas import assessment_validator, candidate_list_validator, input_articles, input_headlines
 from .tools import ScreenerTools
 
 STATUS_OF = {"refused": "refused", "truncated": "truncated", "invalid_output": "failed", "failed": "failed"}
 log = logging.getLogger("company.research")
 NEWS_TABLE_MISSING = "news_table_missing"
 LAYOUT_MIN_PAGES = 3                         # missing news tables on >half of at least 3 pages = layout change
+NEWS_PAGE = 100                              # all headlines on the quote page: the reader needs every fresh one (D46)
 
 
 class DataQuality:
@@ -133,25 +140,32 @@ class Research(Department):
         done = {m.subject: m.parsed() for m in ctx.board.messages(ctx.run_id, "assessment.completed")}
         lists: dict[str, list[str]] = {"assessed": [], "failed": [], "late": [], "budget_skipped": []}
         quality = DataQuality()
+        coverage: list[dict[str, Any]] = []
         stop: str | None = None
-        for c in proposed.candidates:
-            if c.ticker in done:                                      # resume: never assess twice
-                result = done[c.ticker]
-            elif quality.layout_change:
-                result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
-                                                               note=f"not started: {quality.layout_change}"))
-            elif stop is not None:
-                result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status=stop, note="not started"))
-            elif ctx.now() >= plan.analyst_cutoff:
-                stop = "late"
-                result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="late",
-                                                               note="analyst_cutoff passed"))
-            else:
-                result = self._assess_one(ctx, agent, c, quality)
-                if result.status in ("late", "budget_skipped"):
-                    stop = result.status
-            key = "failed" if result.status in ("failed", "refused", "truncated") else result.status
-            lists[key].append(c.ticker)
+        reader = ctx.services.get("news")
+        try:
+            for n, c in enumerate(proposed.candidates):
+                if c.ticker in done:                                      # resume: never assess twice
+                    result = done[c.ticker]
+                elif quality.layout_change:
+                    result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
+                                                                   note=f"not started: {quality.layout_change}"))
+                elif stop is not None:
+                    result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status=stop, note="not started"))
+                elif ctx.now() >= plan.analyst_cutoff:
+                    stop = "late"
+                    result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="late",
+                                                                   note="analyst_cutoff passed"))
+                else:
+                    later = sum(1 for x in proposed.candidates[n + 1:] if x.ticker not in done)
+                    result = self._assess_one(ctx, agent, c, quality, later, coverage)
+                    if result.status in ("late", "budget_skipped"):
+                        stop = result.status
+                key = "failed" if result.status in ("failed", "refused", "truncated") else result.status
+                lists[key].append(c.ticker)
+        finally:
+            if reader is not None:
+                reader.close()                                            # the browser closes after the last candidate
         status = ("failed" if quality.layout_change else "late" if lists["late"]
                   else "budget_reached" if lists["budget_skipped"] else "done")
         if quality.layout_change:
@@ -159,15 +173,17 @@ class Research(Department):
         with ctx.transaction(self.name) as tx:
             tx.publish(AssessmentsCompleted(status=status, note=quality.layout_change, quote_pages=quality.pages,
                                             news_table_missing=quality.news_missing,
-                                            parse_warnings=quality.warnings, **lists))
+                                            parse_warnings=quality.warnings, news_coverage=_sum_coverage(coverage),
+                                            **lists))
 
-    def _assess_one(self, ctx: RunContext, agent: Any, c: CandidateInfo, quality: DataQuality) -> AssessmentCompleted:
+    def _assess_one(self, ctx: RunContext, agent: Any, c: CandidateInfo, quality: DataQuality, later: int = 0,
+                    coverage: list[dict[str, Any]] | None = None) -> AssessmentCompleted:
         plan, gw = ctx.plan, ctx.service("finviz")
         if ctx.finviz_left() < 1:
             return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
                                                          note="the run's Finviz page-load budget is used up"))
         try:
-            data = self._inputs(ctx, gw, c.ticker, agent.config.input_limits)
+            data, news_full = self._inputs(ctx, gw, c.ticker, agent.config.input_limits)
         except (ValidationError, FetchError, ParseError) as e:
             return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
                                                          note=f"data: {type(e).__name__}: {e}"))
@@ -175,11 +191,15 @@ class Research(Department):
         if quality.layout_change:                                     # stop before spending on broken pages
             return self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
                                                          note=quality.layout_change))
+        pack = self._news_pack(ctx, c.ticker, news_full, agent.config.input_limits, later)
+        if pack is not None and coverage is not None:
+            coverage.append(pack.coverage())
+        data = _with_news(data, pack, agent.config.input_limits.get("get_news", 20))
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
         out = agent.run(self._analyst_task(snapshot, plan.task_note), mandate=ctx.service("mandate"),
-                        validators=[assessment_validator(c.ticker, input_headlines(data))], run_id=ctx.run_id,
-                        subject=c.ticker,
+                        validators=[assessment_validator(c.ticker, input_headlines(data), input_articles(data))],
+                        run_id=ctx.run_id, subject=c.ticker,
                         cutoff=plan.analyst_cutoff, deadline=plan.decision_cutoff,
                         hold_back_usd=plan.ceo_hold_back_usd)
         if out.status == "late":
@@ -220,13 +240,59 @@ class Research(Department):
         return result
 
     @staticmethod
-    def _inputs(ctx: RunContext, gw: Any, ticker: str, limits: dict[str, int]) -> dict[str, Any]:
-        """Quote, news, ratings and insider rows (one page load; the gateway caches the page for the others)."""
+    def _inputs(ctx: RunContext, gw: Any, ticker: str, limits: dict[str, int]) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Quote, news, ratings and insider rows (one page load; the gateway caches the page for the others).
+
+        -> (the analyst's data, the full get_news result with links for the news reader). The news list holds every
+        headline on the page here; _with_news later keeps the fresh ones and the older ones up to the get_news limit."""
         def call(name: str, **kw: Any) -> dict[str, Any]:
-            return _compact(ctx.finviz_call(gw.call, name, {"ticker": ticker, **kw}).to_dict())
-        return {"quote": call("get_quote"), "news": call("get_news", limit=limits.get("get_news", 20)),
-                "analyst_ratings": call("get_analyst_ratings", limit=limits.get("get_analyst_ratings", 10)),
-                "insider": call("get_insider", limit=limits.get("get_insider", 10))}
+            return ctx.finviz_call(gw.call, name, {"ticker": ticker, **kw}).to_dict()
+        quote = _compact(call("get_quote"))
+        news_full = call("get_news", limit=NEWS_PAGE)
+        data = {"quote": quote, "news": _compact(json.loads(json.dumps(news_full, default=str))),
+                "analyst_ratings": _compact(call("get_analyst_ratings", limit=limits.get("get_analyst_ratings", 10))),
+                "insider": _compact(call("get_insider", limit=limits.get("get_insider", 10)))}
+        return data, news_full
+
+    def _news_pack(self, ctx: RunContext, ticker: str, news_full: dict[str, Any], limits: dict[str, int],
+                   later: int) -> Optional[NewsPack]:
+        """The full texts of the candidate's recent news (D46): read now, or reused from this run's rows on a resume.
+        None when no news reader is configured (the headline list then stays as before D46)."""
+        reader = ctx.services.get("news")
+        if reader is None:
+            return None
+        stored = _stored_pack(ctx, ticker)
+        if stored is not None:
+            return stored
+        gw = ctx.service("finviz")
+        reserve = later * reader.s.limits.finviz_reserve_per_candidate
+        stop_at = ctx.plan.analyst_cutoff - dt.timedelta(minutes=reader.s.limits.stop_reading_minutes_before_cutoff)
+        run_at = _run_start(ctx)
+        pack = reader.read(ctx.run_id, ticker, news_full, run_at, stop_at, InputLimits.from_agent(limits),
+                           lambda fn, *a: ctx.finviz_call(fn, *a), lambda: ctx.finviz_left() - reserve)
+        for note in pack.notes:
+            log.warning("run %s candidate %s: %s", ctx.run_id, ticker, note)
+        failed = {k: v for k, v in pack.coverage()["no_text"].items()}
+        if failed:
+            log.info("run %s candidate %s news: no text for %s", ctx.run_id, ticker, failed)
+        shown = _shown_positions(pack, limits.get("get_news", 20))
+        with ctx.transaction(self.name) as tx:
+            for it in pack.items:
+                if it.position not in shown:
+                    continue
+                tx.session.add(NewsItemRow(run_id=ctx.run_id, ticker=ticker, position=it.position, headline=it.headline,
+                                           news_source=it.source, news_datetime=it.when, link=it.link, fresh=it.fresh,
+                                           event=it.event, role=it.role, status=it.status, reason=it.reason[:64],
+                                           article_ref=it.article, attempts=it.attempts))
+            for a in pack.articles:
+                tx.session.add(NewsArticleRow(run_id=ctx.run_id, ticker=ticker, ref=a.ref, position=a.position,
+                                              headline=a.headline, news_source=a.source, headline_date=a.date, url=a.url,
+                                              site=a.site, source_kind=a.kind, method=a.method, title=a.title[:500],
+                                              published=str(a.published)[:64], text=a.text,
+                                              chars_extracted=a.chars_extracted, chars_trimmed=a.chars_trimmed,
+                                              removed=a.removed, truncated=a.truncated, fetched_at=a.fetched_at,
+                                              seconds=a.seconds))
+        return pack
 
     @staticmethod
     def _analyst_task(snapshot: dict[str, Any], note: str = "") -> str:
@@ -239,6 +305,85 @@ class Research(Department):
 def _note(note: str) -> str:
     """A run's extra task line (a rehearsal), placed first so it frames the data below."""
     return f"{note}\n\n" if note else ""
+
+
+def _run_start(ctx: RunContext) -> dt.datetime:
+    """The run's start: the fresh window (7 days before the run) is counted from it, also on a resume."""
+    with ctx.db.session() as s:
+        return Runs.get(s, ctx.run_id).started_at
+
+
+def _shown_positions(pack: NewsPack, older_limit: int) -> set[int]:
+    """Headlines in the analyst's list: every fresh one and the catalyst story, then older ones up to the limit."""
+    shown: set[int] = set()
+    for it in sorted(pack.items, key=lambda i: i.position):
+        if it.status != "older" or len(shown) < older_limit:
+            shown.add(it.position)
+    return shown
+
+
+def _with_news(data: dict[str, Any], pack: Optional[NewsPack], older_limit: int) -> dict[str, Any]:
+    """The analyst's news input (D46): the headline list with each fresh headline's text outcome, the full texts.
+
+    Built from the pack's items (not from the page rows), so a resumed run shows exactly what was stored even if the
+    page has gained headlines since; times are New York times, the dates the articles carry."""
+    news = dict(data["news"])
+    if pack is None:                                   # no reader: the headline list as before D46
+        news["news"] = list(news.get("news") or [])[:older_limit]
+        return {**data, "news": news}
+    by_pos = {it.position: it for it in pack.items}
+    listed = []
+    for pos in sorted(_shown_positions(pack, older_limit)):
+        it = by_pos[pos]
+        row = {"news_datetime": it.when.astimezone(NY).isoformat() if it.when else None, "news_headline": it.headline,
+               "news_source": it.source or None}
+        listed.append({**row, "full_text": it.label()} if it.status != "older" else row)
+    news["news"] = listed
+    if pack.catalyst_position is not None and news.get("why_moving"):
+        cat = by_pos.get(pack.catalyst_position)
+        if cat is not None:
+            news["why_moving"] = {**news["why_moving"], "catalyst_headline": cat.headline,
+                                  "full_text": cat.label()}
+    return {**data, "news": news, "articles": [a.for_analyst() for a in pack.articles]}
+
+
+def _stored_pack(ctx: RunContext, ticker: str) -> Optional[NewsPack]:
+    """This run's stored news rows for the ticker (a resumed run reuses them instead of reading again)."""
+    with ctx.db.session() as s:
+        items = list(s.scalars(select(NewsItemRow).where(NewsItemRow.run_id == ctx.run_id, NewsItemRow.ticker == ticker)
+                               .order_by(NewsItemRow.position)))
+        if not items:
+            return None
+        arts = list(s.scalars(select(NewsArticleRow).where(NewsArticleRow.run_id == ctx.run_id,
+                                                           NewsArticleRow.ticker == ticker).order_by(NewsArticleRow.ref)))
+    outcomes = [ItemOutcome(position=i.position, headline=i.headline, source=i.news_source, when=i.news_datetime,
+                            link=i.link, fresh=i.fresh, event=i.event, role=i.role, status=i.status, reason=i.reason,
+                            article=i.article_ref, attempts=list(i.attempts)) for i in items]
+    articles = [Article(ref=a.ref, position=a.position, headline=a.headline, source=a.news_source, date=a.headline_date,
+                        role=next((i.role for i in items if i.position == a.position), "other"), url=a.url,
+                        site=a.site, kind=a.source_kind, method=a.method, title=a.title, published=a.published,
+                        text=a.text, chars_extracted=a.chars_extracted, chars_trimmed=a.chars_trimmed,
+                        removed=list(a.removed), truncated=a.truncated, fetched_at=a.fetched_at, seconds=a.seconds)
+                for a in sorted(arts, key=lambda x: int(x.ref[1:]))]
+    catalyst = next((i.position for i in items if i.role == "catalyst"), None)
+    return NewsPack(items=outcomes, articles=articles, catalyst_position=catalyst,
+                    events=len({i.event for i in items if i.event is not None}))
+
+
+def _sum_coverage(parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """The run's news coverage (the daily report's line): sums over the candidates read in this pass."""
+    if not parts:
+        return {}
+    out: dict[str, Any] = {"candidates": len(parts)}
+    for key in ("fresh", "events", "read", "same_event", "page_opens", "finviz_loads", "edgar_requests"):
+        out[key] = sum(int(p.get(key) or 0) for p in parts)
+    out["seconds"] = round(sum(float(p.get("seconds") or 0) for p in parts), 1)
+    for key in ("sources", "over_limit", "no_text"):
+        total: Counter = Counter()
+        for p in parts:
+            total.update(p.get(key) or {})
+        out[key] = dict(total)
+    return out
 
 
 def _compact(result: dict[str, Any]) -> dict[str, Any]:

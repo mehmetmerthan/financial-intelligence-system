@@ -168,7 +168,7 @@ def save_debug_page(root: Path, debug_dir: Path, text: str, url: str, problem: s
     Raises (MaskingError, ImportError, OSError) if the page cannot be masked or written: then nothing is saved.
     """
     path = urlparse(url).path
-    section_id = SECTION_BY_PATH.get(path)
+    section_id = SECTION_BY_PATH.get(path) or ("news.article" if re.match(r"^/news/\d+/", path) else None)
     if section_id is None:
         raise ValueError(f"no masking section for {path}")
     masked = _masking_module(root).mask_page(text, section_id, url)

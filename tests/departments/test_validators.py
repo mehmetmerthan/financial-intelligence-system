@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from company.core.contracts import Assessment, CandidateList, PredictionSet
 from company.departments.executive.schemas import prediction_set_validator
-from company.departments.research.schemas import assessment_validator, candidate_list_validator, input_headlines
+from company.departments.research.schemas import (assessment_validator, candidate_list_validator, input_articles,
+                                                  input_headlines)
 
 
 def text(n):
@@ -85,8 +86,9 @@ DATA = {"news": {"news": [{"news_datetime": "2026-10-07T16:05:00-04:00", "news_s
                                 "why_moving_headline": "Richardson Electronics posts strong Q1 with 19% growth"}}}
 
 
-def evidence(headline, date, source="GlobeNewswire"):
-    return {"headline": headline, "date": date, "source": source, "why": "it matters"}
+def evidence(headline, date, source="GlobeNewswire", article="", quote=""):
+    return {"headline": headline, "date": date, "source": source, "article": article, "quote": quote,
+            "why": "it matters"}
 
 
 def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
@@ -100,6 +102,38 @@ def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
     errors = v(assessment(ticker="RELL", evidence=bad))
     assert [e.split(":")[0] for e in errors] == ["evidence 1", "evidence 2", "evidence 3"]
     assert "quote a headline title or the why_moving line exactly, with the date it shows" in errors[0]
+
+
+ARTICLE_TEXT = ("ELK GROVE VILLAGE, Ill., Oct. 7, 2026 -- Richardson Electronics reported net sales of $52.9 million, "
+                "up 19% from the prior year.\nThe order backlog reached a record $70.4 million at quarter end.")
+DATA2 = {**DATA, "articles": [{"id": "A1", "headline": "Richardson Electronics Reports Strong First Quarter Results",
+                               "date": "2026-10-07", "source": "GlobeNewswire", "text": ARTICLE_TEXT}]}
+TITLE = "Richardson Electronics Reports Strong First Quarter Results"
+
+
+def test_an_article_quote_must_appear_in_its_stored_text():
+    """D46 (and known issue c): a fact quoted from an article is checked against the text the analyst received."""
+    v = assessment_validator("RELL", input_headlines(DATA2), input_articles(DATA2))
+    ok = [evidence(TITLE, "2026-10-07", article="A1",
+                   quote="“reported net sales of $52.9 million,  up 19% from the prior year”"),
+          evidence(TITLE, "2026-10-07", article="a1", quote="...The order backlog reached a record $70.4 million."),
+          evidence("Richardson Electronics posts strong Q1 with 19% growth", "2026-10-10", "why_moving")]
+    assert v(assessment(ticker="RELL", evidence=ok)) == []             # quote marks, spacing, ellipses forgiven
+    bad = [evidence(TITLE, "2026-10-07", article="A1", quote="net sales of $52.9 million, up 25% from the prior year"),
+           evidence(TITLE, "2026-10-07", article="A2", quote="net sales of $52.9 million"),
+           evidence("Richardson Electronics posts strong Q1 with 19% growth", "2026-10-10", "why_moving",
+                    article="A1", quote="net sales of $52.9 million"),
+           evidence(TITLE, "2026-10-07", quote="net sales of $52.9 million"),
+           evidence(TITLE, "2026-10-07", article="A1", quote="")]
+    errors = v(assessment(ticker="RELL", evidence=bad))
+    assert "evidence 1: the quote does not appear in article A1" in errors[0]
+    assert errors[1].startswith("evidence 2: article 'A2' is not in the input")
+    assert errors[2].startswith("evidence 3: article A1 is the text of the headline on 2026-10-07")
+    assert errors[3].startswith("evidence 4: a quote needs the id of the article")
+    assert errors[4].startswith("evidence 5: an item that cites article A1 quotes a short passage")
+    long_quote = " ".join(["word"] * 50)
+    errs = v(assessment(ticker="RELL", evidence=[evidence(TITLE, "2026-10-07", article="A1", quote=long_quote)]))
+    assert any("quote" in e and "words" in e for e in errs)            # nominal 30 words, rejected above 45
 
 
 def test_the_input_headlines_include_the_why_moving_line_only_when_present():

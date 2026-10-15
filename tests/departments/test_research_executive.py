@@ -374,7 +374,7 @@ def test_evidence_that_quotes_no_input_headline_is_repaired_once_then_recorded(t
         reply = news_analyst(req)
         if "Candidate: TDUP" in req.messages[0]["content"][0]["text"]:
             reply.json["evidence"] = [{"headline": "ThredUp posts record backlog", "date": "2026-10-01",
-                                       "source": "GlobeNewswire", "why": "invented"}]
+                                       "source": "GlobeNewswire", "article": "", "quote": "", "why": "invented"}]
         return reply
     w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst})
     try:
@@ -394,7 +394,8 @@ def test_a_real_headline_with_its_date_is_accepted(tmp_path):
         reply = news_analyst(req)
         if "Candidate: TDUP" in req.messages[0]["content"][0]["text"]:
             reply.json["evidence"] = [{"headline": "ThredUp Expands Into Live Shopping with Whatnot",
-                                       "date": "2026-09-29", "source": "GlobeNewswire", "why": "a new channel"}]
+                                       "date": "2026-09-29", "source": "GlobeNewswire", "article": "", "quote": "",
+                                       "why": "a new channel"}]
         return reply
     w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "news_analyst": analyst})
     try:

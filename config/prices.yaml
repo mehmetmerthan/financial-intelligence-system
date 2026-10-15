@@ -1,0 +1,24 @@
+# Daily open and close from Alpaca (decision D47; docs/versions/v0.md §6). Read by
+# src/company/services/prices/alpaca.py and the audit department.
+#
+# Finviz's Prev Close stays the primary close (captured before the open, as since 2026-10-09). Alpaca adds the open of
+# every session, fills a close Finviz did not capture before the measurement pass finalises it, and cross-checks the
+# closes both sources have. Without the keys in .env the company runs as before (Finviz closes only).
+
+alpaca:
+  base_url: https://data.alpaca.markets
+  key_id_env: APCA_API_KEY_ID         # .env (never in git; never printed)
+  secret_env: APCA_API_SECRET_KEY
+  feed: sip                           # consolidated tape; the free Basic plan serves SIP data older than 15 minutes
+  adjustment: raw                     # actual traded prices, like Finviz's closes; splits are handled separately
+  timeout_s: 20
+  symbols_per_request: 50
+  min_delay_s: 0.5                    # Basic plan: 200 historical requests per minute (docs.alpaca.markets)
+  retries: 2                          # 429 and 5xx only
+  backoff_s: [2, 6]
+  page_limit: 10000                   # bars per response page (the documented maximum)
+
+measurement:
+  close_check_threshold_pct: 0.5      # flag a Finviz close and an Alpaca close that differ by more than this
+  backfill_grace_sessions: 5          # a close neither source has is lost once this many sessions have opened
+  open_grace_sessions: 5              # an open still missing after this many sessions makes the outcome missing_data

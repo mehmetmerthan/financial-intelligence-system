@@ -92,11 +92,13 @@ class Clock:
 
 
 class FixtureSite:
-    """Fake Finviz: quote pages from fixtures, screener pages built from the 130-column fixture."""
+    """Fake Finviz: quote pages from fixtures, screener pages built from the 130-column fixture, and a Finviz-hosted
+    article page (news.article layout, D46) for every /news/ link in the fixture quote pages' news tables."""
 
     def __init__(self) -> None:
         self.calls: list[str] = []
         self.quote_override: dict[str, str] = {}
+        self.article_status: dict[str, int] = {}        # path -> forced status (e.g. 403 for a block)
 
     def __call__(self, url: str):
         self.calls.append(url)
@@ -113,4 +115,12 @@ class FixtureSite:
             ids = [int(x) for x in q["c"].split(",")]
             tickers = q["t"].split(",") if "t" in q else None
             return 200, subset_page(ids, tickers), None
+        if u.path.startswith("/news/"):
+            if u.path in self.article_status:
+                return self.article_status[u.path], "blocked", None
+            from .news import finviz_article_html, fixture_headlines, release_paragraphs
+            found = fixture_headlines().get(u.path)
+            if found is None:
+                return 404, "not found", None
+            return 200, finviz_article_html(found[0], release_paragraphs(found[0])), None
         return 404, "", None

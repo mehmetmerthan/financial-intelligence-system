@@ -18,6 +18,7 @@ cache:
     default: 180                    # free pages refresh about every 3 minutes
     quote: 180
     screener: 180
+    article: 86400                  # Finviz-hosted article pages (D46): an article does not change
 
 retries:
   max: 2                            # network errors and HTTP 5xx only; 403 / 429 / CAPTCHA are never retried

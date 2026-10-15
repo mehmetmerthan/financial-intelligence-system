@@ -41,14 +41,21 @@ from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow
 from company.services.finviz.errors import FinvizGatewayError
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.memory.briefs import MemoryService
+from company.services.news import NewsReader, NewsSettings
+from company.services.news.browser import BrowserSession
+from company.services.news.edgar import Edgar
+from company.services.prices.alpaca import AlpacaBars, PricesConfig
 from company.services.prices.finviz_source import FinvizPriceSource
+from company.services.web_log import WebLog
 
 log = logging.getLogger("company.app")
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
 AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("executive", "ceo"))
 TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
 # Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
-PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
+# news_analyst: the data and headlines (25,000) plus the full texts at their limit (news_total_chars 48,000, D46);
+# ceo: the assessments now carry quotes.
+PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 73_000, "ceo": 50_000}
 TRACKED_PACKAGES = ("anthropic", "pydantic", "sqlalchemy")     # recorded per run: the SDK cannot change silently
 # `company rehearsal` (owner request 2026-10-10): the real models on today's data, for review before live runs
 REHEARSAL_CANDIDATES = 8
@@ -86,33 +93,48 @@ class Company:
     departments: list[Department]
     services: dict[str, Any] = field(default_factory=dict)
     rehearsal: bool = False                # the dry-run database and reports with the real models
+    news_settings: NewsSettings | None = None
 
     @classmethod
     def build(cls, root: Path | None = None, *, data_dir: Path | None = None, dry_run: bool = False,
               rehearsal: bool = False, clock: Clock | None = None, finviz: Any = None,
               provider: Provider | None = None, departments: list[Department] | None = None,
-              env_file: Path | None | bool = True, environ: Mapping[str, str] | None = None) -> "Company":
+              env_file: Path | None | bool = True, environ: Mapping[str, str] | None = None,
+              news: Any = None, bars: Any = None) -> "Company":
         paths = Paths.default(root, data_dir, dryrun=dry_run or rehearsal)
         if env_file is True:
             read_env_file(paths.env_file)
         elif env_file:
             read_env_file(Path(env_file))
+        env = environ if environ is not None else os.environ
         config = CompanyConfig.load(paths.root / "config" / "company.yaml")
         settings = LLMSettings.load(paths.root / "config" / "llm.yaml")
         mandate = Mandate.load(paths.root / "config" / "mandate.yaml")
+        news_settings = NewsSettings.load(paths.root / "config" / "news.yaml")
+        prices_config = PricesConfig.load(paths.root / "config" / "prices.yaml")
         db = (Database(config.database_url) if config.database_url and not paths.dryrun
               else Database.for_file(paths.db_file))
         db.create_schema()
+        clk = clock or SystemClock()
         if finviz is None:
             from company.services.finviz import FinvizGateway
             finviz = FinvizGateway(paths.root)
         if provider is None:
-            provider = _provider(settings, dry_run, environ if environ is not None else os.environ)
+            provider = _provider(settings, dry_run, env)
         if departments is None:
             departments = default_departments(paths, config)
+        web_log = WebLog(paths.logs_dir / Path(news_settings.paths.web_log).name)
+        if news is None:                   # D46: the article pages behind the headlines, read by code
+            news = NewsReader(news_settings, finviz, BrowserSession(news_settings.browser, web_log),
+                              Edgar(news_settings.sec, paths.data_dir / Path(news_settings.paths.edgar_cache).name,
+                                    web_log), now=clk.now)
+        if bars is None:                   # D47: Alpaca's daily bars, only when its keys are in .env
+            bars = AlpacaBars.from_env(prices_config.alpaca, env, web_log=web_log)
         prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
-        return cls(paths, config, settings, mandate, db, clock or SystemClock(), load_calendar(paths.root), finviz,
-                   provider, departments, {"caller_prefix": prefix + "research.screen"}, rehearsal)
+        services = {"caller_prefix": prefix + "research.screen", "news": news, "bars": bars,
+                    "prices_config": prices_config}
+        return cls(paths, config, settings, mandate, db, clk, load_calendar(paths.root), finviz,
+                   provider, departments, services, rehearsal, news_settings)
 
     # ------------------------------------------------------------------ agents, specs, cohort
     def agent_parts(self) -> dict[str, tuple[AgentConfig, Prompt]]:
@@ -146,6 +168,8 @@ class Company:
                                                          "row_bounds": rules.row_bounds})),
                     "max_candidates": self.max_candidates(self.config, calibration),
                     "memory": self.config.memory.model_dump()}
+        if self.news_settings is not None:              # D46: how the full texts are chosen and cleaned
+            key_json["news"] = self.news_settings.cohort_part()
         return _sha(canonical_json(key_json))[:16], key_json
 
     def llm_gateway(self, calibration: bool) -> LLMGateway:
@@ -448,6 +472,18 @@ def _candidate_failures(ctx: RunContext) -> list[str]:
         p = m.parsed()
         if p.failed:
             out.append(f"price capture failed for {', '.join(p.failed)}")
+        if p.alpaca.status == "failed" or p.alpaca.errors:             # D47: a gap Alpaca should have filled
+            out.append(f"alpaca: {p.alpaca.status}: {'; '.join(p.alpaca.errors)[:300]}")
+    if ctx.board.latest(ctx.run_id, "assessments.completed") is not None:   # D46: news reading problems to see
+        finviz = ctx.services.get("finviz")
+        state = finviz.fetcher.status() if finviz is not None else {}
+        if state.get("articles_blocked"):
+            out.append(f"Finviz article pages are stopped for today ({state.get('articles_blocked_reason')}): the "
+                       "news reader used other sources")
+        reader = ctx.services.get("news")
+        browser = getattr(reader, "browser", None)
+        if browser is not None and browser.unavailable:
+            out.append(f"the browser for news pages could not start: {browser.unavailable[:200]}")
     return out
 
 
@@ -589,6 +625,13 @@ def status(company: Company) -> Outcome:
               f"Current cohort: {labels.get(latest.cohort_key, '-') if latest else '-'}"
               f"{f' ({latest.cohort_key})' if latest else ''}",
               f"Finviz gateway: {company.finviz.fetcher.status()}"]
+    news, prices_config = company.news_settings, company.services.get("prices_config")
+    if prices_config is not None:
+        alp = prices_config.alpaca
+        lines.append(f"Alpaca daily bars: {'configured' if company.services.get('bars') is not None else 'not configured'}"
+                     f" (.env {alp.key_id_env} and {alp.secret_env})")
+    if news is not None:
+        lines.append(f"SEC EDGAR fallback: {'on' if news.sec.enabled else 'off (no contact email in config/news.yaml)'}")
     return Outcome(EXIT_OK, "ok", lines=lines)
 
 

@@ -20,9 +20,19 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .tables import Base
 
-SCHEMA_VERSION = 3          # 2 (2026-10-10): rejected_note on decisions; screens' row counts. 3: pricing_case
-# version -> SQL that brings it to version + 1, additive only (2026-10-11: assessments.pricing_case)
-MIGRATIONS = {2: ["ALTER TABLE assessments ADD COLUMN pricing_case VARCHAR(16) NOT NULL DEFAULT ''"]}
+SCHEMA_VERSION = 4          # 2 (2026-10-10): rejected_note on decisions; screens' row counts. 3: pricing_case.
+                            # 4 (2026-10-16, D46/D47): news texts, open-based outcomes, price sources
+# version -> SQL that brings it to version + 1, additive only (new columns; the new tables come from create_all)
+MIGRATIONS = {
+    2: ["ALTER TABLE assessments ADD COLUMN pricing_case VARCHAR(16) NOT NULL DEFAULT ''"],
+    3: ["ALTER TABLE price_bars ADD COLUMN open_source VARCHAR(32) NOT NULL DEFAULT ''",
+        "ALTER TABLE price_bars ADD COLUMN close_source VARCHAR(32) NOT NULL DEFAULT ''",
+        "ALTER TABLE price_bars ADD COLUMN alpaca_close FLOAT",
+        "ALTER TABLE price_bars ADD COLUMN close_diff_pct FLOAT",
+        "ALTER TABLE price_bars ADD COLUMN close_check VARCHAR(16) NOT NULL DEFAULT ''",
+        # every close stored before schema 4 is a Finviz Prev Close (D30): label it, change no value
+        "UPDATE price_bars SET close_source = 'finviz.prev_close' WHERE close IS NOT NULL"],
+}
 BACKUP_NAME = re.compile(r"^company-(\d{4}-\d{2}-\d{2})\.db$")
 
 

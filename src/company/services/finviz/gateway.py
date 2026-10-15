@@ -21,6 +21,7 @@ from .models import (AnalystRatingsResult, BuildScreenResult, DescribeFilterResu
                      ListColumnsResult, ListFiltersResult, ListSignalsResult, Meta, Models, NewsResult,
                      PresetScreenResult, PriceBarsResult, QuoteResult, Result, ScreenResult, TrackPricesResult)
 from .normalize import Context, MarketCalendar, convert, expand_cell, news_datetimes, normalize_record
+from .parsers.article import parse_article_page
 from .parsers.quote import HEADER, INSIDER, NEWS, PROFILE, RATINGS, STOCK, WHY, parse_quote_page
 from .parsers.screener import parse_screener_page
 from .rules import Rules, save_debug_page
@@ -29,6 +30,7 @@ from .screener_tools import ScreenerTools, normalize_tickers
 
 QUOTE_PARSER = "quote_page.v3"        # cache entries are keyed by parser id + URL (v3: news_table_missing)
 SCREENER_PARSER = "screener_page.v1"
+ARTICLE_PARSER = "news_article.v1"    # Finviz-hosted article pages (D46)
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
 PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 66, 67)   # ticker, open, high, low, price, prev close, change, volume
@@ -257,6 +259,32 @@ class FinvizGateway:
         return InsiderResult(meta=self._meta("get_insider", [r], notes=notes, parse_warnings=warnings,
                                              sections=[INSIDER, STOCK]),
                              insider_trading=rows, snapshot=snapshot)
+
+    # ================================================================== Finviz-hosted articles (library only, D46)
+    def is_news_link(self, link: str) -> bool:
+        """True for a Finviz-hosted article link as get_news lists it (/news/<id>/<slug>)."""
+        return self.fetcher.is_news_link(link)
+
+    def news_article(self, link: str) -> dict:
+        """The visible text of a Finviz-hosted article page: one page load, logged and capped like every Finviz load.
+
+        Not a capability: the news reader (services/news) calls it so agents never browse (D16). Article pages have
+        their own block rule: a 403 / 429 / CAPTCHA stops them for the New York day (ArticleBlockedError) and never
+        opens the circuit breaker, so they cannot stop a run. Parsed results are cached for a day (an article does not
+        change); a page that fails to parse gets a masked debug copy like any other."""
+        if not self.fetcher.is_news_link(link):
+            raise ValidationError("link", link, "not a Finviz-hosted news article link (/news/<id>/...)")
+
+        def parse(text: str, final_url: str, fetched_at: dt.datetime) -> dict:
+            try:
+                return parse_article_page(text)
+            except ParseError as e:
+                raise self._debug(e, text, final_url, "news_article") from None
+
+        r = self.fetcher.get(link, parse, ARTICLE_PARSER, self.config.ttl.get("article", 86400), note="news_article",
+                             kind="article")
+        return {"url": r.url, "fetched_at": r.fetched_at.isoformat(), "from_cache": r.from_cache,
+                "requests_used": r.requests_used, **r.data}
 
     # ================================================================== dispatch and health
     def call(self, capability: str, arguments: dict | None = None, caller: str | None = None) -> Result:

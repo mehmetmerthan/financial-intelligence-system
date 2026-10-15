@@ -6,6 +6,9 @@
   result (visible display strings) is written to data/cache/; raw HTML never touches disk here.
 - Retries only for network errors and HTTP 5xx; 403 / 429 / CAPTCHA -> BlockedError at once and a circuit
   breaker that refuses Finviz requests for the cooldown. Cached results are still served while it is open.
+- Finviz-hosted article pages (`kind="article"`, decision D46) have their own rule: no retries, and a 403 / 429 /
+  CAPTCHA stops article pages for the rest of the New York day (ArticleBlockedError) without opening the circuit
+  breaker, so an article page can never stop a run.
 - Daily request cap (America/New_York day). Every request is appended to logs/requests.log (source=gateway).
 """
 from __future__ import annotations
@@ -14,6 +17,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,7 +28,7 @@ from zoneinfo import ZoneInfo
 import filelock
 import httpx
 
-from .errors import BlockedError, CapExceededError, FetchError
+from .errors import ArticleBlockedError, BlockedError, CapExceededError, FetchError
 
 SOURCE = "gateway"
 LOG_HEADER = "timestamp\turl\tstatus\tsource\tnote"
@@ -111,8 +115,18 @@ class Fetcher:
     def now(self) -> dt.datetime:
         return dt.datetime.fromtimestamp(self.clock(), self.tz)
 
+    def is_news_link(self, link: str) -> bool:
+        """A Finviz-hosted article link as listed in a quote page's news table (/news/<id>/<slug>)."""
+        if not link:
+            return False
+        if link.startswith(("http://", "https://")):
+            if (urlparse(link).hostname or "").removeprefix("www.") != self.host.removeprefix("www."):
+                return False
+            link = urlparse(link).path
+        return bool(re.match(r"^/news/\d+/", link))
+
     def get(self, url: str, parse: Callable[[str, str, dt.datetime], Any], parser_id: str, ttl: float,
-            note: str = "") -> FetchResult:
+            note: str = "", kind: str = "page") -> FetchResult:
         """Cached parsed result for `url`, else one (lock-serialised, delayed, logged) download + parse + cache."""
         url = self.absolute(url)
         key = hashlib.sha256(f"{parser_id}\n{url}".encode()).hexdigest()[:40]
@@ -125,7 +139,9 @@ class Fetcher:
                 hit = self._cache_get(key, ttl, notes)  # another process may have fetched it meanwhile
                 if hit is not None:
                     return hit
-                text, final_url, used, fetched_at = self._download(url, note)
+                if kind == "article":
+                    self._article_gate(url)
+                text, final_url, used, fetched_at = self._download(url, note, kind)
                 data = parse(text, final_url, fetched_at)  # ParseError propagates; nothing is cached then
                 self._cache_put(key, url, parser_id, fetched_at, data)
         except filelock.Timeout:
@@ -138,14 +154,29 @@ class Fetcher:
         now = self.clock()
         day = self.now().date().isoformat()
         open_ = st.get("breaker_until", 0) > now
+        articles_blocked = st.get("articles_blocked_day") == day
         return {"day": day, "requests_today": st.get("requests_today", 0) if st.get("day") == day else 0,
                 "daily_cap": self.s.daily_cap, "breaker_open": open_,
                 "breaker_until": self._iso(st["breaker_until"]) if open_ else None,
-                "breaker_reason": st.get("breaker_reason") if open_ else None}
+                "breaker_reason": st.get("breaker_reason") if open_ else None,
+                "articles_blocked": articles_blocked,
+                "articles_blocked_reason": st.get("articles_blocked_reason") if articles_blocked else None}
 
     # ------------------------------------------------------------------ download
-    def _download(self, url: str, note: str) -> tuple[str, str, int, dt.datetime]:
+    def _article_gate(self, url: str) -> None:
+        st = self._state()
+        if st.get("articles_blocked_day") == self.now().date().isoformat():
+            raise ArticleBlockedError(st.get("articles_blocked_reason") or "blocked earlier today", url)
+
+    def _block_articles(self, reason: str) -> None:
+        st = self._state()
+        st["articles_blocked_day"] = self.now().date().isoformat()
+        st["articles_blocked_reason"] = reason
+        self._save_state(st)
+
+    def _download(self, url: str, note: str, kind: str = "page") -> tuple[str, str, int, dt.datetime]:
         used, attempt, hops, cur = 0, 0, 0, url
+        retries = 0 if kind == "article" else self.s.retries
         while True:
             self._gate(cur)
             try:
@@ -153,7 +184,7 @@ class Fetcher:
             except httpx.HTTPError as e:
                 used += 1
                 self._record(cur, "ERR", f"{note} network error {type(e).__name__}".strip())
-                if attempt >= self.s.retries:
+                if attempt >= retries:
                     raise FetchError(f"network error after {attempt + 1} attempts: {type(e).__name__}: {e}", url) from None
                 self.sleep(self._backoff(attempt))
                 attempt += 1
@@ -165,9 +196,12 @@ class Fetcher:
             self._record(cur, resp.status_code, (note + (f" challenge marker {marker!r}" if marker else "")).strip())
             if resp.status_code in (403, 429) or marker:
                 reason = f"HTTP {resp.status_code}" + (f" with challenge marker {marker!r}" if marker else "")
+                if kind == "article":            # D46: stop article pages for the day; the breaker stays closed
+                    self._block_articles(reason)
+                    raise ArticleBlockedError(reason, cur)
                 raise BlockedError(reason, self._open_breaker(reason), cur)
             if resp.status_code >= 500:
-                if attempt >= self.s.retries:
+                if attempt >= retries:
                     raise FetchError(f"HTTP {resp.status_code} after {attempt + 1} attempts", url, resp.status_code)
                 self.sleep(self._backoff(attempt))
                 attempt += 1

@@ -1,0 +1,179 @@
+"""Article text from a page (decision D46): a generic extractor (trafilatura), then press-release boilerplate removed.
+
+Removed (the owner's list): forward-looking statements / safe harbour, "About <the company>" descriptions, media and
+investor contacts, and end matter (wire "SOURCE" lines, "View original content", "###", "For more information visit").
+A boilerplate section runs from its heading to the next heading that starts real content again (financial tables such
+as "Condensed Consolidated Balance Sheets"), so tables after the safe-harbour text are kept. An "About ..." section is
+removed only when its first paragraph describes a company (an "About <drug>" or "About the trial" section is kept).
+
+Quality: a text shorter than `min_chars` after trimming is no text, classified as a bot check or a subscription wall
+when the page shows such markers; a page that does not contain at least `headline_overlap_min` of the headline's words
+is the wrong page (a dead link redirected to a home page).
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from .select import tokens
+from .settings import Extraction
+
+BOT_MARKERS = ("captcha", "verify you are human", "are you a robot", "unusual traffic", "cf-chl", "challenge-platform",
+               "just a moment...", "access denied", "px-captcha", "perimeterx", "datadome", "checking your browser",
+               "please enable js and disable any ad blocker")
+PAYWALL_MARKERS = ("subscribe to continue", "subscribe to read", "subscription required", "already a subscriber",
+                   "to continue reading", "sign in to continue", "for subscribers only", "this article is for subscribers",
+                   "become a member to", "start your free trial", "premium article")
+
+HEADING_WORDS = 12
+FORWARD_LOOKING = re.compile(r"^(cautionary\s+(note|statement|language)|(special\s+note\s+(regarding|about)\s+)?"
+                             r"forward[\s-]+looking\s+(statements?|information)|safe\s+harbou?r)", re.I)
+ABOUT = re.compile(r"^about\s+(?!the\s+(offering|transaction|acquisition|merger|agreement|deal|trial|study|data|"
+                   r"results|program)\b)\S", re.I)
+CONTACTS = re.compile(r"^(((media|investors?|press|ir|public)\b[\w\s&/,-]{0,40}\b(contacts?|relations|inquiries|"
+                      r"enquiries))|contacts?|for\s+(more|further)\s+information)\b[^.]{0,60}:?$", re.I)
+DISCLAIMER = re.compile(r"^(disclaimer|important\s+(information|notice)|use\s+of\s+non[\s-]?gaap|non[\s-]?gaap\s+"
+                        r"financial\s+measures?)\b", re.I)
+FORWARD_LOOKING_PARAGRAPH = re.compile(
+    r"^(certain\s+statements\s+(in|contained\s+in)\s+this|this\s+(press\s+)?(release|announcement|communication)\s+"
+    r"(contains|includes|may\s+contain)\s+(certain\s+)?forward|statements\s+in\s+this\s+(press\s+)?release\s+that\s+are"
+    r"\s+not|except\s+for\s+(the\s+)?historical|the\s+statements\s+in\s+this)", re.I)
+END_LINE = re.compile(r"^(source:?\s|view\s+original\s+content|view\s+source\s+version|logo\s*[-:]|photo\s*[-:]|"
+                      r"multimedia\s*:|for\s+more\s+information(\s+about|\s+on|,)?.{0,80}\b(visit|www\.)|"
+                      r"connect\s+with\s+us\b|follow\s+us\s+on\b)", re.I)
+END_OF_RELEASE = re.compile(r"^(#{3,}|-\s*#{3,}\s*-|-30-)\s*$")
+RESUME = re.compile(r"(condensed|consolidated|balance\s+sheets?|statements?\s+of\s+(operations|income|cash\s+flows?|"
+                    r"comprehensive)|reconciliation|selected\s+financial|financial\s+(highlights|results|data|summary)|"
+                    r"key\s+(metrics|figures)|segment\s+(information|results))", re.I)
+COMPANY_DESCRIPTION = re.compile(r"\b(company|companies|corporation|headquartered|based\s+in|founded|employees|"
+                                 r"provider\s+of|leading\s+provider|global\s+leader|leader\s+in|platform\s+company|"
+                                 r"(nasdaq|nyse|otc\w*|tsx\w*|amex|cboe)\s*(american\s*)?:)", re.I)
+
+
+@dataclass
+class Extracted:
+    title: str = ""
+    published: str = ""
+    text: str = ""
+    chars_extracted: int = 0
+    chars_trimmed: int = 0
+    removed: list[str] = field(default_factory=list)
+    status: str = "ok"                   # ok | no_text | too_short | bot_check | paywall | wrong_page
+    note: str = ""
+
+
+def _is_heading(block: str) -> bool:
+    words = block.split()
+    return 0 < len(words) <= HEADING_WORDS and (not block.rstrip().endswith((".", "!", "?")) or block.endswith(":"))
+
+
+def trim_boilerplate(text: str) -> tuple[str, list[str]]:
+    """-> (text without boilerplate sections and end matter, names of the removed sections in order)."""
+    blocks = [" ".join(line.split()) for line in text.splitlines()]
+    blocks = [b for b in blocks if b]
+    out: list[str] = []
+    removed: list[str] = []
+    section: str | None = None
+    for i, b in enumerate(blocks):
+        if END_OF_RELEASE.match(b):
+            if any(not END_LINE.match(x) for x in blocks[i + 1:]):
+                removed.append("end_of_release")
+            break
+        if END_LINE.match(b):
+            if "end_matter" not in removed:
+                removed.append("end_matter")
+            continue
+        if _is_heading(b):
+            kind = None
+            if FORWARD_LOOKING.match(b):
+                kind = "forward_looking"
+            elif CONTACTS.match(b):
+                kind = "contacts"
+            elif DISCLAIMER.match(b):
+                kind = "disclaimer"
+            elif ABOUT.match(b):
+                nxt = blocks[i + 1] if i + 1 < len(blocks) else ""
+                kind = "about_company" if COMPANY_DESCRIPTION.search(nxt[:300]) else None
+            if kind:
+                section = kind
+                removed.append(kind)
+                continue
+            if section and RESUME.search(b):
+                section = None
+        if section:
+            continue
+        if FORWARD_LOOKING_PARAGRAPH.match(b):
+            section = "forward_looking"
+            removed.append("forward_looking")
+            continue
+        out.append(b)
+    return "\n".join(out), removed
+
+
+def headline_overlap(headline: str, text: str) -> float:
+    words = set(tokens(headline))
+    if not words:
+        return 1.0
+    have = set(tokens(text))
+    return len(words & have) / len(words)
+
+
+def _markers(page: str, names: tuple[str, ...]) -> list[str]:
+    low = page[:400_000].lower()
+    return [m for m in names if m in low]
+
+
+def finish(raw: str, title: str, published: str, headline: str, cfg: Extraction, page: str = "") -> Extracted:
+    text, removed = trim_boilerplate(raw)
+    ex = Extracted(title=title or "", published=published or "", text=text, chars_extracted=len(raw),
+                   chars_trimmed=len(text), removed=removed)
+    if len(text) < cfg.min_chars:
+        bot, wall = _markers(page, BOT_MARKERS), _markers(page, PAYWALL_MARKERS)
+        ex.status = "bot_check" if bot else "paywall" if wall else ("no_text" if not raw.strip() else "too_short")
+        ex.note = ", ".join(bot or wall)[:120] or f"{len(text)} characters after trimming"
+    elif headline_overlap(headline, f"{title}\n{text}") < cfg.headline_overlap_min:
+        ex.status = "wrong_page"
+        ex.note = f"the page shares {headline_overlap(headline, title + chr(10) + text):.0%} of the headline's words"
+    return ex
+
+
+def extract_html(html: str, url: str, headline: str, cfg: Extraction) -> Extracted:
+    """Main text of an article page with the generic extractor, then `finish`."""
+    from trafilatura import bare_extraction           # imported here: only reading needs it
+    try:
+        doc = bare_extraction(html, url=url or None, with_metadata=True, include_comments=False, include_tables=True,
+                              favor_precision=True)
+    except Exception as e:                            # recorded with the page outcome, never swallowed
+        return Extracted(status="no_text", note=f"extractor error: {type(e).__name__}: {e}"[:200])
+    raw = (getattr(doc, "text", None) or "") if doc is not None else ""
+    title = (getattr(doc, "title", None) or "") if doc is not None else ""
+    date = (getattr(doc, "date", None) or "") if doc is not None else ""
+    return finish(raw, title, date, headline, cfg, page=html)
+
+
+def from_blocks(blocks: list[str], title: str, published: str, headline: str, cfg: Extraction) -> Extracted:
+    """For text a parser already isolated (a Finviz-hosted article, an SEC exhibit)."""
+    return finish("\n".join(blocks), title, published, headline, cfg)
+
+
+def cap_text(text: str, limit: int) -> tuple[str, bool]:
+    """At most `limit` characters, cut at a paragraph (else a sentence) boundary; -> (text, truncated)."""
+    if len(text) <= limit:
+        return text, False
+    head = text[:limit]
+    cut = head.rfind("\n")
+    if cut < limit * 0.5:
+        cut = max(head.rfind(". "), head.rfind("? "), head.rfind("! "))
+        cut = cut + 1 if cut >= limit * 0.5 else limit
+    return head[:cut].rstrip(), True
+
+
+def shingle_overlap(a: str, b: str, n: int = 8) -> float:
+    """Share of the shorter text's n-word shingles that also occur in the other (same text from two sites)."""
+    def shingles(t: str) -> set[tuple[str, ...]]:
+        w = re.findall(r"\w+", t.lower())
+        return {tuple(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
+    sa, sb = shingles(a), shingles(b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / min(len(sa), len(sb))

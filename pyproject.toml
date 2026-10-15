@@ -19,6 +19,10 @@ dependencies = [
     "tzdata",
     "sqlalchemy>=2,<3",
     "anthropic==1.12.1",                # exact: the SDK must not change during the measurement
+    # News reading and prices (D45-D47, 2026-10-16). Exact: the extractor shapes what the analyst reads.
+    "trafilatura==2.3.1",               # article text from a page (Apache-2.0)
+    "selenium==4.51.0",                 # the browser driver API (Apache-2.0)
+    "undetected-chromedriver==3.5.5",   # a real Chrome for news pages (GPL-3.0; private use, not distributed)
 ]
 
 [project.optional-dependencies]

@@ -1,17 +1,23 @@
 """Research validators: code checks what the screener specialist and the news analyst return.
 
-Hard rules (counts, tickers, screen references, evidence that quotes an input headline) are exact; word and item limits
-are nominal (core/limits.py).
+Hard rules (counts, tickers, screen references, evidence that quotes an input headline, a quote that appears in the
+cited article's text) are exact; word and item limits are nominal (core/limits.py).
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from typing import Any, Callable
 
 from company.core.contracts import Assessment, CandidateList
 from company.core.limits import check_items, check_words
 
 NOMINAL = {"screen_rationale": 50, "candidate_reason": 25, "catalyst": 30, "evidence_items": 5, "evidence_why": 25,
-           "flag_items": 5, "flag_words": 20, "summary": 80}
+           "evidence_quote": 30, "flag_items": 5, "flag_words": 20, "summary": 80}
+_PUNCT = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "“": '"',
+                        "”": '"', "„": '"', "″": '"', "–": "-", "—": "-", "‒": "-",
+                        "‑": "-", "−": "-", " ": " ", " ": " ", " ": " "})
+_INVISIBLE = re.compile("[­​‌‍⁠﻿]")
 
 
 def candidate_list_validator(executed: Callable[[], dict[int, set[str]]], max_candidates: int):
@@ -58,24 +64,72 @@ def input_headlines(data: dict[str, Any]) -> list[tuple[str, str]]:
     return out
 
 
-def assessment_validator(ticker: str, headlines: list[tuple[str, str]]):
+def input_articles(data: dict[str, Any]) -> dict[str, tuple[str, str, str]]:
+    """Article id -> (date, headline, text) of every full text the analyst was given (D46)."""
+    return {str(a.get("id")): (str(a.get("date") or ""), a.get("headline") or "", a.get("text") or "")
+            for a in data.get("articles") or []}
+
+
+def quote_norm(text: str) -> str:
+    """A quote and an article compared after NFKC, typographic quotes and dashes, invisible characters, whitespace
+    and case are normalised; nothing else is forgiven (the quote must be a contiguous passage)."""
+    t = unicodedata.normalize("NFKC", str(text)).translate(_PUNCT)
+    t = _INVISIBLE.sub("", t)
+    return " ".join(t.split()).casefold()
+
+
+def _strip_quote(q: str) -> str:
+    """Surrounding quote marks, a leading ellipsis and trailing punctuation are not part of the passage."""
+    q = q.strip()
+    for opening, closing in (('"', '"'), ("'", "'"), ("“", "”"), ("‘", "’")):
+        if len(q) >= 2 and q.startswith(opening) and q.endswith(closing):
+            q = q[1:-1].strip()
+    return q.lstrip(".… ").rstrip(" .,;:…")
+
+
+def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
+                         articles: dict[str, tuple[str, str, str]] | None = None):
     """`headlines`: input_headlines() of the analyst's input. Every evidence item must quote one of them, with the
-    same date and the same title after whitespace and case normalisation (desk review 2026-10-10)."""
+    same date and the same title after whitespace and case normalisation (desk review 2026-10-10). An item that cites
+    an article (D46) must use that article's headline and date, and its quote must appear in the article's stored
+    text (quote_norm); this checks the facts behind the item, not only its title (known issue c)."""
     known = {(date, _norm(title)) for date, title in headlines}
+    texts = {ref: (date, _norm(title), quote_norm(text)) for ref, (date, title, text) in (articles or {}).items()}
 
     def validate(a: Assessment) -> list[str]:
         errors: list[str] = []
         if a.ticker.upper() != ticker.upper():
             errors.append(f"ticker: this assessment is for {ticker}, not {a.ticker}")
         for i, e in enumerate(a.evidence):
+            ref = e.article.strip().upper()
             if (e.date.strip(), _norm(e.headline)) not in known:
                 errors.append(f"evidence {i + 1}: no headline in the input reads {e.headline!r} on {e.date}; quote a "
                               "headline title or the why_moving line exactly, with the date it shows")
+            if not ref:
+                if e.quote.strip():
+                    errors.append(f"evidence {i + 1}: a quote needs the id of the article it comes from (article)")
+                continue
+            if ref not in texts:
+                errors.append(f"evidence {i + 1}: article {e.article!r} is not in the input; cite one of "
+                              f"{sorted(texts) or 'none'} or leave article and quote empty")
+                continue
+            date, title, text = texts[ref]
+            if (e.date.strip(), _norm(e.headline)) != (date, title):
+                errors.append(f"evidence {i + 1}: article {ref} is the text of the headline on {date}; give that "
+                              "headline and date")
+            q = quote_norm(_strip_quote(e.quote))
+            if not q:
+                errors.append(f"evidence {i + 1}: an item that cites article {ref} quotes a short passage from it")
+            elif q not in text:
+                errors.append(f"evidence {i + 1}: the quote does not appear in article {ref}; copy a passage exactly, "
+                              "without changing or leaving out words")
         check_words(errors, "catalyst", a.catalyst, NOMINAL["catalyst"])
         check_words(errors, "summary", a.summary, NOMINAL["summary"])
         check_items(errors, "evidence", a.evidence, NOMINAL["evidence_items"])
         for i, e in enumerate(a.evidence):
             check_words(errors, f"evidence {i + 1} why", e.why, NOMINAL["evidence_why"])
+            if e.quote.strip():
+                check_words(errors, f"evidence {i + 1} quote", e.quote, NOMINAL["evidence_quote"])
         for name in ("red_flags", "thesis_breakers"):
             items = getattr(a, name)
             check_items(errors, name, items, NOMINAL["flag_items"])

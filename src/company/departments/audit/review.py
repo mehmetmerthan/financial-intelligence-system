@@ -2,7 +2,8 @@
 every rehearsal and, on request, for a daily run (the header says which; nothing is loaded from Finviz).
 
 Sections, in order: (1) the board messages, so the hand-offs are visible; (2) the screener's tool calls, screens and
-candidates; (3) per candidate the input the analyst saw and the full assessment; (4) the CEO's output in full; (5)
+candidates; (3) per candidate the input the analyst saw, the news reading (every headline's outcome with the sources
+tried, then the complete texts the analyst received, D46) and the full assessment; (4) the CEO's output in full; (5)
 every LLM call with tokens, cost and latency, then the totals. API errors are quoted verbatim. Everything is read from
 the database (messages, stored requests and responses, D38), so the review shows exactly what the agents saw. Written
 in English, because it quotes the agents' English inputs and outputs for the owner and the architecture desk.
@@ -20,7 +21,9 @@ from company.llm.replay import load_request
 from company.services.database.engine import Database
 from company.services.database.repositories import Blobs
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
-                                              MessageRow, PredictionRow, RunRow, ScreenRow)
+                                              MessageRow, NewsArticleRow, NewsItemRow, PredictionRow, RunRow,
+                                              ScreenRow)
+from company.services.news import coverage_line
 
 from .reports import cell, usd
 
@@ -238,6 +241,11 @@ def _candidates(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
         return out + ["No candidate.", ""]
     notes = {m.subject: (m.payload or {}) for m in s.scalars(
         select(MessageRow).where(MessageRow.run_id == run_id, MessageRow.type == "assessment.completed"))}
+    done = s.scalars(select(MessageRow).where(MessageRow.run_id == run_id,
+                                              MessageRow.type == "assessments.completed")).first()
+    coverage = (done.payload or {}).get("news_coverage") if done is not None else None
+    if coverage:
+        out += [f"News reading (D46), this run: {coverage_line(coverage)}.", ""]
     for c in cands:
         out += [f"### {c.ticker} — {c.status}", ""]
         a = s.scalars(select(AssessmentRow).where(AssessmentRow.run_id == run_id,
@@ -248,6 +256,7 @@ def _candidates(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
             out += ["The analyst received no input (no data was prepared).", ""]
         else:
             out += _analyst_input(snapshot)
+        out += _news_reading(s, run_id, c.ticker)
         if a is not None:
             out += _assessment(a)
         else:
@@ -298,9 +307,9 @@ def _analyst_input(snapshot: dict[str, Any]) -> list[str]:
     news = data.get("news", {}).get("news") or []
     out += ["", f"Headlines ({len(news)}):", ""]
     if news:
-        out += ["| Date | Source | Headline |", "|---|---|---|"]
+        out += ["| Date | Source | Headline | Full text |", "|---|---|---|---|"]
         out += [f"| {n.get('news_datetime', '—')} | {cell(n.get('news_source') or '—')} | "
-                f"{cell(n.get('news_headline', ''))} |" for n in news]
+                f"{cell(n.get('news_headline', ''))} | {cell(n.get('full_text') or '—')} |" for n in news]
     else:
         out.append("No headlines.")
     ratings = data.get("analyst_ratings", {}).get("analyst_ratings") or []
@@ -327,10 +336,56 @@ def _analyst_input(snapshot: dict[str, Any]) -> list[str]:
     else:
         out.append("No insider rows.")
     history = snapshot.get("history")
+    shown = {k: v for k, v in data.items() if k != "articles"}
+    articles = data.get("articles") or []
     out += ["", "History with this ticker: " + (f"`{_short(history, 400)}`" if history else "none."), "",
-            "<details><summary>Complete input as the analyst received it (JSON)</summary>", "", "```json",
-            json.dumps(data, ensure_ascii=False, indent=1), "```", "", "</details>", ""]
+            "<details><summary>Complete input as the analyst received it (JSON"
+            + (f"; the {len(articles)} full texts are shown below under News reading" if articles else "")
+            + ")</summary>", "", "```json", json.dumps(shown, ensure_ascii=False, indent=1), "```", "", "</details>", ""]
     return out
+
+
+def _news_reading(s: Any, run_id: str, ticker: str) -> list[str]:
+    """D46: every headline's outcome with the sources tried, then the complete texts the analyst received."""
+    items = list(s.scalars(select(NewsItemRow).where(NewsItemRow.run_id == run_id, NewsItemRow.ticker == ticker)
+                           .order_by(NewsItemRow.position)))
+    arts = sorted(s.scalars(select(NewsArticleRow).where(NewsArticleRow.run_id == run_id,
+                                                         NewsArticleRow.ticker == ticker)),
+                  key=lambda a: int(a.ref[1:]) if a.ref[1:].isdigit() else 0)
+    if not items:
+        return []
+    out = ["#### News reading (full texts)", "",
+           "| # | Date | Source | Headline | Event | Role | Outcome | Sources tried |", "|---|---|---|---|---|---|---|---|"]
+    for i in items:
+        if i.status == "older":
+            continue
+        outcome = {"read": f"read: {i.article_ref}", "same_event": f"same event as {i.article_ref or '—'}"}.get(
+            i.status, f"{i.status.replace('_', ' ')}: {i.reason}" if i.reason else i.status)
+        tried = "; ".join(f"{a.get('method') or '—'} {_host(a.get('url', ''))} {a.get('outcome', '')} "
+                          f"({a.get('seconds', 0)} s)" + (f" [{a['note']}]" if a.get("note") else "")
+                          for a in i.attempts) or "—"
+        when = i.news_datetime.astimezone(NY).strftime("%Y-%m-%d %H:%M") if i.news_datetime else "—"
+        out.append(f"| {i.position} | {when} | {cell(i.news_source or '—')} | {cell(i.headline)} | {i.event or '—'} | "
+                   f"{i.role} | {cell(outcome)} | {cell(tried)} |")
+    older = sum(1 for i in items if i.status == "older")
+    out += ["", f"Older headlines in the list (no full text): {older}.", ""]
+    for a in arts:
+        out += [f"##### {a.ref} — {cell(a.headline)}", "",
+                f"- Headline date {a.headline_date or '—'}, source {cell(a.news_source or '—')}; role of the event: "
+                f"{next((i.role for i in items if i.position == a.position), '—')}",
+                f"- Read from {a.url} ({a.source_kind}, via {a.method}) in {a.seconds:.1f} s; page title: "
+                f"{cell(a.title or '—')}; published: {a.published or '—'}",
+                f"- Characters: {a.chars_extracted} extracted, {a.chars_trimmed} after removing "
+                f"{', '.join(a.removed) or 'nothing'}, {len(a.text)} given"
+                + (" (cut at the limit)" if a.truncated else ""), "", "````text", a.text, "````", ""]
+    return out
+
+
+def _host(url: str) -> str:
+    from urllib.parse import urlparse
+    if url.startswith("/"):
+        return url[:60]
+    return (urlparse(url).hostname or url)[:60]
 
 
 def _assessment(a: AssessmentRow) -> list[str]:
@@ -342,9 +397,10 @@ def _assessment(a: AssessmentRow) -> list[str]:
            "- Red flags: " + ("; ".join(cell(x) for x in a.red_flags) or "none"),
            "- Thesis breakers: " + ("; ".join(cell(x) for x in a.thesis_breakers) or "none"), ""]
     if a.evidence:
-        out += ["| Evidence date | Source | Headline | Why it matters |", "|---|---|---|---|"]
+        out += ["| Evidence date | Source | Headline | Article | Quote | Why it matters |", "|---|---|---|---|---|---|"]
         out += [f"| {e.get('date', '')} | {cell(e.get('source', ''))} | {cell(e.get('headline', ''))} | "
-                f"{cell(e.get('why', ''))} |" for e in a.evidence]
+                f"{e.get('article') or '—'} | {cell(e.get('quote') or '—')} | {cell(e.get('why', ''))} |"
+                for e in a.evidence]
     else:
         out.append("Evidence: none.")
     return out + [""]

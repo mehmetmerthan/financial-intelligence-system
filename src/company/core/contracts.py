@@ -6,7 +6,7 @@ never import each other). Each build stage adds the contracts of the steps it bu
 from __future__ import annotations
 
 import datetime as dt
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -67,6 +67,8 @@ class Evidence(Agentic):
     headline: str
     date: str                    # YYYY-MM-DD of the headline
     source: str
+    article: str                 # the article id (A1, A2, ...) whose text is quoted; "" for a headline alone (D46)
+    quote: str                   # a short passage copied exactly from that article; "" without an article
     why: str                     # why it matters, one short sentence
 
 
@@ -114,6 +116,20 @@ class StepResult(Contract):
     note: str = ""
 
 
+class AlpacaCapture(Contract):
+    """The Alpaca part of step 1 (D47): opens, closes filled for Finviz gaps, and the close cross-check."""
+    status: Literal["done", "failed", "not_configured", "nothing_needed"] = "not_configured"
+    requests: int = 0
+    sessions: list[dt.date] = []
+    opens_stored: int = 0
+    closes_filled: list[str] = []            # "TICKER YYYY-MM-DD" closes Finviz did not capture
+    closes_checked: int = 0
+    closes_differ: list[str] = []            # "TICKER YYYY-MM-DD finviz x alpaca y (d %)" above the threshold
+    missing: list[str] = []                  # "TICKER YYYY-MM-DD" asked for and not returned
+    splits: list[str] = []                   # "TICKER ex YYYY-MM-DD new:old"
+    errors: list[str] = []
+
+
 @message_type("prices.captured")
 class PricesCaptured(StepResult):
     session: Optional[dt.date] = None
@@ -121,6 +137,7 @@ class PricesCaptured(StepResult):
     returned: int = 0
     missing: list[str] = []
     failed: list[str] = []
+    alpaca: AlpacaCapture = AlpacaCapture()
 
 
 @message_type("outcomes.measured")
@@ -129,6 +146,9 @@ class OutcomesMeasured(StepResult):
     pending: int = 0
     missing_data: int = 0
     ticker_missing: int = 0
+    open_measured: int = 0                   # open-based measures (D47), next to the close-to-close ones
+    open_pending: int = 0
+    open_missing_data: int = 0
 
 
 class ScreenInfo(Contract):
@@ -185,6 +205,7 @@ class AssessmentsCompleted(StepResult):
     quote_pages: int = 0                     # candidates whose data loaded
     news_table_missing: list[str] = []       # quote pages without a news table (owner decision 2026-10-09)
     parse_warnings: dict[str, list[str]] = {}   # ticker -> snapshot cells kept as raw text
+    news_coverage: dict[str, Any] = {}       # fresh headlines, events, texts read, sources, failures (D46)
 
 
 DecisionStatus = Literal["made", "insufficient_input", "budget_reached", "late", "failed"]

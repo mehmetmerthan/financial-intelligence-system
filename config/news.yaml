@@ -1,0 +1,96 @@
+# News reading for the news analyst (decisions D45 and D46; docs/versions/v0.md §5.2). Read by
+# src/company/services/news/settings.py.
+#
+# Code reads the article pages; agents never browse (D16, D33). What the analyst receives is limited by the agent's
+# input_limits (src/company/departments/research/agents/news_analyst.yaml: news_texts, news_text_chars,
+# news_total_chars); those are part of the cohort key. The `selection` and `extraction` sections and the fallback
+# order change what the analyst sees and are hashed into the cohort key as well (D35); the other sections are
+# operational (timing, pop-up buttons, budgets, the SEC contact) and are not.
+
+selection:
+  fresh_days: 7                       # headlines dated within this many days before the run are read in full
+  why_moving_match:                   # the catalyst story: the headline behind Finviz's why_moving line
+    min_similarity: 0.25
+    hours_before: 96                  # the headline may be up to 4 days older than the why_moving time
+    hours_after: 2
+  grouping:                           # same event = TF-IDF cosine of the headline words (IDF from the ticker's page)
+    min_similarity: 0.35
+    min_similarity_shared_number: 0.20    # lower bar when both headlines carry the same figure (e.g. 71.9, 240.9)
+    max_hours_apart: 72
+  press_release_sources: [GlobeNewswire, Business Wire, PR Newswire, ACCESSWIRE, ACCESS Newswire, Accesswire,
+                          Newsfile, NewMediaWire, EQS Newswire, FinanceWire, Globe Newswire]
+  same_text_overlap: 0.6              # a text sharing this share of its 8-word shingles with an earlier one: same event
+
+extraction:
+  min_chars: 400                      # shorter article text (after trimming) counts as no text
+  headline_overlap_min: 0.5           # share of the headline's words the page must contain, else "wrong page"
+  min_chars_after_char_limit: 600     # a text trimmed below this by the per-candidate total is dropped instead
+  trim_version: 1                     # bump when the boilerplate rules in services/news/extract.py change
+
+sources:
+  wire_domains: [globenewswire.com, businesswire.com, prnewswire.com, accessnewswire.com, accesswire.com,
+                 newsfilecorp.com, newmediawire.com, einpresswire.com]
+  free_copy_domains: [finance.yahoo.com]
+  # Skipped without opening (D45: no paywall tricks); the reader falls back to another free source.
+  paywalled_domains: [wsj.com, barrons.com, bloomberg.com, ft.com, investors.com, seekingalpha.com, nytimes.com,
+                      economist.com, thestreet.com, marketwatch.com, washingtonpost.com, reuters.com]
+  fallback_order: [event_members, wire_search, sec_exhibit]
+  wire_search:                        # the issuing wire's own page, found by its site search (needs a live check)
+    enabled: false                    # off until the search pages are verified live (owner decision pending)
+    templates:
+      GlobeNewswire: "https://www.globenewswire.com/search/keyword/{query}"
+      PR Newswire: "https://www.prnewswire.com/search/news/?keyword={query}"
+      Business Wire: "https://www.businesswire.com/newsroom?keywords={query}"
+    result_link_patterns:
+      GlobeNewswire: "/news-release/"
+      PR Newswire: "/news-releases/"
+      Business Wire: "/news/home/"
+    min_title_similarity: 0.6
+
+browser:                              # undetected-chromedriver with the installed Chrome (D45)
+  headless: true
+  chrome_major: null                  # pin the Chrome major version for the driver (null = the installed one)
+  page_load_timeout_s: 25
+  settle_s: 1.5                       # wait after the page has loaded, before reading it
+  challenge_wait_s: 10                # a bot check that has not cleared by itself after this is recorded, never solved
+  same_site_delay_s: 5                # at least this long between two pages of one site
+  min_gap_s: 1                        # between any two pages
+  respect_robots: true                # robots.txt of each site is read once per run; a disallowed path is not opened
+  # Buttons that close cookie, consent, newsletter or subscription pop-ups. Only displayed buttons are clicked, and
+  # only to reach an article that is on the page (D45: no paywall tricks, no logging in).
+  popup_selectors:
+    - "#onetrust-accept-btn-handler"
+    - "#didomi-notice-agree-button"
+    - "#truste-consent-button"
+    - "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll"
+    - "button.accept-all"
+    - "button[name='agree']"
+    - "button[aria-label='Close']"
+    - "button[aria-label='close']"
+    - "button[aria-label='Close dialog']"
+    - "button.close-button"
+    - "[data-testid='close-button']"
+
+limits:                               # operational limits (the analyst's input limits are in the agent config)
+  max_page_opens_per_candidate: 10    # browser pages and Finviz article pages together, fallbacks included
+  max_seconds_per_candidate: 120
+  stop_reading_minutes_before_cutoff: 15   # no page is opened after analyst_cutoff - 15 min (08:45 New York)
+  finviz_articles_per_run: 30         # Finviz-hosted article pages per run, a budget of their own (D46)
+  finviz_reserve_per_candidate: 1     # page loads kept free for every candidate whose quote page is still to load
+  finviz_parse_failures_to_stop: 2    # Finviz article pages that fail to parse before they are not used for the run
+
+sec:                                  # SEC EDGAR: the filed exhibit of a press release (fallback)
+  contact_email: null                 # set by the owner; EDGAR requires a declared User-Agent with a contact address
+  user_agent: "finvizz-map news reader {email}"
+  base_url: https://www.sec.gov
+  data_url: https://data.sec.gov
+  forms: [8-K, 6-K]
+  days_before: 1                      # filings from one day before the headline's date on
+  max_filings: 2
+  max_requests_per_lookup: 6
+  min_delay_s: 0.5                    # SEC allows up to 10 requests per second
+  min_title_similarity: 0.4
+
+paths:
+  web_log: logs/web_requests.log      # every news page, robots.txt, EDGAR and Alpaca request (not Finviz)
+  edgar_cache: data/edgar             # the SEC ticker-to-CIK map, refreshed once a day
