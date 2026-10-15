@@ -14,6 +14,10 @@ docs/versions/v0.md; finished brief and approved plan: `docs/history/briefs/V0_B
 trades; no broker code.
 Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep: `config/finviz_market_calendar.yaml`
 (NYSE holidays).
+**Branch `feat/news-fulltext-alpaca` (owner decision 2026-10-16; worktree `../finvizz-map-news` with its own `.venv`):
+full news texts for the analyst (D45, D46) and Alpaca daily open and close with open-based measures (D47). It starts a
+new cohort; it goes live only after a dry run, a rehearsal and the switch, each with its own go. Until then c1 runs on
+`main` unchanged.** Branch state: docs/handoff.md §11.
 
 ## Start of every session
 1. Read docs/handoff.md first, then this file, the active brief (none; finished: `docs/history/briefs/`),
@@ -23,7 +27,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons: docs/decisions/0002)
 - Departments never import each other (only typed messages on the board); only LLM provider adapters import SDKs.
-- HTTP clients only in the test's allowlisted network modules: today fetcher.py and llm/providers/* (0002 D32).
+- HTTP clients only in the test's allowlisted network modules: fetcher.py, llm/providers/* and, on the branch,
+  services/news/browser.py (the only module that drives a browser), services/news/edgar.py and services/prices/alpaca.py
+  (0002 D32, widened 2026-10-16). Alpaca is market data only: no trading endpoint or client (a test checks it).
 - Agent configs point to existing prompt files, schemas, model profiles and tools; every department has a docs page.
 - Tests run offline (fake LLM, recorded Finviz fixtures); live tests are opt-in and request-limited.
 
@@ -44,6 +50,12 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
 - Cache by URL: never reload a URL whose capture already exists (mapping fixtures; the gateway caches parsed results).
 - No evasion (proxies, stealth, CAPTCHA solving). CAPTCHA / 403 / 429 / unexpected 404 → stop, record in PROGRESS.md,
   ask the owner.
+- **Owner decision 2026-10-16 (D45): the one exception is news reading.** The article pages behind the headlines may be
+  read with a real browser that does not announce itself as automation (undetected-chromedriver, `services/news/`);
+  still never: solving a CAPTCHA, logging in, paywall tricks, archive copies. Pop-ups only through their own buttons;
+  robots.txt respected. Finviz-hosted article pages go through FinvizGateway (`news_article`, own per-run budget; the
+  first 403 / 429 / CAPTCHA stops them for the New York day without the circuit breaker, and the run reports it).
+  Requests that are not Finviz loads go to `logs/web_requests.log`.
 - Never paste full HTML into chat; save to disk, analyze with Python, print short summaries.
 - **Permanent owner rule (2026-10-05): scripts never swallow errors silently.** Every failed step is logged, appears in
   the end-of-run summary, and the script exits with a non-zero code (this also applies to Playwright MCP snippets: no
@@ -69,8 +81,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
   - No go needed: offline work (code, tests, docs, commits) and reading local files.
   - Explicit owner go needed, every time: any LLM API call (calibration run, first normal run, any live model test);
     any Finviz page load outside a normal scheduled run (`company verify-prices`, a live `--dry-run`, ad-hoc gateway
-    calls); anything irreversible (deleting data or the database, rewriting git history, pushing); changing a value or
-    decision the owner set (config decisions, D-records).
+    calls); any news page, SEC EDGAR or Alpaca request outside a normal run; anything irreversible (deleting data or
+    the database, rewriting git history, pushing); changing a value or decision the owner set (config decisions,
+    D-records).
   - Never run a live command to test wiring; test offline (fixtures) or with `--help`.
   - In code (0002 D41): `company run-daily` (also with `--dry-run`), `measure`, `verify-prices` and `rehearsal`
     refuse with exit code 2 and do nothing unless `--go` is given, so testing a refusal path without `--go` is always
@@ -84,7 +97,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
 
 ## Tooling
 - Python 3.10.3 venv in `.venv` (deps in `pyproject.toml`; `pip install -e ".[test]"`); run with `.venv/Scripts/python`.
-  Tests: `.venv/Scripts/python -m pytest` (offline, default); `-m live` opt-in (at most 10 page loads).
+  Tests: `.venv/Scripts/python -m pytest` (offline, default); `-m live` opt-in (at most 10 page loads). The branch adds
+  trafilatura, selenium and undetected-chromedriver (exact versions) and needs Google Chrome for news reading; tests
+  never start a real browser (`tests/conftest.py` gives every test a fake one).
 - `.mcp.json`: Playwright MCP (leave unchanged) + `finviz` (gateway MCP server, docs/how-to/connect-finviz-mcp.md).
 - MCP page loads: navigate via `browser_run_code_unsafe` with a 4 s wait before `page.goto`,
   then log with `.venv/Scripts/python scripts/mapping/reqlog.py --log <url> <status> mcp`.
@@ -120,3 +135,9 @@ Ideas for later: coverage-report.md → "Notes for later phases". Yearly upkeep:
   `docs/how-to/schedule-daily-run.md` · tests: `tests/{core,llm,audit,departments,app,e2e}/`,
   `tests/test_architecture_company.py`, helpers in `tests/support/` · runtime data in `data/` (company.db, dryrun.db,
   backups/, reports/, verify-prices-*.json) and `logs/company.log`.
+- Branch additions (2026-10-16): `services/news/` (settings, select, extract, browser, edgar, reader; `config/news.yaml`),
+  `services/prices/alpaca.py` (`config/prices.yaml`), `services/web_log.py`, `departments/audit/bars.py`,
+  `services/finviz/parsers/article.py`, prompt `research/news_analyst.v4.md`; schema 4 (`news_items`, `news_articles`,
+  `open_outcomes`, `corporate_actions`, price sources in `price_bars`); tests `tests/news/`, `tests/prices/`,
+  stored pages in `tests/data/news_pages/`; `logs/web_requests.log`, `data/edgar/`; owner guide
+  `docs/how-to/add-alpaca-keys.md`.

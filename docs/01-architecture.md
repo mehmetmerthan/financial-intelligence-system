@@ -158,7 +158,14 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 - Agents never see URLs, codes or pages. They call capabilities (`get_quote`, `get_news`, …). Only the screener specialist uses the screener toolset (`list_filters` → `describe_filter` / `find_option` → `build_screen` → `run_screen`), which validates every code because Finviz silently ignores unknown codes.
 - One map, many views: `catalog/` is the source of truth; role views and tool descriptions are generated from it.
 - In-system agents call the gateway's Python library in-process. The MCP server is the access path for interactive and external AI clients (owner, Claude Desktop/Code) (`decisions/0002-foundation-decisions.md` D31).
+- Finviz-hosted article pages are read through the gateway's library-only `news_article()` (not a capability), with their own block rule (D46).
 - Details: `docs/gateway/README.md`, `docs/finviz/README.md`, `docs/decisions/0001-finviz-gateway.md`.
+
+### 6.5a News reader and price sources (built 2026-10-16, branch; D45-D47)
+
+- `services/news/`: the full text of each candidate's recent news, read by code for the news analyst (selection, a real browser, SEC exhibits, extraction and limits). Agents still never browse.
+- `services/prices/alpaca.py`: Alpaca's daily bars (opens, closes Finviz missed, a cross-check, splits); market data only.
+- Every request that is not a Finviz load goes to `logs/web_requests.log`.
 
 ### 6.6 Storage
 
@@ -174,10 +181,10 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 
 - Departments do not import other departments.
 - Only the LLM provider adapters import provider SDKs; they use the official SDKs (anthropic, openai).
-- Only the network modules on the test's allowlist import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` appears in no source file other than the Finviz fetcher.
+- Only the network modules on the test's allowlist import an HTTP client (httpx, requests, selenium, …): `services/finviz/fetcher.py`, `llm/providers/*` and, since 2026-10-16, `services/news/browser.py` (the only module that drives a browser), `services/news/edgar.py` and `services/prices/alpaca.py` (D32 widened). `finviz.com` appears in no source file other than the Finviz fetcher.
 - Every agent config points to an existing prompt file, schema and model profile; every tool and input it lists exists.
 - Every department has a documentation page.
-- No broker or trading code exists until a version adds the trading desk (v1).
+- No broker or trading code exists until a version adds the trading desk (v1). Alpaca is used for market data only; its trading API stays out (a test checks it).
 - Tests run offline: fake LLM, recorded Finviz fixtures. Live tests are opt-in and request-limited.
 - Scripts never swallow errors: every failure is logged, appears in the summary and ends with a non-zero exit code.
 
@@ -195,4 +202,5 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 | Finviz map (`catalog/`, `docs/finviz/`) | done |
 | Finviz gateway: library, CLI, MCP server, 13 v0 capabilities | done |
 | core / llm / database / memory / prices / departments (research, executive, audit) | built in v0 (offline, 2026-10-09); live since 2026-10-13: daily runs measured in cohort `55154a9d7325192f` (`versions/v0.md` §15) |
-| Alpaca, SEC EDGAR, FRED | not started |
+| News reader (full news texts), Alpaca daily bars (market data), SEC EDGAR exhibits | built 2026-10-16 on branch `feat/news-fulltext-alpaca`, offline-tested; live with the next cohort (D45-D47) |
+| Alpaca trading, FRED | not started |

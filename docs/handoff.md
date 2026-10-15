@@ -27,8 +27,10 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 |---|---|---|---|---|---|
 | `20261013-b333d0` | 2026-10-13 | 12 | PRLD (3), DGXX (3), BETR (2) | $2.6989 | 19 |
 | `20261014-97a253` | 2026-10-14 | 13 | ENVX (3), TRDA (2) | $2.9286 | 20 |
+| `20261015-213bff` | 2026-10-15 | 2 | none (`insufficient_input`: the CEO needs 3 assessments) | $0.5910 | 9 |
 
-  Both runs completed. One invalid output each was repaired (known issue 6a). All 80 outcomes are `pending`.
+  The runs completed. One invalid output each was repaired on 2026-10-13 and 2026-10-14 (known issue 6a). On
+  2026-10-15 the screener proposed only 2 candidates (narrow screens), so no decision was made.
 - **When the scorecard is ready:** the verdict banner clears once a cohort covers at least 4 weeks *and* about 60 CEO
   picks (`VERDICT_WEEKS, VERDICT_PICKS = 4, 60`, [scorecard.py](../src/company/departments/audit/scorecard.py)).
 - **Timeline to the decision meeting (~17–20 November 2026):**
@@ -203,7 +205,9 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
   the pre-market price, so a stock whose last close is below $1 can pass. The CEO rejected MXCT itself. The same holds
   for the market-cap bounds (D43).
 - **(c) Unchecked `why` text.** The evidence check verifies titles and dates, not the `why` text. The misattribution
-  found in rehearsal 0ce3da (RELL) would pass it; only the v2+ prompt rule addresses it.
+  found in rehearsal 0ce3da (RELL) would pass it; only the v2+ prompt rule addresses it. **Closed on the branch for the
+  next cohort (D46):** an evidence item that rests on an article quotes it, and code checks the quote against the
+  stored text.
 - **(d) Screener tree outside the cohort key.** `docs/finviz/screener-tree.stock.md` is part of the screener's input
   but not hashed in the cohort key (see the freeze above).
 - **(e) Mandatory filters cannot be narrowed** (Micro only, price over $5, one industry). A known v0 limitation; sector
@@ -238,6 +242,23 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
     - `test_measure_still_saves_the_closes_on_a_blocked_day`.
   - **Rule: if a run ends `blocked`, do not rerun it; tell the owner first.**
 
+Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter from the next cohort on):
+
+- **(l) Finviz-hosted article pages were never loaded live by the gateway.** The parser follows the rendered fixture of
+  2026-10-05; whether the plain HTML the gateway receives holds the article body is unknown (checked in the live test
+  of Part C, see §11). If it does not, every such page fails to parse, the reader stops using them after two failures
+  in a run and falls back to the other sources.
+- **(m) The wire site search is built but off** (`sources.wire_search.enabled: false`): its search pages are not
+  verified. No company investor-relations page is searched (no reliable source of its address).
+- **(n) Alpaca's daily open and close are bar values,** built from consolidated trades under Alpaca's own condition
+  rules, not guaranteed to equal the official auction prices; the cross-check against Finviz's Prev Close (flag above
+  0.5 %) measures the gap for closes. Opens have no second source.
+- **(o) Splits can arrive late** in Alpaca's corporate actions; an outcome finalised before its split is known keeps
+  only the ±60 % flag. Dividends are not adjusted (price returns).
+- **(p) The event grouping is a heuristic** (headline words and time): a commentary piece about the same event
+  ("Why X stock is soaring") usually forms its own event and uses one of the 6 texts; the same-text check catches
+  copies of one release only.
+
 ## 7. Pending owner items
 
 - **`billing_cycle_day`.** There is no such key in `config/llm.yaml`. It was removed by the owner decision of
@@ -250,6 +271,9 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
   [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md), Arguments `run-daily --go`.
 - **v0.5 note.** Once opening prices are available from a historical source, split the results into the day-1 move
   and the drift after it. v0 measures close to close from the close of the first session after the decision (D30).
+  **Built on the branch (D47):** the open-based measures give exactly this split.
+- **For the branch (§11):** the Alpaca keys, the SEC contact email, the proposed `finviz_requests_per_run_cap`, the
+  settings to confirm, and the go for each next step.
 
 ## 8. New decision
 
@@ -330,3 +354,55 @@ bench in v0. Recorded in [decisions/0002](decisions/0002-foundation-decisions.md
 - **The review must show the complete input,** so every stated fact can be traced.
 - **Cheap rehearsals with the real models ($1–2) found the prompt weaknesses** that offline tests cannot.
 - **A code-level guard (`--go`) is safer than a rule alone.** A live command once ran without the owner's go.
+
+## 11. Branch `feat/news-fulltext-alpaca` (owner decision 2026-10-16)
+
+**What it is.** Full news texts for the news analyst (D45, D46) and Alpaca daily open and close with open-based
+measures (D47), built in the worktree `C:\Projects\Finance\finvizz-map-news` (its own `.venv`; `data/` and `logs/` of
+its own). Cohort c1 keeps running on `main` unchanged until the owner switches. Spec and "Built 2026-10-16" log:
+[versions/v0.md](versions/v0.md) §15; decisions: [decisions/0002](decisions/0002-foundation-decisions.md) D45-D47.
+
+**New cohort.** The key changes in the news analyst's part (prompt v4 and its hash, output-schema hash, input limits)
+and gains a `news` part: `50060612d1edbf49` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
+an additive migration (checked on a copy of the c1 database: every row kept).
+
+**Settings the owner should confirm** (they are mine; each one in a config file, those marked * in the cohort key):
+
+| Setting | Value | Where |
+|---|---|---|
+| Texts per candidate * | 6 | agent `input_limits.news_texts` |
+| Characters per text after boilerplate removal * | 12,000 (about 3,000 tokens) | `news_text_chars` |
+| Characters per candidate * | 48,000 (about 12,000 tokens) | `news_total_chars` |
+| Fresh window * | 7 days before the run | `config/news.yaml` `selection.fresh_days` |
+| Event grouping * | cosine 0.35 (0.20 with a shared figure), at most 72 h apart | `selection.grouping` |
+| why_moving match * | similarity 0.25, headline up to 96 h before | `selection.why_moving_match` |
+| Minimum text * | 400 characters; the page must hold half of the headline's words | `extraction` |
+| Skipped subscription sites * | WSJ, Barron's, Bloomberg, FT, IBD, Seeking Alpha, NYT, Economist, TheStreet, MarketWatch, Washington Post, Reuters | `sources.paywalled_domains` |
+| Wire site search * | off until verified | `sources.wire_search.enabled` |
+| robots.txt | respected | `browser.respect_robots` |
+| Browser | headless Chrome, 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
+| Per candidate | 10 page opens, 120 s | `limits` |
+| Stop reading | 15 min before `analyst_cutoff` (08:45 New York) | `limits.stop_reading_minutes_before_cutoff` |
+| Finviz article budget | 30 pages per run, 1 page kept per candidate still to load | `limits.finviz_articles_per_run` |
+| `finviz_requests_per_run_cap` | **proposed 80** (today 50; not changed): quote and screen pages need up to about 30, articles up to 30, plus a margin | `config/company.yaml` |
+| Alpaca close cross-check | flag above 0.5 % | `config/prices.yaml` |
+| Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
+| Daily fuse | stays $45; the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
+
+**What the owner must do before the next step:**
+- Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).
+- Give a contact email for SEC EDGAR (`config/news.yaml` `sec.contact_email`); without it the SEC fallback stays off.
+- Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
+- Approve or change the settings above, including the proposed `finviz_requests_per_run_cap`.
+
+**Plan (each step needs its own go):**
+1. *Dry run with the fake LLM* on the branch, in the pre-market window, after that day's c1 run on `main` (for
+   example c1 at 15:05 Istanbul, the dry run at about 15:20, before 16:00): `run-daily --dry-run --force --go` from the
+   worktree. It loads live Finviz and news pages, uses Alpaca if the keys are set, writes only the worktree's
+   `data/dryrun.db`; it measures the reading time of a real 15-candidate day.
+2. *Rehearsal with the real models* (`company rehearsal --go`, about $3-5) on the branch, the review read by the owner.
+3. *The switch:* merge the branch into `main` (owner's go), the first daily run on the new code opens the new cohort;
+   the c1 database is migrated to schema 4 on its first start (a backup first).
+
+**Live checks of Part C (2026-10-16):** see the owner report of that day and v0.md §15 (to be completed with the
+results).

@@ -17,7 +17,7 @@ transaction.
 | Agent | Config | Prompt | Profile | Output |
 |---|---|---|---|---|
 | Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v2.md` | `strong` (Opus 5.5, effort medium) | `CandidateList` |
-| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v3.md` | `deep` (Fable 5.1, effort high) | `Assessment` |
+| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v4.md` (v3 in cohort c1; v4 with the full texts, branch 2026-10-16) | `deep` (Fable 5.1, effort high) | `Assessment` |
 
 Output contracts live in `src/company/core/contracts.py` (every field required). Validators in `schemas.py`: the
 hard rules are exact (count, tickers, screen references); word and item limits are nominal and rejected only above
@@ -65,7 +65,32 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   the last 7 calendar days; confidence has fixed anchors (1 = no edge … 5 = strong, well-supported view). It states
   only facts from a headline title, the `why_moving` line or a data field.
 - **Evidence (exact rule):** every evidence item quotes a headline title or the `why_moving` line of the input with
-  its date (case and whitespace aside); otherwise the output is invalid and gets the one repair.
+  its date (case and whitespace aside); otherwise the output is invalid and gets the one repair. With the full texts
+  (v4, D46) an item may also cite an article (`article`, e.g. `A1`) with a short `quote`: the item must then use that
+  article's headline and date, and the quote must appear in the stored text (typographic quote marks, dashes, spacing
+  and case aside; a changed or shortened passage fails).
+
+## Step 4 with full news texts (built 2026-10-16 on branch `feat/news-fulltext-alpaca`, decisions D45 and D46)
+
+- **The news reader** (`src/company/services/news/`, `config/news.yaml`) runs per candidate after its quote page loads
+  (`get_news` now loads every headline on the page). It reads the full text of every headline dated within the 7 days
+  before the run and of the catalyst story behind `why_moving`, one text per event (headlines reporting the same
+  event are grouped; the company's own press release is preferred); order: the catalyst story, press releases, other
+  news, newest first. Finviz-hosted copies come through `FinvizGateway.news_article()` (counted Finviz loads with a
+  budget of their own and a reserve for the quote pages still to load; the first block stops them for the day without
+  stopping the run); every other page is opened in a real browser (undetected-chromedriver). Known subscription sites
+  are skipped; a bot check or a wall is recorded and the next source tried: the other headlines of the event, the
+  issuing wire's site search (off until verified), the SEC 8-K exhibit (off until the contact email is set).
+- **Limits** (agent `input_limits`, part of the cohort key): `news_texts` 6, `news_text_chars` 12,000 (after
+  boilerplate removal), `news_total_chars` 48,000 per candidate. Operational limits (`config/news.yaml` `limits`): 10
+  page opens and 120 s per candidate; nothing is opened after `analyst_cutoff` − 15 min.
+- **What the analyst receives:** `articles` (id, headline, date, source, site, role, text, what was removed, whether it
+  was cut) and, on every fresh headline, `full_text`: "read in full: A1", "same event as A1", "not read: over the limit
+  (reason)" or "no text found (reason)". Older headlines stay a plain list up to the `get_news` limit (20).
+- **Stored before the analyst call** (and reused when a resumed run reaches the candidate again): `news_items` (every
+  listed headline's outcome and each source tried, with its time) and `news_articles` (each text with its source URL).
+  `assessments.completed` carries the run's coverage (fresh headlines, events, texts read, sources, failures by
+  reason, page opens, Finviz loads, EDGAR requests, reading time).
 - **Data quality (D40):** cells the gateway kept as raw text reach the analyst as `parse_warnings`; a page without a
   news table is "no news". When more than half of the run's quote pages (and at least 3) have no news table, the
   step fails as a probable Finviz layout change and no further candidate is assessed. `assessments.completed`
@@ -73,9 +98,12 @@ hard rules are exact (count, tickers, screen references); word and item limits a
 
 ## Tables written
 
-`screens`, `candidates`, `assessments`, `blobs` (input snapshots), `llm_calls` (through the LLM gateway).
+`screens`, `candidates`, `assessments`, `blobs` (input snapshots), `llm_calls` (through the LLM gateway); with the
+news reader `news_items` and `news_articles`.
 
 ## Tests
 
 `tests/departments/test_research_executive.py`, `tests/departments/test_validators.py`,
-`tests/departments/test_agent_configs.py`, `tests/departments/test_memory.py`.
+`tests/departments/test_agent_configs.py`, `tests/departments/test_memory.py`,
+`tests/departments/test_news_in_research.py`; the news reader in `tests/news/` (selection, extraction, browser, EDGAR,
+reader) and `tests/finviz/test_news_article.py`.

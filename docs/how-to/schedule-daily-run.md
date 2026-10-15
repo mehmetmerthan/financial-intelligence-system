@@ -16,6 +16,20 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
 4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force --go` (fake LLM, live Finviz, separate database
    `data\dryrun.db`, report in `data\reports\dryrun\`).
 
+## With the full news texts and Alpaca (the next cohort, branch of 2026-10-16)
+
+- **Chrome must be installed** (Google Chrome; 155 was installed on 2026-10-16). The news reader starts it headless,
+  once per run, with a fresh temporary profile; the first start downloads the matching chromedriver. Without Chrome
+  the run still completes, every news page is recorded as "browser unavailable" and the report's "Sorunlar" names it
+  (exit code 1).
+- **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened
+  after 08:45 New York (`analyst_cutoff` − 15 min). The 15:05 Istanbul start leaves well over an hour.
+- **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
+- **SEC EDGAR fallback** (optional): set your contact email in `config/news.yaml` (`sec.contact_email`); EDGAR requires
+  it in the User-Agent. Without it this fallback is off.
+- Every request that is not a Finviz load (news pages, robots.txt, EDGAR, Alpaca) is logged in
+  `logs\web_requests.log`.
+
 ## Create the task
 
 Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the settings below):

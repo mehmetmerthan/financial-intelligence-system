@@ -56,7 +56,7 @@ Moving to the next stage always requires the **owner's approval based on measure
 
 - **The owner is a software developer, not a finance expert.** Documents explain finance in plain language; the glossary is part of the product.
 - **Free or cheap first; pay when it measurably helps** (Finviz Elite, paid market data, stronger models).
-- **Respect data sources:** polite request rates, only data visible to a free user is used, no evasion of limits (see `docs/finviz/`).
+- **Respect data sources:** polite request rates, only data visible to a free user is used, no evasion of limits (see `docs/finviz/`). The one exception, decided by the owner on 2026-10-16 (decision D45): the article pages behind the headlines are read with a real browser that does not announce itself as automation; still never a solved CAPTCHA, a login, a paywall trick or an archive copy.
 - **Everything is recorded:** what the agents saw, what they decided, why, and what happened afterwards.
 - **Not financial advice.** Tax and legal questions are checked with a professional before real money is used.
 
@@ -64,9 +64,10 @@ Moving to the next stage always requires the **owner's approval based on measure
 
 | Source | Role | Status |
 |---|---|---|
-| Finviz (free, via the Finviz gateway) | Discovery: screener, quote data, news headlines, analyst ratings, insider tables | in use |
+| Finviz (free, via the Finviz gateway) | Discovery: screener, quote data, news headlines and links, analyst ratings, insider tables | in use |
+| Article pages behind the headlines (press-release wires, Finviz-hosted copies, free copies such as Yahoo) | The full text of each candidate's recent news, read by code (decisions D45, D46) | built 2026-10-16 on a branch; next cohort |
 | Anthropic (Claude API) | The agents' language models | v0 |
-| Alpaca | Paper and live trading, historical prices, news text | v1 (price history may come earlier) |
-| SEC EDGAR | Official filings: 8-K events, Form 4 insider trades, share offerings (dilution) | later |
+| Alpaca | Market data: the daily open of every session, closes Finviz missed, a cross-check of closes (D47); later paper and live trading. Not a news source | prices: built 2026-10-16 on a branch; trading: v1 |
+| SEC EDGAR | Official filings: press releases filed as 8-K exhibits (a fallback news source, D46); later 8-K events, Form 4 insider trades, share offerings (dilution) | exhibits: built 2026-10-16 (needs the owner's contact email); the rest later |
 | FRED | Macro data (rates, inflation, employment) | later |
 | Finviz Elite (official export) | More filters, real-time data, longer history | later, if the free version proves the idea |

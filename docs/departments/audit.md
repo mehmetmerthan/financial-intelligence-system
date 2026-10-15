@@ -29,6 +29,22 @@ Finviz block is the exception: the runtime stops the run.
   `ticker_missing` (a capture that worked did not return the ticker). Flags: `move_over_60pct` between consecutive
   stored closes, `closes_incomplete`. A final outcome never changes (`measured_at`).
 
+## Alpaca: opens, missing closes, the cross-check, open-based measures (branch 2026-10-16, D47)
+
+- **Step 1, Alpaca part** (`bars.py`; only when `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` are in `.env`): after the
+  Finviz capture, also outside the pre-market window, one request (per 50 tickers) for the daily bars of every session
+  an open subject needs, plus the last completed session for every tracked ticker and SPY. It stores each open
+  (`price_bars.open`, `open_source` = `alpaca.sip.daily_bar`), fills a close Finviz did not capture (`close_source`),
+  and next to a Finviz close stores Alpaca's (`alpaca_close`, `close_diff_pct`, `close_check` = `differs` above the
+  0.5 % threshold of `config/prices.yaml`). A stored value is never replaced. Splits from Alpaca's corporate actions
+  go to `corporate_actions`. Every request is recorded (`price_captures` with the Alpaca source, `logs/web_requests.log`);
+  a failure is reported and the run continues.
+- **Step 2 with Alpaca:** a close is lost only if neither source has it (Alpaca answered without the bar, or 5 more
+  sessions have opened); a split inside an outcome's window flags it `split_in_window` (not adjusted). Then the
+  open-based measures (`open_outcomes`): entry = the open of the same entry session; horizon 0 = the day-1 move (open to
+  close); horizon N = from that open to the close-based exit. Split-adjusted (`split_adjusted`). Without Alpaca keys no
+  open-based outcome is created and the v0 rules apply unchanged.
+
 ## Random baseline
 
 - Universe: the deduplicated tickers of all rows returned by the accepted screens.
@@ -50,11 +66,18 @@ Finviz block is the exception: the runtime stops the run.
   previous 10 runs (at least 3 needed); the header lists the anthropic, pydantic and sqlalchemy versions of the run.
 - Dry runs write to `data/reports/dryrun/`. A rehearsal (`company rehearsal`) writes its daily report and a review
   (`review.py`: hand-offs, tool calls, inputs, outputs and every LLM call) to `data/reports/rehearsal/`.
+- With the branch of 2026-10-16: a "Haber kapsamı" section (news coverage: fresh headlines, events, texts read by
+  source, same event, over the limit, failures by reason, reading time, page opens, Finviz loads, EDGAR requests), an
+  Alpaca line under the prices (opens, filled closes, the cross-check and differing closes, splits, errors) and a table
+  of the open-based measures taken in the run; the weekly scorecard shows the open-based measures by group and horizon
+  next to the close-to-close ones; the review file shows each candidate's news reading and the complete texts.
 
 ## Tables written
 
-`baselines`; with steps 1–2: `price_captures`, `price_bars`, `outcomes`.
+`baselines`; with steps 1–2: `price_captures`, `price_bars`, `outcomes`; with Alpaca: `open_outcomes`,
+`corporate_actions`.
 
 ## Tests
 
-`tests/audit/test_price_bars.py`, `tests/app/test_daily.py`.
+`tests/audit/test_price_bars.py`, `tests/audit/test_measure.py`, `tests/audit/test_alpaca_measures.py`,
+`tests/prices/test_alpaca.py`, `tests/app/test_daily.py`, `tests/e2e/test_daily_run.py`.

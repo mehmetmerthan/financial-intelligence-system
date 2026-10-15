@@ -80,7 +80,7 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 
 **D31. In-system agents call `FinvizGateway` in-process; the MCP server is the access path for interactive and external AI clients (owner, Claude Desktop/Code).** In-process calls are fast, testable offline, need no separate process and connect directly to the cost and record-keeping system. *(Clarifies `0001-finviz-gateway.md` decision 5.)*
 
-**D32. Network access is an allowlist.** Only the network modules listed in `tests/finviz/test_architecture.py` may import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` still appears only in `fetcher.py`. LLM provider adapters use the official SDKs (anthropic, openai). *(Replaces the earlier test rule "only `fetcher.py` imports an HTTP client", which would have blocked the LLM adapters.)*
+**D32. Network access is an allowlist.** Only the network modules listed in `tests/finviz/test_architecture.py` may import an HTTP client (httpx, requests, …): today `services/finviz/fetcher.py` and `llm/providers/*`. `finviz.com` still appears only in `fetcher.py`. LLM provider adapters use the official SDKs (anthropic, openai). *(Replaces the earlier test rule "only `fetcher.py` imports an HTTP client", which would have blocked the LLM adapters. Widened 2026-10-16 for news reading and prices: see "D32 (widened 2026-10-16)" after D47.)*
 
 **D33. When an agent always needs the same data, code prepares it;** tools are only for agents whose choice of data matters (e.g. the screener specialist). Prepared inputs are cheaper, deterministic and stored as the input snapshot. v0's news analyst therefore has no tools (`../versions/v0.md` §5.2).
 
@@ -154,3 +154,70 @@ returns the unfiltered universe (about 11,700). The screen rules are part of the
 each trading-day morning's predictions are measured on the closes that follow. There is no historical backtest bench
 in v0. The question of v0 (does the AI beat random picks from the same screens) is answered from the live cohort that
 started on 2026-10-13 (`55154a9d7325192f`).
+
+## Full news texts and Alpaca prices (owner decision 2026-10-16; built on branch `feat/news-fulltext-alpaca`)
+
+**D45. News pages are read with a real browser; the "no evasion" rule is lifted for news reading only.** The step-2
+reading test of 2026-10-16 showed that an honest, non-browser client is refused by most sources (Finviz 403 on its own
+article page, GlobeNewswire 403 on robots.txt, Business Wire dropped the connection; only PR Newswire answered). The
+owner therefore allows a real browser that does not announce itself as automation (undetected-chromedriver driving the
+installed Chrome, `src/company/services/news/browser.py`) for reading the article pages behind the headlines. Still
+never: solving a CAPTCHA, logging in, paywall tricks (removing a wall, a reader view of a locked article, cookie
+resets) or archive copies. A bot check that does not clear by itself, or a subscription wall, is recorded and another
+free source is tried. Pop-ups are closed only through their own accept or close button, to reach an article that is
+on the page. The rule applies to news reading alone: Finviz quote and screener pages keep the gateway's rules (one
+request at a time, the circuit breaker, stop and ask the owner at a 403 / 429 / CAPTCHA). robots.txt is still read and
+respected per site (a choice to confirm, `browser.respect_robots`). Agents still never browse (D16): code reads the
+pages and the analyst receives the texts (D33).
+
+**D46. The news analyst receives the full text of each candidate's recent news (owner decision 2026-10-16).**
+- *Which headlines:* every headline dated within the 7 days before the run, plus the catalyst story behind the
+  `why_moving` line (matched to its headline by word similarity and time). Older headlines stay a plain headline list.
+- *Selection, code only:* headlines that report the same event are grouped (TF-IDF cosine of the headline words with
+  the IDF taken from the ticker's own page, a lower bar when two headlines carry the same figure, at most 72 hours
+  apart); one text is read per event, preferring the company's own press release (a press-release wire source), then
+  the link kind (a wire's own page, a free copy, a Finviz-hosted copy). Events are read in the order catalyst story,
+  press releases, other news, newest first.
+- *Limits (agent input limits, part of the cohort key):* at most 6 texts, each at most 12,000 characters after the
+  boilerplate (safe harbour, about-the-company, contacts, wire end matter) is removed, 48,000 characters (about
+  12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when too little would remain.
+  Every headline not read in full stays in the list with its reason: same event, over the limit, or no text found.
+- *Sources and fallbacks:* the headline's link (a Finviz-hosted copy through `FinvizGateway.news_article`, anything else
+  in the browser; known subscription sites are skipped), then the other headlines of the same event (for example a
+  Yahoo copy), then the issuing wire's own page via its site search (built, off until verified live), then the SEC
+  exhibit (EX-99 of an 8-K, with a declared User-Agent; off until the owner sets the contact email). A company
+  investor-relations page is not searched (no reliable source for its address). The outcome of every headline is
+  stored (`news_items`), every text with its source URL (`news_articles`).
+- *Finviz-hosted article pages are Finviz loads* with a budget of their own (`finviz_articles_per_run`, 30) and a
+  reserve for the quote pages still to load, so they can never stop a run; the first 403 / 429 / CAPTCHA on an article
+  page stops article pages for the New York day without opening the circuit breaker (`ArticleBlockedError`), and the
+  run reports it. `finviz_requests_per_run_cap` stays 50 until the owner approves the proposed 80.
+- *Evidence:* an evidence item may cite an article (`article`) with a short exact `quote`; code checks that the quote
+  appears in the stored text (this closes known issue c). Analyst prompt v4; the CEO is unchanged (v3).
+- *Time:* no page is opened after `analyst_cutoff` minus 15 minutes, and a candidate's reading stops after 120 s or
+  10 page opens.
+- *Cohort:* the analyst's prompt version and hash, its output-schema hash and input limits, and a new `news` part (the
+  hash of the selection and extraction settings and the pipeline version) change, so this is a new cohort.
+
+**D47. Alpaca is the price source for opens and missing closes; open-based measures next to the close-to-close ones
+(owner decision 2026-10-16).** Alpaca's market data (free Basic plan: 200 historical requests per minute, SIP data
+older than 15 minutes; keys `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` in `.env`) gives daily bars. Alpaca's trading API
+is not used (a test keeps it out). Finviz's Prev Close stays the primary close. Step 1 stores the open of every
+tracked session (source `alpaca.sip.daily_bar`), fills a close Finviz did not capture before the measurement pass
+finalises it, and cross-checks the closes both sources have (flag above 0.5 %). A close is lost only if neither source
+has it (Alpaca answered without that bar, or 5 more sessions have opened). Final outcomes are never reopened. New
+measures (`open_outcomes`), next to the unchanged close-to-close outcomes, which stay the primary measure: entry = the
+open of the same entry session; horizon 0 = the day-1 move (open to close); horizon N = from that open to the
+close-based exit, so 1 + open-based return = (1 + day-1 move) × (1 + close-to-close return). The same for CEO picks,
+candidates, the random baseline and SPY; the daily report and the scorecard show both. Splits: Alpaca's corporate
+actions (forward and reverse splits) are stored; a split whose ex-date falls after the entry session and on or before
+the exit flags the close-to-close outcome (`split_in_window`, not adjusted, as before) and adjusts the open-based one
+(`split_adjusted`). Dividends and other corporate actions are not adjusted (price returns). Alpaca's daily open and
+close come from consolidated trades under its own trade-condition rules: close to, but not guaranteed to equal, the
+official auction prices (hence the cross-check). Opens for cohort-c1 sessions may be added as extra data; no c1
+outcome changes.
+
+**D32 (widened 2026-10-16, with D45-D47).** The network allowlist adds `services/news/browser.py` (the only module
+that imports selenium or undetected_chromedriver), `services/news/edgar.py` and `services/prices/alpaca.py`;
+`finviz.com` still appears only in `fetcher.py`, and Finviz-hosted article pages go through FinvizGateway. Requests
+that are not Finviz loads are logged in `logs/web_requests.log` (no page bodies, no keys).

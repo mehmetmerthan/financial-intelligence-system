@@ -8,7 +8,8 @@ are counted separately (owner decision 2026-10-07).
 ## Status summary
 - **Finviz phase COMPLETED 2026-10-07**: mapping (phases 0–7, 2026-10-05; owner decisions in `coverage-report.md`),
   capability catalog (2026-10-06), Finviz gateway v0 with 13 capabilities (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md, 2026-10-07).
-- Mapping page loads used: 239 / 400 (mcp 46, http_test 29, script 164); gateway loads (not in the budget): 21 on
+- Mapping page loads used: 240 / 400 (mcp 46, http_test 30, script 164; the 240th: the step-2 news test of 2026-10-16, see
+  Incidents); gateway loads (not in the budget): 21 on
   2026-10-07 (15 by the implementation: live tests 4 + 4, final live checks 5 + 1, 1 unplanned quote; 6 by the
   owner's own live tests 13:28–13:36 ET); no CAPTCHA / 403 / 429.
 - Capture date for examples: 2026-10-05 (local UTC+3; Finviz header: Sun Oct 04 2026, 5:45 PM ET, markets closed)
@@ -276,7 +277,8 @@ are counted separately (owner decision 2026-10-07).
 | Phase 6 filter validation (85 filters + 1 control) | 86 |
 | Owner review: "Very Negative" label check (2 × "Negative (<0%)") | 2 |
 | Capability catalog: track_prices probe (MSFT + unknown ZZZZQ) | 1 |
-| **Total** | **239 / 400** |
+| Step-2 news reading test (2026-10-16, owner's go): one Finviz-hosted article page, HTTP 403 (see Incidents) | 1 |
+| **Total** | **240 / 400** |
 | Gateway (not in the budget, owner decision 2026-10-07): live tests 4 + 4, final live checks 5 + 1, 1 unplanned quote, owner's live tests 6 | 21 |
 
 ## Sample tickers
@@ -409,10 +411,28 @@ are counted separately (owner decision 2026-10-07).
   `catalog/endpoints.json` and `catalog/screener/views.json`.
 
 ## Incidents (CAPTCHA / 403 / 429 / unexpected 404)
-- none. (logo.finviz.com returns 404 for tickers without a logo — static images, expected, not page loads.)
+- Mapping phase: none. (logo.finviz.com returns 404 for tickers without a logo — static images, expected, not page
+  loads.)
+- **2026-10-16 00:25 Istanbul (2026-10-15 17:25 New York): HTTP 403 on a Finviz-hosted article page.** The owner's
+  step-2 news reading test (owner's go for exactly that test) loaded
+  `https://finviz.com/news/389777/opko-health-to-participate-in-the-wells-fargo-21st-annual-healthcare-conference`
+  once, through the mapping toolchain's accounting (`logs/requests.log`, source `http_test`; it counts against the
+  mapping budget: 240 / 400), with an honest, non-browser User-Agent (`finvizz-map-news-reading-test/0.1 ...
+  python-httpx`). Finviz answered 403 (6,076 bytes; the body was not kept). As instructed, every further request of the
+  test stopped at once (the second Finviz copy and the SEC requests were not made) and the owner was told. The
+  gateway's own state was not touched (its circuit breaker stayed closed; quote and screener pages, which the gateway
+  loads with a browser User-Agent, were not affected). In the same test GlobeNewswire answered 403 to its robots.txt and
+  Business Wire dropped the connection; only PR Newswire served its page. The owner then decided (2026-10-16, decisions
+  D45 and D46) that news pages are read with a real browser and that Finviz-hosted article pages go through the gateway
+  with a day stop after the first block.
 
 ## Next step
 - **Finviz phase completed (2026-10-07).** Kept as decided: required_filters empty, free_visual deferred. Yearly
   upkeep: add next year's NYSE holidays to `config/finviz_market_calendar.yaml` (a test fails when the year is
   missing). The next phase starts with a new brief from the owner.
 - **Repository cleanup done (2026-10-08)**: see `docs/history/cleanup.md`. Next: v0 agent system (owner's brief).
+- **Finviz-hosted article pages (2026-10-16, branch `feat/news-fulltext-alpaca`):** the gateway gained the library-only
+  `news_article()` for the news reader (parser `parsers/article.py` on the `news.article` layout of the 2026-10-05
+  fixture; visible title, byline and body only; a 403 / 429 / CAPTCHA stops article pages for the New York day without
+  the circuit breaker, D46). The catalog and the capability list are unchanged (not a capability), so the generated
+  site tree still lists `news.article` as not served as a capability.

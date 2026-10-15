@@ -40,6 +40,8 @@ recorded in [0001-finviz-gateway](../decisions/0001-finviz-gateway.md).
 
 Library only (not a tool, not in MCP): `price_bars(tickers)` returns open/high/low/price/prev close/volume for the v0 audit, 20 tickers per screener page, without mandatory filters or a screen-log entry; a failed chunk is reported in `failed_tickers` while the others load ([v0 §6.2](../versions/v0.md)).
 
+Library only, for the news reader (branch 2026-10-16, [0002 D46](../decisions/0002-foundation-decisions.md)): `news_article(link)` reads a Finviz-hosted article page (`/news/<id>/<slug>`, the links `get_news` returns; `is_news_link(link)` tells them apart) and returns its visible title, byline and body blocks (parser `parsers/article.py`, catalog section `news.article`; nothing outside the article body is read). One counted page load, cached for a day; no retries; its own block rule (below).
+
 The AI chooses the filters itself. The flow is: `list_filters`, then `describe_filter` or `find_option`, then
 `build_screen`, then `run_screen`. Fixed tools take no Finviz codes.
 
@@ -131,6 +133,10 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
 - **Retries.** Only network errors and HTTP 5xx are retried (twice, backoff 2 s then 6 s).
 - **Blocking.** A 403, a 429 or a CAPTCHA raises `BlockedError` at once, with no retry. It also opens a circuit
   breaker that refuses Finviz requests for 30 minutes. Cached results are still served while the breaker is open.
+- **Article pages (D46).** On a Finviz-hosted article page (`news_article`) a 403, a 429 or a CAPTCHA raises
+  `ArticleBlockedError` instead: article pages stop for the rest of the America/New_York day (`articles_blocked` in
+  `fetcher.status()`), the circuit breaker stays closed, so quote and screener pages and the run go on. The news reader
+  then uses other sources and the run reports the block.
 - **Caps:**
   - 500 requests per America/New_York day. Gateway loads do not count against the 400-load mapping budget.
   - per call: 100 tickers, 5 preset pages, 10 screen pages.

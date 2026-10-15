@@ -66,6 +66,13 @@
 | Expectancy | Average result per trade (win rate × average win − loss rate × average loss) | Beklenen getiri |
 | Drawdown | Fall from a peak in account value | Tepeden düşüş |
 | Excess return | Return minus the benchmark's return over the same period | Kıyasa göre fazla getiri |
+| Open-based return | Return from the open of the entry session (instead of its close) to the same exit close (D47) | Açılış bazlı getiri |
+| Day-1 move | The entry session's move from its open to its close; open-based return = day-1 move combined with the close-to-close return | 1. gün hareketi |
+| Press release / wire | The company's own announcement, distributed through a press-release wire (GlobeNewswire, Business Wire, PR Newswire, …) | Basın bülteni / bülten servisi |
+| News event | Several headlines that report the same development (the release, a news story, a commentary); one full text is read per event (D46) | Haber olayı |
+| Boilerplate | Standard text in every release (safe-harbour statement, "about the company", contacts), removed before the analyst reads it | Kalıp metin |
+| Stock split / reverse split | More (or fewer) shares at a proportionally lower (higher) price; a return across a split must be adjusted | Hisse bölünmesi / ters bölünme |
+| Cross-check | Comparing the same close from two sources (Finviz and Alpaca) and flagging a difference | Çapraz kontrol |
 | Calibration | Whether stated confidence matches reality (do "5/5" calls work more often than "2/5"?) | Güven tutarlılığı |
 | Look-ahead (hindsight) bias | Using information that was not available at decision time | Sonradan bilme yanılgısı |
 | Benchmark / baseline | What a result is compared with | Kıyas ölçütü |
