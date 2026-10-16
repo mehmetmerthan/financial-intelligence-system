@@ -27,7 +27,7 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
 - **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
 - **SEC EDGAR fallback** (optional): set your contact email in `config/news.yaml` (`sec.contact_email`); EDGAR requires
   it in the User-Agent. Without it this fallback is off.
-- Every request that is not a Finviz load (news pages, robots.txt, EDGAR, Alpaca) is logged in
+- Every request that is not a Finviz load (news pages, EDGAR, Alpaca) is logged in
   `logs\web_requests.log`.
 
 ## Create the task

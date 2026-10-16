@@ -1,4 +1,4 @@
-"""The log of every web request that is not a Finviz page load (D45-D47): news pages and robots.txt opened by the
+"""The log of every web request that is not a Finviz page load (D45-D47): news pages opened by the
 browser, SEC EDGAR and Alpaca. Finviz loads (also Finviz-hosted article pages) stay in logs/requests.log, so the Finviz
 gateway's spacing and the mapping budget see only Finviz. Never holds a key or a page body."""
 from __future__ import annotations

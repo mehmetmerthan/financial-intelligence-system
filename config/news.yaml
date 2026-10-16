@@ -54,7 +54,8 @@ browser:                              # undetected-chromedriver with the install
   challenge_wait_s: 10                # a bot check that has not cleared by itself after this is recorded, never solved
   same_site_delay_s: 5                # at least this long between two pages of one site
   min_gap_s: 1                        # between any two pages
-  respect_robots: true                # robots.txt of each site is read once per run; a disallowed path is not opened
+  # robots.txt is not read (owner decision 2026-10-16). A site that shows a bot check or refuses the connection is
+  # skipped for the rest of the run (its other headlines go to their fallbacks) and tried again the next run.
   # Buttons that close cookie, consent, newsletter or subscription pop-ups. Only displayed buttons are clicked, and
   # only to reach an article that is on the page (D45: no paywall tricks, no logging in).
   popup_selectors:
@@ -91,5 +92,5 @@ sec:                                  # SEC EDGAR: the filed exhibit of a press 
   min_title_similarity: 0.4
 
 paths:
-  web_log: logs/web_requests.log      # every news page, robots.txt, EDGAR and Alpaca request (not Finviz)
+  web_log: logs/web_requests.log      # every news page, EDGAR and Alpaca request (not Finviz)
   edgar_cache: data/edgar             # the SEC ticker-to-CIK map, refreshed once a day

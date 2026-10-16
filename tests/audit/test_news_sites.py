@@ -12,16 +12,19 @@ from company.services.news import sites_line
 COVERAGE = {"fresh": 3, "events": 2, "read": 1, "sources": {"sec": 1}, "same_event": 0, "over_limit": {},
             "no_text": {"paywall": 1}, "seconds": 12.0, "page_opens": 2, "finviz_loads": 0, "edgar_requests": 4,
             "candidates": 1, "sites": {"barrons.com": {"paywall": 1}, "sec.gov": {"read": 1},
-                                       "wsj.com": {"login_wall": 1, "read": 1}}}
+                                       "wsj.com": {"login_wall": 1, "read": 1},
+                                       "globenewswire.com": {"bot_check": 1, "site_stopped": 2}}}
 
 
 def test_the_daily_report_names_the_sites_that_showed_a_wall():
     lines = _news({"news_coverage": COVERAGE})
-    walls = [line for line in lines if line.startswith("- Duvar gösteren siteler")]
-    assert walls == ["- Duvar gösteren siteler: barrons.com (abonelik duvarı 1); wsj.com (giriş duvarı 1)."]
+    walls = [line for line in lines if line.startswith("- Duvar ya da engel gösteren siteler")]
+    assert walls == ["- Duvar ya da engel gösteren siteler: barrons.com (abonelik duvarı 1); globenewswire.com (bot "
+                     "kontrolü 1, bu çalıştırmada atlandı 2); wsj.com (giriş duvarı 1)."]
     assert not any(line.startswith("- Duvar") for line in _news({"news_coverage": {**COVERAGE, "sites": {
         "sec.gov": {"read": 1}}}}))
-    assert sites_line(COVERAGE) == "barrons.com paywall 1; sec.gov read 1; wsj.com login_wall 1, read 1"
+    assert sites_line(COVERAGE) == ("barrons.com paywall 1; globenewswire.com bot_check 1, site_stopped 2; sec.gov read "
+                                    "1; wsj.com login_wall 1, read 1")
 
 
 def test_the_site_table_counts_every_stored_try(tmp_path):
@@ -29,7 +32,9 @@ def test_the_site_table_counts_every_stored_try(tmp_path):
     db.create_schema()
     tries = [[{"site": "barrons.com", "outcome": "paywall"}, {"site": "sec.gov", "outcome": "read"}],
              [{"site": "barrons.com", "outcome": "paywall"}], [{"site": "prnewswire.com", "outcome": "read"}],
-             [{"site": "", "outcome": "no link"}, {"site": "yahoo.com", "outcome": "bot_check"}]]
+             [{"site": "", "outcome": "no link"}, {"site": "yahoo.com", "outcome": "bot_check"}],
+             [{"site": "yahoo.com", "outcome": "site_stopped"},
+              {"site": "businesswire.com", "outcome": "connection_error"}]]
     with db.session() as s:
         s.add(RunRow(id="r1", kind="daily", trading_date=dt.date(2026, 10, 19), status="completed",
                      started_at=dt.datetime(2026, 10, 19, 12, tzinfo=dt.timezone.utc)))
@@ -40,6 +45,9 @@ def test_the_site_table_counts_every_stored_try(tmp_path):
         s.commit()
     with db.session() as s:
         table = site_table(s)
-    assert "| barrons.com | 2 | 0 | 2 | 0 | 0 | 0 |" in table
-    assert "| yahoo.com | 1 | 0 | 0 | 0 | 1 | 0 |" in table and not any(row.startswith("|  |") for row in table)
-    assert table.index("| barrons.com | 2 | 0 | 2 | 0 | 0 | 0 |") < table.index("| prnewswire.com | 1 | 1 | 0 | 0 | 0 | 0 |")
+    assert "| barrons.com | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |" in table
+    assert "| yahoo.com | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |" in table               # a skip is not a try
+    assert "| businesswire.com | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |" in table
+    assert not any(r.startswith("|  |") for r in table)                          # a try without a site is not a row
+    assert table.index("| barrons.com | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |") < table.index(
+        "| prnewswire.com | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |")

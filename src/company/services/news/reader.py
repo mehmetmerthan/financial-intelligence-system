@@ -12,6 +12,11 @@ limit, no text found (with the reason) or older. Every try records its site and 
 the outcomes per site, so the stored runs show which sites really show a subscription or login wall (owner decision
 2026-10-16: a link is tried once, a walled page is recorded and not used).
 
+Per-run site stop (owner decision 2026-10-16): a site that shows a bot check or refuses the connection is not opened
+again in the same run; its remaining links are recorded as `site_stopped` with the reason, and those headlines go
+straight to their fallbacks (the event's other links, such as a Finviz-hosted or Yahoo copy, then the SEC exhibit). The
+next run tries the site again. robots.txt is not read (owner decision 2026-10-16).
+
 Finviz-hosted article pages are Finviz loads: they go through FinvizGateway.news_article (counted with the run's
 loads), never past `finviz_left()` (the run cap minus a reserve for the quote pages still to load) or
 `finviz_articles_per_run`, and not at all after the first block of the day (D46).
@@ -38,6 +43,7 @@ from .settings import NewsSettings
 
 TEXT_STATUS = {"read": "read in full", "same_event": "same event as", "over_limit": "not read: over the limit",
                "no_text": "no text found"}
+STOP_SITE_ON = {"bot_check": "showed a bot check", "connection_error": "refused the connection"}
 
 
 @dataclass(frozen=True)
@@ -143,6 +149,7 @@ class _Run:
     finviz_used: int = 0
     finviz_off: str = ""              # finviz_blocked | finviz_layout | finviz_cap: no more article pages this run
     parse_failures: int = 0
+    stopped_sites: dict[str, str] = field(default_factory=dict)    # site -> why it is skipped for the rest of the run
 
 
 class NewsReader:
@@ -152,6 +159,7 @@ class NewsReader:
         self.gateway, self.browser, self.edgar = gateway, browser, edgar
         self.now, self.elapsed = now, elapsed
         self._run = _Run("")
+        self._ticker = ""
 
     # ------------------------------------------------------------------ public
     def link_kind(self, link: str) -> str:
@@ -178,6 +186,8 @@ class NewsReader:
         pages may still use (the run's cap minus the reserve for quote pages still to load)."""
         if self._run.run_id != run_id:
             self._run = _Run(run_id)
+        self._ticker = ticker
+        stopped_before = set(self._run.stopped_sites)
         t0 = self.elapsed()
         headlines = [Headline(position=i, when=_when(n.get("news_datetime")), title=n.get("news_headline") or "",
                               source=n.get("news_source") or "", link=n.get("news_link") or "")
@@ -235,6 +245,8 @@ class NewsReader:
         pack.page_opens = opens["n"]
         if self._run.finviz_off:
             pack.notes.append(f"Finviz article pages off for this run: {self._run.finviz_off}")
+        pack.notes += [f"site stopped for this run: {why}" for site, why in self._run.stopped_sites.items()
+                       if site not in stopped_before]
         return pack
 
     def close(self) -> None:
@@ -289,6 +301,9 @@ class NewsReader:
         if kind == "none":
             attempt.update(method="none", outcome="no link")
             return None, attempt
+        if kind != "finviz" and attempt["site"] in self._run.stopped_sites:
+            attempt.update(method="none", outcome="site_stopped", note=self._run.stopped_sites[attempt["site"]])
+            return None, attempt
         t = self.elapsed()
         if kind == "finviz":
             attempt["method"] = "gateway"
@@ -296,6 +311,8 @@ class NewsReader:
         else:
             attempt["method"] = "browser"
             art = self._browser(m, kind, role, limits, opens, attempt)
+            if art is None:
+                self._stop_site(attempt["site"], attempt["outcome"])
         attempt["seconds"] = round(self.elapsed() - t, 2)
         if art is not None:
             attempt["outcome"] = "read"
@@ -353,10 +370,6 @@ class NewsReader:
         if self.browser.unavailable:
             attempt.update(outcome="browser_unavailable", note=self.browser.unavailable[:200])
             return None
-        ok, why = self.browser.allowed(m.link)
-        if not ok:
-            attempt.update(outcome="robots", note=why)
-            return None
         page = self.browser.open(m.link)
         opens["n"] += 1
         if page.status != "ok":
@@ -381,10 +394,14 @@ class NewsReader:
         t = self.elapsed()
         url = template.format(query=quote_plus(rep.title))
         attempt["url"], attempt["site"] = url, site_of(url, "wire")
+        if attempt["site"] in self._run.stopped_sites:
+            attempt.update(outcome="site_stopped", note=self._run.stopped_sites[attempt["site"]])
+            return None, attempt
         page = self.browser.open(url, kind="search")
         opens["n"] += 1
         if page.status != "ok":
             attempt.update(outcome=page.status, seconds=round(self.elapsed() - t, 2))
+            self._stop_site(attempt["site"], page.status)
             return None, attempt
         soup = BeautifulSoup(page.html, "lxml")
         best, score = None, 0.0
@@ -409,6 +426,8 @@ class NewsReader:
             art = self._article(rep, role, ex, page.final_url or target, "wire", "browser", limits, attempt)
         else:
             attempt["outcome"] = page.status
+        if art is None:
+            self._stop_site(site_of(target, "wire"), attempt["outcome"])
         attempt["seconds"] = round(self.elapsed() - t, 2)
         if art is not None:
             attempt["outcome"] = "read"
@@ -450,6 +469,12 @@ class NewsReader:
                        kind=kind, method=method, title=ex.title, published=ex.published, text=text,
                        chars_extracted=ex.chars_extracted, chars_trimmed=ex.chars_trimmed, removed=list(ex.removed),
                        truncated=truncated, fetched_at=self.now(), seconds=0.0)
+
+    def _stop_site(self, site: str, outcome: str) -> None:
+        """After a bot check or a refused connection: skip the site's other links for the rest of this run."""
+        if site and outcome in STOP_SITE_ON and site not in self._run.stopped_sites:
+            self._run.stopped_sites[site] = (f"{site} {STOP_SITE_ON[outcome]} earlier in this run ({self._ticker}, "
+                                             f"{self.now().isoformat(timespec='minutes')}); tried again next run")
 
     # ------------------------------------------------------------------ limits
     @staticmethod

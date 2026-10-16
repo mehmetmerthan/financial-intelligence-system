@@ -53,7 +53,9 @@ new cohort; it goes live only after a dry run, a rehearsal and the switch, each 
 - **Owner decision 2026-10-16 (D45): the one exception is news reading.** The article pages behind the headlines may be
   read with a real browser that does not announce itself as automation (undetected-chromedriver, `services/news/`);
   still never: solving a CAPTCHA, logging in, paywall tricks, archive copies. Pop-ups only through their own buttons;
-  robots.txt respected. Finviz-hosted article pages go through FinvizGateway (`news_article`, own per-run budget; the
+  robots.txt not read; a site that shows a bot check or refuses the connection is skipped for the rest of the run
+  (owner decisions 2026-10-16). Finviz-hosted article pages go through FinvizGateway (`news_article`, own per-run
+  budget; the
   first 403 / 429 / CAPTCHA stops them for the New York day without the circuit breaker, and the run reports it).
   Requests that are not Finviz loads go to `logs/web_requests.log`.
 - Never paste full HTML into chat; save to disk, analyze with Python, print short summaries.

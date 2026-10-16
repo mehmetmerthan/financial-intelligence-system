@@ -9,7 +9,8 @@ from company.services.finviz.errors import ArticleBlockedError, FetchError, Pars
 from company.services.news import InputLimits, NewsReader, NewsSettings
 from company.services.news.edgar import Exhibit, Lookup
 from tests.support.finviz_site import ROOT
-from tests.support.news import FakePage, SyntheticWeb, article_html, offline_browser, release_paragraphs
+from tests.support.news import (FakePage, SyntheticWeb, article_html, chrome_error_html, offline_browser,
+                                release_paragraphs)
 
 SETTINGS = NewsSettings.load(ROOT / "config" / "news.yaml")
 RUN = dt.datetime(2026, 10, 15, 8, 25, tzinfo=NY)
@@ -199,6 +200,59 @@ def test_no_site_is_skipped_in_advance_a_walled_page_is_recorded_and_the_sec_exh
     assert pack.articles[0].kind == "sec" and pack.articles[0].url.startswith("https://www.sec.gov/")
     assert edgar.calls and edgar.calls[0][0] == "OPK"
     assert pack.coverage()["sites"] == {"barrons.com": {"paywall": 1}, "sec.gov": {"read": 1}}
+
+
+REPURCHASE, RESULTS = "OPKO Health Announces Share Repurchase Program", "OPKO Health Reports Third Quarter Results"
+GNW_1 = "https://www.globenewswire.com/news-release/2026/10/14/1/0/en/repurchase.html"
+GNW_2 = "https://www.globenewswire.com/news-release/2026/10/15/2/0/en/results.html"
+YAHOO_2 = "https://finance.yahoo.com/news/opko-third-quarter-results.html"
+DENIED = FakePage("<html><head><title>Access Denied</title></head><body><h1>Access Denied</h1>You don't have "
+                  "permission to access this server. Reference #18.1a2b</body></html>", "Access Denied")
+
+
+def site_stop_news():
+    """Two releases on one wire site, the newer one also carried by a Yahoo copy (same event)."""
+    return {"news": [row(RESULTS, "GlobeNewswire", GNW_2, hour=7),
+                     row(RESULTS, "Yahoo Finance", YAHOO_2, hour=8, minute=0),
+                     row(REPURCHASE, "GlobeNewswire", GNW_1, day=14)]}
+
+
+def test_a_site_with_a_bot_check_is_skipped_for_the_rest_of_the_run_and_tried_again_next_run():
+    """Owner decision 2026-10-16: after a bot check, the site's other links in the run are skipped (recorded with the
+    reason) and their headlines go straight to the fallbacks; the next run opens the site again."""
+    web = SyntheticWeb({GNW_1: DENIED, GNW_2: DENIED,
+                        YAHOO_2: FakePage(article_html(RESULTS, release_paragraphs(RESULTS)), title=RESULTS)})
+    r = reader(web=web)
+    pack = read(r, site_stop_news())
+    by_link = {i.link: i for i in pack.items}
+    assert [(a["site"], a["outcome"]) for a in by_link[GNW_2].attempts] == [("globenewswire.com", "bot_check")]
+    assert by_link[YAHOO_2].status == "read" and pack.articles[0].site == "finance.yahoo.com"    # the event's copy
+    skipped = by_link[GNW_1]
+    assert skipped.status == "no_text" and skipped.reason == "site_stopped"
+    assert [(a["method"], a["outcome"]) for a in skipped.attempts] == [("none", "site_stopped")]
+    assert skipped.attempts[0]["note"].startswith("globenewswire.com showed a bot check earlier in this run (OPK, ")
+    assert skipped.attempts[0]["note"].endswith("tried again next run")
+    assert r.browser._driver.visited == [GNW_2, YAHOO_2] and pack.page_opens == 2      # never opened, no robots.txt
+    assert pack.notes == [f"site stopped for this run: {skipped.attempts[0]['note']}"]
+    assert pack.coverage()["sites"] == {"finance.yahoo.com": {"read": 1},
+                                        "globenewswire.com": {"bot_check": 1, "site_stopped": 1}}
+    again = r.read("run2", "OPK", site_stop_news(), RUN, STOP, LIMITS, lambda fn, *a: fn(*a), lambda: 100)
+    assert {i.link: i.attempts[0]["outcome"] for i in again.items if i.link != YAHOO_2} == {
+        GNW_2: "bot_check", GNW_1: "site_stopped"}                                 # the next run tries it again first
+
+
+def test_a_refused_connection_stops_the_site_too_and_the_sec_exhibit_is_used():
+    host = "www.businesswire.com"
+    first, second = f"https://{host}/news/home/1/en/", f"https://{host}/news/home/2/en/"
+    web = SyntheticWeb({first: FakePage(chrome_error_html(host, "ERR_HTTP2_PROTOCOL_ERROR"), host),
+                        second: FakePage(chrome_error_html(host, "ERR_HTTP2_PROTOCOL_ERROR"), host)})
+    edgar = FakeEdgar(article_html(REPURCHASE, release_paragraphs(REPURCHASE)))
+    pack = read(reader(web=web, edgar=edgar), {"news": [row(RESULTS, "Business Wire", first),
+                                                        row(REPURCHASE, "Business Wire", second, day=14)]})
+    outcomes = {i.link: [(a["site"], a["outcome"]) for a in i.attempts] for i in pack.items}
+    assert outcomes[first][0] == ("businesswire.com", "connection_error")
+    assert outcomes[second][:2] == [("businesswire.com", "site_stopped"), ("sec.gov", "read")]
+    assert "refused the connection" in pack.items[1].attempts[0]["note"] and pack.page_opens == 1
 
 
 def test_a_login_wall_is_named_and_a_free_page_of_the_same_site_is_read():

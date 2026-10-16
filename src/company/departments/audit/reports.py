@@ -53,11 +53,12 @@ SOURCE_KIND_TR = {"wire": "bülten servisi", "finviz": "Finviz kopyası", "free"
                   "sec": "SEC eki"}
 NO_TEXT_TR = {"bot_check": "bot kontrolü", "paywall": "abonelik duvarı", "login_wall": "giriş duvarı",
               "error": "hata", "wrong_page": "başka sayfa", "too_short": "metin çok kısa", "no_text": "metin yok",
-              "robots": "robots.txt izin vermiyor", "finviz_blocked": "Finviz engeli", "finviz_budget": "Finviz bütçesi",
+              "connection_error": "bağlantı hatası",
+              "site_stopped": "bu çalıştırmada atlandı", "finviz_blocked": "Finviz engeli", "finviz_budget": "Finviz bütçesi",
               "browser_unavailable": "tarayıcı açılamadı", "reader_unavailable": "okuyucu yok",
               "parse_error": "sayfa okunamadı", "no link": "bağlantı yok", "no_match": "eşleşme yok",
               "same text as an earlier article": "aynı metin"}
-WALL_OUTCOMES = ("paywall", "login_wall", "bot_check")     # what a site showed instead of the article
+BLOCK_OUTCOMES = ("paywall", "login_wall", "bot_check", "connection_error")   # what a site gave instead of the article
 
 
 def tr(value: Any) -> str:
@@ -273,15 +274,16 @@ def _news(q: dict | None) -> list[str]:
 
 
 def _walls(c: dict) -> list[str]:
-    """Sites that showed a wall or a bot check instead of the article (every link is tried once, none skipped)."""
-    walled = {site: {k: v for k, v in outcomes.items() if k in WALL_OUTCOMES}
-              for site, outcomes in (c.get("sites") or {}).items()}
-    walled = {site: o for site, o in walled.items() if o}
-    if not walled:
+    """Sites that showed a wall or a bot check, or refused the connection, instead of the article, with the links
+    skipped after it in the run (no site is skipped in advance; a blocked site is skipped for the rest of the run)."""
+    blocked = {site: {k: v for k, v in outcomes.items() if k in (*BLOCK_OUTCOMES, "site_stopped")}
+               for site, outcomes in (c.get("sites") or {}).items()}
+    blocked = {site: o for site, o in blocked.items() if o}
+    if not blocked:
         return []
-    return ["- Duvar gösteren siteler: " + "; ".join(
+    return ["- Duvar ya da engel gösteren siteler: " + "; ".join(
         f"{site} (" + ", ".join(f"{NO_TEXT_TR.get(k, k)} {v}" for k, v in sorted(o.items())) + ")"
-        for site, o in sorted(walled.items())) + "."]
+        for site, o in sorted(blocked.items())) + "."]
 
 
 def site_table(s: Any) -> list[str]:
@@ -295,15 +297,18 @@ def site_table(s: Any) -> list[str]:
                 row[a.get("outcome") or "none"] = row.get(a.get("outcome") or "none", 0) + 1
     out = ["## Haber siteleri: gözlenen sonuç (tüm çalıştırmalar)", "",
            "Hiçbir site önceden atlanmaz; her bağlantı bir kez denenir. Abonelik ya da giriş duvarı gösteren sayfa "
-           "kaydedilir ve kullanılmaz (duvarı aşmak için hiçbir hile yapılmaz).", ""]
+           "kaydedilir ve kullanılmaz (duvarı aşmak için hiçbir hile yapılmaz). Bot kontrolü gösteren ya da bağlantıyı "
+           "reddeden site, o çalıştırmanın geri kalanında atlanır ve sonraki çalıştırmada yeniden denenir.", ""]
     if not tally:
         return out + ["Henüz denenen site yok.", ""]
-    out += ["| Site | Deneme | Okundu | Abonelik duvarı | Giriş duvarı | Bot kontrolü | Diğer |",
-            "|---|---|---|---|---|---|---|"]
-    for site, row in sorted(tally.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
-        other = sum(v for k, v in row.items() if k not in ("read", *WALL_OUTCOMES))
-        out.append(f"| {cell(site)} | {sum(row.values())} | {row.get('read', 0)} | {row.get('paywall', 0)} | "
-                   f"{row.get('login_wall', 0)} | {row.get('bot_check', 0)} | {other} |")
+    out += ["| Site | Deneme | Okundu | Abonelik duvarı | Giriş duvarı | Bot kontrolü | Bağlantı hatası | Diğer | "
+            "Aynı çalıştırmada atlanan |", "|---|---|---|---|---|---|---|---|---|"]
+    tries = {site: sum(v for k, v in row.items() if k != "site_stopped") for site, row in tally.items()}
+    for site, row in sorted(tally.items(), key=lambda kv: (-tries[kv[0]], kv[0])):
+        other = tries[site] - row.get("read", 0) - sum(row.get(k, 0) for k in BLOCK_OUTCOMES)
+        out.append(f"| {cell(site)} | {tries[site]} | {row.get('read', 0)} | {row.get('paywall', 0)} | "
+                   f"{row.get('login_wall', 0)} | {row.get('bot_check', 0)} | {row.get('connection_error', 0)} | "
+                   f"{other} | {row.get('site_stopped', 0)} |")
     return out + [""]
 
 

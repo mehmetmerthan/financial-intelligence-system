@@ -12,7 +12,6 @@ import html as htmllib
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Callable, Optional
-from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
@@ -21,9 +20,6 @@ from company.services.news.browser import BrowserSession
 from company.services.news.edgar import Edgar
 
 from .finviz_site import FIX, QUOTE_FIXTURES, ROOT
-
-ROBOTS = "User-agent: *\nDisallow: /private/\n"
-
 
 @dataclass
 class FakePage:
@@ -92,6 +88,16 @@ def article_html(title: str, paragraphs: list[str], extra_body: str = "") -> str
             f"<footer><p>Copyright 2026 Example Media. All rights reserved. Terms. Privacy.</p></footer></body></html>")
 
 
+def chrome_error_html(host: str, code: str) -> str:
+    """Chrome's own "This site can't be reached" page as the driver returns it (shape of a page saved in the live
+    check of 2026-10-16: body class "neterror", div "main-frame-error", the code in the page data; title = the host)."""
+    return (f'<html dir="ltr" lang="en"><head><title>{host}</title></head><body class="neterror" style="font-size: '
+            f'75%"><div id="main-frame-error" class="interstitial-wrapper"><h1>This site can\u2019t be reached</h1>'
+            f'<p>The webpage at https://{host}/ might be temporarily down or it may have moved permanently to a new web '
+            f'address.</p><div class="error-code">{code}</div></div><script>var loadTimeData = {{"errorCode":"{code}"'
+            f'}};</script></body></html>')
+
+
 def release_paragraphs(title: str) -> list[str]:
     """A press-release-like body of its own for every title (facts that differ from release to release), then the
     boilerplate the reader removes (about the company, safe harbour, contacts, the wire's SOURCE line)."""
@@ -139,8 +145,8 @@ def fixture_headlines() -> dict[str, tuple[str, str]]:
 
 
 class SyntheticWeb:
-    """url -> FakePage: robots.txt for every site, an article page for every fixture headline link, a short "page not
-    found" for anything else. `overrides` (url -> FakePage or Exception) replace pages for a test."""
+    """url -> FakePage: an article page for every fixture headline link, a short "page not found" for anything else.
+    `overrides` (url -> FakePage or Exception) replace pages for a test."""
 
     def __init__(self, overrides: Optional[dict[str, Any]] = None) -> None:
         self.overrides = dict(overrides or {})
@@ -149,8 +155,6 @@ class SyntheticWeb:
     def __call__(self, url: str) -> Any:
         if url in self.overrides:
             return self.overrides[url]
-        if urlparse(url).path == "/robots.txt":
-            return FakePage(f"<html><body><pre>{ROBOTS}</pre></body></html>", title="robots.txt")
         found = self.index.get(url)
         if found is None:
             return FakePage(article_html("Page not found", ["Sorry, this page does not exist."]), title="Not found")

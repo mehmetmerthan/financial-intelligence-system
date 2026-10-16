@@ -9,18 +9,18 @@ own displayed accept or close button, to reach an article that is on the page.
 
 A network module (allowlist in tests/finviz/test_architecture.py, D32): the only file that imports selenium or
 undetected_chromedriver. Chrome starts lazily, once per run, with a fresh temporary profile (no login, no stored
-cookies). Each site's robots.txt is read once per run when `respect_robots` is on. Pages are spaced by `min_gap_s`
-and, per site, `same_site_delay_s`. Every page opened is appended to the web log (no page body).
+cookies). robots.txt is not read (owner decision 2026-10-16). Pages are spaced by `min_gap_s` and, per site,
+`same_site_delay_s`. Chrome's own error page ("This site can't be reached" with an ERR_... code, e.g. a connection the
+site reset) is a connection error, never a loaded page. Every page opened is appended to the web log (no page body).
 """
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
 
-from bs4 import BeautifulSoup
 from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.common.by import By
 
@@ -31,6 +31,9 @@ from .settings import BrowserSettings
 CHALLENGE_TITLES = ("just a moment", "attention required", "access denied", "are you a robot", "security check",
                     "verify you are human", "verifying you are human", "please wait")
 CHALLENGE_HTML = ("cf-chl", "challenge-platform", "px-captcha", "captcha-delivery", "perimeterx-captcha")
+# Chrome's own error page: <body class="neterror"> and <div id="main-frame-error">, its code in the page data
+NET_ERROR_PAGE = re.compile(r'<body[^>]*class="[^"]*\bneterror\b|id="main-frame-error"')
+NET_ERROR = re.compile(r"\b(?:net::)?(ERR_[A-Z0-9_]{3,})\b")
 
 
 class BrowserUnavailable(Exception):
@@ -51,7 +54,7 @@ class Page:
     final_url: str = ""
     html: str = ""
     title: str = ""
-    status: str = "ok"                    # ok | bot_check | error | unavailable | robots
+    status: str = "ok"                    # ok | bot_check | connection_error | error | unavailable
     note: str = ""
     seconds: float = 0.0
     actions: list[str] = field(default_factory=list)
@@ -88,25 +91,10 @@ class BrowserSession:
         self._driver: Any = None
         self._last_any = -1e9
         self._last_site: dict[str, float] = {}
-        self._robots: dict[str, Optional[RobotFileParser]] = {}
         self.unavailable = ""
         self.opens = 0
 
     # ------------------------------------------------------------------ public
-    def allowed(self, url: str) -> tuple[bool, str]:
-        """robots.txt verdict for `url` (the rules for every agent apply: the browser is Chrome)."""
-        if not self.s.respect_robots:
-            return True, ""
-        p = urlparse(url)
-        origin = f"{p.scheme}://{p.netloc}"
-        if origin not in self._robots:
-            self._robots[origin] = self._fetch_robots(origin)
-        rp = self._robots[origin]
-        if rp is None:
-            return True, "robots.txt unavailable (treated as no rules)"
-        ok = rp.can_fetch("*", url)
-        return ok, "" if ok else "robots.txt disallows this path"
-
     def open(self, url: str, kind: str = "news") -> Page:
         site = urlparse(url).netloc.lower()
         page = Page(url=url)
@@ -125,7 +113,10 @@ class BrowserSession:
                 page.note = "page load timeout: read what had loaded"
             if self.s.settle_s:
                 self.sleep(self.s.settle_s)
-            if self._challenged(driver):
+            code = _net_error(driver)
+            if code:
+                page.status, page.note = "connection_error", f"Chrome could not load the page: {code}"
+            elif self._challenged(driver):
                 waited = 0.0
                 while waited < self.s.challenge_wait_s and self._challenged(driver):
                     self.sleep(1.0)
@@ -138,8 +129,12 @@ class BrowserSession:
             page.final_url = driver.current_url or url
             page.title = driver.title or ""
         except WebDriverException as e:
-            page.status = "error"
-            page.note = f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
+            code = NET_ERROR.search(str(e) or "")
+            if code:                                            # a navigation error raised instead of shown
+                page.status, page.note = "connection_error", f"Chrome could not load the page: {code.group(1)}"
+            else:
+                page.status = "error"
+                page.note = f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
         finally:
             self._last_any = self._last_site[site] = self.clock()
             page.seconds = self._last_any - t0
@@ -205,13 +200,11 @@ class BrowserSession:
                     continue
         return done
 
-    def _fetch_robots(self, origin: str) -> Optional[RobotFileParser]:
-        page = self.open(origin + "/robots.txt", kind="robots")
-        if page.status != "ok":
-            return None
-        text = BeautifulSoup(page.html, "lxml").get_text("\n")
-        if "user-agent" not in text.lower():
-            return None
-        rp = RobotFileParser()
-        rp.parse(text.splitlines())
-        return rp
+
+def _net_error(driver: Any) -> str:
+    """Chrome's own error page ("This site can't be reached"): -> its code (ERR_...); "" for a page of the site."""
+    html = (driver.page_source or "")[:400_000]
+    if not ((driver.current_url or "").startswith("chrome-error://") or NET_ERROR_PAGE.search(html)):
+        return ""
+    m = NET_ERROR.search(html)
+    return m.group(1) if m else "ERR_UNKNOWN"

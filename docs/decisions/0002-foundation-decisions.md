@@ -166,9 +166,10 @@ never: solving a CAPTCHA, logging in, paywall tricks (removing a wall, a reader 
 resets) or archive copies. A bot check that does not clear by itself, or a subscription or login wall, is recorded and
 another free source is tried. Pop-ups are closed only through their own accept or close button, to reach an article that is
 on the page. The rule applies to news reading alone: Finviz quote and screener pages keep the gateway's rules (one
-request at a time, the circuit breaker, stop and ask the owner at a 403 / 429 / CAPTCHA). robots.txt is still read and
-respected per site (a choice to confirm, `browser.respect_robots`). Agents still never browse (D16): code reads the
-pages and the analyst receives the texts (D33).
+request at a time, the circuit breaker, stop and ask the owner at a 403 / 429 / CAPTCHA). robots.txt is not read
+(owner decision 2026-10-16; it was first read and respected per site): the reader opens only the article pages behind
+the headlines, one at a time. Agents still never browse (D16): code reads the pages and the analyst receives the texts
+(D33).
 
 **D46. The news analyst receives the full text of each candidate's recent news (owner decision 2026-10-16).**
 - *Which headlines:* every headline dated within the 7 days before the run, plus the catalyst story behind the
@@ -178,9 +179,10 @@ pages and the analyst receives the texts (D33).
   apart); one text is read per event, preferring the company's own press release (a press-release wire source), then
   the link kind (a wire's own page, a free copy, a Finviz-hosted copy). Events are read in the order catalyst story,
   press releases, other news, newest first.
-- *Limits (agent input limits, part of the cohort key):* at most 6 texts, each at most 12,000 characters after the
-  boilerplate (safe harbour, about-the-company, contacts, wire end matter) is removed, 48,000 characters (about
-  12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when too little would remain.
+- *Limits (agent input limits, part of the cohort key; confirmed by the owner 2026-10-16):* at most 6 texts, each at
+  most 12,000 characters after the boilerplate (safe harbour, about-the-company, contacts, wire end matter) is removed,
+  48,000 characters (about 12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when
+  too little would remain.
   Every headline not read in full stays in the list with its reason: same event, over the limit, or no text found.
 - *Sources and fallbacks:* the headline's link (a Finviz-hosted copy through `FinvizGateway.news_article`, anything else
   in the browser; no site is skipped in advance, see *Walls*), then the other headlines of the same event (for example a
@@ -188,13 +190,22 @@ pages and the analyst receives the texts (D33).
   exhibit (EX-99 of an 8-K, with a declared User-Agent; off until the owner sets the contact email). A company
   investor-relations page is not searched (no reliable source for its address). The outcome of every headline is
   stored (`news_items`), every text with its source URL (`news_articles`).
+- *Per-run site stop (owner decision 2026-10-16):* a site that shows a bot check or refuses the connection is not
+  opened again in that run. Its remaining links are recorded as `site_stopped` with the reason (which site, what it
+  showed, for which ticker and when), and those headlines go straight to their fallbacks: the event's other links (a
+  Finviz-hosted copy, a Yahoo or other free copy), then the SEC exhibit. The next run tries the site again. Chrome's
+  own error page ("This site can't be reached", an `ERR_...` code such as ERR_HTTP2_PROTOCOL_ERROR) is recorded as
+  `connection_error`, never read as a page (the live check of 2026-10-16 had recorded Business Wire's refused
+  connection as `too_short`).
 - *Finviz-hosted article pages are Finviz loads* with a budget of their own (`finviz_articles_per_run`, 30) and a
   reserve for the quote pages still to load, so they can never stop a run; the first 403 / 429 / CAPTCHA on an article
   page stops article pages for the New York day without opening the circuit breaker (`ArticleBlockedError`), and the
-  run reports it. `finviz_requests_per_run_cap` stays 50 until the owner approves the proposed 80.
+  run reports it. `finviz_requests_per_run_cap` is 80 on the branch (owner decision 2026-10-16: quote and screen
+  pages need up to about 30, article pages up to 30, plus a margin); `main` keeps 50 until the switch.
 - *Evidence:* an evidence item may cite an article (`article`) with a short exact `quote`; code checks that the quote
   appears in the stored text (this closes known issue c). Analyst prompt v4; the CEO is unchanged (v3).
-- *Walls (owner decision 2026-10-16, replacing a list of subscription sites that were skipped without opening):* every
+- *Walls (owner decision 2026-10-16, replacing a list of subscription sites that were skipped without opening; the
+  wall-phrase rule confirmed by the owner the same day):* every
   link is tried once, with no retry. A page that shows a subscription wall or a login wall is recorded as `paywall` or
   `login_wall` and not used; nothing is done to get past it (D45). The wall is detected in the page's visible text: a
   clear phrase ("subscribe to continue reading", "create a free account to continue") marks the page even when a teaser

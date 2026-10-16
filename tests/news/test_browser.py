@@ -1,12 +1,14 @@
 """The browser session (D45) with a fake driver: opening links, closing a consent pop-up, a bot check that does not
-clear, robots.txt, a browser that cannot start, the spacing between pages, and the web log."""
+clear, Chrome's own error page (a connection error), no robots.txt, a browser that cannot start, the spacing between
+pages, and the web log."""
 from __future__ import annotations
 
 from company.services.news import NewsSettings
-from company.services.news.browser import BrowserSession, BrowserUnavailable
+from company.services.news.browser import BrowserSession, BrowserUnavailable, WebDriverException
+from company.services.news.extract import extract_html
 from company.services.web_log import WebLog
 from tests.support.finviz_site import ROOT
-from tests.support.news import FakeDriver, FakePage, article_html
+from tests.support.news import FakeDriver, FakePage, article_html, chrome_error_html
 
 SETTINGS = NewsSettings.load(ROOT / "config" / "news.yaml").browser
 ARTICLE = article_html("Deal signed", ["The company signed a three-year contract worth twelve million dollars. " * 8])
@@ -49,12 +51,38 @@ def test_a_bot_check_that_does_not_clear_is_recorded_not_solved():
     assert sum(1 for x in t["sleeps"] if x == 1.0) == int(SETTINGS.challenge_wait_s)    # waited, never clicked
 
 
-def test_robots_txt_is_respected_per_site():
-    robots = FakePage("<html><body><pre>User-agent: *\nDisallow: /private/\n</pre></body></html>", "robots.txt")
-    s, driver, _ = session({"https://site.example.com/robots.txt": robots})
-    assert s.allowed("https://site.example.com/news/1") == (True, "")
-    assert s.allowed("https://site.example.com/private/2") == (False, "robots.txt disallows this path")
-    assert driver.visited.count("https://site.example.com/robots.txt") == 1          # read once per run
+def test_robots_txt_is_never_requested():
+    """Owner decision 2026-10-16: the reader does not read robots.txt; only the article page is opened."""
+    s, driver, _ = session({"https://site.example.com/private/2": FakePage(ARTICLE, "Deal signed")})
+    assert s.open("https://site.example.com/private/2").status == "ok"
+    assert driver.visited == ["https://site.example.com/private/2"] and not hasattr(s, "allowed")
+
+
+def test_chromes_own_error_page_is_a_connection_error_never_a_loaded_page(tmp_path):
+    """The live check of 2026-10-16: Business Wire reset the connection (ERR_HTTP2_PROTOCOL_ERROR) and Chrome showed
+    its own "This site can't be reached" page, which was read as a page and came out as too_short."""
+    host, url = "www.businesswire.com", "https://www.businesswire.com/news/home/20260929733963/en/"
+    error_page = chrome_error_html(host, "ERR_HTTP2_PROTOCOL_ERROR")
+    assert extract_html(error_page, url, "QumulusAI Signs Contracts", NewsSettings.load(
+        ROOT / "config" / "news.yaml").extraction).status == "too_short"       # what the old code recorded
+    s, _, t = session({url: FakePage(error_page, host)}, tmp_path)
+    page = s.open(url)
+    assert page.status == "connection_error" and page.note == "Chrome could not load the page: ERR_HTTP2_PROTOCOL_ERROR"
+    assert 1.0 not in t["sleeps"]                                               # no wait for a bot check to clear
+    assert f"{url}\tconnection_error\tnews.browser.news" in (tmp_path / "web.log").read_text(encoding="utf-8")
+    raised = WebDriverException("unknown error: net::ERR_CONNECTION_RESET\n  (Session info: chrome=155.0.7000.0)")
+    s2, _, _ = session({"https://gone.example.com/a": raised})
+    page2 = s2.open("https://gone.example.com/a")
+    assert page2.status == "connection_error" and page2.note.endswith("ERR_CONNECTION_RESET")
+    other = WebDriverException("disconnected: not connected to DevTools")
+    s3, _, _ = session({"https://crash.example.com/a": other})
+    assert s3.open("https://crash.example.com/a").status == "error"             # not every driver error is a refusal
+
+
+def test_an_article_that_mentions_an_error_code_is_still_a_page():
+    text = article_html("Outage fixed", ["Users saw ERR_HTTP2_PROTOCOL_ERROR in Chrome while the site was down. " * 8])
+    s, _, _ = session({"https://tech.example.com/outage": FakePage(text, "Outage fixed")})
+    assert s.open("https://tech.example.com/outage").status == "ok"
 
 
 def test_a_browser_that_cannot_start_is_reported_once():

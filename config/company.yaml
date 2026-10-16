@@ -28,7 +28,7 @@ screens:
   max_pages: 2
   max_columns: 15
 tool_step_limit: 12           # screener tool-loop turns, the final turn included
-finviz_requests_per_run_cap: 50
+finviz_requests_per_run_cap: 80   # owner 2026-10-16 (was 50): quote and screen pages up to about 30, articles up to 30
 
 memory:                       # D34: ticker-level history only in v0
   ticker_history: true

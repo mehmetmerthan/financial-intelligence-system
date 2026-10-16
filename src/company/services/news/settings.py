@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-2"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-3"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -65,7 +65,6 @@ class BrowserSettings(_Strict):
     challenge_wait_s: float = Field(ge=0)
     same_site_delay_s: float = Field(ge=0)
     min_gap_s: float = Field(ge=0)
-    respect_robots: bool
     popup_selectors: list[str]
 
 

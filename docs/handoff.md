@@ -272,8 +272,8 @@ Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter 
 - **v0.5 note.** Once opening prices are available from a historical source, split the results into the day-1 move
   and the drift after it. v0 measures close to close from the close of the first session after the decision (D30).
   **Built on the branch (D47):** the open-based measures give exactly this split.
-- **For the branch (§11):** the Alpaca keys, the SEC contact email, the proposed `finviz_requests_per_run_cap`, the
-  settings to confirm, and the go for each next step.
+- **For the branch (§11):** the Alpaca keys, the SEC contact email, the settings still to confirm, the reader's
+  browser mode (after the site survey of 2026-10-16), and the go for each next step.
 
 ## 8. New decision
 
@@ -363,28 +363,32 @@ its own). Cohort c1 keeps running on `main` unchanged until the owner switches. 
 [versions/v0.md](versions/v0.md) §15; decisions: [decisions/0002](decisions/0002-foundation-decisions.md) D45-D47.
 
 **New cohort.** The key changes in the news analyst's part (prompt v4 and its hash, output-schema hash, input limits)
-and gains a `news` part: `9e7b7d1e755023db` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
+and gains a `news` part: `574b47a687480cd1` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
 an additive migration (checked on a copy of the c1 database: every row kept).
 
-**Settings the owner should confirm** (they are mine; each one in a config file, those marked * in the cohort key):
+**Settings** (mine unless marked as the owner's; each one in a config file, those marked * in the cohort key). The
+owner confirmed on 2026-10-16: 6 texts per candidate, 12,000 characters per text, 48,000 per candidate, the
+wall-phrase rule; decided the same day: no advance skip, no robots.txt, the per-run site stop, the cap of 80, the
+fuse of $60. The others still await confirmation:
 
 | Setting | Value | Where |
 |---|---|---|
-| Texts per candidate * | 6 | agent `input_limits.news_texts` |
-| Characters per text after boilerplate removal * | 12,000 (about 3,000 tokens) | `news_text_chars` |
-| Characters per candidate * | 48,000 (about 12,000 tokens) | `news_total_chars` |
+| Texts per candidate * | 6 (confirmed by the owner 2026-10-16) | agent `input_limits.news_texts` |
+| Characters per text after boilerplate removal * | 12,000, about 3,000 tokens (confirmed 2026-10-16) | `news_text_chars` |
+| Characters per candidate * | 48,000, about 12,000 tokens (confirmed 2026-10-16) | `news_total_chars` |
 | Fresh window * | 7 days before the run | `config/news.yaml` `selection.fresh_days` |
 | Event grouping * | cosine 0.35 (0.20 with a shared figure), at most 72 h apart | `selection.grouping` |
 | why_moving match * | similarity 0.25, headline up to 96 h before | `selection.why_moving_match` |
 | Minimum text * | 400 characters; the page must hold half of the headline's words | `extraction` |
-| Walls (owner decision 2026-10-16) | no site skipped in advance; every link tried once; a page with a subscription or login wall is recorded per site and not used (a clear wall phrase counts even above a long teaser) | `services/news/extract.py` `WALL_MARKERS` |
+| Walls (owner decision 2026-10-16; the wall-phrase rule confirmed the same day) | no site skipped in advance; every link tried once; a page with a subscription or login wall is recorded per site and not used (a clear wall phrase counts even above a long teaser) | `services/news/extract.py` `WALL_MARKERS` |
+| Per-run site stop (owner decision 2026-10-16) | a site that shows a bot check or refuses the connection is skipped for the rest of the run (`site_stopped`, with the reason); its headlines go to their fallbacks; tried again the next run. Chrome's own error page is a `connection_error` | `services/news/reader.py` `STOP_SITE_ON` |
 | Wire site search * | off until verified | `sources.wire_search.enabled` |
-| robots.txt | respected | `browser.respect_robots` |
+| robots.txt | not read (owner decision 2026-10-16) | — |
 | Browser | headless Chrome, 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
 | Per candidate | 10 page opens, 120 s | `limits` |
 | Stop reading | 15 min before `analyst_cutoff` (08:45 New York) | `limits.stop_reading_minutes_before_cutoff` |
 | Finviz article budget | 30 pages per run, 1 page kept per candidate still to load | `limits.finviz_articles_per_run` |
-| `finviz_requests_per_run_cap` | **proposed 80** (today 50; not changed): quote and screen pages need up to about 30, articles up to 30, plus a margin | `config/company.yaml` |
+| `finviz_requests_per_run_cap` | 80 (owner decision 2026-10-16; `main` keeps 50 until the switch): quote and screen pages need up to about 30, articles up to 30, plus a margin | `config/company.yaml` |
 | Alpaca close cross-check | flag above 0.5 % | `config/prices.yaml` |
 | Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
 | Daily fuse | $60 (owner decision 2026-10-16; was $45); the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
@@ -393,7 +397,8 @@ an additive migration (checked on a copy of the c1 database: every row kept).
 - Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).
 - Give a contact email for SEC EDGAR (`config/news.yaml` `sec.contact_email`); without it the SEC fallback stays off.
 - Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
-- Approve or change the settings above, including the proposed `finviz_requests_per_run_cap`.
+- Approve or change the settings above that are not yet confirmed, and decide the reader's browser mode after the
+  site survey of 2026-10-16 (headless today).
 
 **Plan (each step needs its own go):**
 1. *Dry run with the fake LLM* on the branch, in the pre-market window, after that day's c1 run on `main` (for
