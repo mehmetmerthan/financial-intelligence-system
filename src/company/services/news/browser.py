@@ -24,8 +24,10 @@ such a script or tag alone, since ordinary pages carry them too.
 from __future__ import annotations
 
 import re
+import tempfile
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.parse import urlparse
 
@@ -55,6 +57,7 @@ return d.getHighEntropyValues(['architecture', 'bitness', 'formFactors', 'fullVe
                userAgent: navigator.userAgent}));
 """
 WINDOW_JS = "return [outerWidth, outerHeight];"
+LOCAL_PAGE = "<!doctype html><html><head><title>local</title></head><body></body></html>"
 CHECK_JS = ("return [navigator.userAgent, screen.width, screen.height, outerWidth, outerHeight, "
             "navigator.userAgentData ? navigator.userAgentData.brands.map(b => b.brand) : null];")
 # Chrome's own error page: <body class="neterror"> and <div id="main-frame-error">, its code in the page data
@@ -117,6 +120,15 @@ def chrome_driver(settings: BrowserSettings) -> Any:
     return driver
 
 
+def _local_page() -> str:
+    """A local page to read and check the client hints on: a file page is a secure context, unlike about:blank (where
+    navigator.userAgentData does not exist; found by the re-check's pre-flight of 2026-10-16), and nothing leaves the
+    machine. -> its file:// address."""
+    path = Path(tempfile.gettempdir()) / "company-news-mask.html"
+    path.write_text(LOCAL_PAGE, encoding="utf-8")
+    return path.as_uri()
+
+
 def _no_headless(brands: Any) -> list[dict[str, str]]:
     return [{"brand": "Google Chrome" if "headless" in str(b.get("brand", "")).lower() else str(b.get("brand", "")),
              "version": str(b.get("version", ""))} for b in brands or []]
@@ -124,9 +136,10 @@ def _no_headless(brands: Any) -> list[dict[str, str]]:
 
 def mask_headless(driver: Any) -> dict[str, Any]:
     """Headless mode: set the User-Agent and its client hints without "Headless" and a screen at least as large as the
-    window, before any page is opened (only about:blank, nothing leaves the machine); -> what pages now see. Raises
-    BrowserUnavailable when the hints cannot be read or the result still shows a headless browser."""
-    driver.get("about:blank")
+    window, before any page is opened (only a local file page, nothing leaves the machine); -> what pages now see.
+    Raises BrowserUnavailable when the hints cannot be read, or the result shows no hints or still a headless browser."""
+    local = _local_page()
+    driver.get(local)
     data = driver.execute_script(UA_DATA_JS)
     if not data or not data.get("userAgent"):
         raise BrowserUnavailable("headless mask: navigator.userAgentData is not available, the client hints cannot be set")
@@ -148,9 +161,9 @@ def mask_headless(driver: Any) -> dict[str, Any]:
     driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
         "width": 0, "height": 0, "deviceScaleFactor": 0, "mobile": False,    # 0: the window's own size and scale
         "screenWidth": max(1920, width), "screenHeight": max(1080, height)})
-    driver.get("about:blank")                                   # the overrides apply to the documents loaded after them
+    driver.get(local)                                           # the overrides apply to the documents loaded after them
     seen, screen_w, screen_h, outer_w, outer_h, brands = driver.execute_script(CHECK_JS)
-    if "headless" in str(seen).lower() or any("headless" in str(b).lower() for b in brands or []) \
+    if not brands or "headless" in str(seen).lower() or any("headless" in str(b).lower() for b in brands) \
             or screen_w < outer_w or screen_h < outer_h:
         raise BrowserUnavailable(f"headless mask did not take: {seen!r}, brands {brands}, screen {screen_w}x{screen_h}, "
                                  f"window {outer_w}x{outer_h}")

@@ -26,8 +26,8 @@ FULL = [{"brand": "HeadlessChrome", "version": "155.0.7000.1"}, {"brand": "Chrom
 class MaskDriver:
     """A headless Chrome as the mask sees it: the page's scripts on about:blank and the DevTools commands."""
 
-    def __init__(self, takes: bool = True, hints: bool = True) -> None:
-        self.takes, self.hints = takes, hints
+    def __init__(self, takes: bool = True, hints: bool = True, hints_after: bool = True) -> None:
+        self.takes, self.hints, self.hints_after = takes, hints, hints_after
         self.ua, self.brands, self.screen, self.window = HEADLESS_UA, list(BRANDS), (800, 600), (1920, 1080)
         self.visited: list[str] = []
         self.cdp: list[tuple[str, dict]] = []
@@ -59,14 +59,15 @@ class MaskDriver:
         if script.startswith("return [outerWidth"):
             return list(self.window)
         if script.startswith("return [navigator.userAgent"):
-            return [self.ua, *self.screen, *self.window, [b["brand"] for b in self.brands]]
+            return [self.ua, *self.screen, *self.window, [b["brand"] for b in self.brands] if self.hints_after else None]
         raise AssertionError(f"unexpected script: {script[:60]}")
 
 
 def test_the_mask_removes_headless_from_the_user_agent_and_its_client_hints_and_fixes_the_screen():
     d = MaskDriver()
     seen = mask_headless(d)
-    assert d.visited == ["about:blank", "about:blank"]                       # nothing leaves the machine
+    local = d.visited[0]                                                      # a local page: nothing leaves the machine
+    assert d.visited == [local, local] and local.startswith("file:///") and local.endswith("company-news-mask.html")
     [(ua_cmd, ua), (screen_cmd, screen)] = d.cdp
     assert ua_cmd == "Network.setUserAgentOverride" and screen_cmd == "Emulation.setDeviceMetricsOverride"
     assert ua["userAgent"] == HEADLESS_UA.replace("HeadlessChrome/", "Chrome/") and ua["platform"] == "Win32"
@@ -87,6 +88,8 @@ def test_a_mask_that_cannot_be_built_or_does_not_take_stops_the_browser():
         mask_headless(MaskDriver(hints=False))
     with pytest.raises(BrowserUnavailable, match="did not take"):
         mask_headless(MaskDriver(takes=False))
+    with pytest.raises(BrowserUnavailable, match="did not take"):                 # no client hints after the override
+        mask_headless(MaskDriver(hints_after=False))
 
 
 def fake_uc(make, started):
