@@ -178,7 +178,7 @@ The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual st
   `prompts/research/news_analyst.v3.md`, `prompts/executive/ceo.v3.md` (earlier versions kept).
 - Configuration: `config/company.yaml` (steps, cutoffs, `max_candidates` 15), `config/mandate.yaml` (what the firm
   looks for, D42), `config/finviz_rules.yaml` (the universe, D43), `config/llm.yaml` (profiles, timeouts, prices,
-  `daily_fuse_usd` 45), `.env` (API key; never read, print or commit it).
+  `daily_fuse_usd` 45 on `main`; 60 on the branch, §11), `.env` (API key; never read, print or commit it).
 - Department docs: [departments/](departments/).
 
 **CLI** (`.venv/Scripts/company.exe`, [cli.py](../src/company/cli.py)):
@@ -363,7 +363,7 @@ its own). Cohort c1 keeps running on `main` unchanged until the owner switches. 
 [versions/v0.md](versions/v0.md) §15; decisions: [decisions/0002](decisions/0002-foundation-decisions.md) D45-D47.
 
 **New cohort.** The key changes in the news analyst's part (prompt v4 and its hash, output-schema hash, input limits)
-and gains a `news` part: `50060612d1edbf49` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
+and gains a `news` part: `9e7b7d1e755023db` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
 an additive migration (checked on a copy of the c1 database: every row kept).
 
 **Settings the owner should confirm** (they are mine; each one in a config file, those marked * in the cohort key):
@@ -377,7 +377,7 @@ an additive migration (checked on a copy of the c1 database: every row kept).
 | Event grouping * | cosine 0.35 (0.20 with a shared figure), at most 72 h apart | `selection.grouping` |
 | why_moving match * | similarity 0.25, headline up to 96 h before | `selection.why_moving_match` |
 | Minimum text * | 400 characters; the page must hold half of the headline's words | `extraction` |
-| Skipped subscription sites * | WSJ, Barron's, Bloomberg, FT, IBD, Seeking Alpha, NYT, Economist, TheStreet, MarketWatch, Washington Post, Reuters | `sources.paywalled_domains` |
+| Walls (owner decision 2026-10-16) | no site skipped in advance; every link tried once; a page with a subscription or login wall is recorded per site and not used (a clear wall phrase counts even above a long teaser) | `services/news/extract.py` `WALL_MARKERS` |
 | Wire site search * | off until verified | `sources.wire_search.enabled` |
 | robots.txt | respected | `browser.respect_robots` |
 | Browser | headless Chrome, 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
@@ -387,7 +387,7 @@ an additive migration (checked on a copy of the c1 database: every row kept).
 | `finviz_requests_per_run_cap` | **proposed 80** (today 50; not changed): quote and screen pages need up to about 30, articles up to 30, plus a margin | `config/company.yaml` |
 | Alpaca close cross-check | flag above 0.5 % | `config/prices.yaml` |
 | Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
-| Daily fuse | stays $45; the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
+| Daily fuse | $60 (owner decision 2026-10-16; was $45); the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
 
 **What the owner must do before the next step:**
 - Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).

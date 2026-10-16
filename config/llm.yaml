@@ -34,15 +34,16 @@ chars_per_token: 2.5                    # fixed, conservative input estimate for
 # Owner decision 2026-10-09 (D26, D36): no budget-based self-limitation; the owner adds API credit when needed.
 # The daily fuse only stops runaway bugs. Preflight refuses a run whose worst-case full day (max_candidates analysts
 # and the CEO with one repair each, plus the screener's tool loop at its step limit, at reservation values) exceeds
-# the fuse, so the fuse never cuts a normal run. Value approved by the owner 2026-10-09.
+# the fuse, so the fuse never cuts a normal run. Value set by the owner 2026-10-16 (was $45, approved 2026-10-09).
 budget:
-  daily_fuse_usd: 45.0                  # per America/New_York day
+  daily_fuse_usd: 60.0                  # per America/New_York day
 
 calibration:                            # `run-daily --calibration`: available, unused (owner decision 2026-10-11)
   max_tokens: {screener_specialist: 16000, news_analyst: 32000, ceo: 32000}
-# Fuse (approved 2026-10-09): the worst-case full day is about $26 for the calibration run (5 candidates, the wide
-# max_tokens above) and about $36 for a normal day with 15 candidates at the profile max_tokens; $45 covers both with
-# a margin. `company run-daily` prints the worst case when the fuse is too low.
+# Fuse: $45 approved 2026-10-09, when the worst-case full day was about $26 for the calibration run (5 candidates, the
+# wide max_tokens above) and about $36 for a normal day with 15 candidates at the profile max_tokens. Raised to $60 by
+# the owner on 2026-10-16 with the full news texts (D46): the analyst's planning input grows, and the worst-case normal
+# day is now $43.05. `company run-daily` prints the worst case when the fuse is too low.
 
 # USD per million tokens, verified 2026-10-08 on platform.claude.com/docs/en/about-claude/pricing.
 # cache_write_5m = 5-minute cache write; cache_read = cache hits and refreshes.

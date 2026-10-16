@@ -104,7 +104,7 @@ def test_a_normal_run_is_never_cut_by_the_fuse_and_a_too_low_fuse_is_refused_at_
     out = daily(c)
     assert out.exit_code == EXIT_FAILED and out.status == "preflight_failed"
     assert any("below the worst case of a full day" in line for line in out.lines)
-    c.settings.budget.daily_fuse_usd = 45.0              # the configured fuse covers a full normal day
+    c.settings.budget.daily_fuse_usd = 60.0              # the configured fuse covers a full normal day
     retry = daily(c)                                     # nothing ran: the retry takes today's parameters
     assert retry.exit_code == EXIT_OK, retry.lines
     assert retry.run_id == out.run_id and not run_row(c, out.run_id).calibration

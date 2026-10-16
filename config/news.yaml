@@ -31,9 +31,8 @@ sources:
   wire_domains: [globenewswire.com, businesswire.com, prnewswire.com, accessnewswire.com, accesswire.com,
                  newsfilecorp.com, newmediawire.com, einpresswire.com]
   free_copy_domains: [finance.yahoo.com]
-  # Skipped without opening (D45: no paywall tricks); the reader falls back to another free source.
-  paywalled_domains: [wsj.com, barrons.com, bloomberg.com, ft.com, investors.com, seekingalpha.com, nytimes.com,
-                      economist.com, thestreet.com, marketwatch.com, washingtonpost.com, reuters.com]
+  # No site is skipped in advance (owner decision 2026-10-16): every link gets one try, and a page that shows a
+  # subscription or login wall is recorded as such (outcome per site) and not used; never a trick to get past it (D45).
   fallback_order: [event_members, wire_search, sec_exhibit]
   wire_search:                        # the issuing wire's own page, found by its site search (needs a live check)
     enabled: false                    # off until the search pages are verified live (owner decision pending)

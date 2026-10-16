@@ -2,13 +2,15 @@
 
 Per candidate: plan (select.py) -> read the events in order until `news_texts` texts are found. Per event, its
 headlines' links in the preferred order (a Finviz-hosted copy through the Finviz gateway, any other page with the
-browser; a known paywalled site is skipped without opening), then the fallbacks in `fallback_order`: the issuing
+browser; no site is skipped in advance), then the fallbacks in `fallback_order`: the issuing
 wire's own page found by its site search (off until verified), the SEC exhibit (when a contact email is set). A text
 that repeats one already read (same 8-word shingles) counts as the same event. Limits: `news_texts` texts, each cut to
 `news_text_chars` characters after the boilerplate is removed, `news_total_chars` in total (the lowest-priority texts
 are trimmed first, and dropped when that leaves too little), the time (`stop_at` and `max_seconds_per_candidate`), the
 page opens per candidate and the Finviz article budget. Every headline gets an outcome: read, same event, over the
-limit, no text found (with the reason) or older.
+limit, no text found (with the reason) or older. Every try records its site and outcome; `coverage()["sites"]` counts
+the outcomes per site, so the stored runs show which sites really show a subscription or login wall (owner decision
+2026-10-16: a link is tried once, a walled page is recorded and not used).
 
 Finviz-hosted article pages are Finviz loads: they go through FinvizGateway.news_article (counted with the run's
 loads), never past `finviz_left()` (the run cap minus a reserve for the quote pages still to load) or
@@ -120,13 +122,18 @@ class NewsPack:
 
     def coverage(self) -> dict[str, Any]:
         fresh = [i for i in self.items if i.fresh or i.role == "catalyst"]
+        sites: dict[str, Counter] = {}
+        for i in self.items:
+            for a in i.attempts:
+                if a.get("site"):
+                    sites.setdefault(a["site"], Counter())[a.get("outcome") or "none"] += 1
         return {"fresh": len([i for i in self.items if i.fresh]), "events": self.events, "read": len(self.articles),
                 "sources": dict(Counter(a.kind for a in self.articles)),
                 "same_event": sum(i.status == "same_event" for i in fresh),
                 "over_limit": dict(Counter(i.reason for i in fresh if i.status == "over_limit")),
                 "no_text": dict(Counter(i.reason for i in fresh if i.status == "no_text")),
                 "seconds": round(self.seconds, 1), "page_opens": self.page_opens, "finviz_loads": self.finviz_loads,
-                "edgar_requests": self.edgar_requests}
+                "edgar_requests": self.edgar_requests, "sites": {k: dict(v) for k, v in sorted(sites.items())}}
 
 
 @dataclass
@@ -159,8 +166,6 @@ class NewsReader:
 
         def on(domains: list[str]) -> bool:
             return any(host == d or host.endswith("." + d) for d in domains)
-        if on(src.paywalled_domains):
-            return "paywalled"
         if on(src.wire_domains):
             return "wire"
         if on(src.free_copy_domains):
@@ -279,10 +284,8 @@ class NewsReader:
     def _try_link(self, m: Headline, role: str, limits: InputLimits, opens: dict, finviz_call: Callable[..., Any],
                   finviz_left: Callable[[], int], pack: NewsPack) -> tuple[Optional[Article], dict[str, Any]]:
         kind = self.link_kind(m.link)
-        attempt: dict[str, Any] = {"url": m.link, "kind": kind, "method": "", "outcome": "", "seconds": 0.0, "note": ""}
-        if kind == "paywalled":
-            attempt.update(method="none", outcome="paywall_known", note="known subscription site, not opened")
-            return None, attempt
+        attempt: dict[str, Any] = {"url": m.link, "site": site_of(m.link, kind), "kind": kind, "method": "",
+                                   "outcome": "", "seconds": 0.0, "note": ""}
         if kind == "none":
             attempt.update(method="none", outcome="no link")
             return None, attempt
@@ -370,14 +373,14 @@ class NewsReader:
         ws = self.s.sources.wire_search
         template = next((v for k, v in ws.templates.items() if k.casefold() == rep.source.casefold()), None)
         pattern = next((v for k, v in ws.result_link_patterns.items() if k.casefold() == rep.source.casefold()), "")
-        attempt: dict[str, Any] = {"url": "", "kind": "wire", "method": "browser", "outcome": "no_match",
+        attempt: dict[str, Any] = {"url": "", "site": "", "kind": "wire", "method": "browser", "outcome": "no_match",
                                    "seconds": 0.0, "note": "wire site search"}
         if template is None or self.browser is None or self.browser.unavailable:
             attempt["outcome"] = "no_search_for_source" if template is None else "browser_unavailable"
             return None, attempt
         t = self.elapsed()
         url = template.format(query=quote_plus(rep.title))
-        attempt["url"] = url
+        attempt["url"], attempt["site"] = url, site_of(url, "wire")
         page = self.browser.open(url, kind="search")
         opens["n"] += 1
         if page.status != "ok":
@@ -413,8 +416,8 @@ class NewsReader:
 
     def _sec(self, ticker: str, rep: Headline, role: str, run_at: dt.datetime, limits: InputLimits,
              pack: NewsPack) -> tuple[Optional[Article], dict[str, Any]]:
-        attempt: dict[str, Any] = {"url": f"sec:{ticker}", "kind": "sec", "method": "edgar", "outcome": "no_match",
-                                   "seconds": 0.0, "note": ""}
+        attempt: dict[str, Any] = {"url": f"sec:{ticker}", "site": "sec.gov", "kind": "sec", "method": "edgar",
+                                   "outcome": "no_match", "seconds": 0.0, "note": ""}
         t = self.elapsed()
         day = (rep.when or run_at).date()
         look = self.edgar.press_releases(ticker, day - dt.timedelta(days=self.s.sec.days_before), run_at.date())
@@ -471,6 +474,15 @@ class NewsReader:
                     it.status, it.reason, it.article = "over_limit", f"{limits.total_chars} characters per candidate", ""
 
 
+def site_of(link: str, kind: str) -> str:
+    """The site a try went to: the link's host without "www." ("finviz" for a Finviz-hosted copy); "" for no link."""
+    if kind == "finviz":
+        return "finviz"
+    if not link.startswith(("http://", "https://")):
+        return ""
+    return (urlparse(link).hostname or "").lower().removeprefix("www.")
+
+
 def _when(value: Any) -> Optional[dt.datetime]:
     if not value:
         return None
@@ -492,3 +504,10 @@ def coverage_line(c: dict[str, Any]) -> str:
             f"(sources: {sources}), same event {c.get('same_event', 0)}, over the limit {over}, no text: {failed}; "
             f"{c.get('page_opens', 0)} page opens, {c.get('finviz_loads', 0)} Finviz loads, "
             f"{c.get('edgar_requests', 0)} EDGAR requests, {c.get('seconds', 0)} s")
+
+
+def sites_line(c: dict[str, Any]) -> str:
+    """The outcome per site tried (owner decision 2026-10-16: which sites really show a wall), e.g.
+    "barrons.com paywall 1; prnewswire.com read 2"."""
+    return "; ".join(f"{site} " + ", ".join(f"{k} {v}" for k, v in sorted(outcomes.items()))
+                     for site, outcomes in sorted((c.get("sites") or {}).items())) or "none"

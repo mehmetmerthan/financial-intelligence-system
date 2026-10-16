@@ -18,8 +18,8 @@ from company.llm.budget import BudgetGuard, full_day_worst_case
 from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
-                                              MessageRow, OpenOutcomeRow, OutcomeRow, PredictionRow, PriceCaptureRow,
-                                              RunRow, RunStepRow, ScreenRow)
+                                              MessageRow, NewsItemRow, OpenOutcomeRow, OutcomeRow, PredictionRow,
+                                              PriceCaptureRow, RunRow, RunStepRow, ScreenRow)
 
 IST = ZoneInfo("Europe/Istanbul")
 GROUPS = ("ceo", "candidates", "baseline")
@@ -51,12 +51,13 @@ SUBJECT_TR = {"prediction": "CEO", "candidate": "aday", "baseline": "rastgele"}
 # News reading (D46): where texts came from and why some were not found
 SOURCE_KIND_TR = {"wire": "bülten servisi", "finviz": "Finviz kopyası", "free": "ücretsiz kopya", "other": "diğer site",
                   "sec": "SEC eki"}
-NO_TEXT_TR = {"bot_check": "bot kontrolü", "paywall": "abonelik duvarı", "paywall_known": "abonelik sitesi",
+NO_TEXT_TR = {"bot_check": "bot kontrolü", "paywall": "abonelik duvarı", "login_wall": "giriş duvarı",
               "error": "hata", "wrong_page": "başka sayfa", "too_short": "metin çok kısa", "no_text": "metin yok",
               "robots": "robots.txt izin vermiyor", "finviz_blocked": "Finviz engeli", "finviz_budget": "Finviz bütçesi",
               "browser_unavailable": "tarayıcı açılamadı", "reader_unavailable": "okuyucu yok",
               "parse_error": "sayfa okunamadı", "no link": "bağlantı yok", "no_match": "eşleşme yok",
               "same text as an earlier article": "aynı metin"}
+WALL_OUTCOMES = ("paywall", "login_wall", "bot_check")     # what a site showed instead of the article
 
 
 def tr(value: Any) -> str:
@@ -268,7 +269,42 @@ def _news(q: dict | None) -> list[str]:
             f"okunmayan {over}; metin bulunamayan {sum(failed.values())}" + (f" ({reasons})" if reasons else "") + ".",
             f"- Okuma süresi {int(secs // 60)} dk {int(secs % 60)} sn ({c.get('candidates', 0)} aday); açılan sayfa "
             f"{c.get('page_opens', 0)}, Finviz makale yüklemesi {c.get('finviz_loads', 0)}, SEC EDGAR isteği "
-            f"{c.get('edgar_requests', 0)}.", ""]
+            f"{c.get('edgar_requests', 0)}.", *_walls(c), ""]
+
+
+def _walls(c: dict) -> list[str]:
+    """Sites that showed a wall or a bot check instead of the article (every link is tried once, none skipped)."""
+    walled = {site: {k: v for k, v in outcomes.items() if k in WALL_OUTCOMES}
+              for site, outcomes in (c.get("sites") or {}).items()}
+    walled = {site: o for site, o in walled.items() if o}
+    if not walled:
+        return []
+    return ["- Duvar gösteren siteler: " + "; ".join(
+        f"{site} (" + ", ".join(f"{NO_TEXT_TR.get(k, k)} {v}" for k, v in sorted(o.items())) + ")"
+        for site, o in sorted(walled.items())) + "."]
+
+
+def site_table(s: Any) -> list[str]:
+    """All stored runs: what each news site gave when its links were tried (owner decision 2026-10-16: no site is
+    skipped in advance, so this shows which sites really show a subscription or login wall)."""
+    tally: dict[str, dict[str, int]] = {}
+    for attempts in s.scalars(select(NewsItemRow.attempts)):
+        for a in attempts or []:
+            if a.get("site"):
+                row = tally.setdefault(a["site"], {})
+                row[a.get("outcome") or "none"] = row.get(a.get("outcome") or "none", 0) + 1
+    out = ["## Haber siteleri: gözlenen sonuç (tüm çalıştırmalar)", "",
+           "Hiçbir site önceden atlanmaz; her bağlantı bir kez denenir. Abonelik ya da giriş duvarı gösteren sayfa "
+           "kaydedilir ve kullanılmaz (duvarı aşmak için hiçbir hile yapılmaz).", ""]
+    if not tally:
+        return out + ["Henüz denenen site yok.", ""]
+    out += ["| Site | Deneme | Okundu | Abonelik duvarı | Giriş duvarı | Bot kontrolü | Diğer |",
+            "|---|---|---|---|---|---|---|"]
+    for site, row in sorted(tally.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
+        other = sum(v for k, v in row.items() if k not in ("read", *WALL_OUTCOMES))
+        out.append(f"| {cell(site)} | {sum(row.values())} | {row.get('read', 0)} | {row.get('paywall', 0)} | "
+                   f"{row.get('login_wall', 0)} | {row.get('bot_check', 0)} | {other} |")
+    return out + [""]
 
 
 def _alpaca_line(a: dict | None) -> list[str]:
@@ -463,6 +499,8 @@ def write_weekly(db: Database, reports_dir: Path, now: dt.datetime, horizons: li
         return _write(reports_dir, year, week, lines + ["Henüz ölçülecek bir çalıştırma yok.", ""])
     for card in sorted(cards, key=lambda c: c.first_day or dt.date.min, reverse=True):
         lines += _cohort(card, horizons, primary, card.key == current)
+    with db.session() as s:
+        lines += site_table(s)
     return _write(reports_dir, year, week, lines)
 
 

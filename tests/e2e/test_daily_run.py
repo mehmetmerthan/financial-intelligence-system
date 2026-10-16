@@ -147,6 +147,7 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     review = write_review(c.db, tmp_path / "reviews", out.run_id).read_text(encoding="utf-8")
     assert "#### News reading (full texts)" in review and f"##### {arts[0].ref} — " in review
     assert arts[0].text.splitlines()[0] in review and "| Article | Quote |" in review
+    assert "Outcome per site tried (no site is skipped in advance; a wall is recorded): " in review
     report = out.report.read_text(encoding="utf-8")
     assert "## Haber kapsamı" in report and "Taze başlık" in report and "Okuma süresi" in report
     assert "- Alpaca günlük çubukları" in report
@@ -180,6 +181,7 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     c.clock.set(dt.datetime(2026, 10, 21, 8, 0, tzinfo=NY))
     weekly = report_weekly(c).report.read_text(encoding="utf-8")
     assert "### Açılış bazlı ölçüler (ek ölçü, D47)" in weekly and "| 1. gün |" in weekly
+    assert "## Haber siteleri: gözlenen sonuç (tüm çalıştırmalar)" in weekly and "| Site | Deneme |" in weekly
 
 
 def test_a_late_morning_after_the_screens_still_draws_the_baseline(tmp_path):

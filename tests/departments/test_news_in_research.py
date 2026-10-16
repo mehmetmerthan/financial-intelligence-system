@@ -49,6 +49,8 @@ def test_the_analyst_reads_the_full_texts_in_its_one_call(tmp_path):
         assert {a.source_kind for a in arts} <= {"finviz", "free", "wire", "other"}
         assert all(i.status in ("read", "same_event", "over_limit", "no_text", "older") for i in items)
         assert all(i.attempts for i in items if i.status == "read")
+        tried = [a for i in items for a in i.attempts if a.get("site")]           # every try names its site
+        assert tried and sum(sum(o.values()) for o in cov["sites"].values()) >= len(tried)
         # one analyst call per candidate, holding the texts and the label of each fresh headline
         calls = {r.messages[0]["content"][0]["text"].split(".")[0]: r for r in w.fake.requests
                  if r.agent == "news_analyst"}

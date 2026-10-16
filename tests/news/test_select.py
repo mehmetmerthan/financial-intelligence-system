@@ -19,7 +19,7 @@ def at(day, hour=7, minute=30):
 
 def kind(link):
     return ("finviz" if link.startswith("/news/") else "wire" if "prnewswire" in link or "globenewswire" in link
-            else "free" if "yahoo" in link else "paywalled" if "barrons" in link else "other")
+            else "free" if "yahoo" in link else "other")
 
 
 # The OPK morning of 2026-10-15 (headlines as Finviz listed them), plus coverage of the same deal elsewhere

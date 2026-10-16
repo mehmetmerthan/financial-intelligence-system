@@ -78,9 +78,11 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   event are grouped; the company's own press release is preferred); order: the catalyst story, press releases, other
   news, newest first. Finviz-hosted copies come through `FinvizGateway.news_article()` (counted Finviz loads with a
   budget of their own and a reserve for the quote pages still to load; the first block stops them for the day without
-  stopping the run); every other page is opened in a real browser (undetected-chromedriver). Known subscription sites
-  are skipped; a bot check or a wall is recorded and the next source tried: the other headlines of the event, the
-  issuing wire's site search (off until verified), the SEC 8-K exhibit (off until the contact email is set).
+  stopping the run); every other page is opened in a real browser (undetected-chromedriver). No site is skipped in
+  advance (owner decision 2026-10-16): every link is tried once; a bot check, a subscription wall or a login wall is
+  recorded with its site and the next source tried: the other headlines of the event, the issuing wire's site search
+  (off until verified), the SEC 8-K exhibit (off until the contact email is set). A page that shows a clear wall
+  phrase is not used even when a teaser above the wall is long enough.
 - **Limits** (agent `input_limits`, part of the cohort key): `news_texts` 6, `news_text_chars` 12,000 (after
   boilerplate removal), `news_total_chars` 48,000 per candidate. Operational limits (`config/news.yaml` `limits`): 10
   page opens and 120 s per candidate; nothing is opened after `analyst_cutoff` − 15 min.

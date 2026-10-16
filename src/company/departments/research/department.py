@@ -383,6 +383,11 @@ def _sum_coverage(parts: list[dict[str, Any]]) -> dict[str, Any]:
         for p in parts:
             total.update(p.get(key) or {})
         out[key] = dict(total)
+    sites: dict[str, Counter] = {}
+    for p in parts:
+        for site, outcomes in (p.get("sites") or {}).items():
+            sites.setdefault(site, Counter()).update(outcomes)
+    out["sites"] = {k: dict(v) for k, v in sorted(sites.items())}
     return out
 
 

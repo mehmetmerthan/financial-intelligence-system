@@ -181,17 +181,37 @@ def test_the_finviz_budget_and_parse_failures_stop_article_pages():
     assert {i.reason for i in pack2.items if i.status == "no_text"} == {"parse_error", "finviz_layout"}
 
 
-def test_a_paywalled_link_is_skipped_and_the_sec_exhibit_used():
-    news = {"news": [row("QumulusAI Signs Contracts Worth 240.9 Million With AI Customers", "Business Wire",
-                         "https://www.barrons.com/articles/qumulusai")]}
-    exhibit = article_html("QumulusAI Signs Contracts Worth 240.9 Million With AI Customers",
-                           release_paragraphs("QumulusAI Signs Contracts Worth 240.9 Million With AI Customers"))
-    edgar = FakeEdgar(exhibit)
-    pack = read(reader(edgar=edgar), news)
+WALLED = "QumulusAI Signs Contracts Worth 240.9 Million With AI Customers"
+
+
+def test_no_site_is_skipped_in_advance_a_walled_page_is_recorded_and_the_sec_exhibit_used():
+    """Owner decision 2026-10-16: the Barron's link is opened once; its page shows a subscription wall above a
+    teaser, so it is recorded as a paywall for barrons.com and not used, and the SEC exhibit is read instead."""
+    link = "https://www.barrons.com/articles/qumulusai"
+    teaser = release_paragraphs(WALLED)[:2] + ["Subscribe to continue reading. Already a subscriber? Sign in."]
+    web = SyntheticWeb({link: FakePage(article_html(WALLED, teaser), title=WALLED)})
+    edgar = FakeEdgar(article_html(WALLED, release_paragraphs(WALLED)))
+    pack = read(reader(web=web, edgar=edgar), {"news": [row(WALLED, "Business Wire", link)]})
     attempts = pack.items[0].attempts
-    assert [a["outcome"] for a in attempts] == ["paywall_known", "read"] and attempts[1]["method"] == "edgar"
+    assert [(a["site"], a["method"], a["outcome"]) for a in attempts] == [
+        ("barrons.com", "browser", "paywall"), ("sec.gov", "edgar", "read")]
+    assert "teaser, not used" in attempts[0]["note"] and pack.page_opens == 1
     assert pack.articles[0].kind == "sec" and pack.articles[0].url.startswith("https://www.sec.gov/")
     assert edgar.calls and edgar.calls[0][0] == "OPK"
+    assert pack.coverage()["sites"] == {"barrons.com": {"paywall": 1}, "sec.gov": {"read": 1}}
+
+
+def test_a_login_wall_is_named_and_a_free_page_of_the_same_site_is_read():
+    login = "https://www.example-news.com/a/login-only"
+    free = "https://www.example-news.com/a/free"
+    other = "QumulusAI Puts Blackwell Cluster Into Production in Oklahoma"
+    web = SyntheticWeb({login: FakePage(article_html(WALLED, ["Create a free account to continue reading."])),
+                        free: FakePage(article_html(other, release_paragraphs(other)))})
+    pack = read(reader(web=web), {"news": [row(WALLED, "Example News", login),
+                                           row(other, "Example News", free, hour=6)]})
+    assert pack.items[0].status == "no_text" and pack.items[0].reason == "login_wall"
+    assert pack.items[1].status == "read"
+    assert pack.coverage()["sites"] == {"example-news.com": {"login_wall": 1, "read": 1}}
 
 
 def test_the_same_text_from_two_sites_counts_once():

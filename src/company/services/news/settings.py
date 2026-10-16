@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-1"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-2"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -53,7 +53,6 @@ class WireSearch(_Strict):
 class Sources(_Strict):
     wire_domains: list[str]
     free_copy_domains: list[str]
-    paywalled_domains: list[str]
     fallback_order: list[Literal["event_members", "wire_search", "sec_exhibit"]]
     wire_search: WireSearch
 
@@ -122,6 +121,6 @@ class NewsSettings(_Strict):
         the pipeline version. Timing, pop-up buttons, budgets and the SEC contact are operational and left out."""
         part = {"selection": self.selection.model_dump(mode="json"), "extraction": self.extraction.model_dump(mode="json"),
                 "fallback_order": list(self.sources.fallback_order), "wire_search": self.sources.wire_search.enabled,
-                "paywalled_domains": sorted(self.sources.paywalled_domains), "pipeline": PIPELINE_VERSION}
+                "pipeline": PIPELINE_VERSION}
         blob = json.dumps(part, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         return {"settings_sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest(), "pipeline": PIPELINE_VERSION}

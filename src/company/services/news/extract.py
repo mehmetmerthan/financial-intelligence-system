@@ -6,14 +6,22 @@ A boilerplate section runs from its heading to the next heading that starts real
 as "Condensed Consolidated Balance Sheets"), so tables after the safe-harbour text are kept. An "About ..." section is
 removed only when its first paragraph describes a company (an "About <drug>" or "About the trial" section is kept).
 
-Quality: a text shorter than `min_chars` after trimming is no text, classified as a bot check or a subscription wall
-when the page shows such markers; a page that does not contain at least `headline_overlap_min` of the headline's words
-is the wrong page (a dead link redirected to a home page).
+Quality: a text shorter than `min_chars` after trimming is no text, classified as a bot check, a subscription wall or a
+login wall when the page shows such markers; a page that does not contain at least `headline_overlap_min` of the
+headline's words is the wrong page (a dead link redirected to a home page).
+
+Walls (owner decision 2026-10-16): no site is skipped in advance; a page is opened once, and one that shows a
+subscription or login wall is recorded as such and not used, never a trick to get past it (D45). Wall phrases are
+looked for in the page's visible text (scripts, styles and templates left out). A clear phrase ("subscribe to continue
+reading") marks the page even when the teaser above the wall is long enough, so a teaser is never given as the full
+text; a softer one ("already a subscriber") only when the text is short, so a free page with a subscribe box is read.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+
+from bs4 import BeautifulSoup
 
 from .select import tokens
 from .settings import Extraction
@@ -21,9 +29,23 @@ from .settings import Extraction
 BOT_MARKERS = ("captcha", "verify you are human", "are you a robot", "unusual traffic", "cf-chl", "challenge-platform",
                "just a moment...", "access denied", "px-captcha", "perimeterx", "datadome", "checking your browser",
                "please enable js and disable any ad blocker")
-PAYWALL_MARKERS = ("subscribe to continue", "subscribe to read", "subscription required", "already a subscriber",
-                   "to continue reading", "sign in to continue", "for subscribers only", "this article is for subscribers",
-                   "become a member to", "start your free trial", "premium article")
+# wall -> (clear phrases: a wall whatever the text length, softer phrases: a wall only when the text is short)
+WALL_MARKERS = {
+    "paywall": (("subscribe to continue reading", "subscribe to read the full", "subscribe to read this",
+                 "subscribe to unlock", "subscription required", "this article is for subscribers",
+                 "for subscribers only", "available to subscribers only", "exclusively for subscribers",
+                 "to continue reading this article", "continue reading with a subscription", "unlock this article",
+                 "premium members only", "this content is for premium"),
+                ("subscribe to continue", "subscribe to read", "already a subscriber", "to continue reading",
+                 "start your free trial", "become a member to", "premium article", "subscribe now")),
+    "login_wall": (("sign in to continue reading", "sign in to read the full", "sign in to read this",
+                    "log in to continue reading", "log in to read the full", "login to continue reading",
+                    "create a free account to continue", "create a free account to read",
+                    "register to continue reading", "register for free to continue", "sign up to continue reading",
+                    "sign up to read the full"),
+                   ("sign in to continue", "log in to continue", "sign in to read", "log in to read", "please log in",
+                    "please sign in", "create a free account", "register for free")),
+}
 
 HEADING_WORDS = 12
 FORWARD_LOOKING = re.compile(r"^(cautionary\s+(note|statement|language)|(special\s+note\s+(regarding|about)\s+)?"
@@ -58,7 +80,7 @@ class Extracted:
     chars_extracted: int = 0
     chars_trimmed: int = 0
     removed: list[str] = field(default_factory=list)
-    status: str = "ok"                   # ok | no_text | too_short | bot_check | paywall | wrong_page
+    status: str = "ok"                   # ok | no_text | too_short | bot_check | paywall | login_wall | wrong_page
     note: str = ""
 
 
@@ -123,14 +145,43 @@ def _markers(page: str, names: tuple[str, ...]) -> list[str]:
     return [m for m in names if m in low]
 
 
+def visible_text(page: str) -> str:
+    """The page's text as a reader sees it, lower case: scripts, styles, templates and noscript left out."""
+    if not page:
+        return ""
+    soup = BeautifulSoup(page[:3_000_000], "lxml")
+    for tag in soup(["script", "style", "template", "noscript"]):
+        tag.decompose()
+    return " ".join(soup.get_text(" ").split()).lower()
+
+
+def wall(visible: str, short: bool) -> tuple[str, str]:
+    """-> (paywall | login_wall | "", the phrase found); clear phrases of both walls first, then (only when the text
+    is `short`) the softer ones."""
+    for strength in ((0, 1) if short else (0,)):
+        for name, phrases in WALL_MARKERS.items():
+            found = [m for m in phrases[strength] if m in visible]
+            if found:
+                return name, found[0]
+    return "", ""
+
+
 def finish(raw: str, title: str, published: str, headline: str, cfg: Extraction, page: str = "") -> Extracted:
     text, removed = trim_boilerplate(raw)
     ex = Extracted(title=title or "", published=published or "", text=text, chars_extracted=len(raw),
                    chars_trimmed=len(text), removed=removed)
-    if len(text) < cfg.min_chars:
-        bot, wall = _markers(page, BOT_MARKERS), _markers(page, PAYWALL_MARKERS)
-        ex.status = "bot_check" if bot else "paywall" if wall else ("no_text" if not raw.strip() else "too_short")
-        ex.note = ", ".join(bot or wall)[:120] or f"{len(text)} characters after trimming"
+    short = len(text) < cfg.min_chars
+    bot = _markers(page, BOT_MARKERS) if short else []
+    walled, phrase = ("", "") if bot else wall(visible_text(page), short)
+    if bot:
+        ex.status, ex.note = "bot_check", ", ".join(bot)[:120]
+    elif walled:
+        ex.status = walled
+        ex.note = (f"{phrase!r} on the page" + ("" if short else
+                   f"; {len(text)} characters shown above the wall (a teaser, not used)"))[:200]
+    elif short:
+        ex.status = "no_text" if not raw.strip() else "too_short"
+        ex.note = f"{len(text)} characters after trimming"
     elif headline_overlap(headline, f"{title}\n{text}") < cfg.headline_overlap_min:
         ex.status = "wrong_page"
         ex.note = f"the page shares {headline_overlap(headline, title + chr(10) + text):.0%} of the headline's words"

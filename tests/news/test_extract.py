@@ -44,9 +44,31 @@ def test_the_finviz_article_fixture_is_parsed_from_its_own_layout():
 def test_a_subscription_wall_and_a_bot_check_are_named():
     wall = article_html("Big Deal Announced", ["Subscribe to continue reading. Already a subscriber? Sign in."])
     assert extract_html(wall, "https://example.com/a", "Big Deal Announced", CFG).status == "paywall"
+    login = article_html("Big Deal Announced", ["Please sign in to read this story."])
+    assert extract_html(login, "https://example.com/l", "Big Deal Announced", CFG).status == "login_wall"
     bot = ("<html><head><title>Just a moment...</title></head><body><div id='cf-chl-widget'>Checking your browser"
            "</div><p>Please complete the captcha.</p></body></html>")
     assert extract_html(bot, "https://example.com/b", "Big Deal Announced", CFG).status == "bot_check"
+
+
+def test_a_long_teaser_above_a_clear_wall_is_not_given_as_the_text():
+    """Owner decision 2026-10-16: a page that shows a wall is not used, even when the teaser is long enough."""
+    teaser = [f"Big Deal Announced: paragraph {i} of the opening, with the terms of the agreement, the parties and "
+              f"what the companies expect from it over the next several years of the contract." for i in range(6)]
+    page = article_html("Big Deal Announced", teaser + ["This article is for subscribers only."])
+    ex = extract_html(page, "https://example.com/t", "Big Deal Announced", CFG)
+    assert ex.status == "paywall" and "teaser, not used" in ex.note and ex.chars_trimmed >= CFG.min_chars
+
+
+def test_a_free_page_with_a_subscribe_box_or_a_wall_in_a_script_is_read():
+    body = [f"Big Deal Announced: paragraph {i}, with the terms of the agreement, the parties and what the companies "
+            f"expect from it over the next several years of the contract." for i in range(6)]
+    boxed = article_html("Big Deal Announced", body, extra_body="<aside><p>Get our newsletter. Subscribe now. "
+                         "Already a subscriber? Manage your account.</p></aside>")
+    assert extract_html(boxed, "https://example.com/f", "Big Deal Announced", CFG).status == "ok"
+    scripted = article_html("Big Deal Announced", body, extra_body="<script>var wall = {msg: 'Subscribe to continue "
+                            "reading'};</script><template><p>This article is for subscribers only.</p></template>")
+    assert extract_html(scripted, "https://example.com/s", "Big Deal Announced", CFG).status == "ok"
 
 
 def test_a_page_about_something_else_is_the_wrong_page():

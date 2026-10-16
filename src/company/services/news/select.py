@@ -27,7 +27,7 @@ a an the of to for in on at by from with and or as is are be been its it this th
 before about than new announces announced announce announcing reports reported report says said inc corp corporation
 company co ltd plc llc group holdings stock stocks shares share today update million billion thousand mln bln
 """.split())
-LINK_RANK = {"wire": 0, "free": 1, "finviz": 2, "other": 3, "paywalled": 8, "none": 9}
+LINK_RANK = {"wire": 0, "free": 1, "finviz": 2, "other": 3, "none": 9}
 
 
 @dataclass(frozen=True)

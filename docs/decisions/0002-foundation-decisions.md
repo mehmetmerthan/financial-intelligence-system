@@ -90,7 +90,7 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 
 **D35. Frozen setup and cohorts.** Prompts, models and effort stay frozen during the measurement period. Every run stores a cohort key: per agent the prompt version and file hash, model, effort, max_tokens, output-schema hash and tool-spec hash; plus the mandate hash, `max_candidates`, the input limits and the memory flags. Any change starts a new cohort, and the scorecard reports per cohort. Editing a prompt file without bumping its version is refused at preflight, so a change can never hide inside an old version number.
 
-**D36. A daily fuse, no budget-based self-limitation (owner decision 2026-10-09).** Before each LLM call the guard reserves the worst case (estimated input at a fixed, conservative 2.5 characters per token × the higher of the input and cache-write price, plus `max_tokens` × the output price) and settles with the actual usage afterwards. The only cap is a daily fuse against runaway bugs: preflight computes the worst case of a full normal day (`max_candidates` analysts and the CEO with one repair each, plus the screener's tool loop at its step limit) and refuses only if the fuse is below it, so the fuse never cuts a normal run; the calibration run uses the same fuse. There is no monthly or billing-cycle cap. Thinking tokens are billed as output, so the old estimate of $2–3 per run is void: the first live run is a calibration run (`max_candidates` 5, wide `max_tokens`) that measures tokens and latency per agent. Afterwards `max_tokens` keeps truncation near zero and timeouts follow the measured latency; effort stays at the profile default unless replay evidence (D38) shows a better setting. Cost levers are no longer defaults. Reports show the spend instead (run, today, last 30 days, since start). *(Replaces the 2026-10-08 version: daily cap $4, billing-cycle cap $95, levers.)*
+**D36. A daily fuse, no budget-based self-limitation (owner decision 2026-10-09).** Before each LLM call the guard reserves the worst case (estimated input at a fixed, conservative 2.5 characters per token × the higher of the input and cache-write price, plus `max_tokens` × the output price) and settles with the actual usage afterwards. The only cap is a daily fuse against runaway bugs: preflight computes the worst case of a full normal day (`max_candidates` analysts and the CEO with one repair each, plus the screener's tool loop at its step limit) and refuses only if the fuse is below it, so the fuse never cuts a normal run; the calibration run uses the same fuse. There is no monthly or billing-cycle cap. Thinking tokens are billed as output, so the old estimate of $2–3 per run is void: the first live run is a calibration run (`max_candidates` 5, wide `max_tokens`) that measures tokens and latency per agent. Afterwards `max_tokens` keeps truncation near zero and timeouts follow the measured latency; effort stays at the profile default unless replay evidence (D38) shows a better setting. Cost levers are no longer defaults. Reports show the spend instead (run, today, last 30 days, since start). *(Replaces the 2026-10-08 version: daily cap $4, billing-cycle cap $95, levers.)* *(Fuse value: $45, approved by the owner 2026-10-09; raised to $60 by the owner on 2026-10-16 for the system on branch `feat/news-fulltext-alpaca`, because the full news texts (D46) raise the worst-case full day to $43.05. `main` keeps $45 until the switch.)*
 
 **D37. Measurement timing and gaps.** The entry session is the first regular session that opens strictly after the subject's stored timestamp, never derived from the run date; prices are closes (D30). Cutoffs limit starts (screens and analysts: 09:00 New York; CEO: 09:15) and deadlines limit ends (09:15 for analysts, the open − 60 s for the CEO), so an analyst overrun never costs the day's decision; work not started in time is `late`. The random baseline is drawn right after the screens, so it exists whenever screens do. Intervals use a bootstrap that resamples run days, because picks from the same day share market moves. A session's close comes only from the next morning's Prev Close; a missed morning run makes that close `missing_data` (never interpolated). A close-to-close move beyond ±60% between consecutive stored closes is flagged for review. *(Revised 2026-10-09: the rule that took a missed exit close from the next bar's prev close is superseded.)*
 
@@ -163,8 +163,8 @@ article page, GlobeNewswire 403 on robots.txt, Business Wire dropped the connect
 owner therefore allows a real browser that does not announce itself as automation (undetected-chromedriver driving the
 installed Chrome, `src/company/services/news/browser.py`) for reading the article pages behind the headlines. Still
 never: solving a CAPTCHA, logging in, paywall tricks (removing a wall, a reader view of a locked article, cookie
-resets) or archive copies. A bot check that does not clear by itself, or a subscription wall, is recorded and another
-free source is tried. Pop-ups are closed only through their own accept or close button, to reach an article that is
+resets) or archive copies. A bot check that does not clear by itself, or a subscription or login wall, is recorded and
+another free source is tried. Pop-ups are closed only through their own accept or close button, to reach an article that is
 on the page. The rule applies to news reading alone: Finviz quote and screener pages keep the gateway's rules (one
 request at a time, the circuit breaker, stop and ask the owner at a 403 / 429 / CAPTCHA). robots.txt is still read and
 respected per site (a choice to confirm, `browser.respect_robots`). Agents still never browse (D16): code reads the
@@ -183,7 +183,7 @@ pages and the analyst receives the texts (D33).
   12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when too little would remain.
   Every headline not read in full stays in the list with its reason: same event, over the limit, or no text found.
 - *Sources and fallbacks:* the headline's link (a Finviz-hosted copy through `FinvizGateway.news_article`, anything else
-  in the browser; known subscription sites are skipped), then the other headlines of the same event (for example a
+  in the browser; no site is skipped in advance, see *Walls*), then the other headlines of the same event (for example a
   Yahoo copy), then the issuing wire's own page via its site search (built, off until verified live), then the SEC
   exhibit (EX-99 of an 8-K, with a declared User-Agent; off until the owner sets the contact email). A company
   investor-relations page is not searched (no reliable source for its address). The outcome of every headline is
@@ -194,6 +194,14 @@ pages and the analyst receives the texts (D33).
   run reports it. `finviz_requests_per_run_cap` stays 50 until the owner approves the proposed 80.
 - *Evidence:* an evidence item may cite an article (`article`) with a short exact `quote`; code checks that the quote
   appears in the stored text (this closes known issue c). Analyst prompt v4; the CEO is unchanged (v3).
+- *Walls (owner decision 2026-10-16, replacing a list of subscription sites that were skipped without opening):* every
+  link is tried once, with no retry. A page that shows a subscription wall or a login wall is recorded as `paywall` or
+  `login_wall` and not used; nothing is done to get past it (D45). The wall is detected in the page's visible text: a
+  clear phrase ("subscribe to continue reading", "create a free account to continue") marks the page even when a teaser
+  above it is long enough, so a teaser is never given as the full text; a softer phrase ("already a subscriber") only
+  when the text is short. Every try is stored with its site and outcome (`news_items.attempts`), the run's coverage
+  counts the outcomes per site, and the weekly report has a table of all tries per site, so the stored runs show which
+  sites are really walled.
 - *Time:* no page is opened after `analyst_cutoff` minus 15 minutes, and a candidate's reading stops after 120 s or
   10 page opens.
 - *Cohort:* the analyst's prompt version and hash, its output-schema hash and input limits, and a new `news` part (the

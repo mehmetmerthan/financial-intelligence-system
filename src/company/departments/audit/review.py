@@ -23,7 +23,7 @@ from company.services.database.repositories import Blobs
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
                                               MessageRow, NewsArticleRow, NewsItemRow, PredictionRow, RunRow,
                                               ScreenRow)
-from company.services.news import coverage_line
+from company.services.news import coverage_line, sites_line
 
 from .reports import cell, usd
 
@@ -245,7 +245,8 @@ def _candidates(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
                                               MessageRow.type == "assessments.completed")).first()
     coverage = (done.payload or {}).get("news_coverage") if done is not None else None
     if coverage:
-        out += [f"News reading (D46), this run: {coverage_line(coverage)}.", ""]
+        out += [f"News reading (D46), this run: {coverage_line(coverage)}.", "",
+                f"Outcome per site tried (no site is skipped in advance; a wall is recorded): {sites_line(coverage)}.", ""]
     for c in cands:
         out += [f"### {c.ticker} — {c.status}", ""]
         a = s.scalars(select(AssessmentRow).where(AssessmentRow.run_id == run_id,
