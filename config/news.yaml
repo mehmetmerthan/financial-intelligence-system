@@ -3,9 +3,9 @@
 #
 # Code reads the article pages; agents never browse (D16, D33). What the analyst receives is limited by the agent's
 # input_limits (src/company/departments/research/agents/news_analyst.yaml: news_texts, news_text_chars,
-# news_total_chars); those are part of the cohort key. The `selection` and `extraction` sections and the fallback
-# order change what the analyst sees and are hashed into the cohort key as well (D35); the other sections are
-# operational (timing, pop-up buttons, budgets, the SEC contact) and are not.
+# news_total_chars); those are part of the cohort key. The `selection` and `extraction` sections, the fallback order
+# and `browser.mode` change what the analyst sees and are hashed into the cohort key as well (D35); the other sections
+# are operational (timing, pop-up buttons, budgets, the SEC contact) and are not.
 
 selection:
   fresh_days: 7                       # headlines dated within this many days before the run are read in full
@@ -47,7 +47,10 @@ sources:
     min_title_similarity: 0.6
 
 browser:                              # undetected-chromedriver with the installed Chrome (D45)
-  headless: true
+  # headless | visible (a Chrome window on the desktop at run time). Headless hides what gave it away to the sites'
+  # bot protection (the HeadlessChrome User-Agent and client hints, the 800x600 screen). The owner chooses the mode
+  # after the re-check of 2026-10-18; until then headless.
+  mode: headless
   chrome_major: null                  # pin the Chrome major version for the driver (null = the installed one)
   page_load_timeout_s: 25
   settle_s: 1.5                       # wait after the page has loaded, before reading it

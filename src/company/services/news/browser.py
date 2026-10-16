@@ -9,16 +9,24 @@ own displayed accept or close button, to reach an article that is on the page.
 
 A network module (allowlist in tests/finviz/test_architecture.py, D32): the only file that imports selenium or
 undetected_chromedriver. Chrome starts lazily, once per run, with a fresh temporary profile (no login, no stored
-cookies). robots.txt is not read (owner decision 2026-10-16). Pages are spaced by `min_gap_s` and, per site,
-`same_site_delay_s`. Chrome's own error page ("This site can't be reached" with an ERR_... code, e.g. a connection the
-site reset) is a connection error, never a loaded page. Every page opened is appended to the web log (no page body).
+cookies), in the mode `browser.mode` sets: `headless` or `visible` (a window on the desktop). robots.txt is not read
+(owner decision 2026-10-16). Pages are spaced by `min_gap_s` and, per site, `same_site_delay_s`. Chrome's own error
+page ("This site can't be reached" with an ERR_... code, e.g. a connection the site reset) is a connection error, never
+a loaded page. Every page opened is appended to the web log (no page body).
+
+Headless mode (owner decision 2026-10-16, after the site survey): before any page is opened, the browser removes what
+gave it away to the sites' bot protection - "HeadlessChrome" in its User-Agent and in its client hints (Sec-CH-UA
+headers, navigator.userAgentData) and an 800x600 screen inside a larger window - and checks that this took; if it did
+not, the browser is not used (reported as unavailable). A page is a bot check only when it is a challenge page (a
+challenge title), answers 401 / 403 / 429, or is a short page carrying a protection vendor's script or tag; never on
+such a script or tag alone, since ordinary pages carry them too.
 """
 from __future__ import annotations
 
 import re
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 from urllib.parse import urlparse
 
 from selenium.common.exceptions import TimeoutException, WebDriverException
@@ -26,11 +34,29 @@ from selenium.webdriver.common.by import By
 
 from company.services.web_log import WebLog
 
+from .extract import BOT_HTML, SHORT_PAGE_CHARS, visible_text
 from .settings import BrowserSettings
 
-CHALLENGE_TITLES = ("just a moment", "attention required", "access denied", "are you a robot", "security check",
-                    "verify you are human", "verifying you are human", "please wait")
-CHALLENGE_HTML = ("cf-chl", "challenge-platform", "px-captcha", "captcha-delivery", "perimeterx-captcha")
+# Challenge and block pages: their titles (Cloudflare, Akamai, HUMAN/PerimeterX, Imperva and others)
+CHALLENGE_TITLE = re.compile(r"^(just a moment|attention required|access denied|access to this page has been denied|"
+                             r"security check|verify(ing)? (that )?you are (a )?human|please wait|pardon our "
+                             r"interruption|one more step|request unsuccessful)|\bare you a robot\b")
+BLOCK_STATUS = (401, 403, 429)
+NAV_STATUS_JS = ("const n = performance.getEntriesByType('navigation')[0]; "
+                 "return n && n.responseStatus ? n.responseStatus : null;")
+UA_DATA_JS = """
+const d = navigator.userAgentData;
+if (!d) { return null; }
+return d.getHighEntropyValues(['architecture', 'bitness', 'formFactors', 'fullVersionList', 'model', 'platformVersion',
+                               'wow64'])
+  .then(v => ({brands: d.brands, mobile: d.mobile, platform: d.platform, architecture: v.architecture,
+               bitness: v.bitness, formFactors: v.formFactors, fullVersionList: v.fullVersionList, model: v.model,
+               platformVersion: v.platformVersion, wow64: v.wow64, navigatorPlatform: navigator.platform,
+               userAgent: navigator.userAgent}));
+"""
+WINDOW_JS = "return [outerWidth, outerHeight];"
+CHECK_JS = ("return [navigator.userAgent, screen.width, screen.height, outerWidth, outerHeight, "
+            "navigator.userAgentData ? navigator.userAgentData.brands.map(b => b.brand) : null];")
 # Chrome's own error page: <body class="neterror"> and <div id="main-frame-error">, its code in the page data
 NET_ERROR_PAGE = re.compile(r'<body[^>]*class="[^"]*\bneterror\b|id="main-frame-error"')
 NET_ERROR = re.compile(r"\b(?:net::)?(ERR_[A-Z0-9_]{3,})\b")
@@ -56,6 +82,7 @@ class Page:
     title: str = ""
     status: str = "ok"                    # ok | bot_check | connection_error | error | unavailable
     note: str = ""
+    http_status: Optional[int] = None     # the main document's status, as the page reports it
     seconds: float = 0.0
     actions: list[str] = field(default_factory=list)
 
@@ -70,13 +97,64 @@ def chrome_driver(settings: BrowserSettings) -> Any:
     for arg in ("--lang=en-US", "--window-size=1365,1000", "--disable-notifications", "--no-first-run",
                 "--no-default-browser-check"):
         opts.add_argument(arg)
+    headless = settings.mode == "headless"
     try:
-        driver = uc.Chrome(options=opts, headless=settings.headless, version_main=settings.chrome_major,
-                           use_subprocess=True)
+        driver = uc.Chrome(options=opts, headless=headless, version_main=settings.chrome_major, use_subprocess=True)
     except Exception as e:                                      # reported as unavailable, never swallowed
         raise BrowserUnavailable(f"Chrome could not be started: {type(e).__name__}: {str(e).splitlines()[0][:200]}")
     driver.set_page_load_timeout(settings.page_load_timeout_s)
+    if headless:
+        try:
+            driver.headless_mask = mask_headless(driver)
+        except Exception as e:                                  # never used unmasked: reported, never swallowed
+            note = str(e) if isinstance(e, BrowserUnavailable) else \
+                f"headless mask failed: {type(e).__name__}: {str(e).splitlines()[0][:200] if str(e) else ''}"
+            try:
+                driver.quit()
+            except Exception as q:
+                note += f"; quitting Chrome failed too: {type(q).__name__}"
+            raise BrowserUnavailable(note) from None
     return driver
+
+
+def _no_headless(brands: Any) -> list[dict[str, str]]:
+    return [{"brand": "Google Chrome" if "headless" in str(b.get("brand", "")).lower() else str(b.get("brand", "")),
+             "version": str(b.get("version", ""))} for b in brands or []]
+
+
+def mask_headless(driver: Any) -> dict[str, Any]:
+    """Headless mode: set the User-Agent and its client hints without "Headless" and a screen at least as large as the
+    window, before any page is opened (only about:blank, nothing leaves the machine); -> what pages now see. Raises
+    BrowserUnavailable when the hints cannot be read or the result still shows a headless browser."""
+    driver.get("about:blank")
+    data = driver.execute_script(UA_DATA_JS)
+    if not data or not data.get("userAgent"):
+        raise BrowserUnavailable("headless mask: navigator.userAgentData is not available, the client hints cannot be set")
+    full = _no_headless(data.get("fullVersionList"))
+    meta: dict[str, Any] = {
+        "brands": _no_headless(data.get("brands")), "fullVersionList": full,
+        "fullVersion": next((b["version"] for b in full if b["brand"] == "Google Chrome"), ""),
+        "platform": data.get("platform") or "", "platformVersion": data.get("platformVersion") or "",
+        "architecture": data.get("architecture") or "", "model": data.get("model") or "",
+        "mobile": bool(data.get("mobile")), "bitness": data.get("bitness") or "", "wow64": bool(data.get("wow64"))}
+    if data.get("formFactors"):
+        meta["formFactors"] = list(data["formFactors"])
+    override: dict[str, Any] = {"userAgent": str(data["userAgent"]).replace("HeadlessChrome/", "Chrome/"),
+                                "userAgentMetadata": meta}
+    if data.get("navigatorPlatform"):                           # kept as it is (an empty value would blank it)
+        override["platform"] = data["navigatorPlatform"]
+    driver.execute_cdp_cmd("Network.setUserAgentOverride", override)
+    width, height = (int(x) for x in driver.execute_script(WINDOW_JS))
+    driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+        "width": 0, "height": 0, "deviceScaleFactor": 0, "mobile": False,    # 0: the window's own size and scale
+        "screenWidth": max(1920, width), "screenHeight": max(1080, height)})
+    driver.get("about:blank")                                   # the overrides apply to the documents loaded after them
+    seen, screen_w, screen_h, outer_w, outer_h, brands = driver.execute_script(CHECK_JS)
+    if "headless" in str(seen).lower() or any("headless" in str(b).lower() for b in brands or []) \
+            or screen_w < outer_w or screen_h < outer_h:
+        raise BrowserUnavailable(f"headless mask did not take: {seen!r}, brands {brands}, screen {screen_w}x{screen_h}, "
+                                 f"window {outer_w}x{outer_h}")
+    return {"user_agent": seen, "brands": brands, "screen": [screen_w, screen_h], "window": [outer_w, outer_h]}
 
 
 class BrowserSession:
@@ -116,13 +194,17 @@ class BrowserSession:
             code = _net_error(driver)
             if code:
                 page.status, page.note = "connection_error", f"Chrome could not load the page: {code}"
-            elif self._challenged(driver):
+            else:
+                reason = self._challenged(driver)
                 waited = 0.0
-                while waited < self.s.challenge_wait_s and self._challenged(driver):
+                while reason and waited < self.s.challenge_wait_s:     # a challenge may clear by itself; never solved
                     self.sleep(1.0)
                     waited += 1.0
-                if self._challenged(driver):
-                    page.status, page.note = "bot_check", f"bot check did not clear in {self.s.challenge_wait_s:g} s"
+                    reason = self._challenged(driver)
+                if reason:
+                    page.status = "bot_check"
+                    page.note = f"bot check did not clear in {self.s.challenge_wait_s:g} s ({reason})"
+                page.http_status = _status(driver)
             if page.status == "ok":
                 page.actions = self._dismiss(driver)
             page.html = driver.page_source or ""
@@ -166,6 +248,10 @@ class BrowserSession:
             except Exception as e:
                 self.unavailable = f"{type(e).__name__}: {e}"
                 raise BrowserUnavailable(self.unavailable) from None
+            mask = getattr(self._driver, "headless_mask", None)
+            self.log.write("about:blank", "started", "news.browser.start", 0.0, f"mode {self.s.mode}" + (
+                f"; seen as {str(mask.get('user_agent'))[-45:]}, screen {mask.get('screen')}"
+                if isinstance(mask, dict) else ""))
         return self._driver
 
     def _space(self, site: str) -> None:
@@ -175,10 +261,21 @@ class BrowserSession:
             self.sleep(ready - now)
 
     @staticmethod
-    def _challenged(driver: Any) -> bool:
-        title = (driver.title or "").lower()
-        html = (driver.page_source or "")[:200_000].lower()
-        return any(t in title for t in CHALLENGE_TITLES) or any(m in html for m in CHALLENGE_HTML)
+    def _challenged(driver: Any) -> str:
+        """Why the page is a challenge or block page: a challenge title, a 401 / 403 / 429 status, or a short page with
+        a protection vendor's script or tag; "" for a page of the site (vendors' scripts on ordinary pages do not count)."""
+        title = " ".join((driver.title or "").split())
+        if CHALLENGE_TITLE.search(title.lower()):
+            return f"challenge page: {title[:60]}"
+        status = _status(driver)
+        if status in BLOCK_STATUS:
+            return f"HTTP {status}"
+        html = driver.page_source or ""
+        low = html[:400_000].lower()                            # vendors' tags sit near the top
+        marker = next((m for m in BOT_HTML if m in low), "")
+        if marker and len(visible_text(html)) < SHORT_PAGE_CHARS:   # the whole page: big pages start with scripts
+            return f"short page with {marker!r}"
+        return ""
 
     def _dismiss(self, driver: Any) -> list[str]:
         """Click displayed accept or close buttons of known pop-ups; -> what was clicked."""
@@ -199,6 +296,15 @@ class BrowserSession:
                 except WebDriverException:
                     continue
         return done
+
+
+def _status(driver: Any) -> Optional[int]:
+    """The main document's HTTP status (Navigation Timing); None when the page does not say."""
+    try:
+        value = driver.execute_script(NAV_STATUS_JS)
+    except WebDriverException:
+        return None
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
 
 
 def _net_error(driver: Any) -> str:

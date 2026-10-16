@@ -33,6 +33,8 @@ def test_a_page_is_opened_and_read(tmp_path):
     assert page.status == "ok" and "three-year contract" in page.html and driver.visited == ["https://news.example.com/a"]
     log = (tmp_path / "web.log").read_text(encoding="utf-8")
     assert "news.example.com/a\tok\tnews.browser.news" in log and "three-year" not in log   # no page body in the log
+    assert "about:blank\tstarted\tnews.browser.start\t0.00\tmode headless" in log          # each start, with its mode
+    assert page.http_status == 200
 
 
 def test_a_consent_pop_up_is_closed_by_its_own_button():

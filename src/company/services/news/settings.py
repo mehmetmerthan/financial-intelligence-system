@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-3"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-4"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -58,7 +58,7 @@ class Sources(_Strict):
 
 
 class BrowserSettings(_Strict):
-    headless: bool
+    mode: Literal["headless", "visible"] = "headless"     # visible: a Chrome window on the desktop
     chrome_major: Optional[int] = None
     page_load_timeout_s: float = Field(gt=0)
     settle_s: float = Field(ge=0)
@@ -116,10 +116,11 @@ class NewsSettings(_Strict):
         return cls.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
 
     def cohort_part(self) -> dict:
-        """What changes the analyst's input beyond its input_limits (D35): selection, extraction, fallback order and
-        the pipeline version. Timing, pop-up buttons, budgets and the SEC contact are operational and left out."""
+        """What changes the analyst's input beyond its input_limits (D35): selection, extraction, fallback order, the
+        browser mode (it decides which sites let the reader in) and the pipeline version. Timing, pop-up buttons,
+        budgets and the SEC contact are operational and left out."""
         part = {"selection": self.selection.model_dump(mode="json"), "extraction": self.extraction.model_dump(mode="json"),
                 "fallback_order": list(self.sources.fallback_order), "wire_search": self.sources.wire_search.enabled,
-                "pipeline": PIPELINE_VERSION}
+                "browser_mode": self.browser.mode, "pipeline": PIPELINE_VERSION}
         blob = json.dumps(part, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         return {"settings_sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest(), "pipeline": PIPELINE_VERSION}

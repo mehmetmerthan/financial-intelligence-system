@@ -18,8 +18,10 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
 
 ## With the full news texts and Alpaca (the next cohort, branch of 2026-10-16)
 
-- **Chrome must be installed** (Google Chrome; 155 was installed on 2026-10-16). The news reader starts it headless,
-  once per run, with a fresh temporary profile; the first start downloads the matching chromedriver. Without Chrome
+- **Chrome must be installed** (Google Chrome; 155 was installed on 2026-10-16). The news reader starts it in the
+  mode `browser.mode` in `config/news.yaml` sets (`headless` by default; `visible` opens a Chrome window, so the
+  computer must then be logged in, unlocked and awake during the run and the task set to "Run only when user is logged
+  on"), once per run, with a fresh temporary profile; the first start downloads the matching chromedriver. Without Chrome
   the run still completes, every news page is recorded as "browser unavailable" and the report's "Sorunlar" names it
   (exit code 1).
 - **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened

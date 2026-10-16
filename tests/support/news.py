@@ -17,9 +17,11 @@ from bs4 import BeautifulSoup
 
 from company.services.news import NewsReader, NewsSettings
 from company.services.news.browser import BrowserSession
+from company.services.news.browser import chrome_driver as REAL_CHROME_DRIVER    # before conftest replaces it
 from company.services.news.edgar import Edgar
 
 from .finviz_site import FIX, QUOTE_FIXTURES, ROOT
+
 
 @dataclass
 class FakePage:
@@ -27,6 +29,7 @@ class FakePage:
     title: str = ""
     final_url: str = ""
     popups: dict[str, str] = field(default_factory=dict)    # selector -> page source after clicking it
+    status: int = 200                                        # the HTTP status the page's navigation reports
 
 
 class FakeElement:
@@ -47,6 +50,7 @@ class FakeDriver:
     def __init__(self, web: Callable[[str], Any]) -> None:
         self.web = web
         self.page_source, self.current_url, self.title = "", "", ""
+        self.status: Optional[int] = None
         self.visited: list[str] = []
         self.quit_called = False
         self._popups: dict[str, str] = {}
@@ -56,7 +60,7 @@ class FakeDriver:
         page = self.web(url)
         if isinstance(page, Exception):
             raise page
-        self.page_source, self.title = page.html, page.title
+        self.page_source, self.title, self.status = page.html, page.title, page.status
         self.current_url = page.final_url or url
         self._popups = dict(page.popups)
 
@@ -71,7 +75,9 @@ class FakeDriver:
     def set_page_load_timeout(self, seconds: float) -> None:
         pass
 
-    def execute_script(self, script: str) -> str:
+    def execute_script(self, script: str, *args: Any) -> Any:
+        if "responseStatus" in script:                      # the navigation's HTTP status (browser._status)
+            return self.status
         return "complete"
 
     def quit(self) -> None:

@@ -170,6 +170,19 @@ request at a time, the circuit breaker, stop and ask the owner at a 403 / 429 / 
 (owner decision 2026-10-16; it was first read and respected per site): the reader opens only the article pages behind
 the headlines, one at a time. Agents still never browse (D16): code reads the pages and the analyst receives the texts
 (D33).
+*Browser mode and bot checks (owner decisions 2026-10-16, after the site survey).* The site survey found that the
+headless browser announced itself: its User-Agent said `HeadlessChrome` (undetected-chromedriver's own fix did not run)
+and it reported an 800x600 screen inside a larger window; 12 of the 14 sites that refused it let the same Chrome in as
+a visible window. The setting `browser.mode` is `headless` or `visible` (a window on the desktop at run time; part of
+the cohort key). In headless mode the browser removes those giveaways before any page is opened: no "Headless" in the
+User-Agent or in its client hints (Sec-CH-UA headers, navigator.userAgentData), a screen at least as large as the
+window; it checks that this took and is not used otherwise. This is the D45 browser not announcing itself, not a trick
+to pass a challenge: a challenge is still never solved. The default stays `headless` until the owner chooses after
+the re-check of 2026-10-18. A page counts as a bot check only when it is a challenge page (a challenge title such as
+"Just a moment...", "Attention Required", "Access Denied", "Are you a robot?"), answers 401, 403 or 429, or is a
+short page (under 1,000 visible characters) that carries a protection vendor's script or tag; never on such a script
+or tag alone, because ordinary pages carry them too (the survey's AP pages had Cloudflare's
+`/cdn-cgi/challenge-platform` script, every Dow Jones page has DataDome's tag).
 
 **D46. The news analyst receives the full text of each candidate's recent news (owner decision 2026-10-16).**
 - *Which headlines:* every headline dated within the 7 days before the run, plus the catalyst story behind the
@@ -210,9 +223,12 @@ the headlines, one at a time. Agents still never browse (D16): code reads the pa
   `login_wall` and not used; nothing is done to get past it (D45). The wall is detected in the page's visible text: a
   clear phrase ("subscribe to continue reading", "create a free account to continue") marks the page even when a teaser
   above it is long enough, so a teaser is never given as the full text; a softer phrase ("already a subscriber") only
-  when the text is short. Every try is stored with its site and outcome (`news_items.attempts`), the run's coverage
-  counts the outcomes per site, and the weekly report has a table of all tries per site, so the stored runs show which
-  sites are really walled.
+  when the text is short. Wall phrases are checked before bot markers, so a walled page is a wall even when a
+  protection vendor's tag sits on it (WSJ's wall had been recorded as a bot check). Clear phrases include Bloomberg's
+  "Subscribe now for unlimited access" and Dow Jones's "Continue reading your article with a ... subscription" (owner
+  decision 2026-10-16, after the survey had counted Bloomberg's 609-character teaser as an article). Every try is
+  stored with its site and outcome (`news_items.attempts`), the run's coverage counts the outcomes per site, and the
+  weekly report has a table of all tries per site, so the stored runs show which sites are really walled.
 - *Time:* no page is opened after `analyst_cutoff` minus 15 minutes, and a candidate's reading stops after 120 s or
   10 page opens.
 - *Cohort:* the analyst's prompt version and hash, its output-schema hash and input limits, and a new `news` part (the

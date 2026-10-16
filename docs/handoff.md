@@ -363,7 +363,7 @@ its own). Cohort c1 keeps running on `main` unchanged until the owner switches. 
 [versions/v0.md](versions/v0.md) §15; decisions: [decisions/0002](decisions/0002-foundation-decisions.md) D45-D47.
 
 **New cohort.** The key changes in the news analyst's part (prompt v4 and its hash, output-schema hash, input limits)
-and gains a `news` part: `574b47a687480cd1` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
+and gains a `news` part: `ad998b9d7b5f5c39` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
 an additive migration (checked on a copy of the c1 database: every row kept).
 
 **Settings** (mine unless marked as the owner's; each one in a config file, those marked * in the cohort key). The
@@ -384,7 +384,9 @@ fuse of $60. The others still await confirmation:
 | Per-run site stop (owner decision 2026-10-16) | a site that shows a bot check or refuses the connection is skipped for the rest of the run (`site_stopped`, with the reason); its headlines go to their fallbacks; tried again the next run. Chrome's own error page is a `connection_error` | `services/news/reader.py` `STOP_SITE_ON` |
 | Wire site search * | off until verified | `sources.wire_search.enabled` |
 | robots.txt | not read (owner decision 2026-10-16) | — |
-| Browser | headless Chrome, 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
+| Browser mode * (owner decisions 2026-10-16) | `headless` (default until the owner chooses after the re-check of 2026-10-18) or `visible` (a window on the desktop at run time). Headless removes "HeadlessChrome" from the User-Agent and client hints and reports a real screen size, checked before any page | `browser.mode` |
+| Bot check (owner decision 2026-10-16) | only a challenge page (title), a 401 / 403 / 429 status or a short page (under 1,000 visible characters) with a vendor's script or tag; never a script or tag alone. Wall phrases are checked before bot markers | `services/news/browser.py`, `extract.py` |
+| Browser timing | 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
 | Per candidate | 10 page opens, 120 s | `limits` |
 | Stop reading | 15 min before `analyst_cutoff` (08:45 New York) | `limits.stop_reading_minutes_before_cutoff` |
 | Finviz article budget | 30 pages per run, 1 page kept per candidate still to load | `limits.finviz_articles_per_run` |
@@ -397,8 +399,9 @@ fuse of $60. The others still await confirmation:
 - Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).
 - Give a contact email for SEC EDGAR (`config/news.yaml` `sec.contact_email`); without it the SEC fallback stays off.
 - Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
-- Approve or change the settings above that are not yet confirmed, and decide the reader's browser mode after the
-  site survey of 2026-10-16 (headless today).
+- Approve or change the settings above that are not yet confirmed, and choose the browser mode after the re-check of
+  2026-10-18 (Business Wire and Reuters first, then Friday's refusers in the fixed headless mode, the visible window
+  where they still refuse). The survey (2026-10-16) and the re-check results are in the session's scratchpad.
 
 **Plan (each step needs its own go):**
 1. *Dry run with the fake LLM* on the branch, in the pre-market window, after that day's c1 run on `main` (for

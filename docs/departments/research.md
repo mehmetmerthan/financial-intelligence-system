@@ -85,7 +85,10 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   phrase is not used even when a teaser above the wall is long enough. robots.txt is not read. A site that shows a
   bot check or refuses the connection (Chrome's own error page counts as a connection error) is skipped for the rest
   of the run: its other links are recorded as `site_stopped` with the reason and go straight to their fallbacks; the
-  next run tries the site again (owner decisions 2026-10-16).
+  next run tries the site again (owner decisions 2026-10-16). A bot check is only a challenge page, a 401 / 403 / 429
+  status or a short page with a protection vendor's script or tag (ordinary pages carry those scripts too); wall
+  phrases are checked first. `browser.mode`: `headless` (without its giveaways: no "HeadlessChrome" in the User-Agent
+  or client hints, a real screen size) or `visible` (a window on the desktop at run time).
 - **Limits** (agent `input_limits`, part of the cohort key): `news_texts` 6, `news_text_chars` 12,000 (after
   boilerplate removal), `news_total_chars` 48,000 per candidate. Operational limits (`config/news.yaml` `limits`): 10
   page opens and 120 s per candidate; nothing is opened after `analyst_cutoff` − 15 min.

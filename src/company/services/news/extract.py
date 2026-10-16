@@ -6,9 +6,14 @@ A boilerplate section runs from its heading to the next heading that starts real
 as "Condensed Consolidated Balance Sheets"), so tables after the safe-harbour text are kept. An "About ..." section is
 removed only when its first paragraph describes a company (an "About <drug>" or "About the trial" section is kept).
 
-Quality: a text shorter than `min_chars` after trimming is no text, classified as a bot check, a subscription wall or a
-login wall when the page shows such markers; a page that does not contain at least `headline_overlap_min` of the
-headline's words is the wrong page (a dead link redirected to a home page).
+Quality: a text shorter than `min_chars` after trimming is no text; a page that does not contain at least
+`headline_overlap_min` of the headline's words is the wrong page (a dead link redirected to a home page).
+
+Order (owner decisions 2026-10-16, after the site survey): wall phrases are checked first, so a walled page is a wall
+even when a protection vendor's tag sits on it (DataDome's tag is on every Dow Jones page). A short text is a bot check
+only when the page shows a challenge's words, or is a short page (under `SHORT_PAGE_CHARS` visible characters) that
+carries a vendor's script or tag: never on such a script or tag alone, because ordinary pages carry them too
+(Cloudflare's /cdn-cgi/challenge-platform script, DataDome's tag, HUMAN's script, Google's reCAPTCHA).
 
 Walls (owner decision 2026-10-16): no site is skipped in advance; a page is opened once, and one that shows a
 subscription or login wall is recorded as such and not used, never a trick to get past it (D45). Wall phrases are
@@ -26,16 +31,30 @@ from bs4 import BeautifulSoup
 from .select import tokens
 from .settings import Extraction
 
-BOT_MARKERS = ("captcha", "verify you are human", "are you a robot", "unusual traffic", "cf-chl", "challenge-platform",
-               "just a moment...", "access denied", "px-captcha", "perimeterx", "datadome", "checking your browser",
-               "please enable js and disable any ad blocker")
+# A page with less visible text than this is short. Site survey 2026-10-16: its 19 challenge and block pages showed
+# 3 to 757 visible characters (Cloudflare's "Attention Required!" the most), its shortest ordinary page 1,820.
+SHORT_PAGE_CHARS = 1_000
+# A challenge page's words, in its visible text
+BOT_TEXT = ("verify you are human", "verifying you are human", "are you a robot", "unusual traffic",
+            "checking your browser", "checking if the site connection is secure", "access to this page has been denied",
+            "you don't have permission to access", "please enable js and disable any ad blocker", "press & hold",
+            "press and hold", "why have i been blocked", "you have been blocked", "incapsula incident id",
+            "pardon our interruption", "complete the security check")
+# Protection vendors' scripts and tags (Cloudflare, HUMAN/PerimeterX, DataDome, Imperva, Akamai): they count only on a
+# short page, since ordinary pages carry them too
+BOT_HTML = ("cf-chl", "challenge-platform", "px-captcha", "captcha-delivery", "perimeterx", "datadome",
+            "_incapsula_resource", "errors.edgesuite.net")
 # wall -> (clear phrases: a wall whatever the text length, softer phrases: a wall only when the text is short)
 WALL_MARKERS = {
     "paywall": (("subscribe to continue reading", "subscribe to read the full", "subscribe to read this",
                  "subscribe to unlock", "subscription required", "this article is for subscribers",
                  "for subscribers only", "available to subscribers only", "exclusively for subscribers",
                  "to continue reading this article", "continue reading with a subscription", "unlock this article",
-                 "premium members only", "this content is for premium"),
+                 "premium members only", "this content is for premium",
+                 # Bloomberg and Dow Jones (WSJ, Barron's) prompts below a teaser (site survey 2026-10-16)
+                 "subscribe now for unlimited access", "subscribe for unlimited access", "subscribe to get unlimited access",
+                 "subscribe to keep reading", "subscribe now to keep reading", "keep reading with a subscription",
+                 "continue reading your article with a", "to read the full story, subscribe"),
                 ("subscribe to continue", "subscribe to read", "already a subscriber", "to continue reading",
                  "start your free trial", "become a member to", "premium article", "subscribe now")),
     "login_wall": (("sign in to continue reading", "sign in to read the full", "sign in to read this",
@@ -140,11 +159,6 @@ def headline_overlap(headline: str, text: str) -> float:
     return len(words & have) / len(words)
 
 
-def _markers(page: str, names: tuple[str, ...]) -> list[str]:
-    low = page[:400_000].lower()
-    return [m for m in names if m in low]
-
-
 def visible_text(page: str) -> str:
     """The page's text as a reader sees it, lower case: scripts, styles, templates and noscript left out."""
     if not page:
@@ -166,19 +180,30 @@ def wall(visible: str, short: bool) -> tuple[str, str]:
     return "", ""
 
 
+def bot_sign(page: str, visible: str) -> str:
+    """The first sign that the page is a challenge or block page: a challenge's words in the visible text, or a
+    vendor's script or tag on a short page; "" for none."""
+    shown = next((m for m in BOT_TEXT if m in visible), "")
+    if shown or len(visible) >= SHORT_PAGE_CHARS:
+        return shown
+    low = page[:400_000].lower()
+    return next((m for m in BOT_HTML if m in low), "")
+
+
 def finish(raw: str, title: str, published: str, headline: str, cfg: Extraction, page: str = "") -> Extracted:
     text, removed = trim_boilerplate(raw)
     ex = Extracted(title=title or "", published=published or "", text=text, chars_extracted=len(raw),
                    chars_trimmed=len(text), removed=removed)
     short = len(text) < cfg.min_chars
-    bot = _markers(page, BOT_MARKERS) if short else []
-    walled, phrase = ("", "") if bot else wall(visible_text(page), short)
-    if bot:
-        ex.status, ex.note = "bot_check", ", ".join(bot)[:120]
-    elif walled:
+    visible = visible_text(page)
+    walled, phrase = wall(visible, short)                # a wall first: vendors' tags sit on walled pages too
+    sign = bot_sign(page, visible) if short and not walled else ""
+    if walled:
         ex.status = walled
         ex.note = (f"{phrase!r} on the page" + ("" if short else
                    f"; {len(text)} characters shown above the wall (a teaser, not used)"))[:200]
+    elif sign:
+        ex.status, ex.note = "bot_check", f"{sign!r} on the page"[:120]
     elif short:
         ex.status = "no_text" if not raw.strip() else "too_short"
         ex.note = f"{len(text)} characters after trimming"
