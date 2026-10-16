@@ -304,3 +304,27 @@ def test_bot_checks_and_wrong_pages_are_reasons_not_texts():
     pack = read(reader(web=web), news)
     reasons = {i.position: i.reason for i in pack.items}
     assert (reasons[0], reasons[1], reasons[2]) == ("bot_check", "wrong_page", "too_short")
+
+
+def sized(title, chars):
+    """One paragraph of about `chars` characters about `title`: a short page, or a short but complete release."""
+    sentence = f"{title} was confirmed by the company in a statement on Thursday morning, with details to follow. "
+    return [(sentence * (chars // len(sentence) + 1))[:chars].rsplit(" ", 1)[0] + "."]
+
+
+def test_a_short_browser_page_is_not_a_full_article_but_a_short_finviz_copy_is():
+    """Owner decision 2026-10-17: a page read in the browser is a full article only from min_article_chars (the
+    re-check's Barron's Advisor page: 1,153 characters above a registration form, no known wall phrase); the reader goes
+    on to the event's other links. A Finviz-hosted copy is a complete text and keeps min_chars, so a short release
+    (a dividend notice) is still read from it."""
+    title = "OPKO Health Declares Special Dividend of 25 Cents"
+    yahoo, copy = "https://finance.yahoo.com/news/opko-special-dividend.html", "/news/403000/opko-special-dividend"
+    gw = FakeGateway({copy: (title, sized(title, 600))})
+    web = SyntheticWeb({yahoo: FakePage(article_html(title, sized(title, 1153)), title)})
+    pack = read(reader(gw, web=web), {"news": [row(title, "Yahoo Finance", yahoo),
+                                               row(title, "MT Newswires", copy, minute=40)]})
+    tried = [(a["kind"], a["outcome"]) for i in pack.items for a in i.attempts]
+    assert tried == [("free", "too_short"), ("finviz", "read")]                  # the Yahoo page first, then the copy
+    note = next(a["note"] for i in pack.items for a in i.attempts if a["outcome"] == "too_short")
+    assert f"below the {SETTINGS.extraction.min_article_chars}-character minimum" in note
+    assert pack.articles[0].kind == "finviz" and 400 <= len(pack.articles[0].text) < 1400

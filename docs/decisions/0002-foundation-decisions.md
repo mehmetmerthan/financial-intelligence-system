@@ -177,8 +177,13 @@ a visible window. The setting `browser.mode` is `headless` or `visible` (a windo
 the cohort key). In headless mode the browser removes those giveaways before any page is opened: no "Headless" in the
 User-Agent or in its client hints (Sec-CH-UA headers, navigator.userAgentData), a screen at least as large as the
 window; it checks that this took and is not used otherwise. This is the D45 browser not announcing itself, not a trick
-to pass a challenge: a challenge is still never solved. The default stays `headless` until the owner chooses after
-the re-check of 2026-10-18. A page counts as a bot check only when it is a challenge page (a challenge title such as
+to pass a challenge: a challenge is still never solved. *Owner decision 2026-10-17: the fixed headless mode is the
+daily mode.* In the re-check of 2026-10-16 (23:50-23:58 Istanbul) it got past the protection on 11 of the 14 sites
+that had refused the old headless browser, the same as the visible window except for Reuters: Reuters lets only the
+visible window in (DataDome's automatic device check cleared after 2.5 s there, while headless stayed at 401), and
+Business Wire refuses both modes (403, Akamai), so its releases are reached through their Finviz-hosted copies; WSJ
+refused both modes that night and shows a subscription wall anyway. A page counts as a bot check only when it is a
+challenge page (a challenge title such as
 "Just a moment...", "Attention Required", "Access Denied", "Are you a robot?"), answers 401, 403 or 429, or is a
 short page (under 1,000 visible characters) that carries a protection vendor's script or tag; never on such a script
 or tag alone, because ordinary pages carry them too (the survey's AP pages had Cloudflare's
@@ -226,7 +231,14 @@ or tag alone, because ordinary pages carry them too (the survey's AP pages had C
   when the text is short. Wall phrases are checked before bot markers, so a walled page is a wall even when a
   protection vendor's tag sits on it (WSJ's wall had been recorded as a bot check). Clear phrases include Bloomberg's
   "Subscribe now for unlimited access" and Dow Jones's "Continue reading your article with a ... subscription" (owner
-  decision 2026-10-16, after the survey had counted Bloomberg's 609-character teaser as an article). Every try is
+  decision 2026-10-16, after the survey had counted Bloomberg's 609-character teaser as an article), and its newer
+  "Get unlimited access ... Claim This Offer" (owner decision 2026-10-17, after the re-check's 453-character teaser).
+  *Teaser minimum (owner decision 2026-10-17):* a page read in the browser counts as a full article only from
+  `extraction.min_article_chars` (1,400 characters after the boilerplate is removed); a shorter text is recorded as
+  too short and the reader goes on to the fallback sources, so a teaser above a wall whose wording is not known is
+  never given as the full text. The value lies between the longest teaser seen (1,153 characters: Barron's Advisor,
+  above a registration form; then MarketWatch 804, Bloomberg 609 and 453) and the shortest real article (1,667: PR
+  Newswire in Part C). Finviz-hosted copies and SEC exhibits are complete texts and keep `min_chars` (400). Every try is
   stored with its site and outcome (`news_items.attempts`), the run's coverage counts the outcomes per site, and the
   weekly report has a table of all tries per site, so the stored runs show which sites are really walled.
 - *Time:* no page is opened after `analyst_cutoff` minus 15 minutes, and a candidate's reading stops after 120 s or

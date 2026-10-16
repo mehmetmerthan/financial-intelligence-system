@@ -54,10 +54,11 @@ new cohort; it goes live only after a dry run, a rehearsal and the switch, each 
   read with a real browser that does not announce itself as automation (undetected-chromedriver, `services/news/`);
   still never: solving a CAPTCHA, logging in, paywall tricks, archive copies. Pop-ups only through their own buttons;
   robots.txt not read; a site that shows a bot check or refuses the connection is skipped for the rest of the run;
-  `browser.mode` headless (without its giveaways) or visible; a bot check only on a challenge page, a 401 / 403 / 429
-  or a short page, walls first (owner decisions 2026-10-16). Finviz-hosted article pages go through FinvizGateway
-  (`news_article`, own per-run budget; the first 403 / 429 / CAPTCHA stops them for the New York day without the
-  circuit breaker, and the run reports it).
+  `browser.mode` headless (without its giveaways; the daily mode, owner 2026-10-17) or visible; a bot check only on a
+  challenge page, a 401 / 403 / 429 or a short page, walls first (owner decisions 2026-10-16); a page read in the
+  browser is a full article only from 1,400 characters (2026-10-17). Finviz-hosted article pages go through
+  FinvizGateway (`news_article`, own per-run budget; the first 403 / 429 / CAPTCHA stops them for the New York day
+  without the circuit breaker, and the run reports it).
   Requests that are not Finviz loads go to `logs/web_requests.log`.
 - Never paste full HTML into chat; save to disk, analyze with Python, print short summaries.
 - **Permanent owner rule (2026-10-05): scripts never swallow errors silently.** Every failed step is logged, appears in

@@ -54,7 +54,10 @@ WALL_MARKERS = {
                  # Bloomberg and Dow Jones (WSJ, Barron's) prompts below a teaser (site survey 2026-10-16)
                  "subscribe now for unlimited access", "subscribe for unlimited access", "subscribe to get unlimited access",
                  "subscribe to keep reading", "subscribe now to keep reading", "keep reading with a subscription",
-                 "continue reading your article with a", "to read the full story, subscribe"),
+                 "continue reading your article with a", "to read the full story, subscribe",
+                 # Bloomberg's banner in the re-check of 2026-10-16 ("Get unlimited access for just $1,99 your first
+                 # month ... Claim This Offer")
+                 "get unlimited access", "claim this offer", "unlock the global benchmark for business news"),
                 ("subscribe to continue", "subscribe to read", "already a subscriber", "to continue reading",
                  "start your free trial", "become a member to", "premium article", "subscribe now")),
     "login_wall": (("sign in to continue reading", "sign in to read the full", "sign in to read this",
@@ -188,6 +191,17 @@ def bot_sign(page: str, visible: str) -> str:
         return shown
     low = page[:400_000].lower()
     return next((m for m in BOT_HTML if m in low), "")
+
+
+def teaser_check(ex: Extracted, cfg: Extraction) -> Extracted:
+    """A page read in the browser (owner decision 2026-10-17): a text below `min_article_chars` never counts as a full
+    article - it may be a teaser above a wall whose wording is not known - so it is too short and the reader goes on
+    to the fallback sources. Finviz-hosted copies and SEC exhibits are complete texts and are not checked here."""
+    if ex.status == "ok" and ex.chars_trimmed < cfg.min_article_chars:
+        ex.status = "too_short"
+        ex.note = (f"{ex.chars_trimmed} characters: below the {cfg.min_article_chars}-character minimum for a full "
+                   "article read in the browser")
+    return ex
 
 
 def finish(raw: str, title: str, published: str, headline: str, cfg: Extraction, page: str = "") -> Extracted:

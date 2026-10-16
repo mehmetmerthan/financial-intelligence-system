@@ -88,7 +88,10 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   next run tries the site again (owner decisions 2026-10-16). A bot check is only a challenge page, a 401 / 403 / 429
   status or a short page with a protection vendor's script or tag (ordinary pages carry those scripts too); wall
   phrases are checked first. `browser.mode`: `headless` (without its giveaways: no "HeadlessChrome" in the User-Agent
-  or client hints, a real screen size) or `visible` (a window on the desktop at run time).
+  or client hints, a real screen size; the daily mode, owner decision 2026-10-17) or `visible` (a window on the
+  desktop at run time). A page read in the browser counts as a full article only from 1,400 characters
+  (`extraction.min_article_chars`); a shorter one is too short and the fallbacks are tried (Finviz-hosted copies and
+  SEC exhibits keep 400).
 - **Limits** (agent `input_limits`, part of the cohort key): `news_texts` 6, `news_text_chars` 12,000 (after
   boilerplate removal), `news_total_chars` 48,000 per candidate. Operational limits (`config/news.yaml` `limits`): 10
   page opens and 120 s per candidate; nothing is opened after `analyst_cutoff` − 15 min.

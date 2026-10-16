@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-4"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-5"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -38,6 +38,7 @@ class Selection(_Strict):
 
 class Extraction(_Strict):
     min_chars: int = Field(ge=1)
+    min_article_chars: int = Field(ge=1)          # a page read in the browser: the minimum for a full article
     headline_overlap_min: float = Field(ge=0, le=1)
     min_chars_after_char_limit: int = Field(ge=1)
     trim_version: int

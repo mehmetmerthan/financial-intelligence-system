@@ -37,7 +37,8 @@ from company.services.finviz.errors import (ArticleBlockedError, BlockedError, C
 
 from .browser import BrowserSession
 from .edgar import Edgar
-from .extract import Extracted, cap_text, extract_html, from_blocks, headline_overlap, shingle_overlap
+from .extract import (Extracted, cap_text, extract_html, from_blocks, headline_overlap, shingle_overlap,
+                      teaser_check)
 from .select import Event, Headline, is_press_release, plan_reading
 from .settings import NewsSettings
 
@@ -376,7 +377,7 @@ class NewsReader:
             attempt.update(outcome="browser_unavailable" if page.status == "unavailable" else page.status,
                            note=page.note[:200])
             return None
-        ex = extract_html(page.html, page.final_url or m.link, m.title, self.s.extraction)
+        ex = teaser_check(extract_html(page.html, page.final_url or m.link, m.title, self.s.extraction), self.s.extraction)
         if page.actions:
             attempt["note"] = "; ".join(page.actions)[:200]
         return self._article(m, role, ex, page.final_url or m.link, kind, "browser", limits, attempt)
@@ -422,7 +423,8 @@ class NewsReader:
         opens["n"] += 1
         art = None
         if page.status == "ok":
-            ex = extract_html(page.html, page.final_url or target, rep.title, self.s.extraction)
+            ex = teaser_check(extract_html(page.html, page.final_url or target, rep.title, self.s.extraction),
+                              self.s.extraction)
             art = self._article(rep, role, ex, page.final_url or target, "wire", "browser", limits, attempt)
         else:
             attempt["outcome"] = page.status

@@ -112,11 +112,29 @@ def release_paragraphs(title: str) -> list[str]:
     city = ("NEW YORK", "BOSTON", "MIAMI", "AUSTIN", "SAN DIEGO", "DENVER")[seed % 6]
     month = ("November", "December", "January", "February")[seed % 4]
     a, b, c = 3 + seed % 97, 11 + seed % 53, 2 + seed % 29
+    w = words + ["program"] * 4                         # one- or two-word titles still fill every slot
+    quarter = ("first", "second", "third", "fourth")[seed % 4]
+    # As long as a real release (the reader's minimum for a full article read in the browser is 1,400 characters);
+    # every sentence carries the title's words or the release's own figures, so two releases never share a text.
     return [f"{city}, Oct. 5, 2026 /PRNewswire/ -- {title}. Under the terms announced today, {' '.join(words[:4])} "
             f"covers {c} sites and an initial {a}.{seed % 10} million dollars of committed volume, recognised from "
             f"{month}.",
             f"Management said {' '.join(words[-4:])} should add about {b} percent to revenue over {c + 1} quarters, "
             f"with code {seed % 100000} assigned to the program and the first step due in {month}.",
+            f"The {w[0]} {w[1]} plan runs in {c} phases: phase one opens {a} sites in {month}, phase two adds {b} more "
+            f"in the {quarter} quarter, and {seed % 9 + 2} partners join the {w[-1]} effort at the start.",
+            f"Finance chief Alex {city.title()} said the {w[2]} terms carry {b + 4} percent gross margin in year one, "
+            f"{c + 7} percent by year three, and a {a % 10 + 1}.{seed % 7} million dollar reserve for the {w[1]} "
+            f"rollout.",
+            f"Customers in {c + 3} states asked for the {w[0]} service; {a + 5} of them signed letters of intent worth "
+            f"{b + 2}.{seed % 5} million dollars, and {seed % 13 + 3} more are in talks for {month} start dates.",
+            f"The board approved the {w[-2]} budget of {a + b}.{seed % 3} million dollars on a {seed % 5 + 4} to 1 "
+            f"vote, with {c} directors present, and set a review of the {w[-1]} results for the {quarter} quarter.",
+            f"Analysts at {c + 2} firms expect the {w[1]} {w[2]} line to reach {a + 9} sites by {month} 2027, with "
+            f"{b - 3} percent of units shipped from the {city.title()} plant and {seed % 11 + 1} new hires there.",
+            f"Over the {c + 4} months to {month}, {w[0]} orders rose {a % 40 + 5} percent while {w[-1]} costs fell "
+            f"{b % 9 + 1}.{seed % 8} percent, leaving {c + a % 7} open positions and a {quarter}-quarter target of "
+            f"{a + c}.{seed % 6} million dollars in new {w[1]} bookings.",
             "About Example Holdings",
             "Example Holdings, Inc. (NASDAQ: EXH) is a technology company headquartered in New York.",
             "Forward-Looking Statements",

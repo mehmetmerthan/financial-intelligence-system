@@ -31,6 +31,9 @@ RECAPTCHA = '<script async="" src="https://www.gstatic.com/recaptcha/releases/x/
 BLOOMBERG_TITLE = "S&P 500 Holds Steady as Fed Rate Hold Expectations Rise After Warsh Remarks"
 BLOOMBERG_WALL = ("Subscribe now for unlimited access to Bloomberg.com and the Bloomberg app Global news that uncovers a "
                   "new tomorrow. Cancel anytime. Claim This Offer")
+# ... and its new wording in the re-check of 2026-10-16 (headless), above a 453-character teaser
+BLOOMBERG_WALL_RECHECK = ("Get unlimited access for just $1,99 your first month Unlock the global benchmark for business "
+                          "news. Claim This Offer")
 # Reuters (survey, all three modes): DataDome's challenge page, answered with 401
 REUTERS_CHALLENGE = ('<html lang="en"><head><title>reuters.com</title></head><body style="margin:0">'
                      "<script data-cfasync=\"false\">var dd={'rt':'c','cid':'x','hsh':'x','t':'fe','s':0,'e':'x',"
@@ -112,6 +115,15 @@ def test_bloombergs_teaser_above_the_subscribe_prompt_is_a_wall_never_an_article
     html = article_html(BLOOMBERG_TITLE, [filler(609)], extra_body=RECAPTCHA + f"<div>{BLOOMBERG_WALL}</div>")
     ex = extract_html(html, "https://www.bloomberg.com/news/articles/2026-10-16/x", BLOOMBERG_TITLE, CFG)
     assert ex.status == "paywall" and "subscribe now for unlimited access" in ex.note and "teaser" in ex.note
+
+
+def test_bloombergs_new_banner_wording_is_a_wall_too():
+    """The re-check (2026-10-16): Bloomberg's banner read "Get unlimited access ... Claim This Offer", and its
+    453-character teaser had counted as an article."""
+    title = "S&P 500 Suffers Worst Week Since June as AI Fears Hit Chipmakers"
+    html = article_html(title, [filler(453)], extra_body=RECAPTCHA + f"<div>{BLOOMBERG_WALL_RECHECK}</div>")
+    ex = extract_html(html, "https://www.bloomberg.com/news/articles/2026-10-16/x", title, CFG)
+    assert ex.status == "paywall" and "get unlimited access" in ex.note
 
 
 def test_a_live_page_with_little_text_and_datadomes_tag_is_too_short_not_a_bot_check():

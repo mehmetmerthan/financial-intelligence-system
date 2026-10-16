@@ -23,6 +23,12 @@ selection:
 
 extraction:
   min_chars: 400                      # shorter article text (after trimming) counts as no text
+  # A page read in the browser counts as a full article only from this length (owner decision 2026-10-17): a shorter
+  # text is too short and the reader goes on to the fallback sources (a teaser above a wall whose wording is not
+  # known). Chosen from the real data: the longest teaser 1,153 characters (Barron's Advisor, above a registration
+  # form), then 804 (MarketWatch), 609 and 453 (Bloomberg); the shortest real article 1,667 (PR Newswire, Part C).
+  # Finviz-hosted copies and SEC exhibits are complete texts and keep `min_chars`.
+  min_article_chars: 1400
   headline_overlap_min: 0.5           # share of the headline's words the page must contain, else "wrong page"
   min_chars_after_char_limit: 600     # a text trimmed below this by the per-candidate total is dropped instead
   trim_version: 1                     # bump when the boilerplate rules in services/news/extract.py change
@@ -48,8 +54,8 @@ sources:
 
 browser:                              # undetected-chromedriver with the installed Chrome (D45)
   # headless | visible (a Chrome window on the desktop at run time). Headless hides what gave it away to the sites'
-  # bot protection (the HeadlessChrome User-Agent and client hints, the 800x600 screen). The owner chooses the mode
-  # after the re-check of 2026-10-18; until then headless.
+  # bot protection (the HeadlessChrome User-Agent and client hints, the 800x600 screen). Owner decision 2026-10-17
+  # after the re-check: headless (as good as the window everywhere but Reuters, which lets only the window in).
   mode: headless
   chrome_major: null                  # pin the Chrome major version for the driver (null = the installed one)
   page_load_timeout_s: 25
