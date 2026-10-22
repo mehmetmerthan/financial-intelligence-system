@@ -24,7 +24,9 @@ import yaml
 from .catalog import Catalog, nearest
 from .errors import ValidationError
 
-SECTION_BY_PATH = {"/stock": "quote.overview", "/quote.ashx": "quote.overview", "/screener": "screener.views"}
+# /screener/stocks: the screener's address since 2026-10-21 (/screener redirects there), same page and masking rules
+SECTION_BY_PATH = {"/stock": "quote.overview", "/quote.ashx": "quote.overview", "/screener": "screener.views",
+                   "/screener/stocks": "screener.views", "/screener/etf": "screener.views"}
 NUMERIC_TYPES = {"decimal", "integer", "number_with_suffix", "percent"}
 
 

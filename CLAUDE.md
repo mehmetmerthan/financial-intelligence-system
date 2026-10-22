@@ -6,8 +6,11 @@ An AI trading company built in measured stages (docs/00-vision.md). Exists today
 and the v0 prediction lab (`src/company/`, `company` command).
 
 ## Current phase
-**v0 measurement running since 2026-10-13 (cohort `55154a9d7325192f`; live forward measurement only, D44); the
-owner starts each daily run (`company run-daily --go`) with an explicit go; decision meeting ~17–20 November 2026.
+**Cohort c1 ended on 2026-10-22 (D48): no new c1 predictions; no `run-daily` or `measure` on `main` until the Alpaca
+backfill has filled c1's missing closes; its open outcomes are then measured to completion with Alpaca closes. Finviz
+moved its screener on 2026-10-21 (repair on the branch).** Before: v0 measurement ran from 2026-10-13 (cohort
+`55154a9d7325192f`; live forward measurement only, D44); the owner starts each run (`company run-daily --go`) with an
+explicit go; decision meeting ~17–20 November 2026.
 State, daily routine, missed-day behaviour, freeze and history: docs/handoff.md.** v0 spec + "Built" section:
 docs/versions/v0.md; finished brief and approved plan: `docs/history/briefs/V0_BUILD_PROMPT.md`. Done before
 (docs/03-roadmap.md): Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never

@@ -111,7 +111,7 @@ class FixtureSite:
             if t in QUOTE_FIXTURES:
                 return 200, html(QUOTE_FIXTURES[t][0]), None
             return 404, "not found", None
-        if u.path == "/screener":
+        if u.path in ("/screener", "/screener/stocks", "/screener/etf"):   # the old page's layout (table)
             ids = [int(x) for x in q["c"].split(",")]
             tickers = q["t"].split(",") if "t" in q else None
             return 200, subset_page(ids, tickers), None

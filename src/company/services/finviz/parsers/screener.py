@@ -1,10 +1,16 @@
 """Screener result page -> total count and rows of raw display strings, in the requested column order.
 
-Header labels are not unique ("Dividend" is column 14 and 75), so cells are mapped by position: the page header
-must equal the header labels of the requested column ids, in order, or ParseError is raised.
+Since 2026-10-21 Finviz serves the screener at /screener/stocks (and ETFs at /screener/etf): the page draws its table
+in the browser from one JSON block (data/rows/i/text|numbers/<key>, data/totalCount, data/firstRow). Each requested
+column is read from its key and formatted as the page shows it (catalog/screener/page_columns.json, verified on the
+rendered pages of 2026-10-22), so the rows are the same display strings as before; a column without a mapping is a
+ParseError. The old page (an HTML table with "#1 / N Total", kept in the fixtures) is still read: header labels are
+not unique ("Dividend" is column 14 and 75), so cells are mapped by position: the page header must equal the header
+labels of the requested column ids, in order, or ParseError is raised.
 """
 from __future__ import annotations
 
+import json
 import re
 
 from bs4 import BeautifulSoup
@@ -26,6 +32,68 @@ def parse_total(soup) -> int:
     raise ParseError("screener total ('#1 / N Total') not found")
 
 
+def _suffix(x: float) -> str:
+    for cut, s in ((1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if abs(x) >= cut:
+            return f"{x / cut:.2f}{s}"
+    return f"{x:.2f}"
+
+
+# the formats the page shows its values in (catalog/screener/page_columns.json "formats")
+PAGE_FORMATS = {
+    "text": lambda v: str(v),
+    "decimal2": lambda v: f"{v:.2f}",
+    "percent2": lambda v: f"{v:.2f}%",
+    "integer_commas": lambda v: f"{round(v):,}",
+    "suffix2_millions": lambda v: _suffix(v * 1e6),
+}
+
+
+def page_block(soup) -> dict | None:
+    """The new page's JSON block (it holds data/rows), or None for the old page."""
+    for sc in soup.find_all("script", type="application/json"):
+        text = sc.string or ""
+        if '"totalCount"' in text:
+            try:
+                block = json.loads(text)
+            except ValueError as e:
+                raise ParseError(f"screener JSON block unreadable: {e}") from None
+            if isinstance(block.get("data"), dict) and isinstance(block["data"].get("rows"), list):
+                return block
+    return None
+
+
+def page_cell(value, fmt: str) -> str:
+    if value is None or value == "":
+        return "-"
+    if fmt != "text" and not isinstance(value, (int, float)):
+        raise ParseError(f"screener value {value!r} is not a number (format {fmt})")
+    return PAGE_FORMATS[fmt](value)
+
+
+def parse_page_block(block: dict, ids: list[int], columns_map: dict[int, dict]) -> dict:
+    """The new page: -> {total, rows: [[display string, ...] in ids order]}."""
+    data = block["data"]
+    if not isinstance(data.get("totalCount"), int):
+        raise ParseError("screener totalCount not found in the page's JSON block")
+    missing = [i for i in ids if i not in columns_map]
+    if missing:
+        raise ParseError(f"screener columns {missing} are not mapped on Finviz's screener page since 2026-10-21 "
+                         "(catalog/screener/page_columns.json)")
+    first = int(data.get("firstRow") or 0)
+    rows = []
+    for n, r in enumerate(data["rows"]):
+        cells = []
+        for cid in ids:
+            m = columns_map[cid]
+            if m["format"] == "row_number":
+                cells.append(str(first + n + 1))
+                continue
+            cells.append(page_cell((r.get(m["part"]) or {}).get(m["key"]), m["format"]))
+        rows.append(cells)
+    return {"total": data["totalCount"], "rows": rows}
+
+
 def cell_text(td, is_ticker: bool) -> str:
     if is_ticker:  # the cell also holds the logo letter ("K KOSS"); the ticker link is clean
         a = td.select_one("a.tab-link")
@@ -33,9 +101,15 @@ def cell_text(td, is_ticker: bool) -> str:
     return txt(td)
 
 
-def parse_screener_page(html: str, expected_headers: list[str]) -> dict:
+def parse_screener_page(html: str, expected_headers: list[str], ids: list[int] | None = None,
+                        columns_map: dict[int, dict] | None = None) -> dict:
     """-> {total, rows: [[raw cell, ...] in expected_headers order]}."""
     soup = BeautifulSoup(html, "lxml")
+    block = page_block(soup)
+    if block is not None:
+        if ids is None or columns_map is None:
+            raise ParseError("the screener page since 2026-10-21 needs the column ids and their map")
+        return parse_page_block(block, ids, columns_map)
     total = parse_total(soup)
     table = soup.select_one("table.screener_table")
     if table is None:

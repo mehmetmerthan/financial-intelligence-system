@@ -425,6 +425,12 @@ are counted separately (owner decision 2026-10-07).
   Business Wire dropped the connection; only PR Newswire served its page. The owner then decided (2026-10-16, decisions
   D45 and D46) that news pages are read with a real browser and that Finviz-hosted article pages go through the gateway
   with a day stop after the first block.
+- **2026-10-21 15:26 Istanbul: the screener moved (not a block).** The c1 daily run's Finviz health check loaded
+  `/screener?v=151&f=cap_smallunder,sh_price_o1,sh_avgvol_o200,ind_stocksonlyspac&c=...`: 302 to
+  `/screener/stocks?v=151&f=cap_smallunder,industry_stocksexshell,sh_avgvol_o200,sh_price_o1&c=...` (Finviz renamed the
+  filter on the way), 200, but the page did not match the catalog ("screener total ('#1 / N Total') not found"). The
+  run stopped at preflight (`preflight_failed`, 3 gateway loads); the debug copy was not saved (no masking section for
+  the new path). The owner ended cohort c1 on 2026-10-22 (D48) and gave a go for up to 10 page loads to repair it.
 
 ## Next step
 - **Finviz phase completed (2026-10-07).** Kept as decided: required_filters empty, free_visual deferred. Yearly
@@ -436,3 +442,25 @@ are counted separately (owner decision 2026-10-07).
   fixture; visible title, byline and body only; a 403 / 429 / CAPTCHA stops article pages for the New York day without
   the circuit breaker, D46). The catalog and the capability list are unchanged (not a capability), so the generated
   site tree still lists `news.article` as not served as a capability.
+- **Screener repair (2026-10-22, branch `feat/news-fulltext-alpaca`; owner's go: 10 page loads, all used; mapping
+  budget 249 / 400).** Loads (14:14-14:26 Istanbul): the old c1 screen address (302 -> `/screener/stocks`, 200: 2
+  loads), the filter list `/screener/stocks?v=111&ft=4`, three counts (c1 rules without the industry filter, with
+  `industry_shellcompanies`, with `industry_stocksexshell` again), the price capture's page for SPY and 19 c1 tickers
+  (raw and rendered), SPY on `/screener/etf`, and one rendered page with all 130 columns. Fixtures
+  `fixtures/finviz/screener.*/*__2026-10-22.html`, masked; `verify_masking` and `check_fixtures` pass.
+  - The page: one JSON block (`data/rows/i/text|numbers/<key>`, `data/totalCount`, `data/firstRow`); the total is also
+    in `p.fv-table_toolbar-count` ("#1 / 1544 Total"); the raw HTML has no table. A custom view (v=151) shows the
+    columns of its `c=` list (the block's `selectedColumns` lists the default columns); rows also carry fields that are
+    not shown (prevClose when not chosen, website, security type, order): masking rule `screener.page` (v3) masks them.
+  - Column map `catalog/screener/page_columns.json`: 33 of 130 columns verified (ids 0-25, 65-67, 81, 86-88; key and
+    format matched on every row of the rendered pages). The rendered table draws only the columns that fit on the
+    screen, so the other columns, and all 17 presets (column 64), wait for one wider rendered capture (needs a go).
+  - ETFs are on `/screener/etf` (SPY is not returned by `/screener/stocks`); the gateway asks the ETF screener once for
+    tickers the stocks page lacked.
+  - Filter verdict: `industry_stocksexshell` "Stocks Only (ex-Shell Companies)" is Finviz's own replacement for
+    `ind_stocksonlyspac` "Stocks only (ex-Funds & Shell Companies)" (its redirect maps one to the other; the stocks
+    screener has no fund industries). Counts: 1,544 with it; 1,562 without an industry filter; 19 shell companies
+    (1,562 - 19 = 1,543: one stock unexplained). The catalog's Industry filter was rebuilt from the new filter list
+    (codes `industry_...`; the five fund options are gone); `extract_screener_catalog.py` does not read the new page yet.
+  - Not changed (historical records of loaded addresses): `catalog/url_params.json` samples, `config/capture_targets.yaml`
+    targets of 2026-10-05, `site-inventory.md` and `phase1-verification*.md`.

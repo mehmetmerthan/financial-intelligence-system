@@ -176,6 +176,12 @@ class FinvizGateway:
             rows += [model(**self._row(cells, b["parts"]["columns"], "track_prices", ctx)) for cells in raw_rows]
         returned = {r.ticker for r in rows}
         missing = [t for t in tick if t not in returned]
+        if missing:                                  # ETFs (SPY) are on the ETF screener since 2026-10-21
+            res, extra = self._etf_rows(missing, ids, "track_prices", "track_prices", model)
+            results += res
+            rows += extra
+            returned |= {r.ticker for r in extra}
+            missing = [t for t in missing if t not in returned]
         notes = [f"Finviz returned no row for {', '.join(missing)} (unknown or delisted tickers are dropped silently)"] if missing else []
         return TrackPricesResult(meta=self._meta("track_prices", results, notes=notes), rows=rows, missing_tickers=missing)
 
@@ -203,9 +209,33 @@ class FinvizGateway:
             rows += [model(**self._row(cells, b["parts"]["columns"], "run_screen", ctx)) for cells in raw_rows]
         returned = {r.ticker for r in rows}
         missing = [t for t in tick if t not in returned and t not in failed]
+        if missing:                                  # ETFs (SPY) are on the ETF screener since 2026-10-21
+            try:
+                res, extra = self._etf_rows(missing, list(PRICE_BAR_COLUMNS), "price_bars", "run_screen", model)
+                results += res
+                rows += extra
+                returned |= {r.ticker for r in extra}
+            except (FetchError, ParseError) as e:
+                failed += missing
+                errors.append(f"{', '.join(missing)} (ETF screener): {type(e).__name__}: {e}")
+            missing = [t for t in tick if t not in returned and t not in failed]
         notes = [f"Finviz returned no row for {', '.join(missing)}"] if missing else []
         return PriceBarsResult(meta=self._meta("price_bars", results, notes=notes + errors), rows=rows,
                                missing_tickers=missing, failed_tickers=failed, errors=errors)
+
+    def _etf_rows(self, tickers: list[str], ids: list[int], capability: str, parse_as: str, model: Any
+                  ) -> tuple[list[FetchResult], list]:
+        """Tickers the stocks screener did not return, asked once from the ETF screener (/screener/etf, the same page
+        and columns; since 2026-10-21 the stocks screener lists stocks only, so SPY is there)."""
+        results, rows = [], []
+        for i in range(0, len(tickers), TICKERS_PER_REQUEST):
+            b = self.tools.build_screen(tickers=tickers[i:i + TICKERS_PER_REQUEST], columns=ids)
+            url = b["url"].replace("/screener/stocks?", "/screener/etf?", 1)
+            res, _total, raw_rows = self._screen_pages(url, b["parts"]["columns"], 1, capability, parse_as=parse_as)
+            results += res
+            ctx = self._ctx(res[0])
+            rows += [model(**self._row(cells, b["parts"]["columns"], parse_as, ctx)) for cells in raw_rows]
+        return results, rows
 
     # ================================================================== quote page (network, shared)
     def get_quote(self, ticker: str) -> QuoteResult:
@@ -499,7 +529,7 @@ class FinvizGateway:
 
             def parse(text: str, final_url: str, fetched_at: dt.datetime) -> dict:
                 try:
-                    data = parse_screener_page(text, headers)
+                    data = parse_screener_page(text, headers, ids, self.catalog.page_columns)
                     ctx = self._ctx(FetchResult(data, final_url, fetched_at, False, 0))
                     for cells in data["rows"]:
                         self._row(cells, ids, parse_as or capability, ctx)

@@ -8,7 +8,7 @@ Filters that apply to stocks and have free options, by tab: name `code prefix` �
 - Exchange `exch` — Stock exchange where the security is listed. (4)
 - Index `idx` — Major market index that includes the stock (S&P 500, NASDAQ 100, DJIA, Russell 2000). (4)
 - Sector `sec` — Sector in which the company operates. (11)
-- Industry `ind` — Industry in which the company operates; also isolates ETFs or excludes funds. (151)
+- Industry `industry` — Industry in which the company operates; also excludes shell companies (the stocks screener lists stocks only since 2026-10-21). (146)
 - Country `geo` — Country where the company is headquartered, or a regional group. (62)
 - Market Cap. `cap` — Total market value of the company's shares (price times shares outstanding). (14)
 - Dividend Yield `fa_div` — Annual dividend as a percentage of price; forward estimate, else trailing twelve months. (14)

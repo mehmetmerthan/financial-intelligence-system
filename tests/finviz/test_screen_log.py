@@ -10,7 +10,7 @@ from company.services.finviz.screen_log import JsonlScreenLogStore, ScreenLogEnt
 
 def entry(**kw) -> ScreenLogEntry:
     base = dict(timestamp=dt.datetime(2026, 10, 5, 10, tzinfo=dt.timezone.utc), capability="run_screen",
-                filters=["cap_mega"], columns=[1, 65], urls=["https://finviz.com/screener?v=151&f=cap_mega&c=1,65"],
+                filters=["cap_mega"], columns=[1, 65], urls=["https://finviz.com/screener/stocks?v=151&f=cap_mega&c=1,65"],
                 total=12, returned_tickers=["AAPL", "MSFT"], pages=1, from_cache=False)
     return ScreenLogEntry(**{**base, **kw})
 

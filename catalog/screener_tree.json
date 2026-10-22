@@ -42,10 +42,10 @@
         },
         {
           "name": "Industry",
-          "code_prefix": "ind",
-          "description": "Industry in which the company operates; also isolates ETFs or excludes funds.",
-          "option_count": 151,
-          "applies_to": "both",
+          "code_prefix": "industry",
+          "description": "Industry in which the company operates; also excludes shell companies (the stocks screener lists stocks only since 2026-10-21).",
+          "option_count": 146,
+          "applies_to": "stock",
           "availability": "free",
           "option_style": "list"
         },

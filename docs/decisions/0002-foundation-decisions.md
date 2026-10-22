@@ -132,7 +132,8 @@ target definitions and filter or signal codes out of the prompts.
 **D43. The universe is enforced on every screen (owner decision 2026-10-10).** US-listed stocks only, without funds or
 shell companies, with a market cap of $50M–$2B, a price over $1 and an average volume over 200,000 shares.
 `config/finviz_rules.yaml` holds the mandatory filters `cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200` and
-`ind_stocksonlyspac` (free catalog options) and the row bound `market_cap >= 50,000,000`. Finviz offers Micro
+`ind_stocksonlyspac` (free catalog options; Finviz renamed it `industry_stocksexshell` on 2026-10-21, D48) and the
+row bound `market_cap >= 50,000,000`. Finviz offers Micro
 ($50M–$300M) and Small ($300M–$2B) only as separate options, custom ranges are Elite-only, and a screen takes one option
 per filter, so the floor is enforced in code: the gateway adds the bounded column to every executed screen and drops
 rows below the bound, or without a value, before returning or logging them. Nothing is dropped silently: each
@@ -268,3 +269,28 @@ outcome changes.
 that imports selenium or undetected_chromedriver), `services/news/edgar.py` and `services/prices/alpaca.py`;
 `finviz.com` still appears only in `fetcher.py`, and Finviz-hosted article pages go through FinvizGateway. Requests
 that are not Finviz loads are logged in `logs/web_requests.log` (no page bodies, no keys).
+
+**D48. Cohort c1 ends; Finviz's new screener page (owner decisions 2026-10-22).** On 2026-10-21 Finviz moved its
+screener to `/screener/stocks` (ETFs to `/screener/etf`; the old address answers 302); that day's c1 run stopped at its
+Finviz health check (`preflight_failed`; nothing else ran). No run had happened on 19 and 20 October, so c1, which takes
+closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
+- *Owner decision:* cohort c1 ends now: no new c1 predictions. `run-daily` and `measure` are not run on `main` until the
+  Alpaca backfill has filled c1's missing closes; c1's existing picks, candidates, random group and SPY are then
+  measured to completion with Alpaca closes (the source of D47).
+- *Owner decision (confirming D46):* the 1,400-character minimum applies only to pages read in the browser;
+  Finviz-hosted copies and SEC exhibits keep the 400 floor.
+- *The repair (branch, operational; 10 page loads by the owner's go):* the new page draws its table in the browser from
+  one JSON block; the gateway reads that block and formats each column as the page shows it
+  (`catalog/screener/page_columns.json`, verified on rendered pages of 2026-10-22). 33 of the 130 columns are mapped:
+  ids 0-25, 65-67, 81 and 86-88 (the default columns and the price capture's among them). The others, and therefore all
+  17 presets (they use Rel Volume, column 64), are refused with a clear error until one wider rendered capture maps
+  them (the table draws only the columns that fit on the screen). Tickers the stocks screener does not return (SPY)
+  are asked once from the ETF screener. Masking rule `screener.page` (v3): a result row keeps only the columns the page
+  shows.
+- *The renamed filter:* Finviz now names `ind_stocksonlyspac` ("Stocks only (ex-Funds & Shell Companies)")
+  `industry_stocksexshell` ("Stocks Only (ex-Shell Companies)"). Its own redirect maps the old code to the new one, and
+  the stocks screener lists no fund industries any more, so funds stay out. Counts on 2026-10-22 under the other three
+  rules: 1,544 with the new filter, 1,562 without an industry filter, 19 shell companies; 1,562 - 19 = 1,543, so the
+  filter keeps one stock more than "all stocks minus shell companies" (not identified; two counts agreed on reload). The
+  branch's universe uses the new code, and the catalog's Industry filter was rebuilt from the new page (all codes now
+  `industry_...`; the fund options are gone). The cohort key changes.

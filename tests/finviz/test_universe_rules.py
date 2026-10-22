@@ -17,7 +17,7 @@ from company.services.finviz.rules import Rules
 from tests.support.finviz_site import QUOTE_FIXTURES, ROOT, Clock, FixtureSite, captured
 
 RULES = ROOT / "config" / "finviz_rules.yaml"
-UNIVERSE = ["cap_smallunder", "sh_price_o1", "sh_avgvol_o200", "ind_stocksonlyspac"]
+UNIVERSE = ["cap_smallunder", "sh_price_o1", "sh_avgvol_o200", "industry_stocksexshell"]
 CATALOG = Catalog(ROOT)
 
 
@@ -67,7 +67,7 @@ def test_presets_run_inside_the_universe_and_one_preset_always_conflicts(tmp_pat
         gw.run_preset_screen("large_cap_gainers")                      # its own cap_largeover is outside the universe
 
 
-@pytest.mark.parametrize("code", ["cap_micro", "sh_price_o5", "sh_avgvol_o500", "ind_biotechnology"])
+@pytest.mark.parametrize("code", ["cap_micro", "sh_price_o5", "sh_avgvol_o500", "industry_biotechnology"])
 def test_a_screen_cannot_change_a_mandatory_filter_even_to_narrow_it(tmp_path, code):
     with pytest.raises(ValidationError, match="mandatory"):
         real_gateway(tmp_path).build_screen(filters=[code])

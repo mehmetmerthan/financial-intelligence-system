@@ -87,6 +87,12 @@ def check_must_mask(rule: str | None, data) -> list[str]:
         for p, v in leaves(data):
             if pred(p) and v != MASK:
                 bad.append("/".join(map(str, p)))
+    if rule == "screener.page" and isinstance(data, dict):       # a result row: only the shown columns stay
+        shown = M.screener_shown_keys(data)
+        for p, v in leaves(data):
+            if len(p) >= 5 and p[0] == "data" and p[1] == "rows" and p[3] in ("text", "numbers") \
+                    and p[4] not in shown and v != MASK:
+                bad.append("/".join(map(str, p)))
     return bad
 
 

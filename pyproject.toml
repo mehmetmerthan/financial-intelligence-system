@@ -37,5 +37,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: talks to finviz.com (opt-in: pytest -m live; at most 10 page loads)"]
+markers = ["live: talks to finviz.com (opt-in: pytest -m live; at most 10 page loads)",
+           "real_page_columns: the screener tools use only the columns mapped on Finviz's page since 2026-10-21"]
 addopts = "-m 'not live'"

@@ -19,7 +19,8 @@ required_filters:
   - cap_smallunder        # Market Cap. -Small (under $2bln)
   - sh_price_o1           # Price $ Over $1
   - sh_avgvol_o200        # Average Volume Over 200K (the historical average, unaffected by pre-market trading)
-  - ind_stocksonlyspac    # Industry: Stocks only (ex-Funds & Shell Companies)
+  - industry_stocksexshell  # Industry: Stocks Only (ex-Shell Companies) - Finviz's name since 2026-10-21 for the old
+                            # ind_stocksonlyspac "Stocks only (ex-Funds & Shell Companies)"; funds are on another screener
 
 row_bounds:
   market_cap: {min: 50000000}

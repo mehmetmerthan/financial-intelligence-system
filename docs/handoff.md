@@ -1,4 +1,4 @@
-# Handoff (state on 2026-10-14)
+# Handoff (state on 2026-10-22)
 
 Read this first in a new session, then CLAUDE.md and the documents it lists. This file points to the sources; it does
 not replace them.
@@ -19,6 +19,12 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 
 ## 2. Current state
 
+- **Cohort c1 ended on 2026-10-22 (owner decision, [D48](decisions/0002-foundation-decisions.md)).** No new c1
+  predictions. Do not run `run-daily` or `measure` on `main` until the Alpaca backfill has filled c1's missing closes
+  (16, 19 and 20 October and every later session c1's open outcomes need); c1's picks, candidates, random group and
+  SPY are then measured to completion with Alpaca closes. On 2026-10-21 Finviz moved its screener to
+  `/screener/stocks`; that day's run (`20261021-543cae`) stopped at the Finviz health check. The repair is on the
+  branch (§11).
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):
@@ -395,6 +401,15 @@ fuse of $60. The others still await confirmation:
 | Alpaca close cross-check | flag above 0.5 % | `config/prices.yaml` |
 | Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
 | Daily fuse | $60 (owner decision 2026-10-16; was $45); the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
+
+**Screener repair (2026-10-22, D48).** Finviz's screener page since 2026-10-21 is read from its JSON block; 33 of 130
+columns are mapped (`catalog/screener/page_columns.json`), the rest and all 17 presets (column 64) are refused until a
+wider rendered capture (1 page load, needs a go); SPY comes from the ETF screener; the universe uses
+`industry_stocksexshell`. Fixtures of 2026-10-22 in `fixtures/finviz/screener.*/`; masking rule `screener.page` (v3).
+
+**Alpaca keys (owner, 2026-10-22):** the same two lines (`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) in
+`C:\Projects\Finance\finvizz-map\.env` (the c1 backfill now, the daily runs after the switch) and in
+`C:\Projects\Finance\finvizz-map-news\.env` (the branch's dry run).
 
 **What the owner must do before the next step:**
 - Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).

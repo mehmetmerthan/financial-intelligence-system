@@ -63,7 +63,16 @@ The filter selects are in the server HTML (`select[data-filter]`), as are the re
 - `fixtures/finviz/screener.filters/etf_ft5__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/etf_ft5__2026-10-05.png`
 - `fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.png`
 - `fixtures/finviz/screener.filters/news_ft6__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/news_ft6__2026-10-05.png`
+- `fixtures/finviz/screener.filters/stocks_all_ft4__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.filters/technical_ft3__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/technical_ft3__2026-10-05.png`
+- `fixtures/finviz/screener.views/etf_prices_spy__raw_http__2026-10-22.html` [raw_http]
+- `fixtures/finviz/screener.views/stocks_all_columns__2026-10-22.html` [rendered_dom]
+- `fixtures/finviz/screener.views/stocks_c1_exshell__raw_http__2026-10-22.html` [raw_http]
+- `fixtures/finviz/screener.views/stocks_c1_no_industry__raw_http__2026-10-22.html` [raw_http]
+- `fixtures/finviz/screener.views/stocks_c1_rules__raw_http__2026-10-22.html` [raw_http]
+- `fixtures/finviz/screener.views/stocks_c1_shell__raw_http__2026-10-22.html` [raw_http]
+- `fixtures/finviz/screener.views/stocks_prices_c1__2026-10-22.html` [rendered_dom] + `fixtures/finviz/screener.views/stocks_prices_c1__2026-10-22.png`
+- `fixtures/finviz/screener.views/stocks_prices_c1__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.views/v110_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v110_samples__2026-10-05.png`
 - `fixtures/finviz/screener.views/v111_default__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v111_default__2026-10-05.png`
 - `fixtures/finviz/screener.views/v111_default__raw_http__2026-10-05.html` [raw_http]

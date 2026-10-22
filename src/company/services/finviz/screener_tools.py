@@ -215,7 +215,8 @@ class ScreenerTools:
         if group is not None and group not in groups:
             raise ValidationError("group", group, "unknown column group", nearest(group, groups))
         return [{"id": c["id"], "header": c["header_label"], "group": c["group"], "key": c["key"]}
-                for c in self.catalog.columns.values() if group is None or c["group"] == group]
+                for c in self.catalog.columns.values() if (group is None or c["group"] == group)
+                and c["id"] in self.catalog.page_columns]     # the columns the screener page can be read for
 
     # ------------------------------------------------------------------ screens
     def _columns(self, columns: Any) -> list[int]:
@@ -239,6 +240,11 @@ class ScreenerTools:
                 ids.append(cid)
         if 1 not in ids:  # the ticker column is always returned (screen log, missing tickers)
             ids.insert(1 if ids[:1] == [0] else 0, 1)
+        unmapped = [i for i in ids if i not in self.catalog.page_columns]
+        if unmapped:
+            raise ValidationError("columns", unmapped, "not available on Finviz's screener page since 2026-10-21 "
+                                  "(its values are not mapped yet); list_columns shows the columns that are",
+                                  [str(i) for i in sorted(self.catalog.page_columns)])
         return ids
 
     def build_screen(self, filters: Any = None, signal: str | None = None, sort: str | None = None,
@@ -290,7 +296,7 @@ class ScreenerTools:
         if tick:
             params.append(("t", ",".join(tick)))
         params.append(("c", ",".join(map(str, ids))))
-        url = self.base_url + "/screener?" + "&".join(f"{k}={v}" for k, v in params)
+        url = self.base_url + "/screener/stocks?" + "&".join(f"{k}={v}" for k, v in params)   # since 2026-10-21
         notes = [f"mandatory filters added when the screen runs: {', '.join(self.rules.required)}"] if self.rules.required else []
         if self.rules.row_bounds:
             notes.append(f"row bounds applied when the screen runs: {self.rules.describe_bounds()} (rows outside them "
@@ -305,7 +311,7 @@ class ScreenerTools:
         host = urlparse(self.base_url).hostname
         if u.scheme and (u.hostname or "").removeprefix("www.") != host.removeprefix("www."):
             raise ValidationError("url", url, f"not a {host} URL; use a URL returned by build_screen")
-        if u.path.rstrip("/") not in ("/screener", "screener"):
+        if u.path.rstrip("/") not in ("/screener", "screener", "/screener/stocks", "screener/stocks"):
             raise ValidationError("url", url, "not a screener URL; use a URL returned by build_screen")
         q = parse_qs(u.query, keep_blank_values=True)
         bad = [k for k in q if k not in URL_PARAMS]
