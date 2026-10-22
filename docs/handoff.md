@@ -1,4 +1,4 @@
-# Handoff (state on 2026-10-22)
+# Handoff (state on 2026-10-23)
 
 Read this first in a new session, then CLAUDE.md and the documents it lists. This file points to the sources; it does
 not replace them.
@@ -20,11 +20,22 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 ## 2. Current state
 
 - **Cohort c1 ended on 2026-10-22 (owner decision, [D48](decisions/0002-foundation-decisions.md)).** No new c1
-  predictions. Do not run `run-daily` or `measure` on `main` until the Alpaca backfill has filled c1's missing closes
-  (16, 19 and 20 October and every later session c1's open outcomes need); c1's picks, candidates, random group and
-  SPY are then measured to completion with Alpaca closes. On 2026-10-21 Finviz moved its screener to
-  `/screener/stocks`; that day's run (`20261021-543cae`) stopped at the Finviz health check. The repair is on the
-  branch (§11).
+  predictions. Do not run `run-daily` or `measure` on `main`: `main`'s capture reads Finviz's old screener page, so a
+  pass would lose the closes from 23 October on and mark the outcomes that need them `missing_data` (final). c1's
+  picks, candidates, random group and SPY are measured to completion with Alpaca closes. On 2026-10-21 Finviz moved its
+  screener to `/screener/stocks`; that day's run (`20261021-543cae`) stopped at the Finviz health check. The repair is
+  on the branch (§11).
+- **c1 Alpaca backfill, 2026-10-22 after the close (run `20261022-4059d4`, kind `measure`):** 165 closes (the 33
+  tickers of c1's open outcomes, SPY among them, on 16, 19, 20, 21 and 22 October), then c1's own measurement: 101
+  outcomes measured, none `missing_data`, none flagged. c1 now has 141 measured and 47 pending outcomes (10-session
+  exits on 27 October: 20, 28 October: 20, 29 October: 7). The copy run first showed only these closes added and no
+  existing value changed; every measured value recomputes from the stored closes. Alpaca against the 76 Finviz closes
+  stored since 13 October: none differs by more than 0.5 % (72 identical; the largest 0.48 %, BMEA, a sub-dollar stock
+  that Finviz rounds to two decimals). Backup before: `data/backups/company-20261022-211136-before-c1-alpaca-backfill.db`;
+  bars, apply and verify output: `data/c1-backfill/2026-10-22/`.
+- **c1's remaining closes (proposal, needs the owner's go):** one more pass of the same script after the close on
+  Thursday 29 October (from 23:30 Istanbul): fetch 23-29 October (and 22 October again, to confirm it), compare,
+  apply to a copy, verify, then `data/company.db`; it measures the last 47 outcomes and closes c1's measurement.
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):
@@ -119,9 +130,9 @@ The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual st
   still captures the close; the analysis for that day is lost. After 09:15, `run-daily` refuses without `--force`;
   with `--force`, steps 3–5 become `late`. After 09:30 the capture is skipped, and `run-daily` only measures (it
   finalises the lost closes as `missing_data`).
-- **Nothing can backfill a lost close in v0.** The v0.5 note on a historical price source (Alpaca, v0.md "Deviations")
-  is the only planned way. It would need new code to insert closes before the next measurement pass, because final
-  outcomes are not reopened.
+- **Nothing in `main`'s code can backfill a lost close.** For c1 the branch's `scripts/c1_alpaca_backfill.py` (D48)
+  stores Alpaca closes before a measurement pass (`fetch` with `--go`, `compare`, `apply`, `verify`); final outcomes
+  are never reopened.
 - **Weekends and holidays** need no run: the Monday-morning run captures Friday's close. A missed Monday morning
   therefore loses Friday's close.
 
@@ -407,12 +418,11 @@ columns are mapped (`catalog/screener/page_columns.json`), the rest and all 17 p
 wider rendered capture (1 page load, needs a go); SPY comes from the ETF screener; the universe uses
 `industry_stocksexshell`. Fixtures of 2026-10-22 in `fixtures/finviz/screener.*/`; masking rule `screener.page` (v3).
 
-**Alpaca keys (owner, 2026-10-22):** the same two lines (`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) in
-`C:\Projects\Finance\finvizz-map\.env` (the c1 backfill now, the daily runs after the switch) and in
-`C:\Projects\Finance\finvizz-map-news\.env` (the branch's dry run).
+**Alpaca keys (owner, 2026-10-22; in place and working since 2026-10-22 evening):** the same two lines
+(`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) in `C:\Projects\Finance\finvizz-map\.env` (the c1 backfill, the daily
+runs after the switch) and in `C:\Projects\Finance\finvizz-map-news\.env` (the branch's dry run).
 
 **What the owner must do before the next step:**
-- Add the Alpaca keys to `.env`: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` ([how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md)).
 - Give a contact email for SEC EDGAR (`config/news.yaml` `sec.contact_email`); without it the SEC fallback stays off.
 - Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
 - Approve or change the settings above that are not yet confirmed. The browser mode is decided (headless, owner
