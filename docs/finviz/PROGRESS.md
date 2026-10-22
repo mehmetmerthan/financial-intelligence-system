@@ -409,7 +409,21 @@ are counted separately (owner decision 2026-10-07).
   `catalog/endpoints.json` and `catalog/screener/views.json`.
 
 ## Incidents (CAPTCHA / 403 / 429 / unexpected 404)
-- none. (logo.finviz.com returns 404 for tickers without a logo — static images, expected, not page loads.)
+- Mapping phase: none. (logo.finviz.com returns 404 for tickers without a logo — static images, expected, not page
+  loads.)
+- **2026-10-21 15:26 Istanbul: the screener moved (not a block).** The c1 daily run's Finviz health check
+  (`20261021-543cae`) loaded `/screener?v=151&f=cap_smallunder,sh_price_o1,sh_avgvol_o200,ind_stocksonlyspac&c=...`:
+  302 to `/screener/stocks?v=151&f=cap_smallunder,industry_stocksexshell,sh_avgvol_o200,sh_price_o1&c=...` (Finviz
+  renamed the filter on the way), 200, but the page did not match the catalog ("screener total ('#1 / N Total') not
+  found"): the new page draws its table in the browser from a JSON block. The run stopped at preflight
+  (`preflight_failed`, 3 gateway loads, nothing else ran); no debug copy was saved (no masking section for the new
+  path), as it must be. The owner ended cohort c1 on 2026-10-22: no new c1 predictions, and no `run-daily` or
+  `measure` on `main` until an Alpaca backfill has filled c1's missing closes (16, 19 and 20 October and later); the
+  repair (10 page loads by the owner's go, mapping budget 250 / 400 with the load of 2026-10-16) is on branch
+  `feat/news-fulltext-alpaca` (decision D48 and PROGRESS.md there): the page's JSON block is read, 33 of 130 columns
+  mapped, SPY from `/screener/etf`, masking rule `screener.page`, and `ind_stocksonlyspac` became
+  `industry_stocksexshell` "Stocks Only (ex-Shell Companies)" (1,544 stocks against 1,562 - 19 shell companies =
+  1,543 under the other universe rules on 2026-10-22). `main`'s gateway is not changed.
 
 ## Next step
 - **Finviz phase completed (2026-10-07).** Kept as decided: required_filters empty, free_visual deferred. Yearly
