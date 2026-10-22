@@ -429,10 +429,12 @@ runs after the switch) and in `C:\Projects\Finance\finvizz-map-news\.env` (the b
   2026-10-17); the survey and re-check results (2026-10-16) are in that session's scratchpad.
 
 **Plan (each step needs its own go):**
-1. *Dry run with the fake LLM* on the branch, in the pre-market window, after that day's c1 run on `main` (for
-   example c1 at 15:05 Istanbul, the dry run at about 15:20, before 16:00): `run-daily --dry-run --force --go` from the
-   worktree. It loads live Finviz and news pages, uses Alpaca if the keys are set, writes only the worktree's
-   `data/dryrun.db`; it measures the reading time of a real 15-candidate day.
+1. *Dry run with the fake LLM* on the branch, in the pre-market window (07:00-09:30 New York = 14:00-16:30 Istanbul
+   until 1 November; proposed: 14:30 Istanbul on a trading day; no c1 run precedes it since c1 ended):
+   `run-daily --dry-run --force --go` from the worktree. It loads live Finviz and news pages and Alpaca's bars, writes
+   only the worktree's `data/dryrun.db`; it measures the reading time of a real 15-candidate day. Before the
+   rehearsal: one wider rendered capture of the screener (1 page load, its own go) maps the remaining columns, so the
+   17 presets work again.
 2. *Rehearsal with the real models* (`company rehearsal --go`, about $3-5) on the branch, the review read by the owner.
 3. *The switch:* merge the branch into `main` (owner's go), the first daily run on the new code opens the new cohort;
    the c1 database is migrated to schema 4 on its first start (a backup first).
