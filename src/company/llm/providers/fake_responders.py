@@ -12,7 +12,10 @@ from typing import Any
 from .base import LLMRequest
 from .fake import FakeReply
 
-DRY_SCREEN = {"filters": ["sh_relvol_o2", "geo_usa"], "columns": [1, 2, 6, 65, 66, 67]}   # + the mandatory filters
+# The dry run's one screen: the firm's universe alone (the mandatory filters are added at run time), by 3-month average
+# volume, so a dry run gets up to max_candidates liquid stocks and reads their news pages. Today's volume is near zero
+# before the open; the relative-volume screen used until 2026-10-23 listed one stock at 07:05 New York.
+DRY_SCREEN = {"filters": [], "sort": "averagevolume", "descending": True, "columns": [1, 2, 6, 65, 66, 67]}
 LABEL = "fake answer (dry run)"
 
 

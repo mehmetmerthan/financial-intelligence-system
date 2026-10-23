@@ -67,7 +67,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
                  "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
                  "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run).",
-                 "## Taramalar", "| 1.1 | sh_relvol_o2, geo_usa | 4 | 4 | 0 (0) | 4 | evet |",
+                 "## Taramalar", "| 1.1 | — | 4 | 4 | 0 (0) | 4 | evet |",        # the dry-run screen: the universe
                  "| Güven | Fiyatlama |", "| 3 | katalizör yok |"):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
