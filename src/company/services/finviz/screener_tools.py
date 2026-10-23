@@ -242,8 +242,12 @@ class ScreenerTools:
             ids.insert(1 if ids[:1] == [0] else 0, 1)
         unmapped = [i for i in ids if i not in self.catalog.page_columns]
         if unmapped:
-            raise ValidationError("columns", unmapped, "not available on Finviz's screener page since 2026-10-21 "
-                                  "(its values are not mapped yet); list_columns shows the columns that are",
+            etf = [i for i in unmapped if i in self.catalog.etf_only_columns]
+            why = (f"columns {etf} are ETF-only, the stocks page does not show them" if etf == unmapped else
+                   f"the page computes or codes their values ({[i for i in unmapped if i not in etf]})" +
+                   (f"; columns {etf} are ETF-only" if etf else ""))
+            raise ValidationError("columns", unmapped, f"not available on Finviz's screener page since 2026-10-21 "
+                                  f"({why}); list_columns shows the columns that are",
                                   [str(i) for i in sorted(self.catalog.page_columns)])
         return ids
 

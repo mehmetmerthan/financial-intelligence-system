@@ -3,7 +3,7 @@
 Owner rule (2026-10-05, permanent): **parsers and scripts must not read any data that the free UI
 does not display; data outside the visible range is treated as non-existent.**
 
-Implementation: `scripts/mapping/mask_hidden_data.py` (MASK_VERSION 3) replaces every hidden leaf
+Implementation: `scripts/mapping/mask_hidden_data.py` (MASK_VERSION 4) replaces every hidden leaf
 value with `"__ELITE_MASKED__"` in all fixtures (rendered_dom and raw_http) and saved API bodies
 (`fixtures/finviz/api/*.json`), keeping dict keys and list lengths. It runs automatically on every
 new fixture (`import_mcp_capture.py`, `http_test.py`, `capture_pages.py`). `scripts/mapping/verify_masking.py`
@@ -30,7 +30,7 @@ cookies and finviz.com storage were cleared.
 | Rule | Where | Kept (shown in free UI) | Masked (hidden / not shown) | Evidence |
 |---|---|---|---|---|
 | config.* | home settings blocks, screener presets, screener `route-init-data` | everything (UI settings, not market data) | — | contents are layout/settings |
-| screener.page (v3) | the screener page's unnamed JSON block (since 2026-10-21 `/screener/stocks` and `/screener/etf`; before, a settings-only block) | settings, filters, presets; in `data/rows/i/text|numbers` the keys of the columns the page shows: on v=151 the URL's `c=` columns (via `catalog/screener/page_columns.json`), else `selectedColumns`; the ticker | every other row field (prevClose when not chosen, website, security type, order); a column not yet mapped | the rendered pages of 2026-10-22 show exactly the `c=` columns |
+| screener.page (v4) | the screener page's unnamed JSON block (since 2026-10-21 `/screener/stocks` and `/screener/etf`; before, a settings-only block) | settings, filters, presets; in `data/rows/i/text|numbers` the keys of the columns the page shows: on a rendered page the keys its column headers name (`data-column-id`), else on v=151 the URL's `c=` columns (via `catalog/screener/page_columns.json`), else `selectedColumns`; the ticker | every other row field (prevClose when not chosen, website, security type, order); without a rendered page, a column not yet mapped | the rendered pages of 2026-10-22 and 2026-10-23 show exactly the `c=` columns, and their headers name every one |
 | quote.short_interest | `route-init-data` (ty=si) | records 0..N-1, N = data rows of the UI table (MSFT 161 = all) | records beyond N | 161 records = 161 table rows |
 | quote.dividends | `route-init-data` (ty=dv) | lastClose, dividendExDate, dividendEstimate, dividendTTM; dividendsData Ticker/Exdate/Ordinary/Special (40 = 40 rows); annual Ticker/FiscalPeriod/Amount; Yield/Payout only if the value is on the page | annual `Estimate` flag; Yield/Payout values not displayed | probe: Yield 15/16, Payout 12/16 displayed |
 | quote.revenue | `route-init-data` (ty=rv) | unit, fiscal_year, value | report_end_date, source_filing_url | probe 0/11 for both |
@@ -89,6 +89,8 @@ Masking in fixtures is conservative. In the catalog and the documents, masked da
   Rules added for 4 blocks first seen in Phase 3 (they had been fully masked by default).
 - v3 (2026-10-22): the screener page's new JSON block holds the result rows; rule `screener.page` keeps only the
   shown columns (it replaces `config.screener_settings`, which kept the whole block).
+- v4 (2026-10-23): on a rendered screener page, `screener.page` keeps the row keys its own column headers name, so the
+  wide column capture keeps every shown column before it is mapped. Fixtures masked under v3 keep what v3 masked.
 
 ## Open points
 - Annual earnings records are masked wherever no annual table was captured.

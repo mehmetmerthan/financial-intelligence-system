@@ -94,7 +94,7 @@ from company.services.finviz import FinvizGateway
 from company.services.finviz.fetcher import mock_transport
 clock = Clock(captured(ALL_COLUMNS))
 gw = FinvizGateway(ROOT, data_dir=pathlib.Path(sys.argv[2]), transport=mock_transport(FixtureSite()), clock=clock, sleep=clock.sleep)
-gw.get_quote("MSFT"); gw.get_news("MSFT"); gw.track_prices(["MSFT"])   # presets wait for column 64's mapping
+gw.get_quote("MSFT"); gw.get_news("MSFT"); gw.track_prices(["MSFT"]); gw.run_preset_screen("top_gainers")
 gw.run_screen(gw.build_screen(filters=["geo_usa"]).url)   # the real screen rules apply
 mapping = str(ROOT / "scripts" / "mapping")
 print(json.dumps(sorted(n for n, m in list(sys.modules.items()) if str(getattr(m, "__file__", "") or "").startswith(mapping))))

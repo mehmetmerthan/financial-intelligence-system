@@ -44,7 +44,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 MASK = "__ELITE_MASKED__"
-MASK_VERSION = 3  # v3 (2026-10-22): screener.page - the new screener page's result rows keep only shown columns
+MASK_VERSION = 4  # v4 (2026-10-23): screener.page - a rendered page keeps the columns its own headers show
+#                    v3 (2026-10-22): screener.page - the new screener page's result rows keep only shown columns
 # v2 (2026-10-05): lastTime kept (options List view "Last Trade"); rules for 4 new blocks
 MANIFEST = common.FIXTURES_DIR / "manifest.json"
 NUMERIC_TEXT = re.compile(r"-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?")
@@ -153,12 +154,19 @@ def keys_only(path) -> tuple:
 # --------------------------------------------------------------------------- rules
 # Each rule: (name, match(block_id, section_id, api_path) -> bool, make_keep(data, dom) -> keep fn)
 
-def screener_shown_keys(data) -> set:
-    """The row keys the screener page shows: on a custom-column view (v=151 with c=) the URL's columns (the rendered
-    page of 2026-10-22 shows exactly those), mapped to their keys by catalog/screener/page_columns.json (a column not
-    mapped there stays masked); on the other views the block's selectedColumns. The ticker always."""
+def screener_shown_keys(data, soup=None) -> set:
+    """The row keys the screener page shows. A rendered page (soup) names them itself: each column header carries its
+    row key (`[role=columnheader]` `data-column-id`; checked on the rendered pages of 2026-10-22 and 2026-10-23, where
+    the headers list every column the table shows, also those scrolled off screen). Without a rendered page: on a
+    custom-column view (v=151 with c=) the URL's columns (the rendered pages show exactly those), mapped to their keys
+    by catalog/screener/page_columns.json (a column not mapped there stays masked); on the other views the block's
+    selectedColumns. The ticker always."""
     if not isinstance(data, dict):
         return {"ticker"}
+    if soup is not None:
+        heads = {h.get("data-column-id") for h in soup.select("[role=columnheader][data-column-id]")}
+        if heads:
+            return heads | {"ticker"}
     q = parse_qs(urlparse(str(data.get("url") or "")).query)
     if (q.get("v") or [""])[0] == "151" and q.get("c"):
         cols = {c["id"]: c for c in json.loads((common.ROOT / "catalog" / "screener" / "page_columns.json")
@@ -173,7 +181,7 @@ def r_screener_page(data, dom):
     settings-only block): the settings, filters and presets are configuration and kept. A result row
     (data/rows/i/text|numbers/<key>) keeps only the columns the page shows (screener_shown_keys); its other fields -
     prevClose when it is not a chosen column, the company's website, the security type, the sort order - are masked."""
-    shown = screener_shown_keys(data)
+    shown = screener_shown_keys(data, dom.soup if dom is not None else None)
 
     def keep(p, v):
         if len(p) >= 5 and p[0] == "data" and p[1] == "rows" and p[3] in ("text", "numbers"):

@@ -1,13 +1,38 @@
 {
- "description": "Finviz's screener page since 2026-10-21 (/screener/stocks and /screener/etf) draws its table in the browser from a JSON block. Per catalog column id: where its value is (data/rows/i/<part>/<key>) and the format the page shows it in (verified on the rendered pages of 2026-10-22). Columns not listed are not mapped yet: the screener tools refuse them until a wider rendered capture maps them (the table draws only the columns that fit on the screen).",
+ "description": "Finviz's screener page since 2026-10-21 (/screener/stocks and /screener/etf) draws its table in the browser from a JSON block. Per catalog column id: where its value is (data/rows/i/<part>/<key>; the key is the one the column's header names) and the format the page shows it in, verified on the rendered pages of 2026-10-22 and 2026-10-23 (new_page_columns.json; the page rounds half to even). 111 of the 113 stock columns are mapped. Not mapped, so the screener tools refuse them: 52W Range (134; the page computes it from Price and the 52W High/Low distances, and its JSON has no value of its own: use columns 65, 57 and 58), Candlestick (153; the JSON holds a number code whose labels are seen only in part), and the 17 ETF-only columns (etf_only), which the stocks page does not show since 2026-10-21.",
  "formats": {
   "text": "as is",
   "decimal2": "2 decimals",
   "percent2": "2 decimals and %",
   "integer_commas": "whole number with thousands commas",
+  "integer": "whole number",
   "suffix2_millions": "value in millions, shown with K/M/B/T and 2 decimals",
+  "suffix2_units": "value as is, shown with K/M/B/T and 2 decimals",
+  "millions_mb2": "value in millions, shown in M below 1,000 and in B above (never K or T), 2 decimals",
+  "date_mdy": "ISO date shown as MM/DD/YYYY",
+  "earnings_mon_d_slash": "ISO date-time shown as 'Mon DD', with /b before 09:30 and /a from 16:00 (only 08:30 and 16:30 seen); the date alone at 00:00 or during the session",
+  "finviz_url": "as is; a Finviz path (/news/...) shown as https://finviz.com/news/...",
   "row_number": "the page's first row + the row's place (1-based)"
  },
+ "etf_only": [
+  100,
+  103,
+  105,
+  107,
+  108,
+  109,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  120,
+  121,
+  122,
+  151,
+  152
+ ],
  "columns": [
   {
    "id": 0,
@@ -62,8 +87,8 @@
    "header_label": "Market Cap",
    "part": "numbers",
    "key": "marketCap",
-   "format": "suffix2_millions",
-   "evidence": "stocks_all_columns__2026-10-22 (20/20 rows)"
+   "format": "millions_mb2",
+   "evidence": "stocks_format_columns__2026-10-23 (20/20 rows; a value of 1,000B or more is shown in B, not T); before: stocks_all_columns__2026-10-22 (20/20 rows)"
   },
   {
    "id": 7,
@@ -218,6 +243,318 @@
    "evidence": "stocks_all_columns__2026-10-22 (20/20 rows)"
   },
   {
+   "id": 26,
+   "header_label": "Insider Own",
+   "part": "numbers",
+   "key": "insiderOwn",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 27,
+   "header_label": "Insider Trans",
+   "part": "numbers",
+   "key": "insiderTrans",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 28,
+   "header_label": "Inst Own",
+   "part": "numbers",
+   "key": "instOwn",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 29,
+   "header_label": "Inst Trans",
+   "part": "numbers",
+   "key": "instTrans",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 30,
+   "header_label": "Short Float",
+   "part": "numbers",
+   "key": "shortInterestShare",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 31,
+   "header_label": "Short Ratio",
+   "part": "numbers",
+   "key": "shortInterestRatio",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 32,
+   "header_label": "ROA",
+   "part": "numbers",
+   "key": "roa",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 33,
+   "header_label": "ROE",
+   "part": "numbers",
+   "key": "roe",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 34,
+   "header_label": "ROIC",
+   "part": "numbers",
+   "key": "roi",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 35,
+   "header_label": "Curr R",
+   "part": "numbers",
+   "key": "curRatio",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 36,
+   "header_label": "Quick R",
+   "part": "numbers",
+   "key": "quickRatio",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 37,
+   "header_label": "LTDebt/Eq",
+   "part": "numbers",
+   "key": "ltdebtEq",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 38,
+   "header_label": "Debt/Eq",
+   "part": "numbers",
+   "key": "debtEq",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 39,
+   "header_label": "Gross M",
+   "part": "numbers",
+   "key": "grossMargin",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 40,
+   "header_label": "Oper M",
+   "part": "numbers",
+   "key": "operMargin",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 41,
+   "header_label": "Profit M",
+   "part": "numbers",
+   "key": "netMargin",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 42,
+   "header_label": "Perf Week",
+   "part": "numbers",
+   "key": "perf1w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 43,
+   "header_label": "Perf Month",
+   "part": "numbers",
+   "key": "perf4w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 44,
+   "header_label": "Perf Quart",
+   "part": "numbers",
+   "key": "perf13w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 45,
+   "header_label": "Perf Half",
+   "part": "numbers",
+   "key": "perf26w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 46,
+   "header_label": "Perf Year",
+   "part": "numbers",
+   "key": "perf52w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 47,
+   "header_label": "Perf YTD",
+   "part": "numbers",
+   "key": "perfYtd",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 48,
+   "header_label": "Beta",
+   "part": "numbers",
+   "key": "beta",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 49,
+   "header_label": "ATR",
+   "part": "numbers",
+   "key": "averageTrueRange",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 50,
+   "header_label": "Volatility W",
+   "part": "numbers",
+   "key": "volatility1w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 51,
+   "header_label": "Volatility M",
+   "part": "numbers",
+   "key": "volatility4w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 52,
+   "header_label": "SMA20",
+   "part": "numbers",
+   "key": "sma20",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 53,
+   "header_label": "SMA50",
+   "part": "numbers",
+   "key": "sma50",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 54,
+   "header_label": "SMA200",
+   "part": "numbers",
+   "key": "sma200",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 55,
+   "header_label": "50D High",
+   "part": "numbers",
+   "key": "high50d",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 56,
+   "header_label": "50D Low",
+   "part": "numbers",
+   "key": "low50d",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 57,
+   "header_label": "52W High",
+   "part": "numbers",
+   "key": "high52w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 58,
+   "header_label": "52W Low",
+   "part": "numbers",
+   "key": "low52w",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 59,
+   "header_label": "RSI",
+   "part": "numbers",
+   "key": "rsi",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 60,
+   "header_label": "Change from Open %",
+   "part": "numbers",
+   "key": "changeopen",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 61,
+   "header_label": "Gap",
+   "part": "numbers",
+   "key": "gap",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 62,
+   "header_label": "Recom",
+   "part": "numbers",
+   "key": "recom",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 63,
+   "header_label": "Avg Volume",
+   "part": "numbers",
+   "key": "averageVolume",
+   "format": "suffix2_units",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 64,
+   "header_label": "Rel Volume",
+   "part": "numbers",
+   "key": "relativeVolume",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
    "id": 65,
    "header_label": "Price",
    "part": "numbers",
@@ -242,12 +579,132 @@
    "evidence": "stocks_prices_c1__2026-10-22 (rendered; 19 rows): 19/19 match"
   },
   {
+   "id": 68,
+   "header_label": "Earnings",
+   "part": "text",
+   "key": "earningsDate",
+   "format": "earnings_mon_d_slash",
+   "evidence": "stocks_format_columns__2026-10-23 (saved page) (20/20 rows)"
+  },
+  {
+   "id": 69,
+   "header_label": "Target Price",
+   "part": "numbers",
+   "key": "targetPrice",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 70,
+   "header_label": "IPO Date",
+   "part": "text",
+   "key": "ipoDate",
+   "format": "date_mdy",
+   "evidence": "stocks_format_columns__2026-10-23 (saved page) (20/20 rows)"
+  },
+  {
+   "id": 73,
+   "header_label": "Book/sh",
+   "part": "numbers",
+   "key": "book",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 74,
+   "header_label": "Cash/sh",
+   "part": "numbers",
+   "key": "cashPerShare",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 75,
+   "header_label": "Dividend",
+   "part": "numbers",
+   "key": "dividend",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (14/14 rows)"
+  },
+  {
+   "id": 76,
+   "header_label": "Employees",
+   "part": "numbers",
+   "key": "employees",
+   "format": "integer",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 77,
+   "header_label": "EPS next Q",
+   "part": "numbers",
+   "key": "estQ1",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 78,
+   "header_label": "Income",
+   "part": "numbers",
+   "key": "income",
+   "format": "millions_mb2",
+   "evidence": "stocks_format_columns__2026-10-23 (saved page) (20/20 rows)"
+  },
+  {
+   "id": 79,
+   "header_label": "Index",
+   "part": "text",
+   "key": "index",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 80,
+   "header_label": "Optionable",
+   "part": "text",
+   "key": "optionable",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
    "id": 81,
    "header_label": "Prev Close",
    "part": "numbers",
    "key": "prevClose",
    "format": "decimal2",
    "evidence": "stocks_prices_c1__2026-10-22 (rendered; 19 rows): shown column 'Prev Close', 2 decimals"
+  },
+  {
+   "id": 82,
+   "header_label": "Sales",
+   "part": "numbers",
+   "key": "sales",
+   "format": "suffix2_millions",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 83,
+   "header_label": "Shortable",
+   "part": "text",
+   "key": "shortable",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 84,
+   "header_label": "Short Interest",
+   "part": "numbers",
+   "key": "shortInterest",
+   "format": "suffix2_millions",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 85,
+   "header_label": "Float %",
+   "part": "numbers",
+   "key": "floatoutstandingpct",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
   },
   {
    "id": 86,
@@ -272,6 +729,198 @@
    "key": "low",
    "format": "decimal2",
    "evidence": "stocks_prices_c1__2026-10-22 (rendered; 19 rows): shown column 'Low', 2 decimals"
+  },
+  {
+   "id": 125,
+   "header_label": "All-Time High",
+   "part": "numbers",
+   "key": "highAt",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 126,
+   "header_label": "All-Time Low",
+   "part": "numbers",
+   "key": "lowAt",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 127,
+   "header_label": "EPS Surprise",
+   "part": "numbers",
+   "key": "epsSurprise",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 128,
+   "header_label": "Revenue Surprise",
+   "part": "numbers",
+   "key": "revenueSurprise",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 129,
+   "header_label": "Exchange",
+   "part": "text",
+   "key": "exchange",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 130,
+   "header_label": "Dividend TTM",
+   "part": "numbers",
+   "key": "dividendTTM",
+   "format": "decimal2",
+   "evidence": "stocks_format_columns__2026-10-23 (saved page) (14/14 rows)"
+  },
+  {
+   "id": 131,
+   "header_label": "Dividend Ex Date",
+   "part": "text",
+   "key": "dividendExDate",
+   "format": "date_mdy",
+   "evidence": "stocks_format_columns__2026-10-23 (saved page) (14/14 rows)"
+  },
+  {
+   "id": 132,
+   "header_label": "EPS YoY TTM",
+   "part": "numbers",
+   "key": "epsYoYTTM",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 133,
+   "header_label": "Sales YoY TTM",
+   "part": "numbers",
+   "key": "salesYoYTTM",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 135,
+   "header_label": "News Time",
+   "part": "text",
+   "key": "newsTime",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 136,
+   "header_label": "News URL",
+   "part": "text",
+   "key": "newsUrl",
+   "format": "finviz_url",
+   "evidence": "stocks_wide_columns__2026-10-23 (saved page) (20/20 rows)"
+  },
+  {
+   "id": 137,
+   "header_label": "News Title",
+   "part": "text",
+   "key": "newsTitle",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 138,
+   "header_label": "Perf 3Y",
+   "part": "numbers",
+   "key": "perf3y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 139,
+   "header_label": "Perf 5Y",
+   "part": "numbers",
+   "key": "perf5y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 140,
+   "header_label": "Perf 10Y",
+   "part": "numbers",
+   "key": "perf10y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (17/17 rows)"
+  },
+  {
+   "id": 142,
+   "header_label": "EPS Past 3Y",
+   "part": "numbers",
+   "key": "eps3Years",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (18/18 rows)"
+  },
+  {
+   "id": 143,
+   "header_label": "Sales Past 3Y",
+   "part": "numbers",
+   "key": "sales3Years",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
+  },
+  {
+   "id": 144,
+   "header_label": "Enterprise Value",
+   "part": "numbers",
+   "key": "enterpriseValue",
+   "format": "millions_mb2",
+   "evidence": "stocks_wide_columns__2026-10-23 (saved page) (19/19 rows)"
+  },
+  {
+   "id": 145,
+   "header_label": "EV/EBITDA",
+   "part": "numbers",
+   "key": "evEbitda",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (16/16 rows)"
+  },
+  {
+   "id": 146,
+   "header_label": "EV/Sales",
+   "part": "numbers",
+   "key": "evSales",
+   "format": "decimal2",
+   "evidence": "stocks_wide_columns__2026-10-23 (19/19 rows)"
+  },
+  {
+   "id": 147,
+   "header_label": "Dividend Gr. 1Y",
+   "part": "numbers",
+   "key": "dividend1y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (14/14 rows)"
+  },
+  {
+   "id": 148,
+   "header_label": "Dividend Gr. 3Y",
+   "part": "numbers",
+   "key": "dividend3y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (14/14 rows)"
+  },
+  {
+   "id": 149,
+   "header_label": "Dividend Gr. 5Y",
+   "part": "numbers",
+   "key": "dividend5y",
+   "format": "percent2",
+   "evidence": "stocks_wide_columns__2026-10-23 (14/14 rows)"
+  },
+  {
+   "id": 150,
+   "header_label": "Daily Digest",
+   "part": "text",
+   "key": "wiimDailyDigest",
+   "format": "text",
+   "evidence": "stocks_wide_columns__2026-10-23 (20/20 rows)"
   }
  ]
 }

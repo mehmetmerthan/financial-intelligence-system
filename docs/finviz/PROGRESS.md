@@ -464,3 +464,23 @@ are counted separately (owner decision 2026-10-07).
     (codes `industry_...`; the five fund options are gone); `extract_screener_catalog.py` does not read the new page yet.
   - Not changed (historical records of loaded addresses): `catalog/url_params.json` samples, `config/capture_targets.yaml`
     targets of 2026-10-05, `site-inventory.md` and `phase1-verification*.md`.
+- **Wide screener capture (2026-10-23, branch; owner's go: up to 2 page loads, both used; mapping budget 251 / 400).**
+  `scripts/mapping/capture_screener_columns.py`, rendered, 20 tickers of all kinds (AAPL ... XOM): 09:35 Istanbul the
+  113 stock columns in a 10,240 px window (the page caps the table at 1,918 px, so the script read the cells while
+  scrolling the table sideways: 4 steps, 113 cells in every row), 09:38 the 13 columns still open (every cell in the
+  saved page). Both 200, no block. Fixtures `screener.views/stocks_wide_columns__2026-10-23.html` and
+  `stocks_format_columns__2026-10-23.html`, masked (v4); evidence per capture in
+  `catalog/screener/new_page_columns.json` (no values).
+  - The stocks page shows 113 of the catalog's 130 columns; the other 17 are ETF-only (Asset Type, Category, Tags,
+    Expense, Holdings, AUM, the six flow columns, Return% 1Y/3Y/5Y, Security Type, Tracked Index; `etf_only`).
+  - Each column header names its row key (`data-column-id`). 111 of the 113 are mapped (`page_columns.json`), so all 17
+    presets run again. Not mapped: 52W Range (134; the page computes it from Price and the 52W High/Low distances,
+    reproduced 20/20, and the JSON has no value of its own) and Candlestick (153; a number code whose labels were seen
+    only in part: 1 White, 2 Black, 3 Long Lower Shadow, 5 Hammer, 6 Inverted Hammer, 13 Marubozu White).
+  - Formats found: Market Cap, Income and Enterprise Value in M or B only (5,081,985.5 million is "5081.99B", not
+    "5.08T": Market Cap's format of 2026-10-22 changed); Earnings "Nov 02/a" / "Oct 30/b" (16:30 / 08:30); IPO Date and
+    Dividend Ex Date MM/DD/YYYY; Finviz's own news links shown whole. The page rounds the printed number: a plain one
+    half to even (O's Dividend TTM 3.245 is "3.24"), one with K/M/B/T half away from zero (JPM's Income 64,525 million
+    is "64.53B").
+  - Masking v4: a rendered screener page keeps the row keys its own column headers name (they list every column the
+    table shows, also those scrolled off screen); all fixtures re-marked, `verify_masking` passes.

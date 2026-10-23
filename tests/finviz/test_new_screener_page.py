@@ -64,13 +64,10 @@ def test_a_screen_and_the_health_check_on_the_new_page(tmp_path):
     assert h["ok"], h["problems"]
 
 
-def test_unmapped_columns_and_the_presets_that_use_them_are_refused(tmp_path):
+def test_an_unmapped_column_is_refused(tmp_path):                  # since 2026-10-23: test_screener_page_columns
     gw, _ = gateway(tmp_path, {})
     with pytest.raises(ValidationError, match="not available on Finviz's screener page since 2026-10-21"):
-        gw.build_screen(columns=[1, 64])                                       # Rel Volume: not mapped yet
-    with pytest.raises(ValidationError, match="64"):
-        gw.run_preset_screen("top_gainers")
-    assert {c["id"] for c in gw.list_columns().to_dict()["rows"]} == set(gw.catalog.page_columns)   # 33 columns
+        gw.build_screen(columns=[1, 134])                                      # 52W Range: computed by the page
 
 
 def test_spy_comes_from_the_etf_screener(tmp_path):

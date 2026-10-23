@@ -286,7 +286,9 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   17 presets (they use Rel Volume, column 64), are refused with a clear error until one wider rendered capture maps
   them (the table draws only the columns that fit on the screen). Tickers the stocks screener does not return (SPY)
   are asked once from the ETF screener. Masking rule `screener.page` (v3): a result row keeps only the columns the page
-  shows.
+  shows. *2026-10-23 (owner's go, 2 page loads):* a wide rendered capture mapped 111 of the 113 stock columns, so the
+  presets run again; 52W Range (computed by the page) and Candlestick (a number code) stay refused, and the 17
+  ETF-only columns are not on the stocks page (docs/finviz/PROGRESS.md).
 - *The renamed filter:* Finviz now names `ind_stocksonlyspac` ("Stocks only (ex-Funds & Shell Companies)")
   `industry_stocksexshell` ("Stocks Only (ex-Shell Companies)"). Its own redirect maps the old code to the new one, and
   the stocks screener lists no fund industries any more, so funds stay out. Counts on 2026-10-22 under the other three

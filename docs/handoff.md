@@ -413,9 +413,9 @@ fuse of $60. The others still await confirmation:
 | Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
 | Daily fuse | $60 (owner decision 2026-10-16; was $45); the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
 
-**Screener repair (2026-10-22, D48).** Finviz's screener page since 2026-10-21 is read from its JSON block; 33 of 130
-columns are mapped (`catalog/screener/page_columns.json`), the rest and all 17 presets (column 64) are refused until a
-wider rendered capture (1 page load, needs a go); SPY comes from the ETF screener; the universe uses
+**Screener repair (2026-10-22, D48; wide capture 2026-10-23).** Finviz's screener page since 2026-10-21 is read from
+its JSON block; 111 of the 113 stock columns are mapped (`catalog/screener/page_columns.json`) and the 17 presets run;
+52W Range, Candlestick and the 17 ETF-only columns are refused; SPY comes from the ETF screener; the universe uses
 `industry_stocksexshell`. Fixtures of 2026-10-22 in `fixtures/finviz/screener.*/`; masking rule `screener.page` (v3).
 
 **Alpaca keys (owner, 2026-10-22; in place and working since 2026-10-22 evening):** the same two lines
@@ -432,9 +432,8 @@ runs after the switch) and in `C:\Projects\Finance\finvizz-map-news\.env` (the b
 1. *Dry run with the fake LLM* on the branch, in the pre-market window (07:00-09:30 New York = 14:00-16:30 Istanbul
    until 1 November; proposed: 14:30 Istanbul on a trading day; no c1 run precedes it since c1 ended):
    `run-daily --dry-run --force --go` from the worktree. It loads live Finviz and news pages and Alpaca's bars, writes
-   only the worktree's `data/dryrun.db`; it measures the reading time of a real 15-candidate day. Before the
-   rehearsal: one wider rendered capture of the screener (1 page load, its own go) maps the remaining columns, so the
-   17 presets work again.
+   only the worktree's `data/dryrun.db`; it measures the reading time of a real 15-candidate day. (The wide screener
+   capture of 2026-10-23 mapped the remaining columns, so the 17 presets work again.)
 2. *Rehearsal with the real models* (`company rehearsal --go`, about $3-5) on the branch, the review read by the owner.
 3. *The switch:* merge the branch into `main` (owner's go), the first daily run on the new code opens the new cohort;
    the c1 database is migrated to schema 4 on its first start (a backup first).

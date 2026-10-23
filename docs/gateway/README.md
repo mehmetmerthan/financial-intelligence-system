@@ -152,7 +152,8 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
   - v0 executes only the custom view 151, whose rows map to column keys.
   - Since 2026-10-21 the screener is at `/screener/stocks` (ETFs at `/screener/etf`) and draws its table from a JSON
     block: the gateway reads each column from its key and formats it as the page shows it
-    (`catalog/screener/page_columns.json`; 33 of 130 columns mapped, the others and the presets refused until mapped);
+    (`catalog/screener/page_columns.json`; 111 of the 113 stock columns mapped, so the presets run; 52W Range and
+    Candlestick, which the page computes or codes, and the 17 ETF-only columns are refused);
     tickers the stocks page lacks (SPY) are asked once from the ETF screener (D48).
 - **Mandatory filters and row bounds.** `config/finviz_rules.yaml` holds the firm's universe (owner decision
   2026-10-10, [0002 D43](../decisions/0002-foundation-decisions.md)), applied to every `run_screen` and
