@@ -294,6 +294,8 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   filter keeps one stock more than "all stocks minus shell companies" (not identified; two counts agreed on reload). The
   branch's universe uses the new code, and the catalog's Industry filter was rebuilt from the new page (all codes now
   `industry_...`; the fund options are gone). The cohort key changes.
+- *Owner decision (2026-10-23):* the filter verdict is accepted: `industry_stocksexshell` replaces `ind_stocksonlyspac`
+  in the firm's universe, with the one stock the count does not explain left unexplained.
 - *The backfill (carried out 2026-10-22 after the close, `scripts/c1_alpaca_backfill.py`):* every close an open c1
   outcome needs, over its whole window (entry to exit, the ticker and SPY, as a normal daily capture would have stored),
   comes from Alpaca's daily bar (SIP, raw) before c1's own measurement (`main`'s `measure()`) runs; existing values are
