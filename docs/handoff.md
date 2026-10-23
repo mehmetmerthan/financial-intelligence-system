@@ -1,4 +1,4 @@
-# Handoff (state on 2026-10-14)
+# Handoff (state on 2026-10-14; c1 ended 2026-10-22, see §2)
 
 Read this first in a new session, then CLAUDE.md and the documents it lists. This file points to the sources; it does
 not replace them.
@@ -19,6 +19,16 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 
 ## 2. Current state
 
+- **Cohort c1 ended on 2026-10-22 (owner decision; D48 on the branch).** No new c1 predictions.
+  - **Never run `run-daily` or `measure` on `main`.** Finviz moved its screener to `/screener/stocks` on 2026-10-21;
+    `main`'s price capture still reads the old page, so a pass would lose c1's closes and mark the open outcomes that
+    need them `missing_data` (final).
+  - c1's closes of 16-22 October came from Alpaca on 2026-10-22 (run `20261022-4059d4`): 141 outcomes measured, 47
+    pending (exits 27-29 October). The Alpaca backfill script (`scripts/c1_alpaca_backfill.py` on the branch) fills
+    them after the close on 29 October, with a separate owner go.
+  - The new system (full news texts, Alpaca prices, the screener repair) lives on branch `feat/news-fulltext-alpaca`,
+    worktree `C:\Projects\Finance\finvizz-map-news`; its docs/handoff.md is the current handoff.
+  - The rest of this file describes c1 as of 2026-10-14.
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):

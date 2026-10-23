@@ -6,9 +6,14 @@ An AI trading company built in measured stages (docs/00-vision.md). Exists today
 and the v0 prediction lab (`src/company/`, `company` command).
 
 ## Current phase
-**v0 measurement running since 2026-10-13 (cohort `55154a9d7325192f`; live forward measurement only, D44); the
-owner starts each daily run (`company run-daily --go`) with an explicit go; decision meeting ~17–20 November 2026.
-State, daily routine, missed-day behaviour, freeze and history: docs/handoff.md.** v0 spec + "Built" section:
+**Cohort c1 ended on 2026-10-22 (owner decision): no new predictions. Never run `company run-daily` or `measure` on
+`main`: its price capture reads Finviz's old screener page (moved 2026-10-21), so a pass would lose c1's closes and
+mark its open outcomes `missing_data` for good. c1's closes to 22 October came from Alpaca (2026-10-22); its last 47
+outcomes are filled by the Alpaca backfill script (`scripts/c1_alpaca_backfill.py` on the branch) after the close on
+29 October, with a separate owner go. The new system lives on branch `feat/news-fulltext-alpaca` (worktree
+`C:\Projects\Finance\finvizz-map-news`; its docs/handoff.md and decision D48).** Before: v0 measurement ran from
+2026-10-13 (cohort `55154a9d7325192f`; live forward measurement only, D44); decision meeting ~17–20 November 2026.
+**State, daily routine, missed-day behaviour, freeze and history: docs/handoff.md.** v0 spec + "Built" section:
 docs/versions/v0.md; finished brief and approved plan: `docs/history/briefs/V0_BUILD_PROMPT.md`. Done before
 (docs/03-roadmap.md): Finviz map, capability catalog, Finviz gateway, repository cleanup, foundation docs. v0 never
 trades; no broker code.
