@@ -165,6 +165,7 @@ def apply(a) -> int:
     have = [p for p in need if p in bars and bars[p]["close"] is not None]
     lacking = [p for p in need if p not in have]
     clash = [p for p in have if p in rows_for]                    # a row without a close: never overwritten
+    labelled = "close_source" in {r[1] for r in con.execute("PRAGMA table_info(price_bars)")}
     if clash:
         print(f"refused: price_bars rows without a close exist for {clash[:10]}; nothing changed")
         return 1
@@ -190,9 +191,14 @@ def apply(a) -> int:
                               " session_state, captured_at) VALUES (?, ?, ?, ?, ?, '[]', 'alpaca_backfill', ?)",
                               (run_id, d.isoformat(), SOURCE, json.dumps(tick), json.dumps(tick), iso))
             cap = cur.lastrowid
-            con.executemany("INSERT INTO price_bars (ticker, session, open, high, low, close, prev_close, volume,"
-                            " capture_id) VALUES (?, ?, NULL, NULL, NULL, ?, NULL, NULL, ?)",
-                            [(t, d.isoformat(), bars[(t, d)]["close"], cap) for t in tick])
+            if labelled:                                        # schema 4: the close says where it came from
+                con.executemany("INSERT INTO price_bars (ticker, session, open, high, low, close, prev_close, volume,"
+                                " capture_id, close_source) VALUES (?, ?, NULL, NULL, NULL, ?, NULL, NULL, ?, ?)",
+                                [(t, d.isoformat(), bars[(t, d)]["close"], cap, SOURCE) for t in tick])
+            else:
+                con.executemany("INSERT INTO price_bars (ticker, session, open, high, low, close, prev_close, volume,"
+                                " capture_id) VALUES (?, ?, NULL, NULL, NULL, ?, NULL, NULL, ?)",
+                                [(t, d.isoformat(), bars[(t, d)]["close"], cap) for t in tick])
         con.execute("INSERT INTO run_steps (run_id, step, status, started_at, ended_at, note) VALUES (?, 1, 'done', ?, ?,"
                     " ?)", (run_id, iso, iso, f"{len(have)} closes from {SOURCE}; still without a close: {len(lacking)}"))
         con.commit()

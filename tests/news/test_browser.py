@@ -4,7 +4,8 @@ pages, and the web log."""
 from __future__ import annotations
 
 from company.services.news import NewsSettings
-from company.services.news.browser import BrowserSession, BrowserUnavailable, WebDriverException
+from company.services.news.browser import (DRIVER_VERSION, START_ATTEMPTS, START_WAITS, BrowserSession,
+                                           BrowserUnavailable, WebDriverException, installed_chrome, start_failure)
 from company.services.news.extract import extract_html
 from company.services.web_log import WebLog
 from tests.support.finviz_site import ROOT
@@ -87,16 +88,75 @@ def test_an_article_that_mentions_an_error_code_is_still_a_page():
     assert s.open("https://tech.example.com/outage").status == "ok"
 
 
-def test_a_browser_that_cannot_start_is_reported_once():
+def test_a_browser_that_cannot_start_is_tried_three_times_then_reported_once(tmp_path):
     calls = {"n": 0}
 
     def broken(settings):
         calls["n"] += 1
         raise BrowserUnavailable("Chrome could not be started: no Chrome")
-    s = BrowserSession(SETTINGS, factory=broken, clock=lambda: 0.0, sleep=lambda x: None)
+    sleeps = []
+    s = BrowserSession(SETTINGS, WebLog(tmp_path / "web.log"), factory=broken, clock=lambda: 0.0, sleep=sleeps.append)
     assert s.open("https://a.example.com/1").status == "unavailable"
-    assert s.open("https://b.example.com/2").status == "unavailable" and calls["n"] == 1
-    assert "no Chrome" in s.unavailable
+    assert s.open("https://b.example.com/2").status == "unavailable" and calls["n"] == START_ATTEMPTS == 3
+    assert sleeps == list(START_WAITS) and s.unavailable.startswith("3 starts failed; the last: ") and "no Chrome" in s.unavailable
+    log = (tmp_path / "web.log").read_text(encoding="utf-8")
+    assert [f"attempt {n}/3: Chrome could not be started: no Chrome" in log for n in (1, 2, 3)] == [True] * 3
+
+
+def test_a_failed_start_is_retried_and_the_next_try_is_used(tmp_path):
+    tries = []
+
+    def flaky(settings):
+        tries.append(1)
+        if len(tries) < 2:
+            raise WebDriverException(msg="session not created: cannot connect to chrome at 127.0.0.1:52952\n"
+                                     "from chrome not reachable", stacktrace=["0x7ff6 GetHandleVerifier"])
+        return FakeDriver(lambda url: FakePage(ARTICLE, "Deal signed"))
+    s = BrowserSession(SETTINGS, WebLog(tmp_path / "web.log"), factory=flaky, clock=lambda: 0.0, sleep=lambda x: None)
+    assert s.open("https://a.example.com/1").status == "ok" and s.starts == 2 and not s.unavailable
+    log = (tmp_path / "web.log").read_text(encoding="utf-8")
+    assert "attempt 1/3: WebDriverException: Message: session not created: cannot connect to chrome at " \
+           "127.0.0.1:52952 | from chrome not reachable" in log and "GetHandleVerifier" not in log
+    assert "start 2 of 3" in log
+
+
+def test_a_start_failure_names_the_exception_the_versions_and_the_port():
+    e = WebDriverException(msg="session not created: cannot connect to chrome at 127.0.0.1:52952",
+                           stacktrace=["0x7ff6 GetHandleVerifier [0x7ff6+1]"])
+    note = start_failure(e, "155.0.8059.85", "156.0.8078.47")
+    assert note.startswith("Chrome could not be started: WebDriverException: Message: session not created: "
+                           "cannot connect to chrome at 127.0.0.1:52952")
+    assert note.endswith("; Chrome 155.0.8059.85, ChromeDriver 156.0.8078.47, port 52952") and "0x7ff6" not in note
+
+
+def test_the_installed_chrome_is_read_from_its_version_folder(tmp_path):
+    for name in ("154.0.7999.1", "155.0.8059.85", "SetupMetrics"):
+        (tmp_path / name).mkdir()
+    assert installed_chrome(str(tmp_path / "chrome.exe")) == "155.0.8059.85"
+    assert DRIVER_VERSION.search("ChromeDriver 156.0.8078.47 (1d17a2e2ee14-refs/branch-heads/8078@{#1313})")[1] == \
+        "156.0.8078.47"
+
+
+def test_a_driver_of_chromes_major_is_kept_and_another_one_replaced(tmp_path, monkeypatch):
+    """Rehearsal 2026-10-23: undetected-chromedriver fetched ChromeDriver 156 for Chrome 155 and the start failed."""
+    from company.services.news import browser
+    monkeypatch.setattr(browser, "DRIVER_DIR", tmp_path / "drivers")
+    monkeypatch.setattr(browser, "driver_version", lambda path: path.read_text(encoding="utf-8"))
+    fetched = []
+
+    def fetch(major):                                   # the fetch of the driver of one major (no network here)
+        fetched.append(major)
+        out = tmp_path / f"uc-{major}.exe"
+        out.write_text(f"{major}.0.8059.85", encoding="utf-8")
+        return str(out)
+    monkeypatch.setattr(browser, "_fetch_driver", fetch)
+    (tmp_path / "drivers").mkdir()
+    (tmp_path / "drivers" / "chromedriver-155.exe").write_text("156.0.8078.47", encoding="utf-8")   # the wrong one
+    notes = []
+    path, version = browser.matching_driver(155, notes.append)
+    assert (version, fetched) == ("155.0.8059.85", [155]) and path.read_text(encoding="utf-8") == "155.0.8059.85"
+    assert notes == ["ChromeDriver 155.0.8059.85 fetched for Chrome 155, replacing 156.0.8078.47"]
+    assert browser.matching_driver(155, notes.append) == (path, "155.0.8059.85") and fetched == [155]   # kept
 
 
 def test_pages_of_one_site_are_spaced_and_the_browser_quits():

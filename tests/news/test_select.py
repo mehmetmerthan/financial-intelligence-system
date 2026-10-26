@@ -53,12 +53,14 @@ def test_the_why_moving_line_finds_its_headline():
     assert none is None and "matched no headline" in note
 
 
-def test_the_same_deal_from_several_outlets_is_one_event_and_the_release_is_read_first():
+def test_the_same_deal_from_several_outlets_is_one_event_and_the_catalyst_is_read_itself():
     plan = plan_reading(OPK, WHY, at(15, 8, 45), RUN, S, kind)
     assert [h.position for h in plan.fresh] == [0, 1, 2, 3, 4]          # 2026-10-01 is older than 7 days
     first = plan.events[0]
-    assert first.role == "catalyst" and [m.position for m in first.members][:2] == [0, 1]
-    assert first.members[0].source == "PR Newswire"                      # the press release before the AP copy
+    assert first.role == "catalyst" and plan.catalyst is not None and first.members[0] == plan.catalyst
+    assert {m.position for m in first.members[:2]} == {0, 1}            # the AP story and the release: one event
+    if plan.catalyst.position != 0:                                      # then the release, before other copies
+        assert first.members[1].source == "PR Newswire"
     roles = [e.role for e in plan.events]
     assert roles[0] == "catalyst" and roles.index("press_release") < roles.index("other")
     # press releases newest first: the conference notice (10-14) before the notes offering (10-09)
@@ -80,6 +82,60 @@ def test_a_shared_figure_lowers_the_bar_for_the_same_event():
     vec = Vectors([h.title for h in (a, b, c)])
     groups = group([a, b, c], vec, S)
     assert sorted(len(g) for g in groups) == [1, 2]       # the 71.9 stories together, the 240.9 contract apart
+
+
+# ITG's page in rehearsal 20261023-39ab74 (times New York): the results were grouped with the webcast notice of two days
+# before, and only the notice was read
+ITG = [Headline(0, at(22, 16, 30), "ITG, Inc. Announces Preliminary Third Quarter 2026 Results", "GlobeNewswire",
+                "https://finviz.com/news/406950/itg-inc-announces-preliminary-third-quarter-2026-results"),
+       Headline(1, at(20, 9, 0), "ITG, Inc. Schedules Third Quarter 2026 Earnings Webcast", "GlobeNewswire",
+                "https://finviz.com/news/404624/itg-inc-schedules-third-quarter-2026-earnings-webcast"),
+       Headline(2, dt.datetime(2026, 8, 12, 16, 5, tzinfo=NY), "ITG, Inc. Reports Second Quarter 2026 Results",
+                "GlobeNewswire", "https://finviz.com/news/381375/itg-inc-reports-second-quarter-2026-results"),
+       Headline(3, dt.datetime(2026, 7, 27, 14, 59, tzinfo=NY), "ITG draws bullish initiations from Bank of America "
+                "and UBS", "Proactive", "https://finance.yahoo.com/markets/stocks/articles/itg-draws-bullish"),
+       Headline(4, dt.datetime(2026, 7, 22, 14, 43, tzinfo=NY), "ITG, Inc. Schedules Second Quarter 2026 Earnings "
+                "Webcast", "GlobeNewswire", "https://finviz.com/news/371214/itg-inc-schedules-second-quarter"),
+       Headline(5, dt.datetime(2026, 7, 2, 16, 50, tzinfo=NY), "ITG, Inc. Announces Closing of Initial Public "
+                "Offering", "GlobeNewswire", "https://finviz.com/news/365789/itg-inc-announces-closing"),
+       Headline(6, dt.datetime(2026, 7, 1, 15, 22, tzinfo=NY), "ITG Raises $312.2 Million After IPO Prices Below Range",
+                "GuruFocus.com", "https://finance.yahoo.com/markets/stocks/articles/itg-raises-312-2-mil")]
+ITG_WHY = ("ITG, Inc. announces preliminary third-quarter 2026 results, reporting revenue and Adjusted EBITDA above its "
+           "prior outlook.")
+
+
+def test_the_itg_results_are_read_and_never_folded_into_the_webcast_notice():
+    plan = plan_reading(ITG, ITG_WHY, at(22, 16, 38), dt.datetime(2026, 10, 23, 9, 2, tzinfo=NY), S, kind)
+    assert plan.catalyst is not None and plan.catalyst.position == 0
+    assert [(e.role, [m.position for m in e.members]) for e in plan.events] == [("catalyst", [0]),
+                                                                                ("press_release", [1])]
+    assert len(group(ITG[:2], Vectors([h.title for h in ITG]), S)) == 2   # without the catalyst too
+
+
+def test_a_notice_is_never_the_news_it_announces():
+    pairs = [("PONY AI Inc. to Report Third Quarter 2026 Financial Results on November 18, 2026",
+              "PONY AI Inc. Reports Third Quarter 2026 Financial Results"),
+             ("OPKO Health to Present at the Stifel Healthcare Conference",
+              "OPKO Health Presents New Data at the Stifel Healthcare Conference"),
+             ("Acme Corp to Host Third Quarter 2026 Earnings Conference Call", "Acme Corp Third Quarter 2026 Results")]
+    for notice, news in pairs:
+        a, b = Headline(0, at(15, 8), notice, "GlobeNewswire", ""), Headline(1, at(15, 16), news, "GlobeNewswire", "")
+        assert len(group([a, b], Vectors([notice, news]), S)) == 2, notice
+    two = [Headline(0, at(14, 8), "Acme Corp to Host Third Quarter 2026 Earnings Call", "GlobeNewswire", ""),
+           Headline(1, at(14, 9), "Acme Corp Will Host Third Quarter 2026 Earnings Call", "Business Wire", "")]
+    assert len(group(two, Vectors([h.title for h in two]), S)) == 1         # two notices of one call stay one event
+
+
+def test_inside_an_event_the_catalyst_then_the_newest_release_is_read_never_just_the_oldest():
+    old = Headline(0, at(15, 8), "QumulusAI Signs $240.9 Million in New AI Inference Customer Contracts",
+                   "Business Wire", "https://www.businesswire.com/news/1")
+    new = Headline(1, at(15, 16), "QumulusAI Signs $240.9 Million in AI Inference Customer Contracts, Updated",
+                   "Business Wire", "https://www.businesswire.com/news/2")
+    later = dt.datetime(2026, 10, 16, 8, 0, tzinfo=NY)
+    plan = plan_reading([old, new], "", None, later, S, kind)
+    assert [m.position for m in plan.events[0].members] == [1, 0]                # no catalyst: the newest release
+    plan = plan_reading([old, new], old.title, at(15, 8, 30), later, S, kind)
+    assert plan.catalyst == old and [m.position for m in plan.events[0].members] == [0, 1]   # the catalyst first
 
 
 def test_headlines_far_apart_in_time_are_never_one_event():

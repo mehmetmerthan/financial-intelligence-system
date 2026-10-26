@@ -36,6 +36,18 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 - **c1's remaining closes (proposal, needs the owner's go):** one more pass of the same script after the close on
   Thursday 29 October (from 23:30 Istanbul): fetch 23-29 October (and 22 October again, to confirm it), compare,
   apply to a copy, verify, then `data/company.db`; it measures the last 47 outcomes and closes c1's measurement.
+- **The switch (analysis 2026-10-26, on copies of `data/company.db` only).** The first start of the branch's code
+  migrates the database from schema 3 to 4 (`services/database/engine.py`): additive, every c1 row and value kept, a
+  backup `data/backups/company-before-schema-4-<time>.db` first, closes labelled by their capture (165 Alpaca, 77
+  Finviz). `main`'s old code refuses a schema-4 database, so a rollback restores that backup. The branch's
+  `measure()` measures c1's open outcomes under the new cohort too, with Alpaca closes (a close is lost only 5 sessions
+  late), and it creates open-based outcomes for c1's subjects (open question below). Recommended order: (1) the c1
+  backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
+  the merge (owner's go); (3) the first run of the new code, which opens cohort `498097a531d551e4`, at the earliest on Friday
+  30 October, 07:05 New York = 14:05 Istanbul.
+- **Open question for the owner:** should c1's subjects get open-based outcomes (D47)? The new code creates them
+  (47 subjects x 5 horizons); if its first Alpaca capture failed, they would be final `missing_data` at once, since
+  c1's entry opens are past the 5-session grace.
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):

@@ -483,7 +483,7 @@ def _candidate_failures(ctx: RunContext) -> list[str]:
         reader = ctx.services.get("news")
         browser = getattr(reader, "browser", None)
         if browser is not None and browser.unavailable:
-            out.append(f"the browser for news pages could not start: {browser.unavailable[:200]}")
+            out.append(f"the browser for news pages could not start: {browser.unavailable[:900]}")
     return out
 
 

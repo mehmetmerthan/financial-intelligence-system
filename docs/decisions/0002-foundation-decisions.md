@@ -197,7 +197,11 @@ or tag alone, because ordinary pages carry them too (the survey's AP pages had C
   the IDF taken from the ticker's own page, a lower bar when two headlines carry the same figure, at most 72 hours
   apart); one text is read per event, preferring the company's own press release (a press-release wire source), then
   the link kind (a wire's own page, a free copy, a Finviz-hosted copy). Events are read in the order catalyst story,
-  press releases, other news, newest first.
+  press releases, other news, newest first. *Owner decision 2026-10-25 (ITG in rehearsal 20261023-39ab74, whose
+  results were grouped with the webcast notice of two days before and only the notice was read):* the catalyst
+  headline is always read itself, never folded behind another one; a scheduling or conference notice never joins a
+  headline with substance; inside an event the catalyst comes first, then the newest press release (other stories by
+  link kind, then the newest), never just the oldest. Pipeline version `news-6`.
 - *Limits (agent input limits, part of the cohort key; confirmed by the owner 2026-10-16):* at most 6 texts, each at
   most 12,000 characters after the boilerplate (safe harbour, about-the-company, contacts, wire end matter) is removed,
   48,000 characters (about 12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when

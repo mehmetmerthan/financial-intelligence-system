@@ -8,8 +8,9 @@ to another free source. Pop-ups (cookie, consent, newsletter or subscription pro
 own displayed accept or close button, to reach an article that is on the page.
 
 A network module (allowlist in tests/finviz/test_architecture.py, D32): the only file that imports selenium or
-undetected_chromedriver. Chrome starts lazily, once per run, with a fresh temporary profile (no login, no stored
-cookies), in the mode `browser.mode` sets: `headless` or `visible` (a window on the desktop). robots.txt is not read
+undetected_chromedriver. Chrome starts lazily, once per run (up to START_ATTEMPTS tries, each failure logged in full),
+with a fresh temporary profile (no login, no stored cookies), in the mode `browser.mode` sets: `headless` or `visible`
+(a window on the desktop), and a ChromeDriver of the installed Chrome's major version (matching_driver). robots.txt is not read
 (owner decision 2026-10-16). Pages are spaced by `min_gap_s` and, per site, `same_site_delay_s`. Chrome's own error
 page ("This site can't be reached" with an ERR_... code, e.g. a connection the site reset) is a connection error, never
 a loaded page. Every page opened is appended to the web log (no page body).
@@ -23,7 +24,11 @@ such a script or tag alone, since ordinary pages carry them too.
 """
 from __future__ import annotations
 
+import logging
+import os
 import re
+import shutil
+import subprocess
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -63,10 +68,19 @@ CHECK_JS = ("return [navigator.userAgent, screen.width, screen.height, outerWidt
 # Chrome's own error page: <body class="neterror"> and <div id="main-frame-error">, its code in the page data
 NET_ERROR_PAGE = re.compile(r'<body[^>]*class="[^"]*\bneterror\b|id="main-frame-error"')
 NET_ERROR = re.compile(r"\b(?:net::)?(ERR_[A-Z0-9_]{3,})\b")
+START_ATTEMPTS = 3                          # Chrome starts tried per run before the browser counts as unavailable
+START_WAITS = (2.0, 5.0)                    # seconds before the second and the third try
+VERSION = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
+DRIVER_VERSION = re.compile(r"ChromeDriver (\d+\.\d+\.\d+\.\d+)")
+PORT = re.compile(r"127\.0\.0\.1:(\d+)")
+# ChromeDrivers kept per Chrome major version (patched by undetected-chromedriver), so a start needs no network
+DRIVER_DIR = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "company-news" / "chromedriver"
+logger = logging.getLogger("company.news")
 
 
 class BrowserUnavailable(Exception):
-    """Chrome or its driver could not be started (recorded for every headline that needed it; never retried in a run)."""
+    """Chrome or its driver could not be started (recorded for every headline that needed it; after START_ATTEMPTS
+    failed starts the browser stays unavailable for the rest of the run)."""
 
 
 def _clock() -> float:
@@ -90,21 +104,112 @@ class Page:
     actions: list[str] = field(default_factory=list)
 
 
-def chrome_driver(settings: BrowserSettings) -> Any:
-    """The real browser: undetected-chromedriver with the installed Chrome. Tests replace this function (offline)."""
+def installed_chrome(exe: str | None = None) -> str:
+    """The installed Chrome's version ("155.0.8059.85"), "" when unknown: Chrome's own registry entry (BLBeacon, written
+    on install and update), else the newest version folder next to chrome.exe."""
+    try:
+        import winreg
+    except ImportError:                                         # not Windows
+        winreg = None
+    if winreg is not None and exe is None:
+        for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(hive, r"Software\Google\Chrome\BLBeacon") as key:
+                    value = str(winreg.QueryValueEx(key, "version")[0])
+            except OSError:
+                continue
+            if VERSION.match(value):
+                return value
+    if exe is None:
+        try:
+            import undetected_chromedriver as uc
+            exe = uc.find_chrome_executable()
+        except ImportError:
+            exe = None
+    folder = Path(exe).parent if exe else None
+    names = [p.name for p in folder.iterdir() if p.is_dir() and VERSION.match(p.name)] if folder and folder.is_dir() \
+        else []
+    return max(names, key=lambda v: tuple(int(x) for x in v.split(".")), default="")
+
+
+def driver_version(path: Path) -> str:
+    """A ChromeDriver binary's version (it prints "ChromeDriver 155.0.8059.85 (...)"), "" when it cannot tell."""
+    try:
+        out = subprocess.run([str(path), "--version"], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    m = DRIVER_VERSION.search(out.stdout or "")
+    return m.group(1) if m else ""
+
+
+def matching_driver(major: int, note: Callable[[str], None]) -> tuple[Path, str]:
+    """A patched ChromeDriver of Chrome's major version, kept in DRIVER_DIR, so a start needs no network; -> (path,
+    version). Left to itself, undetected-chromedriver deletes its driver and fetches the newest stable one at every
+    start (version_main unset): on 2026-10-23 that was 156 while Chrome was 155, and the start failed with "session not
+    created: cannot connect to chrome". A missing or other driver is fetched once, for this major (Chrome for
+    Testing), and the fetch is noted."""
+    path = DRIVER_DIR / f"chromedriver-{major}{'.exe' if os.name == 'nt' else ''}"
+    have = driver_version(path) if path.exists() else ""
+    if have.split(".")[0] == str(major):
+        return path, have
+    try:
+        fetched = _fetch_driver(major)
+        DRIVER_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(fetched, path)
+    except Exception as e:
+        raise BrowserUnavailable(f"no ChromeDriver for Chrome {major}: {_message(e)}") from None
+    got = driver_version(path)
+    note(f"ChromeDriver {got or '(version unknown)'} fetched for Chrome {major}" + (f", replacing {have}" if have else ""))
+    if got.split(".")[0] != str(major):
+        raise BrowserUnavailable(f"the fetched ChromeDriver {got or '(version unknown)'} does not match Chrome {major}")
+    return path, got
+
+
+def _fetch_driver(major: int) -> str:
+    """undetected-chromedriver fetches (Chrome for Testing) and patches the driver of this major; -> its path."""
+    import undetected_chromedriver as uc
+    patcher = uc.Patcher(version_main=major)
+    patcher.auto()
+    return patcher.executable_path
+
+
+def _message(e: BaseException) -> str:
+    """An exception in one line: its type and message, without the driver's stack trace."""
+    text = str(e).split("Stacktrace:")[0]
+    return f"{type(e).__name__}: " + " | ".join(line.strip() for line in text.splitlines() if line.strip())[:600]
+
+
+def start_failure(e: BaseException, chrome: str, driver: str) -> str:
+    """Why a start failed, in full: the exception, Chrome's and the driver's versions, the DevTools port."""
+    port = PORT.search(str(e))
+    return (f"Chrome could not be started: {_message(e)}; Chrome {chrome or '(unknown)'}, ChromeDriver "
+            f"{driver or '(unknown)'}, port {port.group(1) if port else '(none in the message)'}")
+
+
+def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambda text: None) -> Any:
+    """The real browser: undetected-chromedriver with the installed Chrome and a ChromeDriver of its major version.
+    Tests replace this function (offline)."""
     try:
         import undetected_chromedriver as uc
     except ImportError as e:
         raise BrowserUnavailable(f"undetected-chromedriver is not installed: {e}") from None
+    chrome = installed_chrome()
+    major = settings.chrome_major or (int(chrome.split(".")[0]) if chrome else None)
+    if not major:
+        raise BrowserUnavailable("Chrome's version could not be read (registry BLBeacon, version folder); set "
+                                 "browser.chrome_major")
+    driver_path, version = matching_driver(major, note)
     opts = uc.ChromeOptions()
     for arg in ("--lang=en-US", "--window-size=1365,1000", "--disable-notifications", "--no-first-run",
                 "--no-default-browser-check"):
         opts.add_argument(arg)
     headless = settings.mode == "headless"
     try:
-        driver = uc.Chrome(options=opts, headless=headless, version_main=settings.chrome_major, use_subprocess=True)
+        driver = uc.Chrome(options=opts, headless=headless, version_main=major, driver_executable_path=str(driver_path),
+                           use_subprocess=True)
     except Exception as e:                                      # reported as unavailable, never swallowed
-        raise BrowserUnavailable(f"Chrome could not be started: {type(e).__name__}: {str(e).splitlines()[0][:200]}")
+        raise BrowserUnavailable(start_failure(e, chrome, version)) from None
+    driver.versions = {"chrome": chrome, "driver": version}
     driver.set_page_load_timeout(settings.page_load_timeout_s)
     if headless:
         try:
@@ -184,6 +289,7 @@ class BrowserSession:
         self._last_site: dict[str, float] = {}
         self.unavailable = ""
         self.opens = 0
+        self.starts = 0                                    # the try that started Chrome (0: not started)
 
     # ------------------------------------------------------------------ public
     def open(self, url: str, kind: str = "news") -> Page:
@@ -253,19 +359,38 @@ class BrowserSession:
         if self._driver is None:
             if self.unavailable:
                 raise BrowserUnavailable(self.unavailable)
-            try:
-                self._driver = self._factory(self.s) if self._factory else chrome_driver(self.s)
-            except BrowserUnavailable as e:
-                self.unavailable = str(e)
-                raise
-            except Exception as e:
-                self.unavailable = f"{type(e).__name__}: {e}"
-                raise BrowserUnavailable(self.unavailable) from None
+            failures: list[str] = []
+            t0 = self.clock()
+            for attempt in range(1, START_ATTEMPTS + 1):
+                try:
+                    self._driver = self._factory(self.s) if self._factory else chrome_driver(self.s, self._noted)
+                    break
+                except Exception as e:                          # every failed start is logged in full, then retried
+                    detail = str(e) if isinstance(e, BrowserUnavailable) else _message(e)
+                    failures.append(detail)
+                    logger.warning("Chrome start %d of %d failed: %s", attempt, START_ATTEMPTS, detail)
+                    self.log.write("about:blank", "start_failed", "news.browser.start", 0.0,
+                                   f"attempt {attempt}/{START_ATTEMPTS}: {detail}")
+                    if attempt < START_ATTEMPTS:
+                        self.sleep(START_WAITS[attempt - 1])
+            if self._driver is None:
+                self.unavailable = f"{START_ATTEMPTS} starts failed; the last: {failures[-1]}"
+                raise BrowserUnavailable(self.unavailable)
+            self.starts = len(failures) + 1
             mask = getattr(self._driver, "headless_mask", None)
-            self.log.write("about:blank", "started", "news.browser.start", 0.0, f"mode {self.s.mode}" + (
-                f"; seen as {str(mask.get('user_agent'))[-45:]}, screen {mask.get('screen')}"
-                if isinstance(mask, dict) else ""))
+            versions = getattr(self._driver, "versions", None)
+            note = (f"mode {self.s.mode}; start {self.starts} of {START_ATTEMPTS}; {self.clock() - t0:.1f} s" +
+                    (f"; Chrome {versions.get('chrome')}, ChromeDriver {versions.get('driver')}"
+                     if isinstance(versions, dict) else "") +
+                    (f"; seen as {str(mask.get('user_agent'))[-45:]}, screen {mask.get('screen')}"
+                     if isinstance(mask, dict) else ""))
+            logger.info("Chrome started: %s", note)
+            self.log.write("about:blank", "started", "news.browser.start", self.clock() - t0, note)
         return self._driver
+
+    def _noted(self, text: str) -> None:
+        logger.info("%s", text)
+        self.log.write("", "fetched", "news.browser.driver", 0.0, text)
 
     def _space(self, site: str) -> None:
         now = self.clock()

@@ -109,8 +109,22 @@ def deal_news():
                      row("OPKO Health to Present at the Stifel Healthcare Conference", "GlobeNewswire",
                          "/news/402500/stifel", day=14, hour=16),
                      row("OPKO Health Reports Second Quarter Results", "GlobeNewswire", "/news/390000/q2", day=1)],
-            "why_moving": {"why_moving_datetime": iso(15, 8, 45),
-                           "why_moving_headline": "OPKO Health surges after Labcorp agrees to buy BioReference assets"}}
+            "why_moving": {"why_moving_datetime": iso(15, 8, 45),       # worded like the release: it is the catalyst
+                           "why_moving_headline": "OPKO Health surges after Labcorp enters into an agreement to "
+                                                  "acquire select assets of BioReference Health"}}
+
+
+def test_a_catalyst_story_from_another_outlet_is_read_itself():
+    """Since 2026-10-26 (ITG, rehearsal 20261023-39ab74): the headline the why_moving line matched is read itself,
+    before the company's release of the same event."""
+    news = deal_news()
+    news["why_moving"]["why_moving_headline"] = "OPKO Health surges after Labcorp agrees to buy BioReference assets"
+    gw = FakeGateway({"/news/402897/labcorp": (RELEASE, release_paragraphs(RELEASE))})
+    pack = read(reader(gw, web=ap_web()), news)
+    by = {i.position: i for i in pack.items}
+    assert (pack.articles[0].position, pack.articles[0].role, pack.articles[0].kind) == (1, "catalyst", "free")
+    assert (by[1].status, by[0].status, by[0].article) == ("read", "same_event", "A1")
+    assert "/news/402897/labcorp" not in gw.calls                       # the release of the same event: not fetched
 
 
 def test_every_headline_gets_an_outcome_and_the_catalyst_release_is_read_first():

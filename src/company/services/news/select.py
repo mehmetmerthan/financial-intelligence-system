@@ -6,9 +6,13 @@
    of their word vectors reaches `min_similarity` (or `min_similarity_shared_number` when both carry the same figure,
    e.g. "71.9" or "240.9") and they are at most `max_hours_apart` apart; groups are closed transitively. Words are
    weighted by their rarity on the ticker's own page (IDF over its up to 100 headlines), so the company name and
-   words like "announces" carry little weight.
-3. One headline per event is read, preferring the company's own press release (a press-release wire source), then the
-   kind of link (a wire's own page, a free copy, a Finviz-hosted copy, other sites), then the earliest.
+   words like "announces" carry little weight. A scheduling or conference notice ("Schedules Third Quarter 2026
+   Earnings Webcast", "to Report ... on November 18", "to Present at the ... Conference") never joins a headline
+   with substance ("Announces Preliminary Third Quarter 2026 Results"): rehearsal 20261023-39ab74 grouped ITG's two
+   and read only the notice.
+3. One headline per event is read: the catalyst story itself when it is in the event, then the company's own press
+   release (a press-release wire source), the newest first; other stories by the kind of link (a wire's own page, a
+   free copy, a Finviz-hosted copy, other sites), then the newest. Never just the oldest.
 4. Events are read in this order: the catalyst story, then press-release events, then other news, newest first.
 """
 from __future__ import annotations
@@ -28,6 +32,11 @@ before about than new announces announced announce announcing reports reported r
 company co ltd plc llc group holdings stock stocks shares share today update million billion thousand mln bln
 """.split())
 LINK_RANK = {"wire": 0, "free": 1, "finviz": 2, "other": 3, "none": 9}
+# a notice of a coming event (a date, a call, a webcast, a conference), not the news itself
+NOTICE = re.compile(r"\b(?:schedules?|scheduled|to (?:report|announce|release|host|hold|present|participate|webcast|"
+                    r"ring|attend|discuss)|will (?:report|announce|release|host|hold|present|participate)|"
+                    r"conference call|earnings (?:call|webcast)|webcast|investor (?:day|conference)|fireside chat|"
+                    r"(?:present|participate|presentation) at)\b")
 
 
 @dataclass(frozen=True)
@@ -100,6 +109,10 @@ class Vectors:
         return dot / (na * nb) if na and nb else 0.0
 
 
+def is_notice(title: str) -> bool:
+    return bool(NOTICE.search(title.lower()))
+
+
 def is_press_release(h: Headline, sources: list[str]) -> bool:
     names = {s.casefold() for s in sources}
     return h.source.casefold() in names
@@ -139,10 +152,13 @@ def group(headlines: list[Headline], vec: Vectors, cfg: Selection) -> list[list[
 
     vecs = [vec.vector(h.title) for h in headlines]
     nums = [{t for t in v if is_number(t)} for v in vecs]
+    notices = [is_notice(h.title) for h in headlines]
     for i in range(len(headlines)):
         for j in range(i + 1, len(headlines)):
             a, b = headlines[i], headlines[j]
             if a.when and b.when and abs((a.when - b.when).total_seconds()) > g.max_hours_apart * 3600:
+                continue
+            if notices[i] != notices[j]:                        # a notice is never the news it announces
                 continue
             sim = vec.cosine(vecs[i], vecs[j])
             bar = g.min_similarity_shared_number if nums[i] & nums[j] else g.min_similarity
@@ -167,9 +183,11 @@ def plan_reading(headlines: list[Headline], why_text: str, why_at: Optional[dt.d
     plan = Plan(headlines=headlines, fresh=fresh, catalyst=catalyst, catalyst_note=note)
 
     def member_key(h: Headline) -> tuple:
-        when = h.when.timestamp() if h.when else float("inf")
-        return (0 if is_press_release(h, cfg.press_release_sources) else 1, LINK_RANK.get(link_kind(h.link), 9), when,
-                h.position)
+        newest = -h.when.timestamp() if h.when else float("inf")
+        rank = LINK_RANK.get(link_kind(h.link), 9)
+        release = is_press_release(h, cfg.press_release_sources)
+        return (0 if h == catalyst else 1, 0 if release else 1, newest if release else rank,
+                rank if release else newest, h.position)
 
     events = []
     for members in group(pool, vec, cfg):
