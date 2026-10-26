@@ -9,7 +9,9 @@
    words like "announces" carry little weight. A scheduling or conference notice ("Schedules Third Quarter 2026
    Earnings Webcast", "to Report ... on November 18", "to Present at the ... Conference") never joins a headline
    with substance ("Announces Preliminary Third Quarter 2026 Results"): rehearsal 20261023-39ab74 grouped ITG's two
-   and read only the notice.
+   and read only the notice. Headlines of different calendar days (New York) are one event only when their titles are
+   near-identical (the same story republished, cosine >= NEAR_IDENTICAL): dry run 20261026-65a080 grouped GPRO's
+   22 October filter launch with its 20 October TIME list item (owner 2026-10-26).
 3. One headline per event is read: the catalyst story itself when it is in the event, then the company's own press
    release (a press-release wire source), the newest first; other stories by the kind of link (a wire's own page, a
    free copy, a Finviz-hosted copy, other sites), then the newest. Never just the oldest.
@@ -22,6 +24,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
+from zoneinfo import ZoneInfo
 
 from .settings import Selection
 
@@ -32,6 +35,8 @@ before about than new announces announced announce announcing reports reported r
 company co ltd plc llc group holdings stock stocks shares share today update million billion thousand mln bln
 """.split())
 LINK_RANK = {"wire": 0, "free": 1, "finviz": 2, "other": 3, "none": 9}
+NY = ZoneInfo("America/New_York")
+NEAR_IDENTICAL = 0.8                      # cosine of two titles that tell the same story (republished, retitled slightly)
 # a notice of a coming event (a date, a call, a webcast, a conference), not the news itself
 NOTICE = re.compile(r"\b(?:schedules?|scheduled|to (?:report|announce|release|host|hold|present|participate|webcast|"
                     r"ring|attend|discuss)|will (?:report|announce|release|host|hold|present|participate)|"
@@ -161,6 +166,9 @@ def group(headlines: list[Headline], vec: Vectors, cfg: Selection) -> list[list[
             if notices[i] != notices[j]:                        # a notice is never the news it announces
                 continue
             sim = vec.cosine(vecs[i], vecs[j])
+            if a.when and b.when and a.when.astimezone(NY).date() != b.when.astimezone(NY).date() \
+                    and sim < NEAR_IDENTICAL:                  # other days: only the same story republished
+                continue
             bar = g.min_similarity_shared_number if nums[i] & nums[j] else g.min_similarity
             if sim >= bar:
                 parent[root(i)] = root(j)

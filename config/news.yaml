@@ -39,7 +39,14 @@ sources:
   free_copy_domains: [finance.yahoo.com]
   # No site is skipped in advance (owner decision 2026-10-16): every link gets one try, and a page that shows a
   # subscription or login wall is recorded as such (outcome per site) and not used; never a trick to get past it (D45).
-  fallback_order: [event_members, wire_search, sec_exhibit]
+  fallback_order: [event_members, yahoo_news, wire_search, sec_exhibit]
+  # Owner 2026-10-26 (dry run 20261026-65a080: JBLU's catalyst, a Business Wire release, stayed unread after the site
+  # showed a bot check): when an event's own links give no text, the ticker's Yahoo Finance news page is opened in the
+  # browser, at most once per candidate, and the headline's Yahoo copy is found by title and read.
+  yahoo_news:
+    enabled: true
+    url: "https://finance.yahoo.com/quote/{ticker}/news/"
+    min_title_similarity: 0.6
   wire_search:                        # the issuing wire's own page, found by its site search (needs a live check)
     enabled: false                    # off until the search pages are verified live (owner decision pending)
     templates:

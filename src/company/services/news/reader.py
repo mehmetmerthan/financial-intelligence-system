@@ -2,7 +2,8 @@
 
 Per candidate: plan (select.py) -> read the events in order until `news_texts` texts are found. Per event, its
 headlines' links in the preferred order (a Finviz-hosted copy through the Finviz gateway, any other page with the
-browser; no site is skipped in advance), then the fallbacks in `fallback_order`: the issuing
+browser; no site is skipped in advance), then the fallbacks in `fallback_order`: the headline's copy on the ticker's
+Yahoo Finance news page (opened at most once per candidate, the copy found by title; owner 2026-10-26), the issuing
 wire's own page found by its site search (off until verified), the SEC exhibit (when a contact email is set). A text
 that repeats one already read (same 8-word shingles) counts as the same event. Limits: `news_texts` texts, each cut to
 `news_text_chars` characters after the boilerplate is removed, `news_total_chars` in total (the lowest-priority texts
@@ -161,6 +162,7 @@ class NewsReader:
         self.now, self.elapsed = now, elapsed
         self._run = _Run("")
         self._ticker = ""
+        self._yahoo: Optional[dict[str, Any]] = None      # the candidate's Yahoo news page: status and its links
 
     # ------------------------------------------------------------------ public
     def link_kind(self, link: str) -> str:
@@ -188,6 +190,7 @@ class NewsReader:
         if self._run.run_id != run_id:
             self._run = _Run(run_id)
         self._ticker = ticker
+        self._yahoo = None                                # at most one Yahoo news page per candidate
         stopped_before = set(self._run.stopped_sites)
         t0 = self.elapsed()
         headlines = [Headline(position=i, when=_when(n.get("news_datetime")), title=n.get("news_headline") or "",
@@ -275,7 +278,9 @@ class NewsReader:
         for fallback in self.s.sources.fallback_order:
             if self._out_of_time(stop_at, t0, opens):
                 break
-            if fallback == "wire_search" and self.s.sources.wire_search.enabled and \
+            if fallback == "yahoo_news" and self.s.sources.yahoo_news.enabled:
+                art, attempt = self._yahoo_news(ticker, e, seen, limits, opens)
+            elif fallback == "wire_search" and self.s.sources.wire_search.enabled and \
                     is_press_release(rep, self.s.selection.press_release_sources):
                 art, attempt = self._wire_search(rep, e.role, limits, opens)
             elif fallback == "sec_exhibit" and self.edgar is not None and self.edgar.enabled and \
@@ -435,6 +440,63 @@ class NewsReader:
             attempt["outcome"] = "read"
         return art, attempt
 
+    def _yahoo_news(self, ticker: str, e: Event, tried: set[str], limits: InputLimits,
+                    opens: dict) -> tuple[Optional[Article], dict[str, Any]]:
+        """The event's Yahoo Finance copy: the ticker's Yahoo news page (opened once per candidate), the link whose text
+        matches one of the event's headlines best (at least `min_title_similarity` both ways), read in the browser."""
+        yn = self.s.sources.yahoo_news
+        url = yn.url.format(ticker=quote_plus(ticker))
+        attempt: dict[str, Any] = {"url": url, "site": site_of(url, "free"), "kind": "free", "method": "browser",
+                                   "outcome": "no_match", "seconds": 0.0, "note": "", "via": "yahoo_news"}
+        if self.browser is None or self.browser.unavailable:
+            attempt["outcome"] = "reader_unavailable" if self.browser is None else "browser_unavailable"
+            return None, attempt
+        if attempt["site"] in self._run.stopped_sites:
+            attempt.update(outcome="site_stopped", note=self._run.stopped_sites[attempt["site"]])
+            return None, attempt
+        t = self.elapsed()
+        if self._yahoo is None:
+            page = self.browser.open(url, kind="yahoo_news")
+            opens["n"] += 1
+            self._yahoo = {"status": page.status, "note": page.note,
+                           "links": _page_links(page.html, page.final_url or url) if page.status == "ok" else []}
+            if page.status != "ok":
+                self._stop_site(attempt["site"], page.status)
+        if self._yahoo["status"] != "ok":
+            attempt.update(outcome=f"news_page_{self._yahoo['status']}", note=str(self._yahoo["note"])[:200],
+                           seconds=round(self.elapsed() - t, 2))
+            return None, attempt
+        best, score, member = "", 0.0, e.members[0]
+        for m in e.members:
+            for text, href in self._yahoo["links"]:
+                sim = min(headline_overlap(m.title, text), headline_overlap(text, m.title))
+                if sim > score:
+                    best, score, member = href, sim, m
+        if not best or score < yn.min_title_similarity or best in tried:
+            attempt.update(note=(f"the Yahoo news page lists no matching headline (best {score:.2f} of "
+                                 f"{len(self._yahoo['links'])} links)" if not best or score < yn.min_title_similarity
+                                 else "the Yahoo copy is the link already tried"), seconds=round(self.elapsed() - t, 2))
+            return None, attempt
+        if opens["n"] >= self.s.limits.max_page_opens_per_candidate:
+            attempt.update(outcome="over_limit", note="page opens per candidate", seconds=round(self.elapsed() - t, 2))
+            return None, attempt
+        attempt["url"] = best
+        page = self.browser.open(best)
+        opens["n"] += 1
+        art = None
+        if page.status == "ok":
+            ex = teaser_check(extract_html(page.html, page.final_url or best, member.title, self.s.extraction),
+                              self.s.extraction)
+            art = self._article(member, e.role, ex, page.final_url or best, "free", "browser", limits, attempt)
+        else:
+            attempt.update(outcome=page.status, note=page.note[:200])
+            self._stop_site(site_of(best, "free"), page.status)
+        attempt["seconds"] = round(self.elapsed() - t, 2)
+        if art is not None:
+            attempt.update(outcome="read", note=f"Yahoo copy from the ticker's Yahoo news page (title match {score:.2f})")
+            art.seconds = attempt["seconds"]
+        return art, attempt
+
     def _sec(self, ticker: str, rep: Headline, role: str, run_at: dt.datetime, limits: InputLimits,
              pack: NewsPack) -> tuple[Optional[Article], dict[str, Any]]:
         attempt: dict[str, Any] = {"url": f"sec:{ticker}", "site": "sec.gov", "kind": "sec", "method": "edgar",
@@ -499,6 +561,20 @@ class NewsReader:
             for it in items.values():
                 if it.article == last.ref:
                     it.status, it.reason, it.article = "over_limit", f"{limits.total_chars} characters per candidate", ""
+
+
+def _page_links(html: str, base: str) -> list[tuple[str, str]]:
+    """(text, absolute href) of a Yahoo news page's article links: on the page's own site, at least 4 words."""
+    host = (urlparse(base).hostname or "").lower().removeprefix("www.")
+    out, seen = [], set()
+    for a in BeautifulSoup(html or "", "lxml").find_all("a", href=True):
+        href = urljoin(base, a["href"])
+        text = " ".join(a.get_text(" ", strip=True).split())
+        h = (urlparse(href).hostname or "").lower().removeprefix("www.")
+        if (h == host or h.endswith("." + host)) and len(text.split()) >= 4 and href not in seen and href != base:
+            seen.add(href)
+            out.append((text, href))
+    return out
 
 
 def site_of(link: str, kind: str) -> str:

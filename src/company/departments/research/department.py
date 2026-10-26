@@ -246,9 +246,11 @@ class Research(Department):
                                 llm_call_id=out.last_call_id, assessed_at=ctx.now())
             tx.session.add(row)
             tx.session.flush()
-            dropped = getattr(validator, "dropped", 0)
+            dropped, cut = getattr(validator, "dropped", 0), getattr(validator, "cut", 0)
+            note = "; ".join(x for x in (f"{dropped} empty evidence row(s) dropped" if dropped else "",
+                                         f"{cut} evidence row(s) beyond the first 5 dropped" if cut else "") if x)
             result = AssessmentCompleted(ticker=c.ticker, status="assessed", assessment=a, assessment_id=row.id,
-                                         note=f"{dropped} empty evidence row(s) dropped (no repair)" if dropped else "")
+                                         note=f"{note} (no repair)" if note else "")
             tx.publish(result, subject=c.ticker)
         return result
 

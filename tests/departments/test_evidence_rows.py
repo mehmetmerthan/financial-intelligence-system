@@ -1,5 +1,5 @@
-"""Evidence rows (owner 2026-10-26, known issue a): a fully empty row is dropped without a paid repair, and the
-validator holds the prompt's limit of 5 rows exactly (it allowed 8)."""
+"""Evidence rows (owner 2026-10-26, known issue a): a fully empty row is dropped without a paid repair, and more than
+5 non-empty rows are cut to the first 5 without a repair (owner decision of the same afternoon)."""
 from __future__ import annotations
 
 import json
@@ -33,9 +33,12 @@ def test_a_fully_empty_row_is_dropped_without_a_repair():
     assert errors == [] and len(value.evidence) == 1 and v.dropped == 2           # counted per answer
 
 
-def test_more_than_five_real_rows_are_refused_as_the_prompt_says():
+def test_more_than_five_real_rows_are_cut_to_the_first_five_without_a_repair():
     v = assessment_validator("ACME", HEADLINES)
-    a = Assessment(**{**answer([]), "evidence": [Evidence(**row(i)) for i in range(EVIDENCE_MAX + 1)]})
-    assert f"evidence: 6 items; at most {EVIDENCE_MAX}" in v(a) and v.dropped == 0
+    a = Assessment(**{**answer([]), "evidence": [Evidence(**row(i)) for i in range(EVIDENCE_MAX + 2)]})
+    assert v(a) == [] and [e.headline for e in a.evidence] == [row(i)["headline"] for i in range(5)]
+    assert (v.cut, v.dropped) == (2, 0)
+    value, errors = parse_output(json.dumps(answer([row(i) for i in range(6)] + [BLANK])), Assessment, [v])
+    assert errors == [] and len(value.evidence) == 5 and (v.cut, v.dropped) == (1, 1)
     half = Assessment(**{**answer([]), "evidence": [Evidence(**{**BLANK, "why": "only a reason"})]})
     assert any("no headline in the input" in e for e in v(half)) and v.dropped == 0   # not fully empty: checked

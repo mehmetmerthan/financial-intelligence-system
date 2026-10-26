@@ -209,11 +209,12 @@ def test_no_site_is_skipped_in_advance_a_walled_page_is_recorded_and_the_sec_exh
     pack = read(reader(web=web, edgar=edgar), {"news": [row(WALLED, "Business Wire", link)]})
     attempts = pack.items[0].attempts
     assert [(a["site"], a["method"], a["outcome"]) for a in attempts] == [
-        ("barrons.com", "browser", "paywall"), ("sec.gov", "edgar", "read")]
-    assert "teaser, not used" in attempts[0]["note"] and pack.page_opens == 1
+        ("barrons.com", "browser", "paywall"), ("finance.yahoo.com", "browser", "no_match"), ("sec.gov", "edgar", "read")]
+    assert "teaser, not used" in attempts[0]["note"] and pack.page_opens == 2           # the link, the Yahoo news page
     assert pack.articles[0].kind == "sec" and pack.articles[0].url.startswith("https://www.sec.gov/")
     assert edgar.calls and edgar.calls[0][0] == "OPK"
-    assert pack.coverage()["sites"] == {"barrons.com": {"paywall": 1}, "sec.gov": {"read": 1}}
+    assert pack.coverage()["sites"] == {"barrons.com": {"paywall": 1}, "finance.yahoo.com": {"no_match": 1},
+                                        "sec.gov": {"read": 1}}
 
 
 REPURCHASE, RESULTS = "OPKO Health Announces Share Repurchase Program", "OPKO Health Reports Third Quarter Results"
@@ -243,12 +244,14 @@ def test_a_site_with_a_bot_check_is_skipped_for_the_rest_of_the_run_and_tried_ag
     assert by_link[YAHOO_2].status == "read" and pack.articles[0].site == "finance.yahoo.com"    # the event's copy
     skipped = by_link[GNW_1]
     assert skipped.status == "no_text" and skipped.reason == "site_stopped"
-    assert [(a["method"], a["outcome"]) for a in skipped.attempts] == [("none", "site_stopped")]
+    assert [(a["method"], a["outcome"]) for a in skipped.attempts] == [("none", "site_stopped"),
+                                                                        ("browser", "no_match")]   # Yahoo: no copy
     assert skipped.attempts[0]["note"].startswith("globenewswire.com showed a bot check earlier in this run (OPK, ")
     assert skipped.attempts[0]["note"].endswith("tried again next run")
-    assert r.browser._driver.visited == [GNW_2, YAHOO_2] and pack.page_opens == 2      # never opened, no robots.txt
+    assert r.browser._driver.visited == [GNW_2, YAHOO_2, "https://finance.yahoo.com/quote/OPK/news/"]       # never opened, no robots.txt
+    assert pack.page_opens == 3
     assert pack.notes == [f"site stopped for this run: {skipped.attempts[0]['note']}"]
-    assert pack.coverage()["sites"] == {"finance.yahoo.com": {"read": 1},
+    assert pack.coverage()["sites"] == {"finance.yahoo.com": {"read": 1, "no_match": 1},
                                         "globenewswire.com": {"bot_check": 1, "site_stopped": 1}}
     again = r.read("run2", "OPK", site_stop_news(), RUN, STOP, LIMITS, lambda fn, *a: fn(*a), lambda: 100)
     assert {i.link: i.attempts[0]["outcome"] for i in again.items if i.link != YAHOO_2} == {
@@ -265,8 +268,9 @@ def test_a_refused_connection_stops_the_site_too_and_the_sec_exhibit_is_used():
                                                         row(REPURCHASE, "Business Wire", second, day=14)]})
     outcomes = {i.link: [(a["site"], a["outcome"]) for a in i.attempts] for i in pack.items}
     assert outcomes[first][0] == ("businesswire.com", "connection_error")
-    assert outcomes[second][:2] == [("businesswire.com", "site_stopped"), ("sec.gov", "read")]
-    assert "refused the connection" in pack.items[1].attempts[0]["note"] and pack.page_opens == 1
+    assert outcomes[second] == [("businesswire.com", "site_stopped"), ("finance.yahoo.com", "no_match"),
+                                ("sec.gov", "read")]
+    assert "refused the connection" in pack.items[1].attempts[0]["note"] and pack.page_opens == 2   # + the Yahoo page
 
 
 def test_a_login_wall_is_named_and_a_free_page_of_the_same_site_is_read():
@@ -279,7 +283,74 @@ def test_a_login_wall_is_named_and_a_free_page_of_the_same_site_is_read():
                                            row(other, "Example News", free, hour=6)]})
     assert pack.items[0].status == "no_text" and pack.items[0].reason == "login_wall"
     assert pack.items[1].status == "read"
-    assert pack.coverage()["sites"] == {"example-news.com": {"login_wall": 1, "read": 1}}
+    assert pack.coverage()["sites"] == {"example-news.com": {"login_wall": 1, "read": 1},
+                                        "finance.yahoo.com": {"no_match": 1}}           # the Yahoo fallback tried
+
+
+TRUEBLUE = "JetBlue Expands TrueBlue Benefits for 2027, Bringing Space-Available Upgrades to All Mosaic Members"
+BW_TRUEBLUE = "https://www.businesswire.com/news/home/20261022480742/en/"
+JBLU_NEWS = "https://finance.yahoo.com/quote/JBLU/news/"
+YAHOO_TRUEBLUE = "https://finance.yahoo.com/news/jetblue-expands-trueblue-benefits-2027-170400123.html"
+CHALLENGE = FakePage("<html><head><title>Just a moment...</title></head><body>Checking your browser</body></html>",
+                     "Just a moment...")
+
+
+def yahoo_news_page(links):
+    items = "".join(f'<li><h3><a href="{href}">{title}</a></h3></li>' for title, href in links)
+    return FakePage(f"<html><head><title>JetBlue Airways (JBLU) Latest Stock News</title></head><body><ul>{items}"
+                    f"</ul></body></html>", "JetBlue Airways (JBLU) Latest Stock News")
+
+
+def jblu_news():
+    """Dry run 20261026-65a080: the catalyst, JetBlue's TrueBlue release on Business Wire, stayed unread after the site
+    showed a bot check (HTTP 403) for an earlier candidate."""
+    at = lambda d, h, m: dt.datetime(2026, 10, d, h, m, tzinfo=NY).isoformat()       # noqa: E731
+    return {"news": [{"news_datetime": at(22, 13, 4), "news_headline": TRUEBLUE, "news_source": "Business Wire",
+                      "news_link": BW_TRUEBLUE}],
+            "why_moving": {"why_moving_datetime": at(22, 13, 10),
+                           "why_moving_headline": "JetBlue to expand TrueBlue in 2027 with complimentary "
+                                                  "space-available upgrades for all Mosaic members"}}
+
+
+def test_an_unread_catalyst_is_read_from_the_tickers_yahoo_news_page():
+    """Owner 2026-10-26: the headline's copy on Yahoo Finance's news page for the ticker, found by title, is read."""
+    web = SyntheticWeb({BW_TRUEBLUE: CHALLENGE,
+                        JBLU_NEWS: yahoo_news_page([("JetBlue Lenders Organize After Stock, Debt Fall to Record Lows",
+                                                     "/news/jetblue-lenders-organize-231841700.html"),
+                                                    (TRUEBLUE, "/news/jetblue-expands-trueblue-benefits-2027-170400123"
+                                                               ".html")]),
+                        YAHOO_TRUEBLUE: FakePage(article_html(TRUEBLUE, release_paragraphs(TRUEBLUE)), TRUEBLUE)})
+    run_at = dt.datetime(2026, 10, 26, 7, 5, tzinfo=NY)
+    r = reader(web=web, now=run_at)
+    pack = r.read("run1", "JBLU", jblu_news(), run_at, run_at + dt.timedelta(hours=1), LIMITS, lambda fn, *a: fn(*a),
+                  lambda: 100)
+    item = pack.items[0]
+    assert (item.role, item.status, item.article) == ("catalyst", "read", "A1")
+    assert [(a["site"], a["outcome"]) for a in item.attempts] == [("businesswire.com", "bot_check"),
+                                                                  ("finance.yahoo.com", "read")]
+    assert item.attempts[1]["via"] == "yahoo_news" and item.attempts[1]["url"] == YAHOO_TRUEBLUE
+    assert "Yahoo copy from the ticker's Yahoo news page" in item.attempts[1]["note"]
+    art = pack.articles[0]
+    assert (art.kind, art.method, art.site, art.role) == ("free", "browser", "finance.yahoo.com", "catalyst")
+    assert r.browser._driver.visited == [BW_TRUEBLUE, JBLU_NEWS, YAHOO_TRUEBLUE] and pack.page_opens == 3
+
+
+def test_the_yahoo_news_page_is_opened_once_per_candidate():
+    other = "JetBlue Names New Chief Financial Officer Effective November 1"
+    news = jblu_news()
+    news["news"].append({"news_datetime": dt.datetime(2026, 10, 21, 8, 0, tzinfo=NY).isoformat(),
+                         "news_headline": other, "news_source": "Business Wire",
+                         "news_link": "https://www.businesswire.com/news/home/20261021000001/en/"})
+    web = SyntheticWeb({BW_TRUEBLUE: CHALLENGE, JBLU_NEWS: yahoo_news_page([("Unrelated airline story about fares "
+                                                                              "and premium seats", "/news/x.html")])})
+    run_at = dt.datetime(2026, 10, 26, 7, 5, tzinfo=NY)
+    r = reader(web=web, now=run_at)
+    pack = r.read("run1", "JBLU", news, run_at, run_at + dt.timedelta(hours=1), LIMITS, lambda fn, *a: fn(*a),
+                  lambda: 100)
+    assert r.browser._driver.visited.count(JBLU_NEWS) == 1                       # two unread events, one page
+    tries = [a for i in pack.items for a in i.attempts if a.get("via") == "yahoo_news"]
+    assert len(tries) == 2 and all(a["outcome"] == "no_match" for a in tries)
+    assert "lists no matching headline" in tries[0]["note"]
 
 
 def test_the_same_text_from_two_sites_counts_once():

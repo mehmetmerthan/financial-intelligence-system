@@ -332,3 +332,15 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   validator holds the prompt's limit of 5 rows exactly (it allowed 8).
 - *The daily report:* a day without a CEO decision names it, with the reason, in "Sorunlar" (never "Sorun yok").
 - *The cohort key* also hashes `docs/finviz/screener-tree.stock.md`, the screener's reference text.
+- *Owner decisions (2026-10-26, afternoon):* `sh_price_o1` stays next to the Prev Close >= $1 rule, as proposed; the
+  screener specialist is not told that the code fills the candidate list. More than 5 non-empty evidence rows are cut
+  to the first 5 with a note in the review and no repair call (instead of a repair).
+- *The Yahoo fallback (owner 2026-10-26, after dry run 20261026-65a080: JBLU's catalyst, a Business Wire release,
+  stayed unread once the site had shown a bot check):* when an event's own links give no text, the ticker's Yahoo
+  Finance news page is opened in the browser, at most once per candidate and within the time and page-open limits;
+  the link whose title matches one of the event's headlines (at least 0.6 both ways) is read as the event's text, and
+  the try is recorded with its source (`via: yahoo_news`). Events are read catalyst first, then press releases, so
+  those get the fallback first. `fallback_order: [event_members, yahoo_news, wire_search, sec_exhibit]`.
+- *Grouping across days:* headlines of different calendar days (New York) are one event only when their titles are
+  near-identical (cosine >= 0.8, the same story republished); the dry run grouped GPRO's 22 October filter launch
+  with its 20 October TIME list item. Pipeline version `news-7`.

@@ -292,8 +292,11 @@ Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter 
   only the ±60 % flag. Dividends are not adjusted (price returns).
 - **(p) The event grouping is a heuristic** (headline words and time): a commentary piece about the same event
   ("Why X stock is soaring") usually forms its own event and uses one of the 6 texts; the same-text check catches
-  copies of one release only. Since 2026-10-26 a notice never joins news with substance and the catalyst is read
-  itself (D46).
+  copies of one release only. Since 2026-10-26 a notice never joins news with substance, the catalyst is read
+  itself, and headlines of different days are one event only when republished (D46, D49).
+- **(r) The Yahoo fallback depends on Yahoo's news page** listing the headline with its title (first used live in the
+  rehearsal of 2026-10-26); a page that lists other headlines only, or shows a consent or bot page, gives no copy and
+  the reader goes on to the next fallback.
 - **(q) The candidate rule reads Finviz's News Time as displayed** ("33 min", "2 hours", "Oct-14"); a new display
   form would count as not fresh (the rule then adds fewer rows, never wrong ones). Short lists of earlier days: 2026-10-15
   (2 of 6), rehearsal 20261023-39ab74 (6 of 40+, limit 8).

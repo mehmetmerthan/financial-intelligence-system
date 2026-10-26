@@ -14,7 +14,7 @@ from company.core.limits import check_items, check_words
 
 NOMINAL = {"screen_rationale": 50, "candidate_reason": 25, "catalyst": 30, "evidence_items": 5, "evidence_why": 25,
            "evidence_quote": 30, "flag_items": 5, "flag_words": 20, "summary": 80, "left_out_reason": 15}
-# The prompt's "up to 5" evidence items, exact (owner 2026-10-26: the validator allowed 8 while the prompt says 5).
+# The prompt's "up to 5" evidence items (owner 2026-10-26): more rows are cut to the first 5 without a repair.
 EVIDENCE_MAX = 5
 EVIDENCE_FIELDS = ("headline", "date", "source", "article", "quote", "why")
 _PUNCT = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "“": '"',
@@ -118,6 +118,9 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
         if blank:
             a.evidence = [e for e in a.evidence if any(str(getattr(e, f)).strip() for f in EVIDENCE_FIELDS)]
         validate.dropped = len(blank)
+        validate.cut = max(0, len(a.evidence) - EVIDENCE_MAX)     # rows beyond the first 5: dropped, not repaired
+        if validate.cut:
+            a.evidence = a.evidence[:EVIDENCE_MAX]
         errors: list[str] = []
         if a.ticker.upper() != ticker.upper():
             errors.append(f"ticker: this assessment is for {ticker}, not {a.ticker}")
@@ -146,8 +149,6 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
                               "without changing or leaving out words")
         check_words(errors, "catalyst", a.catalyst, NOMINAL["catalyst"])
         check_words(errors, "summary", a.summary, NOMINAL["summary"])
-        if len(a.evidence) > EVIDENCE_MAX:
-            errors.append(f"evidence: {len(a.evidence)} items; at most {EVIDENCE_MAX}")
         for i, e in enumerate(a.evidence):
             check_words(errors, f"evidence {i + 1} why", e.why, NOMINAL["evidence_why"])
             if e.quote.strip():
@@ -158,5 +159,5 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
             for i, item in enumerate(items):
                 check_words(errors, f"{name} {i + 1}", item, NOMINAL["flag_words"])
         return errors
-    validate.dropped = 0
+    validate.dropped = validate.cut = 0
     return validate

@@ -138,6 +138,23 @@ def test_inside_an_event_the_catalyst_then_the_newest_release_is_read_never_just
     assert plan.catalyst == old and [m.position for m in plan.events[0].members] == [0, 1]   # the catalyst first
 
 
+def test_headlines_of_different_days_are_one_event_only_when_republished():
+    """Dry run 20261026-65a080: GPRO's 22 October filter launch (the catalyst) was grouped with its 20 October TIME
+    list item. Other days: only the same story republished (near-identical titles) is one event (owner 2026-10-26)."""
+    gpro = [Headline(0, at(22, 9, 0), "GoPro Launches Close-Up Filters That Add Cinematic Depth of Field to MISSION 1 "
+                     "and MISSION 1 PRO Cameras", "PR Newswire", "/news/406552/gopro-launches-close-up-filters"),
+            Headline(3, at(20, 9, 0), "GoPro MISSION 1 PRO ILS Named to TIME's List of the Best Inventions of 2026",
+                     "PR Newswire", "/news/404636/gopro-mission-1-pro-ils-named-to-times-list")]
+    assert len(group(gpro, Vectors([h.title for h in gpro]), S)) == 2
+    again = [Headline(0, at(22, 9, 0), "Acme Signs $240.9 Million Contract With Federal Agency", "Business Wire", ""),
+             Headline(1, at(21, 16, 0), "Acme Signs $240.9 Million Contract With Federal Agency", "Business Wire", "")]
+    assert len(group(again, Vectors([h.title for h in again]), S)) == 1         # republished: one event
+    same_day = [Headline(0, at(15, 8), "QumulusAI Puts $71.9 Million Blackwell Agreement into Production",
+                         "Business Wire", ""),
+                Headline(1, at(15, 9), "QumulusAI's $71.9M GPU deal goes live", "InvestorsHub", "")]
+    assert len(group(same_day, Vectors([h.title for h in same_day]), S)) == 1   # one day: the usual similarity
+
+
 def test_headlines_far_apart_in_time_are_never_one_event():
     a = Headline(0, at(15), "OPKO Health Reports Third Quarter Results", "GlobeNewswire", "")
     b = Headline(1, at(1), "OPKO Health Reports Third Quarter Results", "GlobeNewswire", "")

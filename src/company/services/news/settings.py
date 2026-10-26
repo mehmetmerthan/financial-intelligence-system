@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-6"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-7"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -51,10 +51,17 @@ class WireSearch(_Strict):
     min_title_similarity: float = Field(ge=0, le=1)
 
 
+class YahooNews(_Strict):
+    enabled: bool
+    url: str                                  # the ticker's Yahoo Finance news page, "{ticker}"
+    min_title_similarity: float = Field(ge=0, le=1)
+
+
 class Sources(_Strict):
     wire_domains: list[str]
     free_copy_domains: list[str]
-    fallback_order: list[Literal["event_members", "wire_search", "sec_exhibit"]]
+    fallback_order: list[Literal["event_members", "yahoo_news", "wire_search", "sec_exhibit"]]
+    yahoo_news: YahooNews
     wire_search: WireSearch
 
 
@@ -122,6 +129,7 @@ class NewsSettings(_Strict):
         budgets and the SEC contact are operational and left out."""
         part = {"selection": self.selection.model_dump(mode="json"), "extraction": self.extraction.model_dump(mode="json"),
                 "fallback_order": list(self.sources.fallback_order), "wire_search": self.sources.wire_search.enabled,
+                "yahoo_news": self.sources.yahoo_news.model_dump(mode="json"),
                 "browser_mode": self.browser.mode, "pipeline": PIPELINE_VERSION}
         blob = json.dumps(part, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         return {"settings_sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest(), "pipeline": PIPELINE_VERSION}
