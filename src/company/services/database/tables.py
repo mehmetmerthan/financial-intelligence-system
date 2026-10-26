@@ -118,6 +118,7 @@ class CandidateRow(Base):
     reason: Mapped[str] = mapped_column(Text)
     screen_id: Mapped[int] = mapped_column(ForeignKey("screens.id"))
     status: Mapped[str] = mapped_column(String(16), default="proposed")
+    added_by_code: Mapped[bool] = mapped_column(Boolean, default=False)   # schema 5: the candidate rule (2026-10-26)
     __table_args__ = (UniqueConstraint("run_id", "ticker"),)
 
 

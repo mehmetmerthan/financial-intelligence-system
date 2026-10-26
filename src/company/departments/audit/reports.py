@@ -237,13 +237,18 @@ def _candidates(cands: list[CandidateRow], assessed: dict[str, AssessmentRow],
         a = assessed.get(c.ticker)
         sc = screens.get(c.screen_id)
         screen = (sc.preset or ", ".join(sc.filters) or "—") if sc else "—"
+        ticker = f"{c.ticker} (kod ekledi)" if c.added_by_code else c.ticker
         if a:
-            out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | {DIRECTION_TR[a.direction]} | "
+            out.append(f"| {ticker} | {cell(screen)} | {tr(c.status)} | {DIRECTION_TR[a.direction]} | "
                        f"{a.confidence} | {PRICING_TR.get(a.pricing_case, a.pricing_case)} | "
                        f"{MOVE_TR[a.expected_move]} | {VERDICT_TR[a.news_verdict]} | "
                        f"{cell(a.summary)} |")
         else:
-            out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | — | — | — | — | — |")
+            out.append(f"| {ticker} | {cell(screen)} | {tr(c.status)} | — | — | — | — | — |")
+    added = [c.ticker for c in cands if c.added_by_code]
+    if added:
+        out += ["", f"Kodun eklediği adaylar: {', '.join(added)}. Uzman, aday sınırı ile son 7 günde haberi olan "
+                    "kullanılabilir satır sayısının küçüğünden az aday önerdi; kalan satırlar tarama sırasıyla eklendi."]
     return out + [""]
 
 

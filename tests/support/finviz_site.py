@@ -33,7 +33,8 @@ def fixture_rules(tmp_path: Path) -> Path:
     real = yaml.safe_load((ROOT / "config" / "finviz_rules.yaml").read_text(encoding="utf-8"))
     tmp_path.mkdir(parents=True, exist_ok=True)
     path = tmp_path / "fixture_rules.yaml"
-    path.write_text(yaml.safe_dump({"required_filters": real["required_filters"]}), encoding="utf-8")
+    path.write_text(yaml.safe_dump({"required_filters": real["required_filters"],
+                                    "required_columns": real.get("required_columns") or []}), encoding="utf-8")
     return path
 ALL_COLUMNS = "screener.custom_columns/all_columns_samples__2026-10-05.html"
 

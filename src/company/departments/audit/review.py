@@ -172,8 +172,21 @@ def _screener(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
     if not cands:
         out += ["No candidate was proposed.", ""]
     else:
-        out += ["| Ticker | Screen | Reason | Status |", "|---|---|---|---|"]
-        out += [f"| {c.ticker} | {ids.get(c.screen_id, c.screen_id)} | {cell(c.reason)} | {c.status} |" for c in cands]
+        out += ["| Ticker | Screen | Proposed by | Reason | Status |", "|---|---|---|---|---|"]
+        out += [f"| {c.ticker} | {ids.get(c.screen_id, c.screen_id)} | "
+                f"{'code (candidate rule)' if c.added_by_code else 'specialist'} | {cell(c.reason)} | {c.status} |"
+                for c in cands]
+        out.append("")
+    proposed = s.scalars(select(MessageRow).where(MessageRow.run_id == run_id,
+                                                  MessageRow.type == "candidates.proposed")
+                         .order_by(MessageRow.seq.desc())).first()
+    payload = (proposed.payload or {}) if proposed is not None else {}
+    if payload.get("note"):
+        out += [f"Candidate rule: {cell(payload['note'])}.", ""]
+    if payload.get("left_out"):
+        out += ["### Usable rows the specialist left out", "", "| Ticker | Screen | Reason |", "|---|---|---|"]
+        out += [f"| {x.get('ticker')} | {ids.get(x.get('screen_id'), x.get('screen_id'))} | {cell(x.get('reason', ''))} |"
+                for x in payload["left_out"]]
         out.append("")
     base = s.scalars(select(BaselineRow).where(BaselineRow.run_id == run_id)).first()
     out += [f"Random baseline: {', '.join(base.tickers) or '—'} (from {base.universe_size} screen rows, seed "

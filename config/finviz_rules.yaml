@@ -25,6 +25,10 @@ required_filters:
   - industry_stocksexshell  # Industry: Stocks Only (ex-Shell Companies) - Finviz's name since 2026-10-21 for the old
                             # ind_stocksonlyspac "Stocks only (ex-Funds & Shell Companies)"; funds are on another screener
 
+# required_columns: columns every executed screen returns. News Time (the age of the newest headline): the research
+# step fills the candidate list from rows with a headline from the last 7 days (owner 2026-10-26).
+required_columns: [news_time]
+
 row_bounds:
   market_cap: {min: 50000000}
   prev_close: {min: 1.0}    # the last regular-session close, not the pre-market price

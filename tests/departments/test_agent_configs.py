@@ -17,7 +17,8 @@ SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
 REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
             "promot", "pump-and-dump", "mandate"]
-VERSIONS = {"screener_specialist": 2, "news_analyst": 4, "ceo": 3}     # news_analyst v4: full texts (D46, 2026-10-16)
+VERSIONS = {"screener_specialist": 3, "news_analyst": 4, "ceo": 3}     # news_analyst v4: full texts (D46, 2026-10-16)
+# screener_specialist v3 (2026-10-26): fill the list from usable rows, a reason for each one left out
 NEWS_LIMITS = {"news_texts", "news_text_chars", "news_total_chars"}    # the full-text limits (D46), not capabilities
 # Desk reviews of the prompts (v1 2026-10-10; v2 and v3 after the rehearsals): what each prompt must say.
 PRICED = ["the key judgment", "judge whether the market has priced the news correctly",
@@ -28,8 +29,10 @@ REQUIRED_BY_AGENT = {
     "screener_specialist": ["mandatory filters", "earnings reported after yesterday's close or before today's open",
                             "major news", "analyst upgrades", "insider buying", "unusual pre-market movers",
                             "only the first pages of each screen are loaded", "sort order",
-                            "propose up to the number of candidates the task message allows",
-                            "the news analyst and the ceo do the filtering",
+                            "fill the list up to the number of candidates the task message allows with usable rows",
+                            "for every usable row you leave out, give that reason in `left_out`",
+                            "a usable row is a row of your screens whose newest headline is from the last 7 days",
+                            "the news analyst reads the news and the ceo does the final filtering",
                             "do not sort every screen by today's change", "relative volume",
                             "the universe filters (market cap, price, average volume, stocks only) are applied to "
                             "every screen automatically", "do not add them yourself",

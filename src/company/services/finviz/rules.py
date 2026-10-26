@@ -2,6 +2,8 @@
 
 - required_filters (config/finviz_rules.yaml): validated against the catalog at startup, appended to every
   executed screen; a caller's other option of the same filter is an error.
+- required_columns (config/finviz_rules.yaml): columns every executed screen returns (News Time, for the research
+  step's candidate rule, owner 2026-10-26).
 - row_bounds (config/finviz_rules.yaml): a lower and/or upper bound on a numeric screener column that no single free
   option expresses (owner decision 2026-10-10, 0002 D43). The column is added to every executed screen; rows outside
   the bound, or without a value, are dropped before anything is returned or logged.
@@ -66,6 +68,13 @@ class Rules:
             seen[f["code_prefix"]] = str(code)
         self.required: list[str] = [str(c) for c in req]
         self.row_bounds: dict[str, dict[str, float]] = self._row_bounds((cfg or {}).get("row_bounds") or {})
+        cols = (cfg or {}).get("required_columns") or []
+        unknown = [c for c in cols if c not in catalog.column_by_key] if isinstance(cols, list) else cols
+        if unknown:
+            raise ValidationError("required_columns", unknown, f"not screener column keys in {self.path}",
+                                  nearest(str(unknown[0] if isinstance(unknown, list) else unknown),
+                                          list(catalog.column_by_key)))
+        self.required_columns: list[str] = [str(c) for c in cols]
 
     def _row_bounds(self, raw: object) -> dict[str, dict[str, float]]:
         if not isinstance(raw, dict):
@@ -95,13 +104,14 @@ class Rules:
         return ", ".join(parts)
 
     def with_bound_columns(self, columns: list[int]) -> list[int]:
-        """The screen's columns plus the column of every row bound (appended when missing)."""
+        """The screen's columns plus the column of every row bound and every required column (appended when
+        missing)."""
         ids = list(columns)
         def cid_of(c: object) -> int | None:
             s = str(c).strip()
             return int(s) if s.isdigit() else (self.catalog.column_by_key.get(s) or {}).get("id")
         present = {cid_of(c) for c in ids}
-        for key in self.row_bounds:
+        for key in [*self.row_bounds, *self.required_columns]:
             cid = self.catalog.column_by_key[key]["id"]
             if cid not in present:
                 ids.append(cid)

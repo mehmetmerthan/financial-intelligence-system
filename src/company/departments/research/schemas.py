@@ -13,7 +13,7 @@ from company.core.contracts import Assessment, CandidateList
 from company.core.limits import check_items, check_words
 
 NOMINAL = {"screen_rationale": 50, "candidate_reason": 25, "catalyst": 30, "evidence_items": 5, "evidence_why": 25,
-           "evidence_quote": 30, "flag_items": 5, "flag_words": 20, "summary": 80}
+           "evidence_quote": 30, "flag_items": 5, "flag_words": 20, "summary": 80, "left_out_reason": 15}
 # The prompt's "up to 5" evidence items, exact (owner 2026-10-26: the validator allowed 8 while the prompt says 5).
 EVIDENCE_MAX = 5
 EVIDENCE_FIELDS = ("headline", "date", "source", "article", "quote", "why")
@@ -49,6 +49,18 @@ def candidate_list_validator(executed: Callable[[], dict[int, set[str]]], max_ca
             elif c.ticker.upper() not in rows:
                 errors.append(f"candidate {c.ticker}: not in the rows of screen {c.screen_id}")
             check_words(errors, f"candidate {c.ticker} reason", c.reason, NOMINAL["candidate_reason"])
+        left = [x.ticker.upper() for x in v.left_out]
+        if len(left) != len(set(left)):
+            errors.append("left_out: each ticker once")
+        for x in v.left_out:
+            rows = screens.get(x.screen_id)
+            if rows is None:
+                errors.append(f"left_out {x.ticker}: screen_id {x.screen_id} was not run in this session")
+            elif x.ticker.upper() not in rows:
+                errors.append(f"left_out {x.ticker}: not in the rows of screen {x.screen_id}")
+            if x.ticker.upper() in tickers:
+                errors.append(f"left_out {x.ticker}: also a candidate")
+            check_words(errors, f"left_out {x.ticker} reason", x.reason, NOMINAL["left_out_reason"])
         return errors
     return validate
 

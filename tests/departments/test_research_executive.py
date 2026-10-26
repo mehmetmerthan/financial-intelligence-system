@@ -97,6 +97,33 @@ def last_results(req):
             for b in req.messages[-1]["content"] if b.get("type") == "tool_result"]
 
 
+def test_a_short_list_is_filled_by_code_from_usable_rows_in_screen_order(tmp_path):
+    """The candidate rule (owner 2026-10-26). On the fixture day (2026-10-05) MSFT ("1 hour") and TDUP ("Sep-29") have
+    a headline from the last 7 days, KOSS ("Aug-27") does not: target = min(limit, 2) = 2. The specialist proposes
+    KOSS and leaves TDUP out with a reason; the code adds MSFT, the first usable row not proposed."""
+    def short(req):
+        reply = screener_specialist(req)
+        if reply.json is None:
+            return reply
+        sid = reply.json["screens"][0]["screen_id"]
+        return FakeReply(json={**reply.json, "candidates": [{"ticker": "KOSS", "reason": "on the screen",
+                                                             "screen_id": sid}],
+                               "left_out": [{"ticker": "TDUP", "screen_id": sid, "reason": "fell 40 % on an offering"}]})
+    w = World(tmp_path, scripts={**DRY_RUN_SCRIPTS, "screener_specialist": short})
+    try:
+        p = step3(w).parsed()
+        assert [(c.ticker, c.added_by_code) for c in p.candidates] == [("KOSS", False), ("MSFT", True)]
+        assert p.note.endswith("is 2; the specialist proposed 1; the code added 1 (MSFT)")
+        assert p.left_out == [{"ticker": "TDUP", "screen_id": p.candidates[0].screen_id,
+                               "reason": "fell 40 % on an offering"}]
+        with w.db.session() as s:
+            msft = s.scalars(select(CandidateRow).where(CandidateRow.ticker == "MSFT")).one()
+            assert msft.added_by_code and msft.reason.startswith(
+                "Added by code (the specialist proposed 1 of 2): row 2 of screen 1, newest headline 1 hour")
+    finally:
+        w.close()
+
+
 def test_tool_limits_and_errors_go_back_to_the_model(tmp_path):
     seen = []
 

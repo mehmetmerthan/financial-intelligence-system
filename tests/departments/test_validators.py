@@ -31,11 +31,17 @@ def test_candidate_list_rules_are_exact():
     executed = lambda: {7: {"KOSS", "MSFT"}, 8: {"TDUP"}}    # noqa: E731
     v = candidate_list_validator(executed, max_candidates=2)
 
-    def cl(cands, screens=(7, 8)):
+    def cl(cands, screens=(7, 8), left=()):
         return CandidateList(screens=[{"screen_id": s, "rationale": "fits"} for s in screens],
-                             candidates=[{"ticker": t, "reason": "news", "screen_id": s} for t, s in cands])
+                             candidates=[{"ticker": t, "reason": "news", "screen_id": s} for t, s in cands],
+                             left_out=[{"ticker": t, "screen_id": s, "reason": "down 60 % on an offering"}
+                                       for t, s in left])
 
     assert v(cl([("koss", 7), ("TDUP", 8)])) == []
+    assert v(cl([("KOSS", 7)], left=[("MSFT", 7)])) == []                     # a usable row left out, with a reason
+    errors = v(cl([("KOSS", 7)], left=[("KOSS", 7), ("TDUP", 7), ("MSFT", 9), ("MSFT", 9)]))
+    assert "left_out KOSS: also a candidate" in errors and "left_out TDUP: not in the rows of screen 7" in errors
+    assert "left_out MSFT: screen_id 9 was not run in this session" in errors and "left_out: each ticker once" in errors
     errors = v(cl([("KOSS", 7), ("KOSS", 7), ("TDUP", 7)], screens=(7, 9)))
     assert any("at most 2" in e for e in errors) and any("each ticker once" in e for e in errors)
     assert any("TDUP: not in the rows of screen 7" in e for e in errors)

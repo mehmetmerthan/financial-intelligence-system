@@ -11,7 +11,9 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
+import re
 from collections import Counter
+from dataclasses import dataclass
 from typing import Any, Optional
 
 from sqlalchemy import func, select
@@ -26,6 +28,7 @@ from company.llm.providers.base import ToolSpec, canonical_json
 from company.services.database.repositories import Blobs, Runs
 from company.services.database.tables import AssessmentRow, CandidateRow, NewsArticleRow, NewsItemRow, ScreenRow
 from company.services.finviz.errors import FetchError, ParseError, ValidationError
+from company.services.finviz.normalize import MONTHS, latest_year
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.news import Article, InputLimits, ItemOutcome, NewsPack
 
@@ -101,7 +104,8 @@ class Research(Department):
                 return
             notes = {n.screen_id: n.rationale for n in out.value.screens}
             screens = list(tx.session.scalars(select(ScreenRow).where(ScreenRow.run_id == ctx.run_id,
-                                                                      ScreenRow.attempt == attempt)))
+                                                                      ScreenRow.attempt == attempt)
+                                              .order_by(ScreenRow.n)))
             universe: set[str] = set()
             infos = []
             for row in screens:
@@ -116,8 +120,25 @@ class Research(Department):
                 t = c.ticker.upper()
                 tx.session.add(CandidateRow(run_id=ctx.run_id, ticker=t, reason=c.reason, screen_id=c.screen_id))
                 picks.append(CandidateInfo(ticker=t, reason=c.reason, screen_id=c.screen_id))
+            days = _fresh_days(ctx)
+            usable = usable_rows(screens, ctx.now(), days)
+            proposed = len(picks)
+            target, added = fill_candidates([p.ticker for p in picks], usable, plan.max_candidates)
+            left = {x.ticker.upper(): x.reason for x in out.value.left_out}
+            for u in added:                          # the candidate rule (owner 2026-10-26), marked as the code's
+                reason = (f"Added by code (the specialist proposed {proposed} of {target}): row {u.row} of screen "
+                          f"{u.n}, newest headline {u.news_time}"
+                          + (f"; left out by the specialist: {left[u.ticker]}" if u.ticker in left else ""))
+                tx.session.add(CandidateRow(run_id=ctx.run_id, ticker=u.ticker, reason=reason, screen_id=u.screen_id,
+                                            added_by_code=True))
+                picks.append(CandidateInfo(ticker=u.ticker, reason=reason, screen_id=u.screen_id, added_by_code=True))
+            note = (f"candidate rule: the smaller of the limit ({plan.max_candidates}) and the usable rows with a "
+                    f"headline from the last {days} days ({len(usable)}) is {target}; the specialist proposed "
+                    f"{proposed}; the code added {len(added)}" +
+                    (f" ({', '.join(u.ticker for u in added)})" if added else ""))
             tx.publish(CandidatesProposed(status="done", attempt=attempt, screens=infos, candidates=picks,
-                                          universe=sorted(universe)))
+                                          universe=sorted(universe), note=note,
+                                          left_out=[x.model_dump() for x in out.value.left_out]))
 
     def _screener_task(self, ctx: RunContext) -> str:
         p, s = ctx.plan, ctx.config.screens
@@ -303,6 +324,70 @@ class Research(Department):
                 f"{snapshot['screener_reason']}\n\nData (fetched before the open):\n```json\n"
                 f"{to_json_text(snapshot['data'])}\n```\n\nThe firm's history with this ticker:\n```json\n"
                 f"{to_json_text(snapshot['history'])}\n```\n\nWrite the assessment.")
+
+
+@dataclass(frozen=True)
+class Usable:
+    """A usable row: a row of the run's screens whose newest headline is from the last `days` days (News Time)."""
+    ticker: str
+    screen_id: int
+    n: int                                   # the screen's number in the run
+    row: int                                 # the row's place in the screen (its sort order), from 1
+    news_time: str
+
+
+NEWS_AGE = re.compile(r"(\d+)\s*(min|mins|minute|minutes|hour|hours|hr|hrs|day|days)", re.I)
+NEWS_DAY = re.compile(r"([A-Z][a-z]{2})-(\d{1,2})")
+
+
+def headline_fresh(news_time: Any, now: dt.datetime, days: int) -> bool:
+    """Finviz's News Time ("33 min", "2 hours" for today's news, "Oct-14" before) within `days` days of `now` (New
+    York dates); an unknown or empty value is not fresh."""
+    text = str(news_time or "").strip()
+    m = NEWS_AGE.fullmatch(text)
+    if m:
+        n, unit = int(m[1]), m[2].lower()
+        hours = n / 60 if unit.startswith("min") else n * 24 if unit.startswith("day") else n
+        return hours <= days * 24
+    m = NEWS_DAY.fullmatch(text)
+    if m and m[1] in MONTHS:
+        today = now.astimezone(NY).date()
+        return (today - latest_year(MONTHS[m[1]], int(m[2]), today)).days <= days
+    return False
+
+
+def usable_rows(screens: list[ScreenRow], now: dt.datetime, days: int) -> list[Usable]:
+    """The usable rows in screen order (screens by number, rows in their sort order), each ticker once, never SPY."""
+    out: list[Usable] = []
+    seen: set[str] = set()
+    for sc in sorted(screens, key=lambda r: r.n):
+        for k, r in enumerate(sc.rows, 1):
+            t = str(r.get("ticker") or "").upper()
+            if t and t != "SPY" and t not in seen and headline_fresh(r.get("news_time"), now, days):
+                seen.add(t)
+                out.append(Usable(t, sc.id, sc.n, k, str(r.get("news_time"))))
+    return out
+
+
+def fill_candidates(proposed: list[str], usable: list[Usable], max_candidates: int) -> tuple[int, list[Usable]]:
+    """The candidate rule (owner 2026-10-26): target = min(max_candidates, usable rows). When the specialist proposed
+    fewer than the target, the usable rows it did not propose are added in screen order until the list has `target`
+    candidates; -> (target, the rows added)."""
+    target = min(max_candidates, len(usable))
+    have = {t.upper() for t in proposed}
+    added: list[Usable] = []
+    for u in usable:
+        if len(have) + len(added) >= target:
+            break
+        if u.ticker not in have:
+            added.append(u)
+    return target, added
+
+
+def _fresh_days(ctx: RunContext) -> int:
+    """The news reader's fresh window (news.yaml selection.fresh_days), 7 without a reader."""
+    reader = ctx.services.get("news")
+    return int(getattr(getattr(getattr(reader, "s", None), "selection", None), "fresh_days", 7) or 7)
 
 
 def _note(note: str) -> str:

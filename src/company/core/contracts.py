@@ -58,9 +58,16 @@ class CandidatePick(Agentic):
     screen_id: int
 
 
+class LeftOut(Agentic):
+    ticker: str
+    screen_id: int
+    reason: str                  # what the row shows, about 15 words
+
+
 class CandidateList(Agentic):
     screens: list[ScreenNote]
     candidates: list[CandidatePick]
+    left_out: list[LeftOut]      # every usable row (a headline from the last 7 days) not proposed (2026-10-26)
 
 
 class Evidence(Agentic):
@@ -167,6 +174,7 @@ class CandidateInfo(Contract):
     ticker: str
     reason: str
     screen_id: int
+    added_by_code: bool = False              # the candidate rule filled the list (owner 2026-10-26)
 
 
 @message_type("candidates.proposed")
@@ -175,6 +183,7 @@ class CandidatesProposed(StepResult):
     screens: list[ScreenInfo] = []
     candidates: list[CandidateInfo] = []
     universe: list[str] = []                 # deduplicated tickers of all accepted screens' rows (baseline)
+    left_out: list[dict[str, Any]] = []      # the specialist's usable rows not proposed, with its reasons
 
 
 @message_type("baseline.drawn")

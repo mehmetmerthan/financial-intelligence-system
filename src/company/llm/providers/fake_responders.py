@@ -46,7 +46,7 @@ def screener_specialist(req: LLMRequest) -> FakeReply:
             if t and t != "SPY" and t not in [p["ticker"] for p in picks]:
                 picks.append({"ticker": t, "reason": f"{LABEL}: listed by the screen.", "screen_id": s["screen_id"]})
     return FakeReply(json={"screens": [{"screen_id": s["screen_id"], "rationale": f"{LABEL}."} for s in screens],
-                           "candidates": picks[:_max_candidates(req)]})
+                           "candidates": picks[:_max_candidates(req)], "left_out": []})
 
 
 def _analyst_data(text: str) -> dict[str, Any]:

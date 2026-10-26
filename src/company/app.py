@@ -167,7 +167,8 @@ class Company:
                     # the screener's reference text (known issue d, owner 2026-10-26)
                     "screener_tree": _sha((self.paths.root / TREE_FILE).read_text(encoding="utf-8")),
                     "screen_rules": _sha(canonical_json({"required_filters": rules.required,
-                                                         "row_bounds": rules.row_bounds})),
+                                                         "row_bounds": rules.row_bounds,
+                                                         "required_columns": rules.required_columns})),
                     "max_candidates": self.max_candidates(self.config, calibration),
                     "memory": self.config.memory.model_dump()}
         if self.news_settings is not None:              # D46: how the full texts are chosen and cleaned
