@@ -70,6 +70,10 @@ NET_ERROR_PAGE = re.compile(r'<body[^>]*class="[^"]*\bneterror\b|id="main-frame-
 NET_ERROR = re.compile(r"\b(?:net::)?(ERR_[A-Z0-9_]{3,})\b")
 START_ATTEMPTS = 3                          # Chrome starts tried per run before the browser counts as unavailable
 START_WAITS = (2.0, 5.0)                    # seconds before the second and the third try
+MAX_RESTARTS = 2                            # a broken browser connection restarts Chrome at most this often per run
+# a session that no longer answers (besides a broken connection): Chrome is restarted for the next page
+DEAD_SESSION = ("invalid session id", "chrome not reachable", "disconnected", "session deleted", "no such window",
+                "target window already closed")
 VERSION = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
 DRIVER_VERSION = re.compile(r"ChromeDriver (\d+\.\d+\.\d+\.\d+)")
 PORT = re.compile(r"127\.0\.0\.1:(\d+)")
@@ -338,6 +342,7 @@ class BrowserSession:
         self.unavailable = ""
         self.opens = 0
         self.starts = 0                                    # the try that started Chrome (0: not started)
+        self.restarts = 0                                  # Chrome restarted after a broken connection
 
     # ------------------------------------------------------------------ public
     def prepare(self) -> str:
@@ -400,6 +405,12 @@ class BrowserSession:
             else:
                 page.status = "error"
                 page.note = f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
+                if any(s in str(e).lower() for s in DEAD_SESSION):
+                    self._drop_driver(page.note)
+        except Exception as e:                                  # the driver's connection broke (rehearsal 2026-10-26:
+            page.status = "error"                               # ProtocolError, connection reset): a new Chrome next
+            page.note = f"the browser connection broke: {_message(e)}"[:300]
+            self._drop_driver(page.note)
         finally:
             self._last_any = self._last_site[site] = self.clock()
             page.seconds = self._last_any - t0
@@ -409,6 +420,21 @@ class BrowserSession:
                 note = f"{note} [{'; '.join(page.actions)}]".strip()
             self.log.write(url, page.status, f"news.browser.{kind}", page.seconds, note)
         return page
+
+    def _drop_driver(self, why: str) -> None:
+        """A driver that no longer answers: quit it (best effort, logged) and start a new Chrome at the next page; after
+        MAX_RESTARTS the browser is unavailable for the rest of the run."""
+        logger.warning("the browser connection broke (%s); %s", why,
+                       "Chrome restarts at the next page" if self.restarts < MAX_RESTARTS else "no more restarts")
+        try:
+            if self._driver is not None:
+                self._driver.quit()
+        except Exception as q:                                  # recorded, never swallowed silently
+            self.log.write("", "error", "news.browser.quit", 0.0, f"{type(q).__name__}: {q}")
+        self._driver = None
+        self.restarts += 1
+        if self.restarts > MAX_RESTARTS:
+            self.unavailable = f"the browser connection broke {self.restarts} times this run; the last: {why}"
 
     def close(self) -> None:
         if self._driver is not None:

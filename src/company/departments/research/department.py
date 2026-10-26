@@ -27,7 +27,7 @@ from company.core.message import Message
 from company.llm.providers.base import ToolSpec, canonical_json
 from company.services.database.repositories import Blobs, Runs
 from company.services.database.tables import AssessmentRow, CandidateRow, NewsArticleRow, NewsItemRow, ScreenRow
-from company.services.finviz.errors import FetchError, ParseError, ValidationError
+from company.services.finviz.errors import BlockedError, CapExceededError, FetchError, ParseError, ValidationError
 from company.services.finviz.normalize import MONTHS, latest_year
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.news import Article, InputLimits, ItemOutcome, NewsPack
@@ -294,8 +294,18 @@ class Research(Department):
         reserve = later * reader.s.limits.finviz_reserve_per_candidate
         stop_at = ctx.plan.analyst_cutoff - dt.timedelta(minutes=reader.s.limits.stop_reading_minutes_before_cutoff)
         run_at = _run_start(ctx)
-        pack = reader.read(ctx.run_id, ticker, news_full, run_at, stop_at, InputLimits.from_agent(limits),
-                           lambda fn, *a: ctx.finviz_call(fn, *a), lambda: ctx.finviz_left() - reserve)
+        try:
+            pack = reader.read(ctx.run_id, ticker, news_full, run_at, stop_at, InputLimits.from_agent(limits),
+                               lambda fn, *a: ctx.finviz_call(fn, *a), lambda: ctx.finviz_left() - reserve)
+        except (BlockedError, CapExceededError):               # a Finviz block or the cap still stops the run
+            raise
+        except Exception as e:                                 # never the whole step (rehearsal 2026-10-26)
+            log.exception("run %s candidate %s: the news reader failed; the analyst gets the headlines without texts",
+                          ctx.run_id, ticker)
+            with ctx.db.session() as s:
+                Runs.add_note(s, ctx.run_id, f"news reader failed for {ticker} (headlines without texts): "
+                                             f"{type(e).__name__}: {str(e)[:200]}")
+            return None
         for note in pack.notes:
             log.warning("run %s candidate %s: %s", ctx.run_id, ticker, note)
         failed = {k: v for k, v in pack.coverage()["no_text"].items()}

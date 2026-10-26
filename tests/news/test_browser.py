@@ -88,6 +88,38 @@ def test_an_article_that_mentions_an_error_code_is_still_a_page():
     assert s.open("https://tech.example.com/outage").status == "ok"
 
 
+def test_a_broken_browser_connection_is_an_error_page_and_chrome_restarts(tmp_path):
+    """Rehearsal 20261026-1d377b: ChromeDriver's connection was reset during a page load (a urllib3 ProtocolError, not
+    a selenium error) and failed the whole step. Now the page is an error, Chrome restarts at the next page, and after
+    MAX_RESTARTS restarts the browser is unavailable for the run."""
+    from company.services.news.browser import MAX_RESTARTS
+
+    class Reset(Exception):
+        pass
+
+    drivers = []
+
+    def factory(settings):
+        d = FakeDriver(lambda url: FakePage(ARTICLE, "Deal signed"))
+        if len(drivers) <= MAX_RESTARTS:                   # every Chrome but the last one breaks
+            def broken(url, d=d):
+                d.visited.append(url)
+                raise Reset("('Connection aborted.', ConnectionResetError(10054, 'An existing connection was "
+                            "forcibly closed by the remote host'))")
+            d.get = broken
+        drivers.append(d)
+        return d
+    s = BrowserSession(SETTINGS, WebLog(tmp_path / "web.log"), factory=factory, clock=lambda: 0.0,
+                       sleep=lambda x: None)
+    first = s.open("https://a.example.com/1")
+    assert first.status == "error" and first.note.startswith("the browser connection broke: Reset: ")
+    assert s._driver is None and s.restarts == 1 and not s.unavailable and drivers[0].quit_called
+    for n in range(MAX_RESTARTS):
+        s.open(f"https://b.example.com/{n}")
+    assert s.unavailable.startswith(f"the browser connection broke {MAX_RESTARTS + 1} times this run")
+    assert s.open("https://c.example.com/3").status == "unavailable" and len(drivers) == MAX_RESTARTS + 1
+
+
 def test_a_browser_that_cannot_start_is_tried_three_times_then_reported_once(tmp_path):
     calls = {"n": 0}
 

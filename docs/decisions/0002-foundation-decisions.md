@@ -344,3 +344,6 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
 - *Grouping across days:* headlines of different calendar days (New York) are one event only when their titles are
   near-identical (cosine >= 0.8, the same story republished); the dry run grouped GPRO's 22 October filter launch
   with its 20 October TIME list item. Pipeline version `news-7`.
+- *A broken browser connection (rehearsal 20261026-1d377b):* never fails a step. The page is an error, Chrome restarts
+  at the next page (at most 2 restarts a run, then the browser is unavailable with the reason), and a reader failure
+  leaves that candidate with its headlines without texts, noted in the run notes; a Finviz block still stops the run.

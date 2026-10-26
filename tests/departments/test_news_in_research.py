@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import select
 
 from company.llm.providers.fake_responders import DRY_RUN_SCRIPTS, news_analyst
-from company.services.database.tables import AssessmentRow, NewsArticleRow, NewsItemRow
+from company.services.database.tables import AssessmentRow, NewsArticleRow, NewsItemRow, RunRow
 from tests.departments.test_research_executive import step3, step4
 from tests.support.company import World
 from tests.support.news import SyntheticWeb, offline_reader
@@ -95,5 +95,31 @@ def test_a_resumed_run_reuses_the_stored_texts(tmp_path):
             assert len(s.scalars(select(NewsItemRow).where(NewsItemRow.ticker == "MSFT")).all()) == len(msft)
             assert len(s.scalars(select(NewsArticleRow).where(NewsArticleRow.ticker == "MSFT")).all()) == msft_arts
         assert not tried & set(calls[opened:])                      # MSFT's pages were not opened again
+    finally:
+        w.close()
+
+
+def test_a_failing_news_reader_never_fails_the_step(tmp_path):
+    """Rehearsal 20261026-1d377b: an exception inside the reader failed step 4 for all 15 candidates. Now the candidate
+    gets its headlines without texts, the run notes say why, and the other candidates are read as usual."""
+    w = with_reader(World(tmp_path))
+    reader = w.ctx.services["news"]
+    original = reader.read
+
+    def flaky(run_id, ticker, *a, **k):
+        if ticker == "MSFT":
+            raise ConnectionResetError(10054, "An existing connection was forcibly closed by the remote host")
+        return original(run_id, ticker, *a, **k)
+    reader.read = flaky
+    try:
+        step3(w)
+        done = step4(w)
+        assert done.assessed == ["KOSS", "MSFT", "TDUP"]
+        with w.db.session() as s:
+            notes = s.get(RunRow, w.run_id).notes
+            arts = {a.ticker for a in s.scalars(select(NewsArticleRow))}
+        assert any(n.startswith("news reader failed for MSFT (headlines without texts): ConnectionResetError")
+                   for n in notes)
+        assert arts == {"TDUP"}                                             # TDUP read as usual
     finally:
         w.close()
