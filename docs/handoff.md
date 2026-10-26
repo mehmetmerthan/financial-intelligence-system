@@ -43,14 +43,15 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
   `measure()` measures c1's open outcomes under the new cohort too, with Alpaca closes (a close is lost only 5 sessions
   late), and it creates open-based outcomes for c1's subjects (open question below). Recommended order: (1) the c1
   backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
-  the merge (owner's go); (3) the first run of the new code, which opens cohort `498097a531d551e4`, at the earliest on Friday
-  30 October, 07:05 New York = 14:05 Istanbul.
+  the merge (owner's go); (3) the first run of the new code, which opens cohort `494769f256d6a2ac`, at the earliest on
+  Friday 30 October, 07:05 New York = 14:05 Istanbul. The first start migrates schema 3 to 5 (4 and 5 are additive).
+- **Owner decisions of 2026-10-26 (D49):** c1's subjects get no open-based outcomes; a browser that cannot start does
+  not stop the run (the notes say why, from the preflight on). The deferred fixes are in: the candidate rule, the $1
+  floor on the last close, empty evidence rows, "Sorunlar" without a decision, the screener tree in the cohort key.
 - **Signal codes on the new screener page (2026-10-26, one load):** `s=n_upgrades` is kept (no redirect, the page
   echoes it) and applied (0 rows of the whole market at 03:51 New York, not the whole list). Whether `n_upgrades`
   returns rows when upgrades exist is shown by the first screen that uses it on a morning with upgrades.
-- **Open question for the owner:** should c1's subjects get open-based outcomes (D47)? The new code creates them
-  (47 subjects x 5 horizons); if its first Alpaca capture failed, they would be final `missing_data` at once, since
-  c1's entry opens are past the 5-session grace.
+- **Answered 2026-10-26 (D49):** c1's subjects get no open-based outcomes; they start with the next cohort.
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):
@@ -232,16 +233,18 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
 - **(a) Blank evidence row (2026-10-13 SEDG, 2026-10-14 GRML).** The news analyst sometimes adds an extra evidence row
   with an empty headline and date. The evidence check rejects it, and the one repair call fixes it (about $0.14 each).
   The prompt asks for at most 5 rows, but the validator allows up to 8 (nominal limit × 1.5,
-  [core/limits.py](../src/company/core/limits.py)).
+  [core/limits.py](../src/company/core/limits.py)). **Closed on the branch for the next cohort (D49):** an empty row
+  is dropped without a repair and noted; the limit is 5 exactly.
 - **(b) $1 floor on the pre-market price (2026-10-14 MXCT, previous close $0.96).** Finviz applies `sh_price_o1` to
   the pre-market price, so a stock whose last close is below $1 can pass. The CEO rejected MXCT itself. The same holds
-  for the market-cap bounds (D43).
+  for the market-cap bounds (D43). **Closed on the branch for the next cohort (D49):** the row bound
+  `prev_close >= 1`.
 - **(c) Unchecked `why` text.** The evidence check verifies titles and dates, not the `why` text. The misattribution
   found in rehearsal 0ce3da (RELL) would pass it; only the v2+ prompt rule addresses it. **Closed on the branch for the
   next cohort (D46):** an evidence item that rests on an article quotes it, and code checks the quote against the
   stored text.
 - **(d) Screener tree outside the cohort key.** `docs/finviz/screener-tree.stock.md` is part of the screener's input
-  but not hashed in the cohort key (see the freeze above).
+  but not hashed in the cohort key (see the freeze above). **Closed on the branch for the next cohort (D49).**
 - **(e) Mandatory filters cannot be narrowed** (Micro only, price over $5, one industry). A known v0 limitation; sector
   filters and signals work. Revisit only if the specialist is hampered.
 - **(f) One sort for every screen.** In rehearsal 72a5a6 the screener used relative volume for all three screens; the
@@ -289,7 +292,11 @@ Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter 
   only the ±60 % flag. Dividends are not adjusted (price returns).
 - **(p) The event grouping is a heuristic** (headline words and time): a commentary piece about the same event
   ("Why X stock is soaring") usually forms its own event and uses one of the 6 texts; the same-text check catches
-  copies of one release only.
+  copies of one release only. Since 2026-10-26 a notice never joins news with substance and the catalyst is read
+  itself (D46).
+- **(q) The candidate rule reads Finviz's News Time as displayed** ("33 min", "2 hours", "Oct-14"); a new display
+  form would count as not fresh (the rule then adds fewer rows, never wrong ones). Short lists of earlier days: 2026-10-15
+  (2 of 6), rehearsal 20261023-39ab74 (6 of 40+, limit 8).
 
 ## 7. Pending owner items
 

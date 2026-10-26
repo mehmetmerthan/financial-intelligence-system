@@ -133,7 +133,8 @@ target definitions and filter or signal codes out of the prompts.
 shell companies, with a market cap of $50M–$2B, a price over $1 and an average volume over 200,000 shares.
 `config/finviz_rules.yaml` holds the mandatory filters `cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200` and
 `ind_stocksonlyspac` (free catalog options; Finviz renamed it `industry_stocksexshell` on 2026-10-21, D48) and the
-row bound `market_cap >= 50,000,000`. Finviz offers Micro
+row bound `market_cap >= 50,000,000` (since 2026-10-26, D49, also `prev_close >= 1`: the $1 floor on the last close;
+and the required column News Time on every screen). Finviz offers Micro
 ($50M–$300M) and Small ($300M–$2B) only as separate options, custom ranges are Elite-only, and a screen takes one option
 per filter, so the floor is enforced in code: the gateway adds the bounded column to every executed screen and drops
 rows below the bound, or without a value, before returning or logging them. Nothing is dropped silently: each
@@ -307,3 +308,27 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   comes from Alpaca's daily bar (SIP, raw) before c1's own measurement (`main`'s `measure()`) runs; existing values are
   never changed. A copy of `data/company.db` first; the real database only when the copy showed nothing but the
   expected closes and outcomes.
+
+**D49. Deferred fixes for the next cohort, and two owner decisions (2026-10-26).** All on branch
+`feat/news-fulltext-alpaca`; they change the cohort key (now `494769f256d6a2ac`), which is expected before the switch.
+- *Owner decision:* cohort c1's subjects get no open-based outcomes; open-based measures (D47) start with the next
+  cohort (`NO_OPEN_MEASURES` in `departments/audit/measure.py`). c1 keeps its close-to-close outcomes.
+- *Owner decision:* when ChromeDriver or Chrome cannot start (or the driver of a new Chrome cannot be fetched), the run
+  goes on with Finviz-hosted copies and the other sources, the run notes say why (since 2026-10-26 from the preflight,
+  before any news page), and the run does not stop (exit code 1).
+- *The candidate rule:* the screener proposed 2 of 6 usable rows on 2026-10-15 and 6 of 40+ in rehearsal
+  20261023-39ab74 (limit 8). A usable row is a row of the run's screens whose newest headline (Finviz's News Time,
+  a required column on every screen) is from the last 7 days (the reader's fresh window). Target = min(max_candidates,
+  usable rows). When the specialist proposes fewer, the code adds the usable rows it did not propose, in screen order
+  (screens by number, rows in their sort order), up to the target; each is marked as added by code
+  (`candidates.added_by_code`, schema 5) in the review and the report, and the step note states the counts. The
+  screener prompt (v3) asks it to fill the list from usable rows and to give a reason, in `left_out`, for every usable
+  row it leaves out.
+- *The $1 floor on the last close:* the row bound `prev_close >= 1` (MXCT passed on 2026-10-14 with a $0.96 close and
+  a pre-market price over $1). `sh_price_o1` stays: Finviz has no lower price option, and without it the screens would
+  fill with sub-$1 stocks that the bound then drops; a stock that closed at $1 or more but trades under $1 before the
+  open therefore stays out.
+- *Evidence rows:* a fully empty evidence row is dropped before the checks, without a paid repair, and noted; the
+  validator holds the prompt's limit of 5 rows exactly (it allowed 8).
+- *The daily report:* a day without a CEO decision names it, with the reason, in "Sorunlar" (never "Sorun yok").
+- *The cohort key* also hashes `docs/finviz/screener-tree.stock.md`, the screener's reference text.

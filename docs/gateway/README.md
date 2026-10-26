@@ -163,8 +163,11 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
     startup and appended to every screen. If a caller passes another option of the same filter, that is an error
     (even a narrower option: a known v0 limitation). A preset that contradicts the rules (`large_cap_gainers`) is
     refused and is not offered in the tool description or input schema (agents and MCP).
-  - `row_bounds` (`market_cap` >= 50,000,000) covers what no single free option expresses: the column is added to
-    every screen, and rows outside the bound or without a value are dropped before they are returned or logged.
+  - `row_bounds` (`market_cap` >= 50,000,000; `prev_close` >= 1 since 2026-10-26, the $1 floor on the last close,
+    D49) covers what no single free option expresses: the column is added to every screen, and rows outside the bound
+    or without a value are dropped before they are returned or logged.
+  - `required_columns` (`news_time` since 2026-10-26, D49): columns every screen returns (the research step's
+    candidate rule reads the age of each row's newest headline).
     `meta.rows_loaded`, `meta.rows_dropped` and `meta.rows_dropped_empty` count them, and a note says so.
   - `price_bars()` and `track_prices` are not screens and are not limited.
 - **Screen log.** Every executed screen is written to `data/screen_log.jsonl`. The `ScreenLogStore` interface lets a
