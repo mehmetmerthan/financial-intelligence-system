@@ -181,8 +181,9 @@ def _screener(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
                                                   MessageRow.type == "candidates.proposed")
                          .order_by(MessageRow.seq.desc())).first()
     payload = (proposed.payload or {}) if proposed is not None else {}
-    if payload.get("note"):
-        out += [f"Candidate rule: {cell(payload['note'])}.", ""]
+    if payload.get("note"):                              # "candidate rule: ..." (or why the step failed)
+        note = cell(payload["note"])
+        out += [f"{note[:1].upper()}{note[1:]}.", ""]
     if payload.get("left_out"):
         out += ["### Usable rows the specialist left out", "", "| Ticker | Screen | Reason |", "|---|---|---|"]
         out += [f"| {x.get('ticker')} | {ids.get(x.get('screen_id'), x.get('screen_id'))} | {cell(x.get('reason', ''))} |"
