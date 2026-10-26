@@ -411,9 +411,8 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
         return [f"Finviz health check failed: {health['problems']}"], llm_stop
     browser = getattr(ctx.services.get("news"), "browser", None)
     if browser is not None:                              # a driver for the installed Chrome, before any news page
-        ready = browser.prepare()
-        with company.db.session() as s:
-            Runs.add_note(s, ctx.run_id, f"browser before the news reading: {ready}")
+        ready = browser.prepare()                        # a failure: the browser is off with its reason, which the
+        log.info("browser before the news reading: %s", ready)      # end of the run writes into the run notes
     if not company.paths.dryrun:
         path, _ = backup_daily(company.db, company.paths.backups_dir, ny_date(company.clock.now()),
                                company.config.backups.keep)

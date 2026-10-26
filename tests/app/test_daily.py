@@ -87,6 +87,26 @@ def test_a_dry_run_uses_its_own_database_and_prefix(tmp_path):
         assert {row.cost_usd for row in s.scalars(select(LlmCallRow))} == {0.0}
 
 
+def test_the_browser_check_is_no_problem_when_it_passes_and_named_when_it_fails(tmp_path, monkeypatch):
+    """Dry run 20261026-65a080 listed the passed check under "Sorunlar"; a passed check writes no run note. When the
+    driver of the installed Chrome cannot be had, the run goes on (owner 2026-10-26, D49) and the notes say why."""
+    from company.services.news import browser
+    from company.services.news.browser import BrowserUnavailable
+    c = make(tmp_path, dry_run=True)
+    out = daily(c)
+    assert out.exit_code == EXIT_OK and not any("browser" in n for n in run_row(c, out.run_id).notes)
+
+    def no_driver(settings, note=None):
+        raise BrowserUnavailable("no ChromeDriver for Chrome 156: OSError: no network")
+    monkeypatch.setattr(browser, "prepare_driver", no_driver)
+    c2 = make(tmp_path / "second", dry_run=True)
+    out2 = daily(c2)
+    notes = run_row(c2, out2.run_id).notes
+    assert out2.status == "completed_with_issues" and set(steps(c2, out2.run_id).values()) == {"done"}
+    assert "the browser for news pages could not start: before the news reading: no ChromeDriver for Chrome 156: " \
+           "OSError: no network" in notes
+
+
 def test_a_dry_run_skips_the_money_checks(tmp_path):
     c = make(tmp_path, dry_run=True)
     c.settings.budget.daily_fuse_usd = 0.01              # would stop every real run (fuse below a full day)
