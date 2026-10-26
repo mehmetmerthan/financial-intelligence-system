@@ -122,6 +122,7 @@ def test_the_mode_setting_starts_chrome_headless_and_masked_or_in_a_visible_wind
     headless = REAL_CHROME_DRIVER(settings)
     assert started[-1][0]["headless"] is True and "Headless" not in headless.headless_mask["user_agent"]
     assert started[-1][0]["version_main"] == 155 and started[-1][0]["driver_executable_path"].endswith("-155.exe")
+    assert settings.page_load_strategy == "eager" == started[-1][0]["options"].page_load_strategy   # owner 2026-10-26
     assert headless.versions == {"chrome": "155.0.8059.85", "driver": "155.0.8059.85"}
     visible = REAL_CHROME_DRIVER(settings.model_copy(update={"mode": "visible"}))
     assert started[-1][0]["headless"] is False and visible.cdp == [] and not hasattr(visible, "headless_mask")

@@ -255,6 +255,7 @@ def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambd
     for arg in ("--lang=en-US", "--window-size=1365,1000", "--disable-notifications", "--no-first-run",
                 "--no-default-browser-check"):
         opts.add_argument(arg)
+    opts.page_load_strategy = settings.page_load_strategy     # eager: the parsed document, then settle_s
     headless = settings.mode == "headless"
     try:
         driver = uc.Chrome(options=opts, headless=headless, version_main=major, driver_executable_path=str(driver_path),

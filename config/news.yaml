@@ -66,6 +66,10 @@ browser:                              # undetected-chromedriver with the install
   mode: headless
   chrome_major: null                  # pin the Chrome major version for the driver (null = the installed one)
   page_load_timeout_s: 25
+  # eager (owner 2026-10-26): a page counts as loaded once its document is parsed, without waiting for every ad and
+  # frame (Yahoo pages hit the 25 s timeout in dry run 20261026-65a080 and the timeout preceded the broken ChromeDriver
+  # connection of rehearsal 20261026-1d377b); settle_s then gives scripts a moment before the text is read.
+  page_load_strategy: eager
   settle_s: 1.5                       # wait after the page has loaded, before reading it
   challenge_wait_s: 10                # a bot check that has not cleared by itself after this is recorded, never solved
   same_site_delay_s: 5                # at least this long between two pages of one site

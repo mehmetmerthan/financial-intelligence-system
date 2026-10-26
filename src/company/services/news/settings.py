@@ -69,6 +69,7 @@ class BrowserSettings(_Strict):
     mode: Literal["headless", "visible"] = "headless"     # visible: a Chrome window on the desktop
     chrome_major: Optional[int] = None
     page_load_timeout_s: float = Field(gt=0)
+    page_load_strategy: Literal["normal", "eager"] = "eager"   # eager: the parsed document, not every ad and frame
     settle_s: float = Field(ge=0)
     challenge_wait_s: float = Field(ge=0)
     same_site_delay_s: float = Field(ge=0)
