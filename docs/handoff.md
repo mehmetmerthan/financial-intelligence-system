@@ -43,7 +43,7 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
   `measure()` measures c1's open outcomes under the new cohort too, with Alpaca closes (a close is lost only 5 sessions
   late), and it creates open-based outcomes for c1's subjects (open question below). Recommended order: (1) the c1
   backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
-  the merge (owner's go); (3) the first run of the new code, which opens cohort `494769f256d6a2ac`, at the earliest on
+  the merge (owner's go); (3) the first run of the new code, which opens cohort `690437c526bee0bf`, at the earliest on
   Friday 30 October, 07:05 New York = 14:05 Istanbul. The first start migrates schema 3 to 5 (4 and 5 are additive).
 - **Owner decisions of 2026-10-26 (D49):** c1's subjects get no open-based outcomes; a browser that cannot start does
   not stop the run (the notes say why, from the preflight on). The deferred fixes are in: the candidate rule, the $1

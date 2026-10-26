@@ -310,7 +310,7 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   expected closes and outcomes.
 
 **D49. Deferred fixes for the next cohort, and two owner decisions (2026-10-26).** All on branch
-`feat/news-fulltext-alpaca`; they change the cohort key (now `494769f256d6a2ac`), which is expected before the switch.
+`feat/news-fulltext-alpaca`; they change the cohort key (`690437c526bee0bf` after the fixes of 26 October), which is expected before the switch.
 - *Owner decision:* cohort c1's subjects get no open-based outcomes; open-based measures (D47) start with the next
   cohort (`NO_OPEN_MEASURES` in `departments/audit/measure.py`). c1 keeps its close-to-close outcomes.
 - *Owner decision:* when ChromeDriver or Chrome cannot start (or the driver of a new Chrome cannot be fetched), the run
