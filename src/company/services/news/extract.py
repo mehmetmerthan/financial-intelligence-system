@@ -258,12 +258,13 @@ def cap_text(text: str, limit: int) -> tuple[str, bool]:
     return head[:cut].rstrip(), True
 
 
-def shingle_overlap(a: str, b: str, n: int = 8) -> float:
-    """Share of the shorter text's n-word shingles that also occur in the other (same text from two sites)."""
+def shingle_overlap(a: str, b: str, n: int = 8, base: str = "shorter") -> float:
+    """Share of the shorter text's n-word shingles that also occur in the other (same text from two sites); with
+    base="longer", the share of the longer text's, so that two texts count as one only when most of both match."""
     def shingles(t: str) -> set[tuple[str, ...]]:
         w = re.findall(r"\w+", t.lower())
         return {tuple(w[i:i + n]) for i in range(max(0, len(w) - n + 1))}
     sa, sb = shingles(a), shingles(b)
     if not sa or not sb:
         return 0.0
-    return len(sa & sb) / min(len(sa), len(sb))
+    return len(sa & sb) / (max(len(sa), len(sb)) if base == "longer" else min(len(sa), len(sb)))

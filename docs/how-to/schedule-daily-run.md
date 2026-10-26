@@ -29,7 +29,9 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
   the run still completes, every news page is recorded as "browser unavailable" and the report's "Sorunlar" names it
   (exit code 1).
 - **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened
-  after 08:45 New York (`analyst_cutoff` − 15 min). The 15:05 Istanbul start leaves well over an hour.
+  after 08:45 New York (`analyst_cutoff` − 15 min). The 15:05 Istanbul start leaves well over an hour. The latest
+  start for a full day is 08:20 New York (15:20 Istanbul until 31 October, 16:20 from 2 November): a 15-candidate
+  day took about 14 minutes in rehearsal 20261027-8d59b2 and needs about 21 on a slow day (docs/handoff.md §3).
 - **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
 - **SEC EDGAR fallback** (optional): set your contact email in `config/news.yaml` (`sec.contact_email`); EDGAR requires
   it in the User-Agent. Without it this fallback is off.

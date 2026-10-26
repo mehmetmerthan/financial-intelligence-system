@@ -413,3 +413,61 @@ def test_a_short_browser_page_is_not_a_full_article_but_a_short_finviz_copy_is()
     note = next(a["note"] for i in pack.items for a in i.attempts if a["outcome"] == "too_short")
     assert f"below the {SETTINGS.extraction.min_article_chars}-character minimum" in note
     assert pack.articles[0].kind == "finviz" and 400 <= len(pack.articles[0].text) < 1400
+
+
+DEA_DIVIDEND = "Easterly Government Properties Announces Quarterly Dividend"
+DEA_BRAND = "Easterly Government Properties Introduces New Brand Identity"
+DEA_ABOUT = ["About Easterly Government Properties, Inc.",
+             "Easterly Government Properties, Inc. (NYSE: DEA) is based in Washington, D.C., and focuses primarily on "
+             "the acquisition, development and management of Class A commercial properties that are leased to the U.S. "
+             "Government and its adjacent partners. Easterly's experienced management team brings specialized insight "
+             "into the strategy and needs of mission-critical U.S. Government agencies for properties leased to such "
+             "agencies either directly or through the U.S. General Services Administration (GSA). For further "
+             "information on the company and its properties, please visit www.easterlyreit.com .",
+             "Easterly Government Properties, Inc. Cole Bardawill Director of Investor Relations 202-987-9395 "
+             "IR@easterlyreit.com"]
+
+
+def test_a_different_release_with_the_same_boilerplate_is_its_own_text():
+    """Rehearsal 20261027-8d59b2 (DEA): the brand-identity release was read, then counted as "same event as A2", the
+    dividend notice, because A2 is one sentence plus the company's About section and contacts, which the brand release
+    carries too; the overlap was measured on the shorter text. Two releases are the same text only when most of both
+    match."""
+    dividend = ["WASHINGTON--(BUSINESS WIRE)--Easterly Government Properties, Inc. (NYSE: DEA), a fully integrated real "
+                "estate investment trust focused primarily on the acquisition, development and management of Class A "
+                "commercial properties leased to the U.S. Government and its adjacent partners, announced today that "
+                "its Board of Directors has approved a quarterly cash dividend of $0.45 per common share. The dividend "
+                "will be payable on November 20, 2026 to shareholders of record on November 5, 2026."] + DEA_ABOUT
+    brand = ["WASHINGTON--(BUSINESS WIRE)--Easterly Government Properties, Inc. (NYSE: DEA) today introduced a new "
+             "brand identity, including a new logo, website and visual system that reflect the company's focus on "
+             "mission-critical facilities for the U.S. Government and its adjacent partners.",
+             "The new identity follows the company's growth over the past decade, during which its portfolio expanded "
+             "to more than 100 properties across the United States, the company said.",
+             "Chief Executive Officer Darrell Crate said the refreshed brand presents the company to tenants, "
+             "investors and partners with one clear voice."] + DEA_ABOUT
+    gw = FakeGateway({"/news/406968/dividend": (DEA_DIVIDEND, dividend), "/news/406900/brand": (DEA_BRAND, brand)})
+    older = [f"Easterly Government Properties {t}" for t in (     # the page's other headlines (the name is common)
+        "Announces Third Quarter 2026 Earnings Release Date", "Acquires FBI Field Office in Atlanta",
+        "Prices Public Offering of Common Stock", "Reports Second Quarter 2026 Results", "Names New Chief Financial "
+        "Officer", "Completes Sale of Two Properties")]
+    news = {"news": [row(DEA_DIVIDEND, "Business Wire", "/news/406968/dividend", day=14, hour=16, minute=45),
+                     row(DEA_BRAND, "Business Wire", "/news/406900/brand", day=14, hour=16, minute=30)]
+            + [row(t, "Business Wire", f"/news/30000{k}/older", day=1 + k) for k, t in enumerate(older)]}
+    pack = read(reader(gw), news)
+    assert pack.events == 2 and [a.headline for a in pack.articles] == [DEA_DIVIDEND, DEA_BRAND]
+    assert [(i.status, i.article) for i in pack.items[:2]] == [("read", "A1"), ("read", "A2")]
+
+
+def test_no_yahoo_fallback_when_the_failed_link_was_its_yahoo_copy():
+    """Rehearsal 20261027-8d59b2: five AP "Earnings Snapshot" items were Yahoo pages rejected as too short; the Yahoo
+    fallback then opened the news page only to find the same link (about 7.5 s each). It is skipped now."""
+    snapshot = "Easterly Government Properties: Q3 Earnings Snapshot"
+    link = "https://finance.yahoo.com/real-estate/articles/easterly-government-properties-q3-earnings-103944169.html"
+    web = SyntheticWeb({link: FakePage(article_html(snapshot, ["Easterly posted third-quarter results. " * 6]),
+                                       snapshot)})
+    r = reader(web=web)
+    pack = read(r, {"news": [row(snapshot, "Associated Press", link)]})
+    item = pack.items[0]
+    assert (item.status, item.reason) == ("no_text", "too_short")
+    assert [(a["site"], a["outcome"]) for a in item.attempts] == [("finance.yahoo.com", "too_short")]
+    assert r.browser._driver.visited == [link] and pack.page_opens == 1          # no Yahoo news page opened

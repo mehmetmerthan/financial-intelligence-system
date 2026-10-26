@@ -97,9 +97,21 @@ the owner starts each run.
 | New York | What | Istanbul until Sat 2026-10-31 (EDT, NY + 7 h) | Istanbul from Mon 2026-11-02 (EST, NY + 8 h) |
 |---|---|---|---|
 | 07:00 | start window opens; price capture window opens | 14:00 | 15:00 |
+| 08:20 | latest start for a full day: every candidate's news read before 08:45 on a slow day (below) | 15:20 | 16:20 |
+| 08:45 | no news page is opened after it (`analyst_cutoff` − 15 min) | 15:45 | 16:45 |
 | 09:00 | `analyst_cutoff`: no screener or analyst call starts after it | 16:00 | 17:00 |
 | 09:15 | `decision_cutoff`: no CEO call starts after it; start window closes | 16:15 | 17:15 |
 | 09:30 | regular open; price capture window closes | 16:30 | 17:30 |
+
+**Timing (rehearsal 20261027-8d59b2, 15 candidates):** preflight and screen about 1 min (screen 52 s); the 15
+assessments 12 min 25 s, about 50 s each (quote page and news reading about 14 s, analyst call 36 s on average, 53 s at
+most); CEO 26 s. A slow day (reading and model time +50 %) needs about 21 minutes from the start to the CEO, and the
+15th candidate's reading begins about 19.5 minutes after the start. A start at 08:45 New York (15:45 Istanbul until
+31 October, 16:45 from 2 November) leaves no time to read: no news page opens after 08:45, so every analyst gets
+headlines without texts, and on a slow day the last candidate's analyst call would come after 09:00 and be `late`
+(the gateway does not start a call after its cutoff; the candidate is recorded `late`, without an assessment; a CEO
+call after 09:15 is likewise `late`). The latest safe start is therefore **08:20 New York = 15:20 Istanbul until
+31 October, 16:20 from 2 November**; the usual 15:05 Istanbul start is well inside it.
 
 The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual start time of 15:05 Istanbul is
 08:05 New York before the change and 07:05 after it. Both are inside the window. A run takes about 7–9 minutes

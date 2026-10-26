@@ -347,3 +347,8 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
 - *A broken browser connection (rehearsal 20261026-1d377b):* never fails a step. The page is an error, Chrome restarts
   at the next page (at most 2 restarts a run, then the browser is unavailable with the reason), and a reader failure
   leaves that candidate with its headlines without texts, noted in the run notes; a Finviz block still stops the run.
+- *Same text (rehearsal 20261027-8d59b2, DEA):* two texts count as one only when most of both match (the overlap of
+  8-word shingles measured on the longer text): DEA's brand-identity release was dropped as "the same as" a one-sentence
+  dividend notice whose text was mostly the company's About section, which the release carries too. Pipeline `news-8`.
+- *No Yahoo fallback when the failed link was its Yahoo copy* (the AP "Earnings Snapshot" pages rejected as too short):
+  the news page would list the same link (about 7.5 s each in the rehearsal, no text).

@@ -229,8 +229,10 @@ class NewsReader:
             if art is None:
                 self._mark(items, e, "no_text", reason)
                 continue
-            same = next((a for a in pack.articles if shingle_overlap(a.text, art.text) >= self.s.selection.same_text_overlap),
-                        None)
+            # the same text only when most of both match: a short notice whose text is mostly the company's About
+            # section is not the same as another release that carries it too (DEA, rehearsal 20261027-8d59b2)
+            same = next((a for a in pack.articles if shingle_overlap(a.text, art.text, base="longer")
+                         >= self.s.selection.same_text_overlap), None)
             if same is not None:
                 self._mark(items, e, "same_event", "same text as an earlier article", same.ref)
                 continue
@@ -279,6 +281,8 @@ class NewsReader:
             if self._out_of_time(stop_at, t0, opens):
                 break
             if fallback == "yahoo_news" and self.s.sources.yahoo_news.enabled:
+                if self._yahoo_copy_tried(seen):    # its own Yahoo copy failed: the news page would give that link
+                    continue
                 art, attempt = self._yahoo_news(ticker, e, seen, limits, opens)
             elif fallback == "wire_search" and self.s.sources.wire_search.enabled and \
                     is_press_release(rep, self.s.selection.press_release_sources):
@@ -439,6 +443,12 @@ class NewsReader:
         if art is not None:
             attempt["outcome"] = "read"
         return art, attempt
+
+    def _yahoo_copy_tried(self, tried: set[str]) -> bool:
+        """One of the event's failed links is on Yahoo's own site (an AP "Earnings Snapshot" too short, say): the news
+        page would only list that link again (rehearsal 20261027-8d59b2: about 7.5 s each, no text)."""
+        host = (urlparse(self.s.sources.yahoo_news.url).hostname or "").lower().removeprefix("www.")
+        return any((urlparse(link).hostname or "").lower().removeprefix("www.") == host for link in tried)
 
     def _yahoo_news(self, ticker: str, e: Event, tried: set[str], limits: InputLimits,
                     opens: dict) -> tuple[Optional[Article], dict[str, Any]]:
