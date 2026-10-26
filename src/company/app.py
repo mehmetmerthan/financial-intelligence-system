@@ -164,6 +164,8 @@ class Company:
                             "tool_specs": _sha(canonical_json(tools)), "input_limits": cfg.input_limits}
         rules = self.finviz.rules                       # the universe every screen gets (D43)
         key_json = {"agents": agents, "mandate": _sha(self.mandate.text()),
+                    # the screener's reference text (known issue d, owner 2026-10-26)
+                    "screener_tree": _sha((self.paths.root / TREE_FILE).read_text(encoding="utf-8")),
                     "screen_rules": _sha(canonical_json({"required_filters": rules.required,
                                                          "row_bounds": rules.row_bounds})),
                     "max_candidates": self.max_candidates(self.config, calibration),

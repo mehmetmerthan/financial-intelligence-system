@@ -54,7 +54,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done"}
     r = run_row(c, out.run_id)
     assert r.slot and r.calibration and r.trading_date == dt.date(2026, 10, 5) and len(r.cohort_key) == 16
-    assert {"mandate", "screen_rules"} <= set(r.cohort)                 # the universe is part of the cohort (D35, D43)
+    assert {"mandate", "screen_rules", "screener_tree"} <= set(r.cohort)   # the universe and the tree (D35, D43)
     specs = r.config_snapshot["specs"]
     assert specs["news_analyst"]["max_tokens"] == 32000 and specs["ceo"]["max_tokens"] == 32000
     assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5

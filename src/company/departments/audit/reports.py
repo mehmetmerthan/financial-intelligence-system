@@ -136,7 +136,7 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _news(quality)
         lines += _baseline(baseline)
         lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened)
-        lines += _problems(run, steps, cands, calls, drift)
+        lines += _problems(run, steps, cands, calls, drift, decision)
         spend = BudgetGuard(db, fuse_usd or 0.0).spend(run.ended_at or run.started_at, run_id)
         lines += _spend(run, calls, spend, fuse_usd, drift, len(previous))
         if run.calibration:
@@ -369,9 +369,15 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], a
 
 
 def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow],
-              calls: list[LlmCallRow], drift: str = "") -> list[str]:
+              calls: list[LlmCallRow], drift: str = "", decision: DecisionRow | None = None) -> list[str]:
     texts = " ".join([*run.notes, *(s.note for s in steps.values())])
     items = []
+    if decision is None or decision.status != "made":      # a day without a CEO decision is never "Sorun yok"
+        step = steps.get(5)
+        why = (decision.no_pick_reason if decision is not None else "") or (step.note if step is not None else "")
+        what = tr(decision.status) if decision is not None else (
+            f"CEO adımı {tr(step.status)}" if step is not None else "CEO adımı çalışmadı")
+        items.append(f"CEO kararı yok: {what}" + (f" — {why}" if why else ""))
     if "ProviderBudgetExhausted" in texts or "credit_exhausted" in texts:
         items.append(CREDIT_TR)
     if "daily fuse" in texts or any(c.status == "budget_blocked" for c in calls):

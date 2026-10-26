@@ -197,8 +197,9 @@ class Research(Department):
         data = _with_news(data, pack, agent.config.input_limits.get("get_news", 20))
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
+        validator = assessment_validator(c.ticker, input_headlines(data), input_articles(data))
         out = agent.run(self._analyst_task(snapshot, plan.task_note), mandate=ctx.service("mandate"),
-                        validators=[assessment_validator(c.ticker, input_headlines(data), input_articles(data))],
+                        validators=[validator],
                         run_id=ctx.run_id, subject=c.ticker,
                         cutoff=plan.analyst_cutoff, deadline=plan.decision_cutoff,
                         hold_back_usd=plan.ceo_hold_back_usd)
@@ -224,7 +225,9 @@ class Research(Department):
                                 llm_call_id=out.last_call_id, assessed_at=ctx.now())
             tx.session.add(row)
             tx.session.flush()
-            result = AssessmentCompleted(ticker=c.ticker, status="assessed", assessment=a, assessment_id=row.id)
+            dropped = getattr(validator, "dropped", 0)
+            result = AssessmentCompleted(ticker=c.ticker, status="assessed", assessment=a, assessment_id=row.id,
+                                         note=f"{dropped} empty evidence row(s) dropped (no repair)" if dropped else "")
             tx.publish(result, subject=c.ticker)
         return result
 

@@ -48,6 +48,10 @@ class Subject:
     run_id: str
 
 
+# Owner decision 2026-10-26 (D49): cohort c1's subjects get no open-based outcomes; they start with the next cohort.
+NO_OPEN_MEASURES = frozenset({"55154a9d7325192f"})
+
+
 @dataclass(frozen=True)
 class Backfill:
     """How Alpaca takes part in a measurement pass (None = Finviz closes only, the v0 rule)."""
@@ -222,12 +226,16 @@ def measure(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
 
 def measure_open(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
                  backfill: Backfill) -> dict[str, int]:
-    """Create or update the open-based rows (D47): horizon 0 (day-1 move) and every close-based horizon."""
+    """Create or update the open-based rows (D47): horizon 0 (day-1 move) and every close-based horizon. Not for the
+    runs of a cohort in NO_OPEN_MEASURES (c1: open-based measures start with the next cohort, owner 2026-10-26)."""
     closes = Closes(s, calendar, now, backfill)
     splits = splits_by_ticker(s)
     rows = {(o.subject_type, o.subject_id, o.ticker, o.horizon): o for o in s.scalars(select(OpenOutcomeRow))}
     counts = {"measured": 0, "pending": 0, "missing_data": 0, "ticker_missing": 0}
+    excluded = set(s.scalars(select(RunRow.id).where(RunRow.cohort_key.in_(NO_OPEN_MEASURES))))
     for x in subjects(s):
+        if x.run_id in excluded:
+            continue
         entry, exits = windows(calendar, x.at, horizons)
         for h, exit_ in {0: entry, **exits}.items():
             key = (x.type, x.id, x.ticker, h)

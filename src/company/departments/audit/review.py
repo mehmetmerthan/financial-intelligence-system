@@ -260,6 +260,9 @@ def _candidates(s: Any, run_id: str, calls: list[LlmCallRow]) -> list[str]:
         out += _news_reading(s, run_id, c.ticker)
         if a is not None:
             out += _assessment(a)
+            note = notes.get(c.ticker, {}).get("note", "")
+            if note:
+                out += [f"Note: {cell(note)}", ""]
         else:
             note = notes.get(c.ticker, {}).get("note", "")
             out += [f"**No assessment.** Status {c.status}" + (f": {cell(note)}" if note else "."), ""]

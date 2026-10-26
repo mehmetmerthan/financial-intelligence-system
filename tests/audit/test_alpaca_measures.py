@@ -112,6 +112,23 @@ def test_open_based_measures_decompose_into_day_one_and_close_to_close(db):
         assert counts["measured"] >= 6                                  # day 1 and horizon 1 for all three groups
 
 
+def test_cohort_c1_gets_no_open_based_outcomes(db):
+    """Owner decision 2026-10-26 (D49): open-based measures start with the next cohort; c1 keeps close-to-close."""
+    from company.services.database.tables import RunRow
+    fake = FakeAlpaca(bars({"2026-10-05": {"KOSS": (3.80, 4.00), "SPY": (698.0, 700.0)},
+                            "2026-10-06": {"KOSS": (4.10, 4.40), "SPY": (701.0, 707.0)}}))
+    with db.session() as s:
+        prediction(s, "KOSS", ny("2026-10-05T08:30"))
+        s.get(RunRow, "r1").cohort_key = "55154a9d7325192f"
+        closes(s, {"2026-10-05": {"KOSS": 4.00, "SPY": 700.0}, "2026-10-06": {"KOSS": 4.40, "SPY": 707.0}})
+        now = ny("2026-10-07T08:00")
+        capture_alpaca(s, CAL, now, H, alpaca_client(fake, now), 0.5)
+        measure(s, CAL, now, H, GRACE)
+        counts = measure_open(s, CAL, now, H, GRACE)
+        assert s.scalars(select(OpenOutcomeRow)).first() is None and sum(counts.values()) == 0
+        assert outcome(s, "prediction", 1).status == "measured"
+
+
 def test_a_split_inside_the_window_is_flagged_and_the_open_measure_adjusted(db):
     rows = {"2026-10-05": {"KOSS": (3.8, 4.0), "SPY": (698.0, 700.0)},
             "2026-10-06": {"KOSS": (4.0, 4.1), "SPY": (700.0, 701.0)},

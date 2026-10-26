@@ -14,6 +14,9 @@ from company.core.limits import check_items, check_words
 
 NOMINAL = {"screen_rationale": 50, "candidate_reason": 25, "catalyst": 30, "evidence_items": 5, "evidence_why": 25,
            "evidence_quote": 30, "flag_items": 5, "flag_words": 20, "summary": 80}
+# The prompt's "up to 5" evidence items, exact (owner 2026-10-26: the validator allowed 8 while the prompt says 5).
+EVIDENCE_MAX = 5
+EVIDENCE_FIELDS = ("headline", "date", "source", "article", "quote", "why")
 _PUNCT = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "“": '"',
                         "”": '"', "„": '"', "″": '"', "–": "-", "—": "-", "‒": "-",
                         "‑": "-", "−": "-", " ": " ", " ": " ", " ": " "})
@@ -97,6 +100,12 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
     texts = {ref: (date, _norm(title), quote_norm(text)) for ref, (date, title, text) in (articles or {}).items()}
 
     def validate(a: Assessment) -> list[str]:
+        # a fully empty evidence row (SEDG 2026-10-13, GRML 2026-10-14) is dropped here, not repaired at a cost; the
+        # department notes how many (validate.dropped)
+        blank = [e for e in a.evidence if not any(str(getattr(e, f)).strip() for f in EVIDENCE_FIELDS)]
+        if blank:
+            a.evidence = [e for e in a.evidence if any(str(getattr(e, f)).strip() for f in EVIDENCE_FIELDS)]
+        validate.dropped = len(blank)
         errors: list[str] = []
         if a.ticker.upper() != ticker.upper():
             errors.append(f"ticker: this assessment is for {ticker}, not {a.ticker}")
@@ -125,7 +134,8 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
                               "without changing or leaving out words")
         check_words(errors, "catalyst", a.catalyst, NOMINAL["catalyst"])
         check_words(errors, "summary", a.summary, NOMINAL["summary"])
-        check_items(errors, "evidence", a.evidence, NOMINAL["evidence_items"])
+        if len(a.evidence) > EVIDENCE_MAX:
+            errors.append(f"evidence: {len(a.evidence)} items; at most {EVIDENCE_MAX}")
         for i, e in enumerate(a.evidence):
             check_words(errors, f"evidence {i + 1} why", e.why, NOMINAL["evidence_why"])
             if e.quote.strip():
@@ -136,4 +146,5 @@ def assessment_validator(ticker: str, headlines: list[tuple[str, str]],
             for i, item in enumerate(items):
                 check_words(errors, f"{name} {i + 1}", item, NOMINAL["flag_words"])
         return errors
+    validate.dropped = 0
     return validate
