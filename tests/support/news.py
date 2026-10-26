@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 from company.services.news import NewsReader, NewsSettings
 from company.services.news.browser import BrowserSession
 from company.services.news.browser import chrome_driver as REAL_CHROME_DRIVER    # before conftest replaces it
+from company.services.news.browser import prepare_driver as REAL_PREPARE_DRIVER  # likewise
 from company.services.news.edgar import Edgar
 
 from .finviz_site import FIX, QUOTE_FIXTURES, ROOT

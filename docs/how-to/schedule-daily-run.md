@@ -22,8 +22,10 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
   mode `browser.mode` in `config/news.yaml` sets (`headless` by default; `visible` opens a Chrome window, so the
   computer must then be logged in, unlocked and awake during the run and the task set to "Run only when user is logged
   on"), once per run (up to 3 tries, each failure in the logs), with a fresh temporary profile and a ChromeDriver of
-  the installed Chrome's major version, fetched once and kept in `%LOCALAPPDATA%\company-news\chromedriver` (a new
-  Chrome major fetches its driver at the next start). Without Chrome
+  the installed Chrome's major version, fetched once and kept in `%LOCALAPPDATA%\company-news\chromedriver`. The
+  run's preflight reads the version of `chrome.exe` itself and fetches the driver of a new major (a Chrome that updated
+  itself overnight), before any news page; if that fails, the run notes say why and the run continues without browser
+  pages (Finviz-hosted copies are still read; exit code 1). Without Chrome
   the run still completes, every news page is recorded as "browser unavailable" and the report's "Sorunlar" names it
   (exit code 1).
 - **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened

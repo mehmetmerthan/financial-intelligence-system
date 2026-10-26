@@ -104,14 +104,55 @@ class Page:
     actions: list[str] = field(default_factory=list)
 
 
+def _file_version(exe: str) -> str:
+    """The version resource of a Windows executable ("155.0.8059.85"); "" elsewhere or when it has none."""
+    if os.name != "nt" or not Path(exe).is_file():
+        return ""
+    import ctypes
+    from ctypes import wintypes
+
+    class FixedFileInfo(ctypes.Structure):                     # VS_FIXEDFILEINFO
+        _fields_ = [(name, wintypes.DWORD) for name in (
+            "signature", "struc_version", "file_version_ms", "file_version_ls", "product_version_ms",
+            "product_version_ls", "file_flags_mask", "file_flags", "file_os", "file_type", "file_subtype",
+            "file_date_ms", "file_date_ls")]
+    api = ctypes.WinDLL("version")
+    api.GetFileVersionInfoSizeW.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)]
+    api.GetFileVersionInfoW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+    api.VerQueryValueW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_void_p),
+                                   ctypes.POINTER(wintypes.UINT)]
+    size = api.GetFileVersionInfoSizeW(exe, None)
+    if not size:
+        return ""
+    buf = ctypes.create_string_buffer(size)
+    ptr, length = ctypes.c_void_p(), wintypes.UINT()
+    if not api.GetFileVersionInfoW(exe, 0, size, buf) or not api.VerQueryValueW(buf, "\\", ctypes.byref(ptr),
+                                                                                  ctypes.byref(length)):
+        return ""
+    info = ctypes.cast(ptr, ctypes.POINTER(FixedFileInfo)).contents
+    ms, ls = info.file_version_ms, info.file_version_ls
+    return f"{ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
+
+
 def installed_chrome(exe: str | None = None) -> str:
-    """The installed Chrome's version ("155.0.8059.85"), "" when unknown: Chrome's own registry entry (BLBeacon, written
-    on install and update), else the newest version folder next to chrome.exe."""
+    """The installed Chrome's version ("155.0.8059.85"), "" when unknown: the version of chrome.exe itself (the binary
+    that starts, also right after an update), else Chrome's registry entry (BLBeacon), else the newest version folder
+    next to chrome.exe."""
+    given = exe is not None
+    if exe is None:
+        try:
+            import undetected_chromedriver as uc
+            exe = uc.find_chrome_executable()
+        except ImportError:
+            exe = None
+    version = _file_version(exe) if exe else ""
+    if VERSION.match(version):
+        return version
     try:
         import winreg
     except ImportError:                                         # not Windows
         winreg = None
-    if winreg is not None and exe is None:
+    if winreg is not None and not given:
         for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
             try:
                 with winreg.OpenKey(hive, r"Software\Google\Chrome\BLBeacon") as key:
@@ -120,12 +161,6 @@ def installed_chrome(exe: str | None = None) -> str:
                 continue
             if VERSION.match(value):
                 return value
-    if exe is None:
-        try:
-            import undetected_chromedriver as uc
-            exe = uc.find_chrome_executable()
-        except ImportError:
-            exe = None
     folder = Path(exe).parent if exe else None
     names = [p.name for p in folder.iterdir() if p.is_dir() and VERSION.match(p.name)] if folder and folder.is_dir() \
         else []
@@ -184,6 +219,19 @@ def start_failure(e: BaseException, chrome: str, driver: str) -> str:
     port = PORT.search(str(e))
     return (f"Chrome could not be started: {_message(e)}; Chrome {chrome or '(unknown)'}, ChromeDriver "
             f"{driver or '(unknown)'}, port {port.group(1) if port else '(none in the message)'}")
+
+
+def prepare_driver(settings: BrowserSettings, note: Callable[[str], None]) -> str:
+    """Before the news reading (the run's preflight): the installed Chrome's version and a ChromeDriver of its major,
+    fetched when missing (a Chrome that updated itself, say to 156, gets its driver here); -> a line for the run notes.
+    Raises BrowserUnavailable with the reason."""
+    chrome = installed_chrome()
+    major = settings.chrome_major or (int(chrome.split(".")[0]) if chrome else None)
+    if not major:
+        raise BrowserUnavailable("Chrome's version could not be read (chrome.exe, registry BLBeacon, version folder); "
+                                 "set browser.chrome_major")
+    _path, version = matching_driver(major, note)
+    return f"Chrome {chrome or major}, ChromeDriver {version}"
 
 
 def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambda text: None) -> Any:
@@ -292,6 +340,22 @@ class BrowserSession:
         self.starts = 0                                    # the try that started Chrome (0: not started)
 
     # ------------------------------------------------------------------ public
+    def prepare(self) -> str:
+        """Before the news reading (the run's preflight): Chrome's version and a driver of its major, fetched when
+        missing; Chrome itself starts later, at the first page. A failure makes the browser unavailable for the run
+        with its reason, before any page is read. -> a line for the run notes."""
+        if self._factory is not None:                       # a test's browser
+            return "test browser"
+        try:
+            return prepare_driver(self.s, self._noted)
+        except BrowserUnavailable as e:
+            self.unavailable = f"before the news reading: {e}"
+        except Exception as e:                              # never swallowed: the reason goes to the run notes
+            self.unavailable = f"before the news reading: {_message(e)}"
+        logger.warning("Chrome cannot be used this run: %s", self.unavailable)
+        self.log.write("about:blank", "unavailable", "news.browser.prepare", 0.0, self.unavailable)
+        return self.unavailable
+
     def open(self, url: str, kind: str = "news") -> Page:
         site = urlparse(url).netloc.lower()
         page = Page(url=url)

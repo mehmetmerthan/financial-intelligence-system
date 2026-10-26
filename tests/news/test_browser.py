@@ -137,6 +137,45 @@ def test_the_installed_chrome_is_read_from_its_version_folder(tmp_path):
         "156.0.8078.47"
 
 
+def test_a_chrome_that_updated_itself_gets_its_driver_before_the_news_reading(tmp_path, monkeypatch):
+    """Chrome 156 after an update, the kept driver is 155: the run's preflight fetches the driver of 156; when that
+    fails, the browser is unavailable with the reason before any page is read."""
+    from company.services.news import browser
+    from tests.support.news import REAL_PREPARE_DRIVER
+    monkeypatch.setattr(browser, "prepare_driver", REAL_PREPARE_DRIVER)             # the conftest's stand-in out
+    monkeypatch.setattr(browser, "DRIVER_DIR", tmp_path / "drivers")
+    monkeypatch.setattr(browser, "driver_version", lambda path: path.read_text(encoding="utf-8"))
+    monkeypatch.setattr(browser, "installed_chrome", lambda exe=None: "156.0.8078.50")
+    (tmp_path / "drivers").mkdir()
+    (tmp_path / "drivers" / "chromedriver-155.exe").write_text("155.0.8059.84", encoding="utf-8")
+
+    def fetch(major):
+        out = tmp_path / f"uc-{major}.exe"
+        out.write_text(f"{major}.0.8078.47", encoding="utf-8")
+        return str(out)
+    monkeypatch.setattr(browser, "_fetch_driver", fetch)
+    s = BrowserSession(SETTINGS, WebLog(tmp_path / "web.log"))
+    assert s.prepare() == "Chrome 156.0.8078.50, ChromeDriver 156.0.8078.47" and not s.unavailable
+    assert (tmp_path / "drivers" / "chromedriver-156.exe").exists()                 # 155's driver stays for a rollback
+
+    def offline(major):
+        raise OSError("no network")
+    monkeypatch.setattr(browser, "_fetch_driver", offline)
+    monkeypatch.setattr(browser, "installed_chrome", lambda exe=None: "157.0.8100.1")
+    failed = BrowserSession(SETTINGS, WebLog(tmp_path / "web.log"))
+    note = failed.prepare()
+    assert note == failed.unavailable == "before the news reading: no ChromeDriver for Chrome 157: OSError: no network"
+    assert failed.open("https://a.example.com/1").status == "unavailable"           # no start is tried
+    assert "news.browser.prepare" in (tmp_path / "web.log").read_text(encoding="utf-8")
+
+
+def test_the_installed_chrome_binary_reports_its_version():
+    from company.services.news import browser
+    assert browser._file_version(str(ROOT / "no-such-chrome.exe")) == ""
+    import sys
+    assert browser._file_version(sys.executable) == "" or browser.VERSION.match(browser._file_version(sys.executable))
+
+
 def test_a_driver_of_chromes_major_is_kept_and_another_one_replaced(tmp_path, monkeypatch):
     """Rehearsal 2026-10-23: undetected-chromedriver fetched ChromeDriver 156 for Chrome 155 and the start failed."""
     from company.services.news import browser

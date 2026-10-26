@@ -45,6 +45,9 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
   backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
   the merge (owner's go); (3) the first run of the new code, which opens cohort `498097a531d551e4`, at the earliest on Friday
   30 October, 07:05 New York = 14:05 Istanbul.
+- **Signal codes on the new screener page (2026-10-26, one load):** `s=n_upgrades` is kept (no redirect, the page
+  echoes it) and applied (0 rows of the whole market at 03:51 New York, not the whole list). Whether `n_upgrades`
+  returns rows when upgrades exist is shown by the first screen that uses it on a morning with upgrades.
 - **Open question for the owner:** should c1's subjects get open-based outcomes (D47)? The new code creates them
   (47 subjects x 5 horizons); if its first Alpaca capture failed, they would be final `missing_data` at once, since
   c1's entry opens are past the 5-session grace.
