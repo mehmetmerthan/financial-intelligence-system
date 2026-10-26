@@ -29,14 +29,14 @@ def real_gateway(tmp_path) -> FinvizGateway:
 
 def test_the_rules_file_holds_the_owners_universe():
     assert yaml.safe_load(RULES.read_text(encoding="utf-8")) == {
-        "required_filters": UNIVERSE, "row_bounds": {"market_cap": {"min": 50000000}}}
+        "required_filters": UNIVERSE, "row_bounds": {"market_cap": {"min": 50000000}, "prev_close": {"min": 1.0}}}
     rules = Rules(CATALOG, RULES)                                     # free catalog options only, else it raises
-    assert rules.required == UNIVERSE and rules.describe_bounds() == "market_cap >= 50,000,000"
+    assert rules.required == UNIVERSE and rules.describe_bounds() == "market_cap >= 50,000,000, prev_close >= 1"
 
 
 def test_the_mandate_states_the_same_universe_in_plain_words():
     text = Mandate.load(ROOT / "config" / "mandate.yaml").text()
-    for words in ("between $50 million and $2 billion", "price over $1", "over 200,000 shares",
+    for words in ("between $50 million and $2 billion", "price over $1 (also at the last close)", "over 200,000 shares",
                   "no ETFs, funds or shell companies"):
         assert words in text, words
 
@@ -47,7 +47,7 @@ def test_every_screen_gets_the_mandatory_filters_and_the_market_cap_floor(tmp_pa
     r = gw.run_screen(gw.build_screen(filters=["geo_usa"], columns=[1, 65]).url, caller="test")
     url = r.meta.source_urls[0]
     assert r.meta.mandatory_filters_applied == UNIVERSE and all(code in url for code in UNIVERSE)
-    assert url.endswith("c=1,65,6")                                     # the bound's column is added
+    assert url.endswith("c=1,65,6,81")                                  # the bounds' columns are added
     # KOSS ($36.5M) is under the floor and SPY has no market cap; MSFT stays only because the fixture site ignores
     # cap_smallunder, which Finviz applies live
     assert [row["ticker"] for row in r.rows] == ["MSFT", "TDUP"] and r.total == 4

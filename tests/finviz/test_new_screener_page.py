@@ -53,12 +53,26 @@ def test_the_new_page_gives_the_display_strings_of_the_old_one():
     assert d["rows"][1][6:] == ["29.63M", "5.38", "1.45", "0.17%", "9,201"] and d["rows"][19][0] == "20"
 
 
+def with_prev_close(html: str, value: float = 9.5) -> str:
+    """The c1-rules page of 2026-10-22 did not show Prev Close (masked); since 2026-10-26 every screen asks for it (the
+    $1 floor on the last close), so the test gives each row one (a test value)."""
+    from bs4 import BeautifulSoup
+    from company.services.finviz.parsers.screener import page_block
+    block = page_block(BeautifulSoup(html, "lxml"))
+    for r in block["data"]["rows"]:
+        r.setdefault("numbers", {})["prevClose"] = value
+    return f'<html><body><script type="application/json">{json.dumps(block)}</script></body></html>'
+
+
 def test_a_screen_and_the_health_check_on_the_new_page(tmp_path):
-    gw, site = gateway(tmp_path, {"/screener/stocks": C1_PAGE.read_text(encoding="utf-8")})
+    gw, site = gateway(tmp_path, {"/screener/stocks": with_prev_close(C1_PAGE.read_text(encoding="utf-8"))})
     r = gw.run_screen(gw.build_screen(columns=DEFAULT).url)
     row = r.to_dict()["rows"][0]
     assert r.meta.total_results == 1544 and row["ticker"] == "AADX" and row["market_cap"] == 1.82e9
     assert row["pe"] is None and row["price"] == 10.56 and row["change_pct"] == -0.19 and row["volume"] == 708
+    assert row["prev_close"] == 9.5 and "prev_close >= 1" in " ".join(r.meta.notes)
+    low = gateway(tmp_path / "low", {"/screener/stocks": with_prev_close(C1_PAGE.read_text(encoding="utf-8"), 0.96)})[0]
+    assert low.run_screen(low.build_screen(columns=DEFAULT).url).to_dict()["rows"] == []   # MXCT, 2026-10-14
     assert "/screener/stocks?v=151&f=" in site.calls[-1]                       # the new address, no redirect
     h = gw.health()
     assert h["ok"], h["problems"]

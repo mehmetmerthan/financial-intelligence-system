@@ -13,7 +13,10 @@
 # The gateway adds the column to every executed screen and drops rows outside a bound, or without a value, before
 # returning or logging them; the result's notes say how many. Market cap $50M-$2B: Finviz offers Micro ($50M-$300M)
 # and Small ($300M-$2B) as separate options and custom ranges only on Elite, so -Small (under $2bln) is a filter and
-# the $50M floor is a row bound. Before the open, price and market cap reflect pre-market trading.
+# the $50M floor is a row bound. Before the open, price and market cap reflect pre-market trading, so the $1 floor
+# also holds on the last close (owner 2026-10-26, known issue b: MXCT passed on 2026-10-14 with a $0.96 close):
+# prev_close >= 1. sh_price_o1 stays, because Finviz has no lower price option and without it the screens would
+# fill with sub-$1 stocks that the bound then drops.
 
 required_filters:
   - cap_smallunder        # Market Cap. -Small (under $2bln)
@@ -24,3 +27,4 @@ required_filters:
 
 row_bounds:
   market_cap: {min: 50000000}
+  prev_close: {min: 1.0}    # the last regular-session close, not the pre-market price
