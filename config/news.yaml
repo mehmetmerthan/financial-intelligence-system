@@ -4,8 +4,9 @@
 # Code reads the article pages; agents never browse (D16, D33). What the analyst receives is limited by the agent's
 # input_limits (src/company/departments/research/agents/news_analyst.yaml: news_texts, news_text_chars,
 # news_total_chars); those are part of the cohort key. The `selection` and `extraction` sections, the fallback order
-# and `browser.mode` change what the analyst sees and are hashed into the cohort key as well (D35); the other sections
-# are operational (timing, pop-up buttons, budgets, the SEC contact) and are not.
+# and `browser.mode` change what the analyst sees and are hashed into the cohort key as well (D35), as are the SEC
+# match rule (`sec.max_business_days_apart`, `sec.min_title_similarity`); the other settings are operational (timing,
+# pop-up buttons, budgets, the SEC contact) and are not.
 
 selection:
   fresh_days: 7                       # headlines dated within this many days before the run are read in full
@@ -106,11 +107,15 @@ sec:                                  # SEC EDGAR: the filed exhibit of a press 
   base_url: https://www.sec.gov
   data_url: https://data.sec.gov
   forms: [8-K, 6-K]
-  days_before: 1                      # filings from one day before the headline's date on
+  # The match guard (owner 2026-10-27): an exhibit is a headline's text only when it is that release. It must be filed
+  # within this many business days of the headline's date (filings are looked up only there), and the release's own
+  # title (its first lines, before the dateline) must match the headline by `min_title_similarity` both ways, the
+  # Yahoo fallback's rule and bar, the company's name left out. Otherwise no_match with the reason.
+  max_business_days_apart: 1
   max_filings: 2
   max_requests_per_lookup: 6
   min_delay_s: 0.5                    # SEC allows up to 10 requests per second
-  min_title_similarity: 0.4
+  min_title_similarity: 0.6
 
 paths:
   web_log: logs/web_requests.log      # every news page, EDGAR and Alpaca request (not Finviz)

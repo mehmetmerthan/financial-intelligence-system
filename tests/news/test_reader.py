@@ -7,11 +7,11 @@ import datetime as dt
 from company.core.clock import NY
 from company.services.finviz.errors import ArticleBlockedError, FetchError, ParseError
 from company.services.news import InputLimits, NewsReader, NewsSettings, coverage_line
-from company.services.news.edgar import Exhibit, Lookup
+from company.services.news.edgar import Exhibit, Lookup, unwrap
 from company.services.news.browser import BrowserSession
 from tests.support.finviz_site import ROOT
-from tests.support.news import (FakeDriver, FakePage, SyntheticWeb, article_html, chrome_error_html, offline_browser,
-                                release_paragraphs)
+from tests.support.news import (FakeDriver, FakePage, SyntheticWeb, article_html, chrome_error_html, edgar_exhibit,
+                                offline_browser, release_paragraphs)
 
 SETTINGS = NewsSettings.load(ROOT / "config" / "news.yaml")
 RUN = dt.datetime(2026, 10, 15, 8, 25, tzinfo=NY)
@@ -51,15 +51,16 @@ class FakeGateway:
 class FakeEdgar:
     enabled = True
 
-    def __init__(self, html=None):
-        self.html, self.calls = html, []
+    def __init__(self, html=None, filed=None, company=""):
+        self.html, self.filed, self.company, self.calls = html, filed, company, []
 
     def press_releases(self, ticker, since, until):
         self.calls.append((ticker, since, until))
         if self.html is None:
             return Lookup(requests=2, note="no 8-K/6-K filed")
-        return Lookup(exhibits=[Exhibit(url="https://www.sec.gov/Archives/edgar/data/1/x/ex99.htm", html=self.html,
-                                        filed=since, form="8-K", requests=4)], requests=4)
+        return Lookup(exhibits=[Exhibit(url="https://www.sec.gov/Archives/edgar/data/1/x/ex99.htm",
+                                        html=unwrap(self.html), filed=self.filed or since, form="8-K", requests=4)],
+                      requests=4, company=self.company)
 
 
 def reader(gateway=None, web=None, edgar=None, now=RUN, settings=SETTINGS):
@@ -218,6 +219,34 @@ def test_no_site_is_skipped_in_advance_a_walled_page_is_recorded_and_the_sec_exh
                                         "sec.gov": {"read": 1}}
 
 
+def test_the_sec_exhibit_is_a_headlines_text_only_when_it_is_that_release():
+    """Owner 2026-10-27: filed within one business day of the headline and its own title matching the headline;
+    otherwise no_match with the reason and no text. Filings are looked up only in that window."""
+    link = "https://www.businesswire.com/news/home/2/en/"
+    web = SyntheticWeb({link: DENIED})
+    q3 = "OPKO Health Reports Third Quarter 2026 Results"
+    exhibit = edgar_exhibit("opk-ex99_1.htm", ["OPKO HEALTH, INC.", "REPORTS THIRD QUARTER 2026 RESULTS"],
+                            release_paragraphs(q3))
+    other = FakeEdgar(exhibit, filed=dt.date(2026, 10, 15), company="OPKO HEALTH, INC.")
+    pack = read(reader(web=web, edgar=other), {"news": [row(REPURCHASE, "Business Wire", link)]})
+    sec = pack.items[0].attempts[-1]
+    assert (sec["site"], sec["outcome"]) == ("sec.gov", "no_match") and pack.articles == []
+    assert sec["note"] == ("8-K ex99.htm: its title 'OPKO HEALTH, INC. / REPORTS THIRD QUARTER 2026 RESULTS' matches "
+                           "the headline 0.00 (at least 0.6)")
+    assert other.calls == [("OPK", dt.date(2026, 10, 14), dt.date(2026, 10, 15))]     # Thursday: Wednesday..run day
+    late = FakeEdgar(exhibit, filed=dt.date(2026, 10, 19), company="OPKO HEALTH, INC.")
+    pack = read(reader(web=SyntheticWeb({link: DENIED}), edgar=late), {"news": [row(q3, "Business Wire", link,
+                                                                                    day=14)]})
+    assert pack.items[0].attempts[-1]["note"].startswith("8-K ex99.htm: filed 2026-10-19, 3 business days from")
+    right = FakeEdgar(exhibit, company="OPKO HEALTH, INC.")
+    pack = read(reader(web=SyntheticWeb({link: DENIED}), edgar=right), {"news": [row(q3, "Business Wire", link)]})
+    art, sec = pack.articles[0], pack.items[0].attempts[-1]
+    assert (sec["outcome"], art.kind) == ("read", "sec")
+    assert art.title == "OPKO HEALTH, INC. REPORTS THIRD QUARTER 2026 RESULTS"           # the release's own title
+    assert sec["note"] == "8-K ex99.htm filed 2026-10-14: its title matches the headline 1.00"
+    assert not art.text.startswith("<") and "Example Holdings" not in art.text
+
+
 class RefusingEdgar(FakeEdgar):
     """EDGAR answering 403: the real client stops itself for the run (test_edgar.py)."""
     refused = ""
@@ -235,6 +264,7 @@ def test_a_sec_refusal_is_the_attempts_outcome_and_noted_once_per_run():
     news = {"news": [row(WALLED, "Business Wire", link)]}
     pack, again = read(r, news), read(r, news)
     assert [(a["site"], a["outcome"]) for a in pack.items[0].attempts][-1] == ("sec.gov", "refused")
+    assert pack.items[0].attempts[-1]["note"].startswith("SEC refused the request (HTTP 403 for ")
     assert pack.notes == ["SEC EDGAR stopped for this run after a refusal "
                           "(HTTP 403 for https://www.sec.gov/files/company_tickers.json)"]
     assert not any("SEC" in n for n in again.notes)                              # the same run: noted once

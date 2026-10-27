@@ -5,7 +5,8 @@ headlines' links in the preferred order (a Finviz-hosted copy through the Finviz
 browser; no site is skipped in advance), then the fallbacks in `fallback_order`: the headline's copy on the ticker's
 Yahoo Finance news page (opened at most once per candidate, the copy found by title; owner 2026-10-26), the issuing
 wire's own page found by its site search (off until verified), the SEC exhibit (when the contact email is set in .env,
-`sec.contact_email_env`). A text that repeats one already read (same 8-word shingles) counts as the same event.
+`sec.contact_email_env`; only when it is the headline's release, edgar.release_match). A text that repeats one
+already read (same 8-word shingles) counts as the same event.
 Limits: `news_texts` texts, each cut to `news_text_chars` characters after the boilerplate is removed,
 `news_total_chars` in total (the lowest-priority texts are trimmed first, and dropped when that leaves too little), the
 time (`stop_at` and `max_seconds_per_candidate`), the page opens per candidate and the Finviz article budget. Every
@@ -38,10 +39,10 @@ from company.services.finviz.errors import (ArticleBlockedError, BlockedError, C
                                             FinvizGatewayError, ParseError, ValidationError)
 
 from .browser import BrowserSession
-from .edgar import Edgar
+from .edgar import Edgar, add_business_days, release_match
 from .extract import (Extracted, cap_text, extract_html, from_blocks, headline_overlap, shingle_overlap,
                       teaser_check)
-from .select import AP_SNAPSHOT, Event, Headline, is_press_release, plan_reading
+from .select import AP_SNAPSHOT, Event, Headline, is_press_release, plan_reading, tokens
 from .settings import NewsSettings
 
 TEXT_STATUS = {"read": "read in full", "same_event": "same event as", "over_limit": "not read: over the limit",
@@ -306,7 +307,7 @@ class NewsReader:
                 art, attempt = self._wire_search(rep, e.role, limits, opens)
             elif fallback == "sec_exhibit" and self.edgar is not None and self.edgar.enabled and \
                     e.role in ("catalyst", "press_release"):
-                art, attempt = self._sec(ticker, rep, e.role, run_at, limits, pack)
+                art, attempt = self._sec(ticker, e, run_at, limits, pack)
             else:
                 continue
             items[rep.position].attempts.append(attempt)
@@ -536,29 +537,49 @@ class NewsReader:
             art.seconds = attempt["seconds"]
         return art, attempt
 
-    def _sec(self, ticker: str, rep: Headline, role: str, run_at: dt.datetime, limits: InputLimits,
+    def _sec(self, ticker: str, e: Event, run_at: dt.datetime, limits: InputLimits,
              pack: NewsPack) -> tuple[Optional[Article], dict[str, Any]]:
+        """The EX-99 exhibit of an 8-K filed around the event's headlines, given as a headline's text only when it is
+        that release (owner 2026-10-27): filed within `max_business_days_apart` business days of the headline and its
+        own title matching the headline (edgar.release_match); otherwise no_match with the reason."""
+        sec = self.s.sec
         attempt: dict[str, Any] = {"url": f"sec:{ticker}", "site": "sec.gov", "kind": "sec", "method": "edgar",
                                    "outcome": "no_match", "seconds": 0.0, "note": ""}
         t = self.elapsed()
-        day = (rep.when or run_at).date()
-        look = self.edgar.press_releases(ticker, day - dt.timedelta(days=self.s.sec.days_before), run_at.date())
+        days = sorted({(m.when or run_at).date() for m in e.members})
+        look = self.edgar.press_releases(ticker, add_business_days(days[0], -sec.max_business_days_apart),
+                                         min(add_business_days(days[-1], sec.max_business_days_apart), run_at.date()))
         pack.edgar_requests += look.requests
-        attempt["note"] = look.note
-        cfg = self.s.extraction.model_copy(update={"headline_overlap_min": self.s.sec.min_title_similarity})
+        names = frozenset(tokens(look.company)) | {ticker.lower()}
+        rejected: list[str] = []
         art = None
         for ex_doc in look.exhibits:
-            ex = extract_html(ex_doc.html, ex_doc.url, rep.title, cfg)
-            if ex.status == "ok":
-                attempt["url"] = ex_doc.url
-                art = self._article(rep, role, ex, ex_doc.url, "sec", "edgar", limits, attempt)
-                if art is not None:
-                    break
+            match, member = None, e.members[0]
+            for m in e.members:
+                mt = release_match(ex_doc, m.title, (m.when or run_at).date(), names, sec)
+                if match is None or (mt.ok, mt.score) > (match.ok, match.score):
+                    match, member = mt, m
+            name = f"{ex_doc.form} {ex_doc.url.rsplit('/', 1)[-1]}"
+            if not match.ok:
+                rejected.append(f"{name}: {match.reason}")
+                continue
+            attempt.update(url=ex_doc.url, note="")
+            # the title match decided that this is the release: the extractor's own headline check is not repeated
+            ex = extract_html(ex_doc.html, ex_doc.url, member.title,
+                              self.s.extraction.model_copy(update={"headline_overlap_min": 0.0}))
+            ex.title = match.title
+            art = self._article(member, e.role, ex, ex_doc.url, "sec", "edgar", limits, attempt)
+            if art is not None:
+                attempt["note"] = f"{name} filed {ex_doc.filed}: its title matches the headline {match.score:.2f}"
+                break
         attempt["seconds"] = round(self.elapsed() - t, 2)
         if art is not None:
             attempt["outcome"] = "read"
-        elif getattr(self.edgar, "refused", ""):
-            attempt["outcome"] = "refused"
+            return art, attempt
+        if getattr(self.edgar, "refused", ""):
+            attempt.update(outcome="refused", note=look.note[:400])
+        elif attempt["outcome"] == "no_match":
+            attempt["note"] = "; ".join(rejected + ([look.note] if look.note else []))[:400] or "no EX-99 exhibit"
         return art, attempt
 
     def _article(self, m: Headline, role: str, ex: Extracted, url: str, kind: str, method: str, limits: InputLimits,

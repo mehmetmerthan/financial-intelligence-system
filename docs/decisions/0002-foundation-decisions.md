@@ -214,7 +214,9 @@ or tag alone, because ordinary pages carry them too (the survey's AP pages had C
   Yahoo copy), then the issuing wire's own page via its site search (built, off until verified live), then the SEC
   exhibit (EX-99 of an 8-K, with the User-Agent SEC requires, "<name> <email>"; the address is in `.env` as
   `SEC_CONTACT_EMAIL`, the variable `config/news.yaml` `sec.contact_email_env` names, never in git; set by the owner
-  2026-10-27; without it the source is off). A company
+  2026-10-27; without it the source is off). The exhibit is read without EDGAR's filing wrapper and is a headline's
+  text only when it is that release: filed within one business day of the headline and its own title matching the
+  headline (owner 2026-10-27, D49). A company
   investor-relations page is not searched (no reliable source for its address). The outcome of every headline is
   stored (`news_items`), every text with its source URL (`news_articles`).
 - *Per-run site stop (owner decision 2026-10-16):* a site that shows a bot check or refuses the connection is not
@@ -313,8 +315,9 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   expected closes and outcomes.
 
 **D49. Deferred fixes for the next cohort, and two owner decisions (2026-10-26).** All on branch
-`feat/news-fulltext-alpaca`; they change the cohort key (`0b35aefd6ce8ca50` after the changes of 27 October, `690437c526bee0bf`
-after those of 26 October), which is expected before the switch.
+`feat/news-fulltext-alpaca`; they change the cohort key (`e163fe40127eccee` after the SEC fix of 27 October,
+`0b35aefd6ce8ca50` after that day's first changes, `690437c526bee0bf` after those of 26 October), which is expected
+before the switch.
 - *Owner decision:* cohort c1's subjects get no open-based outcomes; open-based measures (D47) start with the next
   cohort (`NO_OPEN_MEASURES` in `departments/audit/measure.py`). c1 keeps its close-to-close outcomes.
 - *Owner decision:* when ChromeDriver or Chrome cannot start (or the driver of a new Chrome cannot be fetched), the run
@@ -374,3 +377,17 @@ after those of 26 October), which is expected before the switch.
   `sec.contact_email_env`); `company status` shows whether the fallback is on. It sends the User-Agent SEC requires
   ("<name> <email>") and at most 2 requests a second (SEC allows 10), at most 6 per headline. A refusal (HTTP 403, or
   429 for the rate limit) stops EDGAR for the rest of the run and is noted in the run notes.
+- *SEC exhibits (owner go 2026-10-27; in that morning's live check DEA's and KALU's Q3 releases gave no text):*
+  EDGAR serves an exhibit inside its SGML filing wrapper (`<DOCUMENT>`, `<TYPE>`, `<FILENAME>`, `<TEXT>`), in which
+  the extractor finds nothing; only the document inside `<TEXT>` is kept (`edgar.unwrap`). The match guard
+  (`edgar.release_match`): an exhibit is a headline's text only when it is that release. (1) Its filing date is within
+  one business day of the headline's date (`sec.max_business_days_apart`; weekdays, a holiday counted as a business
+  day, so the window is never wider than SEC's own); filings are looked up only in that window. (2) The release's own
+  title matches the headline under the Yahoo fallback's rule and bar: the share of shared words, the smaller of both
+  ways, at least 0.6 (`sec.min_title_similarity`, was 0.4 against the whole text). The title is found in the
+  exhibit's first text lines, before the dateline or the first paragraph (at most 8, the "Exhibit 99.1" label left
+  out); a title split over lines ("EASTERLY GOVERNMENT PROPERTIES" / "REPORTS THIRD QUARTER 2026 RESULTS") is the best
+  run of 1-3 consecutive lines. The company's name in EDGAR's ticker list (and the ticker) is left out of both sides,
+  since every release of the company carries it: otherwise a line holding only the name would match any short
+  headline of the company. Every headline of the event is tried. Otherwise the outcome is `no_match` with the reason
+  (the filing date, the title found and its score) and no text. Both rules are in the cohort key; pipeline `news-10`.

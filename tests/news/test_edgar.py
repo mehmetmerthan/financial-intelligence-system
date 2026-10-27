@@ -1,13 +1,23 @@
 """SEC EDGAR (D46), offline: off without a contact email, the contact from .env, a declared User-Agent, the ticker map
-cached for the day, the 8-K filter, the EX-99 exhibit, the request budget, and the stop after a refusal."""
+cached for the day, the 8-K filter, the EX-99 exhibit, the request budget, the stop after a refusal, EDGAR's filing
+wrapper and the match guard (owner 2026-10-27).
+
+The DEA and KALU exhibits are the Q3 releases (Exhibit 99.1) saved from EDGAR on 2026-10-27, trimmed: EDGAR's wrapper
+and the first part of the document kept byte for byte (the title, the dateline, the first paragraphs), the rest cut
+and the closing tags added. JetBlue's Q3 exhibit was not saved: its stand-in has the release's title as Business Wire
+published it (Finviz headline of 2026-10-26 16:15) and a filler body."""
 from __future__ import annotations
 
 import datetime as dt
 
 from company.services.news import NewsSettings
-from company.services.news.edgar import Edgar, mock_transport
+from company.services.news.edgar import (Edgar, Exhibit, add_business_days, business_days_apart, mock_transport,
+                                         release_match, unwrap)
+from company.services.news.extract import extract_html
+from company.services.news.select import tokens
 from company.services.web_log import WebLog
 from tests.support.finviz_site import ROOT
+from tests.support.news import edgar_exhibit, release_paragraphs
 
 D = dt.date.fromisoformat
 SEC = NewsSettings.load(ROOT / "config" / "news.yaml").sec
@@ -95,3 +105,95 @@ def test_a_refusal_or_rate_limit_reply_stops_edgar_for_the_run(tmp_path):
         second = e.press_releases("DEA", D("2026-10-14"), D("2026-10-16"))
         assert e.refused.startswith(f"HTTP {status} for ") and "no more EDGAR requests this run" in first.note
         assert second.note.startswith("SEC EDGAR stopped for this run after a refusal") and len(calls) == 1
+
+
+EXHIBITS = ROOT / "tests" / "data" / "sec_exhibits"
+DEA_PAGE = (EXHIBITS / "dea-ex99_1__2026-10-26.htm").read_text(encoding="utf-8")
+KALU_PAGE = (EXHIBITS / "kalu-ex99_1__2026-10-21.htm").read_text(encoding="utf-8")
+SEC_EXTRACTION = NewsSettings.load(ROOT / "config" / "news.yaml").extraction
+DEA_RELEASE = "Easterly Government Properties Reports Third Quarter 2026 Results"
+KALU_RELEASE = "Kaiser Aluminum Corporation Reports Third Quarter 2026 Financial Results"
+JBLU_RELEASE = "JetBlue Announces Third Quarter 2026 Results"
+TRUEBLUE = "JetBlue Expands TrueBlue Benefits for 2027, Bringing Space-Available Upgrades to All Mosaic Members"
+JBLU_PAGE = edgar_exhibit("ex991-earningsreleaseq32026.htm", [JBLU_RELEASE], release_paragraphs(JBLU_RELEASE))
+# the names in EDGAR's ticker list (company_tickers.json)
+NAMES = {"DEA": "Easterly Government Properties, Inc.", "KALU": "KAISER ALUMINUM CORP", "JBLU": "JETBLUE AIRWAYS CORP"}
+
+
+def exhibit(page, filed, name="ex99_1.htm"):
+    return Exhibit(url=f"https://www.sec.gov/Archives/edgar/data/1/1/{name}", html=unwrap(page), filed=D(filed),
+                   form="8-K", requests=4)
+
+
+def names(ticker):
+    return frozenset(tokens(NAMES[ticker])) | {ticker.lower()}
+
+
+def test_edgars_filing_wrapper_is_stripped_and_the_exhibit_gives_its_text(tmp_path):
+    """Live check 2026-10-27: EDGAR serves the exhibit inside <DOCUMENT>..<TEXT>; wrapped, the extractor found no
+    text in DEA's or KALU's release. Only the document inside <TEXT> is kept."""
+    tickers = {"0": {"cik_str": 1622194, "ticker": "DEA", "title": NAMES["DEA"]}}
+    subs = {"filings": {"recent": {"form": ["8-K"], "filingDate": ["2026-10-26"],
+                                   "accessionNumber": ["0001622194-26-000032"]}}}
+    index = {"directory": {"item": [{"name": "dea-20261026.htm"}, {"name": "dea-ex99_1.htm"}]}}
+    e, _ = edgar(tmp_path, responses={"company_tickers.json": tickers, "CIK0001622194.json": subs,
+                                      "000162219426000032/index.json": index, "dea-ex99_1.htm": DEA_PAGE})
+    look = e.press_releases("DEA", D("2026-10-23"), D("2026-10-27"))
+    assert DEA_PAGE.startswith("<DOCUMENT>\n<TYPE>EX-99.1\n") and look.company == NAMES["DEA"]
+    html = look.exhibits[0].html
+    assert html.startswith("<!-- DFIN ActiveDisclosure") and html.endswith("</html>") and "<TEXT>" not in html
+    ex = extract_html(html, look.exhibits[0].url, DEA_RELEASE, SEC_EXTRACTION)
+    assert ex.status == "ok" and ex.chars_trimmed > 5000
+    assert "Easterly Government Properties, Inc. (NYSE: DEA)" in ex.text and "October 26, 2026" in ex.text
+    assert extract_html(DEA_PAGE, look.exhibits[0].url, DEA_RELEASE, SEC_EXTRACTION).status == "no_text"   # wrapped
+    assert unwrap(html) == html                                                    # a page without the wrapper
+
+
+def test_deas_exhibit_is_accepted_for_its_release():
+    m = release_match(exhibit(DEA_PAGE, "2026-10-26"), DEA_RELEASE, D("2026-10-26"), names("DEA"), SEC)
+    assert m.ok and m.score == 1.0 and m.reason == ""
+    assert m.title == "EASTERLY GOVERNMENT PROPERTIES REPORTS THIRD QUARTER 2026 RESULTS"     # over two lines
+
+
+def test_kalus_exhibit_is_accepted_for_its_release():
+    m = release_match(exhibit(KALU_PAGE, "2026-10-21"), KALU_RELEASE, D("2026-10-21"), names("KALU"), SEC)
+    assert m.ok and m.score == 1.0
+    assert m.title == "Kaiser Aluminum Corporation Reports Third Quarter 2026 Financial Results"
+
+
+def test_jetblues_q3_exhibit_is_rejected_for_the_trueblue_headline():
+    """Live test 2026-10-27: the TrueBlue release (Business Wire, 22 October) was not filed; JetBlue's only 8-K
+    that week was the Q3 release of 26 October."""
+    q3 = exhibit(JBLU_PAGE, "2026-10-26", "ex991-earningsreleaseq32026.htm")
+    m = release_match(q3, TRUEBLUE, D("2026-10-22"), names("JBLU"), SEC)
+    assert not m.ok and m.score == 0.0
+    assert m.reason == ("filed 2026-10-26, 2 business days from the headline's 2026-10-22 (at most 1); its title "
+                        "'JetBlue Announces Third Quarter 2026 Results' matches the headline 0.00 (at least 0.6)")
+    inside = release_match(exhibit(JBLU_PAGE, "2026-10-22"), TRUEBLUE, D("2026-10-22"), names("JBLU"), SEC)
+    assert not inside.ok and inside.reason.startswith("its title ")      # the title alone rejects it too
+    assert release_match(q3, JBLU_RELEASE, D("2026-10-26"), names("JBLU"), SEC).ok    # its own headline
+
+
+def test_a_filing_outside_the_date_window_is_rejected():
+    """Within one business day of the headline's date: DEA's Monday release filed on the Friday before passes, on
+    the Thursday before or the Wednesday after it does not, though the title matches."""
+    for filed, ok in (("2026-10-23", True), ("2026-10-27", True), ("2026-10-22", False), ("2026-10-28", False)):
+        m = release_match(exhibit(DEA_PAGE, filed), DEA_RELEASE, D("2026-10-26"), names("DEA"), SEC)
+        assert m.ok is ok and m.score == 1.0, filed
+        if not ok:
+            assert m.reason == f"filed {filed}, 2 business days from the headline's 2026-10-26 (at most 1)"
+    assert SEC.max_business_days_apart == 1 and SEC.min_title_similarity == 0.6
+    assert business_days_apart(D("2026-10-24"), D("2026-10-26")) == 1                    # a Saturday headline
+    assert add_business_days(D("2026-10-26"), -1) == D("2026-10-23") and add_business_days(D("2026-10-23"), 1) == \
+        D("2026-10-26")
+
+
+def test_the_companys_name_alone_is_no_title_match():
+    """DEA's title is split over two lines and the first holds only the name: without leaving the name out, a short
+    headline of any other DEA release would match that line."""
+    dea = exhibit(DEA_PAGE, "2026-10-26")
+    assert dea.lines[:2] == ["EASTERLY GOVERNMENT PROPERTIES", "REPORTS THIRD QUARTER 2026 RESULTS"]
+    m = release_match(dea, "Easterly Government Properties Rebrands", D("2026-10-26"), names("DEA"), SEC)
+    assert not m.ok and m.score == 0.0
+    plain = edgar_exhibit("x.htm", ["Exhibit 99.1 attachment"], ["A table without a title."])
+    assert not release_match(exhibit(plain, "2026-10-26"), DEA_RELEASE, D("2026-10-26"), names("DEA"), SEC).ok

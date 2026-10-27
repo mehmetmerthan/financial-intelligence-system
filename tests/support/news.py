@@ -144,6 +144,16 @@ def release_paragraphs(title: str) -> list[str]:
             "SOURCE Example Holdings, Inc."]
 
 
+def edgar_exhibit(filename: str, title_lines: list[str], paragraphs: list[str]) -> str:
+    """A press release as EDGAR serves a filed 8-K exhibit: the "Exhibit 99.1" label, the title (on one or more
+    lines), the release, inside EDGAR's SGML filing wrapper (the shape of the exhibits saved on 2026-10-27)."""
+    head = "".join(f"<p><b>{htmllib.escape(t)}</b></p>" for t in title_lines)
+    body = "".join(f"<p>{htmllib.escape(p)}</p>" for p in paragraphs)
+    return (f"<DOCUMENT>\n<TYPE>EX-99.1\n<SEQUENCE>2\n<FILENAME>{filename}\n<DESCRIPTION>EX-99.1\n<TEXT>\n"
+            f"<html><head><title>EX-99.1</title></head><body><p>Exhibit 99.1</p>{head}{body}</body></html>\n"
+            f"</TEXT>\n</DOCUMENT>\n")
+
+
 def finviz_article_html(title: str, paragraphs: list[str]) -> str:
     """The layout of a Finviz-hosted article page (catalog section news.article)."""
     body = "".join(f"<p>{htmllib.escape(p)}</p>" for p in paragraphs)

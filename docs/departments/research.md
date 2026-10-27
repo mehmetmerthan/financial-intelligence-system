@@ -81,7 +81,8 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   stopping the run); every other page is opened in a real browser (undetected-chromedriver). No site is skipped in
   advance (owner decision 2026-10-16): every link is tried once; a bot check, a subscription wall or a login wall is
   recorded with its site and the next source tried: the other headlines of the event, the issuing wire's site search
-  (off until verified), the SEC 8-K exhibit (off until the contact email is set). A page that shows a clear wall
+  (off until verified), the SEC 8-K exhibit (with the contact email in `.env`; only when it is the headline's own
+  release: filed within one business day and its title matching the headline). A page that shows a clear wall
   phrase is not used even when a teaser above the wall is long enough. robots.txt is not read. A site that shows a
   bot check or refuses the connection (Chrome's own error page counts as a connection error) is skipped for the rest
   of the run: its other links are recorded as `site_stopped` with the reason and go straight to their fallbacks; the

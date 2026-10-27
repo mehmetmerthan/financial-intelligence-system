@@ -7,6 +7,10 @@ config/news.yaml sec.contact_email_env, set by the owner and never in git; witho
 ticker-to-CIK map (cached for the New York day), the company's filing list, then per recent 8-K its index and the
 exhibit. A refusal (HTTP 403, or 429 for the rate limit) stops EDGAR for the rest of the run (owner 2026-10-27).
 Every request is appended to the web log (source edgar).
+
+EDGAR serves an exhibit inside its SGML filing wrapper (<DOCUMENT><TYPE>..<FILENAME>..<TEXT>document</TEXT>); only the
+document inside <TEXT> is kept (`unwrap`), since the generic extractor finds no text in the wrapped page (live check
+2026-10-27). An exhibit is a headline's text only when it is that release (`release_match`, owner 2026-10-27).
 """
 from __future__ import annotations
 
@@ -15,17 +19,30 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
+from functools import cached_property
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
 import httpx
+from bs4 import BeautifulSoup
 
 from company.services.web_log import WebLog
 
+from .select import tokens
 from .settings import SecSettings
 
 EXHIBIT_NAME = re.compile(r"ex[-_]?99", re.I)
 REFUSED = (403, 429)                    # SEC's refusal and its rate-limit reply
+WRAPPED = re.compile(r"\s*<DOCUMENT>", re.I)
+TEXT_TAG = re.compile(r"<TEXT>", re.I)
+# The release's title is in its first text lines, before the dateline ("WASHINGTON, D.C. - October 26, 2026 - ...")
+LINE_TAGS = ["p", "div", "td", "th", "li", "h1", "h2", "h3", "h4", "h5", "h6"]
+EXHIBIT_LABEL = re.compile(r"(exhibit|ex\.?)\s*99(\.\d+)?", re.I)
+DATELINE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\b", re.I)
+TITLE_ZONE_CHARS = 200_000              # the top of the exhibit is enough (exhibits run to 1 MB of inline styles)
+TITLE_LINES = 8                         # at most this many lines before the dateline
+TITLE_RUN = 3                           # a title split over up to three lines
+BODY_LINE_CHARS = 300                   # a longer line is the release's first paragraph, past the title
 
 
 class EdgarError(Exception):
@@ -45,10 +62,14 @@ def mock_transport(responder: Callable[[str, dict[str, str]], tuple[int, Any, Op
 @dataclass
 class Exhibit:
     url: str
-    html: str
+    html: str                           # the document inside EDGAR's wrapper
     filed: dt.date
     form: str
     requests: int
+
+    @cached_property
+    def lines(self) -> list[str]:
+        return title_lines(self.html)
 
 
 @dataclass
@@ -56,6 +77,102 @@ class Lookup:
     exhibits: list[Exhibit] = field(default_factory=list)
     requests: int = 0
     note: str = ""
+    company: str = ""                   # the company's name in EDGAR's ticker list
+
+
+@dataclass
+class Match:
+    ok: bool
+    title: str = ""                     # the release's own title as found at the top of the exhibit
+    score: float = 0.0
+    reason: str = ""
+
+
+def unwrap(page: str) -> str:
+    """The document inside EDGAR's SGML filing wrapper; a page without the wrapper as it is."""
+    if not WRAPPED.match(page[:200]):
+        return page
+    start = TEXT_TAG.search(page, 0, 5000)
+    if start is None:
+        return page
+    end = page.lower().rfind("</text>")
+    return page[start.end():end if end > start.end() else len(page)].strip()
+
+
+def title_lines(html: str) -> list[str]:
+    """The exhibit's first text lines up to its dateline or first paragraph (at most TITLE_LINES), the "Exhibit 99.1"
+    label left out: where the release's title is."""
+    soup = BeautifulSoup(html[:TITLE_ZONE_CHARS], "lxml")
+    out: list[str] = []
+    for tag in soup.find_all(LINE_TAGS):
+        if tag.find(LINE_TAGS):
+            continue
+        line = " ".join(tag.get_text(" ").split())
+        if not line or EXHIBIT_LABEL.fullmatch(line):
+            continue
+        if DATELINE.search(line[:100]) or len(line) > BODY_LINE_CHARS:
+            break
+        out.append(line)
+        if len(out) >= TITLE_LINES:
+            break
+    return out
+
+
+def title_similarity(headline: str, title: str, names: frozenset[str]) -> float:
+    """The Yahoo fallback's rule: the share of shared words, the smaller of both ways; the company's own name left
+    out, since every release of the company carries it."""
+    h, t = set(tokens(headline)) - names, set(tokens(title)) - names
+    if not h or not t:
+        return 0.0
+    shared = len(h & t)
+    return min(shared / len(h), shared / len(t))
+
+
+def release_title(lines: list[str], headline: str, names: frozenset[str]) -> tuple[str, float]:
+    """-> (title, score): of every run of 1..TITLE_RUN consecutive lines, the one that matches the headline best (a
+    title is often split over two or three lines: "EASTERLY GOVERNMENT PROPERTIES" / "REPORTS THIRD QUARTER ...")."""
+    best, score = "", 0.0
+    for i in range(len(lines)):
+        for j in range(i + 1, min(i + TITLE_RUN, len(lines)) + 1):
+            run = " ".join(lines[i:j])
+            s = title_similarity(headline, run, names)
+            if s > score:
+                best, score = run, s
+    return best, score
+
+
+def add_business_days(day: dt.date, n: int) -> dt.date:
+    step = 1 if n >= 0 else -1
+    for _ in range(abs(n)):
+        day += dt.timedelta(days=step)
+        while day.weekday() >= 5:
+            day += dt.timedelta(days=step)
+    return day
+
+
+def business_days_apart(a: dt.date, b: dt.date) -> int:
+    """Weekdays after the earlier date up to the later one. A holiday counts as a business day, so the window is never
+    wider than SEC's own."""
+    lo, hi = sorted((a, b))
+    return sum(1 for i in range(1, (hi - lo).days + 1) if (lo + dt.timedelta(days=i)).weekday() < 5)
+
+
+def release_match(ex: Exhibit, headline: str, day: dt.date, names: frozenset[str], s: SecSettings) -> Match:
+    """Is the exhibit the headline's release (owner 2026-10-27)? Filed within `max_business_days_apart` business days
+    of the headline's date, and the release's own title (`release_title`) matching the headline by at least
+    `min_title_similarity` both ways (the Yahoo fallback's rule)."""
+    reasons = []
+    apart = business_days_apart(ex.filed, day)
+    if apart > s.max_business_days_apart:
+        reasons.append(f"filed {ex.filed}, {apart} business days from the headline's {day} "
+                       f"(at most {s.max_business_days_apart})")
+    title, score = release_title(ex.lines, headline, names)
+    if not ex.lines:
+        reasons.append("no title found at the top of the exhibit")
+    elif score < s.min_title_similarity:
+        found = title or " / ".join(ex.lines[:2])
+        reasons.append(f"its title {found[:90]!r} matches the headline {score:.2f} (at least {s.min_title_similarity})")
+    return Match(ok=not reasons, title=title, score=round(score, 2), reason="; ".join(reasons))
 
 
 class Edgar:
@@ -94,7 +211,7 @@ class Edgar:
             return out
         budget = self.s.max_requests_per_lookup
         try:
-            cik, used = self._cik(ticker)
+            cik, out.company, used = self._cik(ticker)
             out.requests += used
             if cik is None:
                 out.note = f"{ticker} is not in EDGAR's ticker list"
@@ -117,7 +234,7 @@ class Edgar:
                 if not ex:
                     continue
                 url = f"{folder}/{sorted(ex)[0]}"
-                html = self._text(url)
+                html = unwrap(self._text(url))
                 out.requests += 1
                 out.exhibits.append(Exhibit(url=url, html=html, filed=filed, form=form, requests=out.requests))
             if not filings:
@@ -130,8 +247,8 @@ class Edgar:
         self._client.close()
 
     # ------------------------------------------------------------------ internals
-    def _cik(self, ticker: str) -> tuple[Optional[int], int]:
-        """-> (CIK or None, requests made). The ticker map is cached for the day in `cache_dir`."""
+    def _cik(self, ticker: str) -> tuple[Optional[int], str, int]:
+        """-> (CIK or None, company name, requests made). The ticker map is cached for the day in `cache_dir`."""
         path = self.cache_dir / "company_tickers.json"
         used = 0
         data: Any = None
@@ -146,8 +263,8 @@ class Edgar:
             path.write_text(json.dumps({"day": self._today().isoformat(), "data": data}), encoding="utf-8")
         for row in data.values():
             if str(row.get("ticker", "")).upper() == ticker.upper():
-                return int(row["cik_str"]), used
-        return None, used
+                return int(row["cik_str"]), str(row.get("title") or ""), used
+        return None, "", used
 
     def _get(self, url: str) -> httpx.Response:
         wait = self._last + self.s.min_delay_s - self.clock()

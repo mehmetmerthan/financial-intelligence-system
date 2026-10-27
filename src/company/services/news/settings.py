@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-9"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-10"     # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -93,11 +93,11 @@ class SecSettings(_Strict):
     base_url: str
     data_url: str
     forms: list[str]
-    days_before: int = Field(ge=0)
+    max_business_days_apart: int = Field(ge=0)      # the filing and the headline's date (the match guard)
     max_filings: int = Field(ge=1)
     max_requests_per_lookup: int = Field(ge=2)
     min_delay_s: float = Field(ge=0.1)
-    min_title_similarity: float = Field(ge=0, le=1)
+    min_title_similarity: float = Field(ge=0, le=1)  # the release's title vs the headline, both ways (as Yahoo's)
 
     @property
     def enabled(self) -> bool:
@@ -127,11 +127,13 @@ class NewsSettings(_Strict):
 
     def cohort_part(self) -> dict:
         """What changes the analyst's input beyond its input_limits (D35): selection, extraction, fallback order, the
-        browser mode (it decides which sites let the reader in) and the pipeline version. Timing, pop-up buttons,
-        budgets and the SEC contact are operational and left out."""
+        Yahoo and SEC match rules, the browser mode (it decides which sites let the reader in) and the pipeline
+        version. Timing, pop-up buttons, budgets and the SEC contact are operational and left out."""
         part = {"selection": self.selection.model_dump(mode="json"), "extraction": self.extraction.model_dump(mode="json"),
                 "fallback_order": list(self.sources.fallback_order), "wire_search": self.sources.wire_search.enabled,
                 "yahoo_news": self.sources.yahoo_news.model_dump(mode="json"),
+                "sec_match": {"max_business_days_apart": self.sec.max_business_days_apart,
+                              "min_title_similarity": self.sec.min_title_similarity},
                 "browser_mode": self.browser.mode, "pipeline": PIPELINE_VERSION}
         blob = json.dumps(part, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         return {"settings_sha256": hashlib.sha256(blob.encode("utf-8")).hexdigest(), "pipeline": PIPELINE_VERSION}
