@@ -67,10 +67,12 @@ Finviz block is the exception: the runtime stops the run.
 - Dry runs write to `data/reports/dryrun/`. A rehearsal (`company rehearsal`) writes its daily report and a review
   (`review.py`: hand-offs, tool calls, inputs, outputs and every LLM call) to `data/reports/rehearsal/`.
 - With the branch of 2026-10-16: a "Haber kapsamı" section (news coverage: fresh headlines, events, texts read by
-  source, same event, over the limit, failures by reason, reading time, page opens, Finviz loads, EDGAR requests), an
+  source, same event, over the limit, failures by reason, reading time, page opens, Finviz loads, EDGAR requests;
+  since 2026-10-27 a "Tarayıcı" line: Chrome starts, restarts after a crash, pages retried, texts lost to a crash), an
   Alpaca line under the prices (opens, filled closes, the cross-check and differing closes, splits, errors) and a table
   of the open-based measures taken in the run; the weekly scorecard shows the open-based measures by group and horizon
-  next to the close-to-close ones; the review file shows each candidate's news reading and the complete texts.
+  next to the close-to-close ones; the review file shows each candidate's news reading and the complete texts, and
+  the run's news line ends with the same browser counts (a page read after a Chrome restart shows the crash note).
 
 ## Tables written
 

@@ -275,7 +275,18 @@ def _news(q: dict | None) -> list[str]:
             f"okunmayan {over}; metin bulunamayan {sum(failed.values())}" + (f" ({reasons})" if reasons else "") + ".",
             f"- Okuma süresi {int(secs // 60)} dk {int(secs % 60)} sn ({c.get('candidates', 0)} aday); açılan sayfa "
             f"{c.get('page_opens', 0)}, Finviz makale yüklemesi {c.get('finviz_loads', 0)}, SEC EDGAR isteği "
-            f"{c.get('edgar_requests', 0)}.", *_walls(c), ""]
+            f"{c.get('edgar_requests', 0)}.", *_chrome(c), *_walls(c), ""]
+
+
+def _chrome(c: dict) -> list[str]:
+    """The run's browser (owner 2026-10-27): Chrome starts, restarts after a crash, pages retried, texts lost."""
+    ch = c.get("chrome")
+    if ch is None:                                      # a run stored before 2026-10-27
+        return []
+    lost = ch.get("lost_to_crash") or []
+    return [f"- Tarayıcı: Chrome başlatma {ch.get('starts', 0)}, çökme sonrası yeniden başlatma "
+            f"{ch.get('restarts', 0)}, yeniden denenen sayfa {ch.get('retries', 0)}; çökme yüzünden metni kaybolan "
+            f"başlık: " + (f"{len(lost)} ({'; '.join(lost)})" if lost else "yok") + "."]
 
 
 def _walls(c: dict) -> list[str]:

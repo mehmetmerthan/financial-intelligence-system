@@ -53,7 +53,10 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
   stops EDGAR for the run. Also built that day: a page whose browser connection broke is read once more on the
   restarted Chrome, and ChromeDriver writes its own log per run (`logs/chromedriver/<run id>.log`). The SEC fix
   (owner go, `news-10`): exhibits are read without EDGAR's filing wrapper, and an exhibit is a headline's text only
-  when it is that release (filed within one business day, its own title matching the headline).
+  when it is that release (filed within one business day, its own title matching the headline). After dry run
+  `20261027-295b66` (completed, no crash): a page read after a Chrome restart keeps the crash note in its stored
+  outcome, and the daily report and the review show the run's Chrome starts, restarts, retries and texts lost to a
+  crash (reports only, cohort key unchanged). No more code changes before Friday without the owner's go.
 - **Signal codes on the new screener page (2026-10-26, one load):** `s=n_upgrades` is kept (no redirect, the page
   echoes it) and applied (0 rows of the whole market at 03:51 New York, not the whole list). Whether `n_upgrades`
   returns rows when upgrades exist is shown by the first screen that uses it on a morning with upgrades.

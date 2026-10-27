@@ -48,6 +48,7 @@ from .settings import NewsSettings
 TEXT_STATUS = {"read": "read in full", "same_event": "same event as", "over_limit": "not read: over the limit",
                "no_text": "no text found", "skipped": "skipped"}
 STOP_SITE_ON = {"bot_check": "showed a bot check", "connection_error": "refused the connection"}
+CRASH = "the browser connection broke"      # in the note of a page lost to a crash (browser.py), retries included
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,7 @@ class NewsPack:
     page_opens: int = 0
     finviz_loads: int = 0
     edgar_requests: int = 0
+    retries: int = 0                  # pages opened once more after a Chrome restart
     notes: list[str] = field(default_factory=list)
 
     def coverage(self) -> dict[str, Any]:
@@ -146,7 +148,10 @@ class NewsPack:
                 "over_limit": dict(Counter(i.reason for i in fresh if i.status == "over_limit")),
                 "no_text": dict(Counter(i.reason for i in fresh if i.status == "no_text")),
                 "seconds": round(self.seconds, 1), "page_opens": self.page_opens, "finviz_loads": self.finviz_loads,
-                "edgar_requests": self.edgar_requests, "sites": {k: dict(v) for k, v in sorted(sites.items())}}
+                "edgar_requests": self.edgar_requests, "sites": {k: dict(v) for k, v in sorted(sites.items())},
+                "retries": self.retries,
+                "lost_to_crash": [f"#{i.position} {i.headline[:80]}" for i in fresh if i.status == "no_text"
+                                  and any(CRASH in str(a.get("note") or "") for a in i.attempts)]}
 
 
 @dataclass
@@ -200,6 +205,7 @@ class NewsReader:
                 self.browser.begin_run(run_id)
         self._ticker = ticker
         self._yahoo = None                                # at most one Yahoo news page per candidate
+        self._retries = 0
         stopped_before = set(self._run.stopped_sites)
         t0 = self.elapsed()
         self._limits = (stop_at, t0)                      # for a retry after a browser restart (_open)
@@ -263,6 +269,7 @@ class NewsReader:
                 it.status, it.reason = "no_text", "not attempted"
         pack.seconds = self.elapsed() - t0
         pack.page_opens = opens["n"]
+        pack.retries = self._retries
         if self._run.finviz_off:
             pack.notes.append(f"Finviz article pages off for this run: {self._run.finviz_off}")
         pack.notes += [f"site stopped for this run: {why}" for site, why in self._run.stopped_sites.items()
@@ -272,6 +279,12 @@ class NewsReader:
             self._run.sec_refused = refused
             pack.notes.append(f"SEC EDGAR stopped for this run after a refusal ({refused})")
         return pack
+
+    def browser_counts(self) -> dict[str, int]:
+        """Chrome starts (the first one and every one after a restart) and restarts so far; the department takes the
+        run's share."""
+        b = self.browser
+        return {"starts": b.started, "restarts": b.restarts} if b is not None else {}
 
     def close(self) -> None:
         if self.browser is not None:
@@ -328,6 +341,7 @@ class NewsReader:
             page = self.browser.open(url, kind=kind)
             opens["n"] += 1
             page.retried = True
+            self._retries += 1
             page.note = (f"retried after a browser restart (first try: {first})" if page.status == "ok"
                          else f"{page.note}; first try: {first}")[:400]
         return page
@@ -418,11 +432,12 @@ class NewsReader:
             attempt.update(outcome="browser_unavailable" if page.status == "unavailable" else page.status,
                            note=page.note[:400])
             return None
-        if page.retried:
-            attempt["note"] = page.note[:400]
+        retry = page.note if page.retried else ""         # the crash note stays next to the success (owner 2026-10-27)
+        if retry:
+            attempt["note"] = retry[:400]
         ex = teaser_check(extract_html(page.html, page.final_url or m.link, m.title, self.s.extraction), self.s.extraction)
         if page.actions:
-            attempt["note"] = "; ".join(page.actions)[:200]
+            attempt["note"] = _joined(retry, "; ".join(page.actions)[:200])
         return self._article(m, role, ex, page.final_url or m.link, kind, "browser", limits, attempt)
 
     def _wire_search(self, rep: Headline, role: str, limits: InputLimits,
@@ -462,6 +477,8 @@ class NewsReader:
         target = urljoin(url, best["href"])
         attempt["url"] = target
         page = self._open(target, opens)
+        if page.retried:
+            attempt["note"] = _joined(attempt["note"], page.note)
         art = None
         if page.status == "ok":
             ex = teaser_check(extract_html(page.html, page.final_url or target, rep.title, self.s.extraction),
@@ -497,8 +514,11 @@ class NewsReader:
             attempt.update(outcome="site_stopped", note=self._run.stopped_sites[attempt["site"]])
             return None, attempt
         t = self.elapsed()
+        retried: list[str] = []                           # crash notes of pages read on a restarted Chrome
         if self._yahoo is None:
             page = self._open(url, opens, kind="yahoo_news")
+            if page.retried and page.status == "ok":
+                retried.append(f"Yahoo news page {page.note}")
             self._yahoo = {"status": page.status, "note": page.note,
                            "links": _page_links(page.html, page.final_url or url) if page.status == "ok" else []}
             if page.status != "ok":
@@ -514,27 +534,33 @@ class NewsReader:
                 if sim > score:
                     best, score, member = href, sim, m
         if not best or score < yn.min_title_similarity or best in tried:
-            attempt.update(note=(f"the Yahoo news page lists no matching headline (best {score:.2f} of "
-                                 f"{len(self._yahoo['links'])} links)" if not best or score < yn.min_title_similarity
-                                 else "the Yahoo copy is the link already tried"), seconds=round(self.elapsed() - t, 2))
+            miss = ("the Yahoo copy is the link already tried" if best and score >= yn.min_title_similarity else
+                    f"the Yahoo news page lists no matching headline (best {score:.2f} of {len(self._yahoo['links'])} "
+                    "links)")
+            attempt.update(note=_joined(miss, *retried), seconds=round(self.elapsed() - t, 2))
             return None, attempt
         if opens["n"] >= self.s.limits.max_page_opens_per_candidate:
             attempt.update(outcome="over_limit", note="page opens per candidate", seconds=round(self.elapsed() - t, 2))
             return None, attempt
         attempt["url"] = best
         page = self._open(best, opens)
+        if page.retried and page.status == "ok":
+            retried.append(page.note)
         art = None
         if page.status == "ok":
             ex = teaser_check(extract_html(page.html, page.final_url or best, member.title, self.s.extraction),
                               self.s.extraction)
             art = self._article(member, e.role, ex, page.final_url or best, "free", "browser", limits, attempt)
         else:
-            attempt.update(outcome=page.status, note=page.note[:200])
+            attempt.update(outcome=page.status, note=_joined(*retried, page.note))
             self._stop_site(site_of(best, "free"), page.status)
         attempt["seconds"] = round(self.elapsed() - t, 2)
         if art is not None:
-            attempt.update(outcome="read", note=f"Yahoo copy from the ticker's Yahoo news page (title match {score:.2f})")
+            attempt.update(outcome="read", note=_joined(f"Yahoo copy from the ticker's Yahoo news page (title match "
+                                                        f"{score:.2f})", *retried))
             art.seconds = attempt["seconds"]
+        elif retried and attempt["outcome"] != page.status:      # the copy was too short, say: keep the crash note
+            attempt["note"] = _joined(attempt["note"], *retried)
         return art, attempt
 
     def _sec(self, ticker: str, e: Event, run_at: dt.datetime, limits: InputLimits,
@@ -660,16 +686,27 @@ def _when(value: Any) -> Optional[dt.datetime]:
     return t if t.tzinfo else None
 
 
+def _joined(*notes: str, limit: int = 400) -> str:
+    return "; ".join(n for n in notes if n)[:limit]
+
+
 def coverage_line(c: dict[str, Any]) -> str:
-    """One-line English summary of a coverage dict (logs and the review)."""
+    """One-line English summary of a coverage dict (logs and the review); a run's coverage adds its Chrome starts,
+    restarts, retries and the texts lost to a crash."""
     sources = ", ".join(f"{k} {v}" for k, v in sorted((c.get("sources") or {}).items())) or "none"
     failed = ", ".join(f"{k} {v}" for k, v in sorted((c.get("no_text") or {}).items())) or "none"
     over = sum((c.get("over_limit") or {}).values())
+    chrome = c.get("chrome")
+    lost = (chrome or {}).get("lost_to_crash") or []
     return (f"fresh headlines {c.get('fresh', 0)}, events {c.get('events', 0)}, texts read {c.get('read', 0)} "
             f"(sources: {sources}), same event {c.get('same_event', 0)}, skipped {c.get('skipped', 0)}, "
             f"over the limit {over}, no text: {failed}; "
             f"{c.get('page_opens', 0)} page opens, {c.get('finviz_loads', 0)} Finviz loads, "
-            f"{c.get('edgar_requests', 0)} EDGAR requests, {c.get('seconds', 0)} s")
+            f"{c.get('edgar_requests', 0)} EDGAR requests, {c.get('seconds', 0)} s"
+            + ("" if chrome is None else
+               f"; Chrome starts {chrome.get('starts', 0)}, restarts {chrome.get('restarts', 0)}, retries "
+               f"{chrome.get('retries', 0)}, texts lost to a crash: "
+               + (f"{len(lost)} ({'; '.join(lost)})" if lost else "none")))
 
 
 def sites_line(c: dict[str, Any]) -> str:

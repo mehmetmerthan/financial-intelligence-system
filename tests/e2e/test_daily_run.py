@@ -148,8 +148,10 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     assert "#### News reading (full texts)" in review and f"##### {arts[0].ref} — " in review
     assert arts[0].text.splitlines()[0] in review and "| Article | Quote |" in review
     assert "Outcome per site tried (no site is skipped in advance; a wall is recorded): " in review
+    assert ", texts lost to a crash: none." in review and "; Chrome starts " in review      # the run's browser
     report = out.report.read_text(encoding="utf-8")
     assert "## Haber kapsamı" in report and "Taze başlık" in report and "Okuma süresi" in report
+    assert "- Tarayıcı: Chrome başlatma " in report and "metni kaybolan başlık: yok." in report
     assert "- Alpaca günlük çubukları" in report
 
     day = dt.date(2026, 10, 6)

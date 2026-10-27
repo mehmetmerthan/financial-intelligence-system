@@ -164,6 +164,8 @@ class Research(Department):
         coverage: list[dict[str, Any]] = []
         stop: str | None = None
         reader = ctx.services.get("news")
+        counts = getattr(reader, "browser_counts", None)
+        before = counts() if counts else {}
         try:
             for n, c in enumerate(proposed.candidates):
                 if c.ticker in done:                                      # resume: never assess twice
@@ -187,6 +189,7 @@ class Research(Department):
         finally:
             if reader is not None:
                 reader.close()                                            # the browser closes after the last candidate
+        chrome = {k: v - before.get(k, 0) for k, v in counts().items()} if counts else {}
         status = ("failed" if quality.layout_change else "late" if lists["late"]
                   else "budget_reached" if lists["budget_skipped"] else "done")
         if quality.layout_change:
@@ -194,7 +197,8 @@ class Research(Department):
         with ctx.transaction(self.name) as tx:
             tx.publish(AssessmentsCompleted(status=status, note=quality.layout_change, quote_pages=quality.pages,
                                             news_table_missing=quality.news_missing,
-                                            parse_warnings=quality.warnings, news_coverage=_sum_coverage(coverage),
+                                            parse_warnings=quality.warnings,
+                                            news_coverage=_sum_coverage(coverage, chrome),
                                             **lists))
 
     def _assess_one(self, ctx: RunContext, agent: Any, c: CandidateInfo, quality: DataQuality, later: int = 0,
@@ -214,7 +218,7 @@ class Research(Department):
                                                          note=quality.layout_change))
         pack = self._news_pack(ctx, c.ticker, news_full, agent.config.input_limits, later)
         if pack is not None and coverage is not None:
-            coverage.append(pack.coverage())
+            coverage.append({**pack.coverage(), "ticker": c.ticker})
         data = _with_news(data, pack, agent.config.input_limits.get("get_news", 20))
         history = ctx.service("memory").ticker_history(c.ticker, ctx.now(), ctx.run_id)
         snapshot = {"ticker": c.ticker, "screener_reason": c.reason, "data": data, "history": history}
@@ -470,12 +474,13 @@ def _stored_pack(ctx: RunContext, ticker: str) -> Optional[NewsPack]:
                     events=len({i.event for i in items if i.event is not None}))
 
 
-def _sum_coverage(parts: list[dict[str, Any]]) -> dict[str, Any]:
-    """The run's news coverage (the daily report's line): sums over the candidates read in this pass."""
+def _sum_coverage(parts: list[dict[str, Any]], chrome: dict[str, int] | None = None) -> dict[str, Any]:
+    """The run's news coverage (the daily report's line): sums over the candidates read in this pass, with the
+    browser's share of the pass (`chrome`: Chrome starts and restarts) and its retries and texts lost to a crash."""
     if not parts:
         return {}
     out: dict[str, Any] = {"candidates": len(parts)}
-    for key in ("fresh", "events", "read", "same_event", "page_opens", "finviz_loads", "edgar_requests"):
+    for key in ("fresh", "events", "read", "same_event", "skipped", "page_opens", "finviz_loads", "edgar_requests"):
         out[key] = sum(int(p.get(key) or 0) for p in parts)
     out["seconds"] = round(sum(float(p.get("seconds") or 0) for p in parts), 1)
     for key in ("sources", "over_limit", "no_text"):
@@ -488,6 +493,10 @@ def _sum_coverage(parts: list[dict[str, Any]]) -> dict[str, Any]:
         for site, outcomes in (p.get("sites") or {}).items():
             sites.setdefault(site, Counter()).update(outcomes)
     out["sites"] = {k: dict(v) for k, v in sorted(sites.items())}
+    out["chrome"] = {"starts": int((chrome or {}).get("starts", 0)), "restarts": int((chrome or {}).get("restarts", 0)),
+                     "retries": sum(int(p.get("retries") or 0) for p in parts),
+                     "lost_to_crash": [f"{p.get('ticker', '')} {x}".strip() for p in parts
+                                       for x in p.get("lost_to_crash") or []]}
     return out
 
 

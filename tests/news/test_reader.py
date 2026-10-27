@@ -604,6 +604,36 @@ def test_a_page_whose_browser_connection_broke_is_read_again_on_the_new_chrome()
     assert item.attempts[0]["note"].startswith("retried after a browser restart (first try: the browser connection "
                                                "broke: Reset: ")
     assert pack.page_opens == 2                                          # the retry counts as a page open
+    assert (pack.coverage()["retries"], pack.coverage()["lost_to_crash"]) == (1, [])     # read: nothing lost
+
+
+def test_a_yahoo_copy_read_after_a_restart_keeps_the_crash_note_next_to_the_success():
+    """Live test 2026-10-27 (newstest-20261027-074015): ChromeDriver died on DEA's Yahoo copy, the retry read it, and
+    the stored outcome showed only the success. Now the crash note stays with it (owner 2026-10-27)."""
+    web = SyntheticWeb({BW_TRUEBLUE: CHALLENGE,
+                        JBLU_NEWS: yahoo_news_page([(TRUEBLUE, "/news/jetblue-expands-trueblue-benefits-2027-170400123"
+                                                               ".html")]),
+                        YAHOO_TRUEBLUE: FakePage(article_html(TRUEBLUE, release_paragraphs(TRUEBLUE)), TRUEBLUE)})
+    broke = []
+
+    def flaky(url):
+        if url == YAHOO_TRUEBLUE and not broke:
+            broke.append(url)
+            return Reset("('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly "
+                         "closed by the remote host'))")
+        return web(url)
+    run_at = dt.datetime(2026, 10, 26, 7, 5, tzinfo=NY)
+    r = reader(web=flaky, now=run_at)
+    pack = r.read("run1", "JBLU", jblu_news(), run_at, run_at + dt.timedelta(hours=1), LIMITS, lambda fn, *a: fn(*a),
+                  lambda: 100)
+    item = pack.items[0]
+    assert (item.status, item.article) == ("read", "A1") and r.browser.restarts == 1
+    yahoo = item.attempts[1]
+    assert yahoo["outcome"] == "read" and yahoo["note"].startswith(
+        "Yahoo copy from the ticker's Yahoo news page (title match 1.00); retried after a browser restart (first try: "
+        "the browser connection broke: Reset: ")
+    assert (pack.coverage()["retries"], pack.coverage()["lost_to_crash"]) == (1, [])
+    assert r.browser_counts() == {"starts": 2, "restarts": 1}
 
 
 def test_when_the_retry_breaks_too_both_reasons_are_kept():
@@ -614,6 +644,7 @@ def test_when_the_retry_breaks_too_both_reasons_are_kept():
     assert "; first try: the browser connection broke" in first["note"]
     assert [d.visited[:1] for d in drivers[:2]] == [[ARTICLE_LINK], [ARTICLE_LINK]]   # the page on both Chromes
     assert pack.items[0].status == "no_text"
+    assert pack.coverage()["retries"] == 1 and pack.coverage()["lost_to_crash"] == [f"#0 {ACME}"]
 
 
 def test_no_retry_once_the_restart_cap_is_reached():
@@ -624,3 +655,12 @@ def test_no_retry_once_the_restart_cap_is_reached():
     assert first["outcome"] == "error" and "first try" not in first["note"] and len(drivers) == 1
     assert session.unavailable.startswith(f"the browser connection broke {MAX_RESTARTS + 1} times this run")
     assert pack.items[0].status == "no_text"
+    assert pack.coverage()["retries"] == 0 and pack.coverage()["lost_to_crash"] == [f"#0 {ACME}"]
+
+
+def test_the_runs_coverage_line_names_chrome_starts_restarts_retries_and_texts_lost():
+    run = {"fresh": 2, "read": 1, "chrome": {"starts": 2, "restarts": 1, "retries": 1, "lost_to_crash": []}}
+    assert coverage_line(run).endswith("; Chrome starts 2, restarts 1, retries 1, texts lost to a crash: none")
+    lost = {**run, "chrome": {**run["chrome"], "lost_to_crash": [f"ACME #0 {ACME}"]}}
+    assert coverage_line(lost).endswith(f"texts lost to a crash: 1 (ACME #0 {ACME})")
+    assert "Chrome" not in coverage_line({"fresh": 2})               # one candidate's pack, or a run stored before

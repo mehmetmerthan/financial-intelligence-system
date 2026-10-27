@@ -27,6 +27,19 @@ def test_the_daily_report_names_the_sites_that_showed_a_wall():
                                     "1; wsj.com login_wall 1, read 1")
 
 
+def test_the_daily_report_shows_the_runs_chrome_starts_restarts_retries_and_texts_lost():
+    """Owner 2026-10-27: for every run, the Chrome starts, the restarts after a crash, the pages retried and any text
+    lost to a crash; a run stored before has no such line."""
+    chrome = {"starts": 2, "restarts": 1, "retries": 1, "lost_to_crash": []}
+    lines = _news({"news_coverage": {**COVERAGE, "chrome": chrome}})
+    assert "- Tarayıcı: Chrome başlatma 2, çökme sonrası yeniden başlatma 1, yeniden denenen sayfa 1; çökme " \
+           "yüzünden metni kaybolan başlık: yok." in lines
+    lost = {**chrome, "lost_to_crash": ["JBLU #5 JetBlue Shares in Tailspin"]}
+    assert any(line.endswith("başlık: 1 (JBLU #5 JetBlue Shares in Tailspin).")
+               for line in _news({"news_coverage": {**COVERAGE, "chrome": lost}}))
+    assert not any(line.startswith("- Tarayıcı") for line in _news({"news_coverage": COVERAGE}))
+
+
 def test_the_site_table_counts_every_stored_try(tmp_path):
     db = Database.for_file(tmp_path / "c.db")
     db.create_schema()

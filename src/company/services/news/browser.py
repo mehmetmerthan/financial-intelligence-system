@@ -384,6 +384,7 @@ class BrowserSession:
         self.opens = 0
         self.starts = 0                                    # the try that started Chrome (0: not started)
         self.restarts = 0                                  # Chrome restarted after a broken connection
+        self.started = 0                                   # Chrome starts: the first one and every one after a restart
 
     # ------------------------------------------------------------------ public
     def begin_run(self, run_id: str) -> None:
@@ -518,6 +519,7 @@ class BrowserSession:
                 self.unavailable = f"{START_ATTEMPTS} starts failed; the last: {failures[-1]}"
                 raise BrowserUnavailable(self.unavailable)
             self.starts = len(failures) + 1
+            self.started += 1
             mask = getattr(self._driver, "headless_mask", None)
             versions = getattr(self._driver, "versions", None)
             note = (f"mode {self.s.mode}; start {self.starts} of {START_ATTEMPTS}; {self.clock() - t0:.1f} s" +

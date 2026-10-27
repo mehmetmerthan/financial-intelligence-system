@@ -39,6 +39,9 @@ def test_the_analyst_reads_the_full_texts_in_its_one_call(tmp_path):
         assert done.assessed == ["KOSS", "MSFT", "TDUP"]
         cov = done.news_coverage
         assert cov["candidates"] == 3 and cov["fresh"] > 0 and cov["read"] >= 3 and cov["events"] >= cov["read"]
+        # the run's browser (owner 2026-10-27): one Chrome, no crash; the run's AP snapshots are summed too
+        assert cov["chrome"] == {"starts": 1, "restarts": 0, "retries": 0, "lost_to_crash": []}
+        assert "skipped" in cov
         with w.db.session() as s:
             arts = list(s.scalars(select(NewsArticleRow)))
             items = list(s.scalars(select(NewsItemRow)))

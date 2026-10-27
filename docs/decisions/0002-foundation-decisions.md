@@ -391,3 +391,11 @@ before the switch.
   since every release of the company carries it: otherwise a line holding only the name would match any short
   headline of the company. Every headline of the event is tried. Otherwise the outcome is `no_match` with the reason
   (the filing date, the title found and its score) and no text. Both rules are in the cohort key; pipeline `news-10`.
+- *Crashes in the reports (owner go 2026-10-27; in that morning's live test ChromeDriver died on DEA's Yahoo copy,
+  the retry read it, and the stored outcome showed only the success):* a page read on the restarted Chrome keeps the
+  crash note next to the success in its stored outcome ("retried after a browser restart (first try: ...)"), so the
+  review file shows it. The daily report ("Tarayıcı" line under "Haber kapsamı") and the review file (the run's news
+  line) show, for every run, the Chrome starts, the restarts after a crash, the pages retried and the headlines whose
+  text was lost to a crash (a fresh headline without text with a broken browser connection among its tries). The
+  run's coverage now also sums the AP snapshots skipped (it showed 0). Reports only: the analyst's input and the
+  cohort key are unchanged (`e163fe40127eccee`).
