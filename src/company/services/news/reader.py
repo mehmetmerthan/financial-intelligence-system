@@ -4,14 +4,15 @@ Per candidate: plan (select.py) -> read the events in order until `news_texts` t
 headlines' links in the preferred order (a Finviz-hosted copy through the Finviz gateway, any other page with the
 browser; no site is skipped in advance), then the fallbacks in `fallback_order`: the headline's copy on the ticker's
 Yahoo Finance news page (opened at most once per candidate, the copy found by title; owner 2026-10-26), the issuing
-wire's own page found by its site search (off until verified), the SEC exhibit (when a contact email is set). A text
-that repeats one already read (same 8-word shingles) counts as the same event. Limits: `news_texts` texts, each cut to
-`news_text_chars` characters after the boilerplate is removed, `news_total_chars` in total (the lowest-priority texts
-are trimmed first, and dropped when that leaves too little), the time (`stop_at` and `max_seconds_per_candidate`), the
-page opens per candidate and the Finviz article budget. Every headline gets an outcome: read, same event, over the
-limit, no text found (with the reason) or older. Every try records its site and outcome; `coverage()["sites"]` counts
-the outcomes per site, so the stored runs show which sites really show a subscription or login wall (owner decision
-2026-10-16: a link is tried once, a walled page is recorded and not used).
+wire's own page found by its site search (off until verified), the SEC exhibit (when the contact email is set in .env,
+`sec.contact_email_env`). A text that repeats one already read (same 8-word shingles) counts as the same event.
+Limits: `news_texts` texts, each cut to `news_text_chars` characters after the boilerplate is removed,
+`news_total_chars` in total (the lowest-priority texts are trimmed first, and dropped when that leaves too little), the
+time (`stop_at` and `max_seconds_per_candidate`), the page opens per candidate and the Finviz article budget. Every
+headline gets an outcome: read, same event, over the limit, no text found (with the reason), skipped (an AP earnings
+snapshot, never opened) or older. Every try records its site and outcome; `coverage()["sites"]` counts the outcomes
+per site, so the stored runs show which sites really show a subscription or login wall (owner decision 2026-10-16: a
+link is tried once, a walled page is recorded and not used).
 
 Per-run site stop (owner decision 2026-10-16): a site that shows a bot check or refuses the connection is not opened
 again in the same run; its remaining links are recorded as `site_stopped` with the reason, and those headlines go
@@ -40,11 +41,11 @@ from .browser import BrowserSession
 from .edgar import Edgar
 from .extract import (Extracted, cap_text, extract_html, from_blocks, headline_overlap, shingle_overlap,
                       teaser_check)
-from .select import Event, Headline, is_press_release, plan_reading
+from .select import AP_SNAPSHOT, Event, Headline, is_press_release, plan_reading
 from .settings import NewsSettings
 
 TEXT_STATUS = {"read": "read in full", "same_event": "same event as", "over_limit": "not read: over the limit",
-               "no_text": "no text found"}
+               "no_text": "no text found", "skipped": "skipped"}
 STOP_SITE_ON = {"bot_check": "showed a bot check", "connection_error": "refused the connection"}
 
 
@@ -97,7 +98,7 @@ class ItemOutcome:
     fresh: bool
     event: Optional[int] = None
     role: str = "older"
-    status: str = "older"             # read | same_event | over_limit | no_text | older
+    status: str = "older"             # read | same_event | over_limit | no_text | skipped | older
     reason: str = ""
     article: str = ""
     attempts: list[dict[str, Any]] = field(default_factory=list)
@@ -112,6 +113,8 @@ class ItemOutcome:
             return f"{TEXT_STATUS['over_limit']} ({self.reason})" if self.reason else TEXT_STATUS["over_limit"]
         if self.status == "no_text":
             return f"{TEXT_STATUS['no_text']} ({self.reason})" if self.reason else TEXT_STATUS["no_text"]
+        if self.status == "skipped":
+            return f"{TEXT_STATUS['skipped']}: {self.reason}"
         return ""
 
 
@@ -138,6 +141,7 @@ class NewsPack:
         return {"fresh": len([i for i in self.items if i.fresh]), "events": self.events, "read": len(self.articles),
                 "sources": dict(Counter(a.kind for a in self.articles)),
                 "same_event": sum(i.status == "same_event" for i in fresh),
+                "skipped": sum(i.status == "skipped" for i in fresh),
                 "over_limit": dict(Counter(i.reason for i in fresh if i.status == "over_limit")),
                 "no_text": dict(Counter(i.reason for i in fresh if i.status == "no_text")),
                 "seconds": round(self.seconds, 1), "page_opens": self.page_opens, "finviz_loads": self.finviz_loads,
@@ -152,6 +156,7 @@ class _Run:
     finviz_off: str = ""              # finviz_blocked | finviz_layout | finviz_cap: no more article pages this run
     parse_failures: int = 0
     stopped_sites: dict[str, str] = field(default_factory=dict)    # site -> why it is skipped for the rest of the run
+    sec_refused: str = ""             # SEC's refusal, noted once (EDGAR is not asked again this run)
 
 
 class NewsReader:
@@ -210,6 +215,10 @@ class NewsReader:
             for m in e.members:
                 items[m.position].event, items[m.position].role = e.number, e.role
                 items[m.position].status = "pending"
+        for h in plan.skipped:                            # no page, no fallback, no reading time (owner 2026-10-27)
+            it = items[h.position]
+            it.role = "catalyst" if h == plan.catalyst else "other"
+            it.status, it.reason = "skipped", AP_SNAPSHOT
         pack = NewsPack(items=[], articles=[], catalyst_position=plan.catalyst.position if plan.catalyst else None,
                         catalyst_note=plan.catalyst_note, events=len(plan.events))
         opens = {"n": 0}
@@ -257,6 +266,10 @@ class NewsReader:
             pack.notes.append(f"Finviz article pages off for this run: {self._run.finviz_off}")
         pack.notes += [f"site stopped for this run: {why}" for site, why in self._run.stopped_sites.items()
                        if site not in stopped_before]
+        refused = getattr(self.edgar, "refused", "")
+        if refused and not self._run.sec_refused:
+            self._run.sec_refused = refused
+            pack.notes.append(f"SEC EDGAR stopped for this run after a refusal ({refused})")
         return pack
 
     def close(self) -> None:
@@ -544,6 +557,8 @@ class NewsReader:
         attempt["seconds"] = round(self.elapsed() - t, 2)
         if art is not None:
             attempt["outcome"] = "read"
+        elif getattr(self.edgar, "refused", ""):
+            attempt["outcome"] = "refused"
         return art, attempt
 
     def _article(self, m: Headline, role: str, ex: Extracted, url: str, kind: str, method: str, limits: InputLimits,
@@ -630,7 +645,8 @@ def coverage_line(c: dict[str, Any]) -> str:
     failed = ", ".join(f"{k} {v}" for k, v in sorted((c.get("no_text") or {}).items())) or "none"
     over = sum((c.get("over_limit") or {}).values())
     return (f"fresh headlines {c.get('fresh', 0)}, events {c.get('events', 0)}, texts read {c.get('read', 0)} "
-            f"(sources: {sources}), same event {c.get('same_event', 0)}, over the limit {over}, no text: {failed}; "
+            f"(sources: {sources}), same event {c.get('same_event', 0)}, skipped {c.get('skipped', 0)}, "
+            f"over the limit {over}, no text: {failed}; "
             f"{c.get('page_opens', 0)} page opens, {c.get('finviz_loads', 0)} Finviz loads, "
             f"{c.get('edgar_requests', 0)} EDGAR requests, {c.get('seconds', 0)} s")
 

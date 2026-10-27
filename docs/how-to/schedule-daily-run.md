@@ -33,8 +33,9 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
   start for a full day is 08:20 New York (15:20 Istanbul until 31 October, 16:20 from 2 November): a 15-candidate
   day took about 14 minutes in rehearsal 20261027-8d59b2 and needs about 21 on a slow day (docs/handoff.md §3).
 - **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
-- **SEC EDGAR fallback** (optional): set your contact email in `config/news.yaml` (`sec.contact_email`); EDGAR requires
-  it in the User-Agent. Without it this fallback is off.
+- **SEC EDGAR fallback** (optional): put your contact email in `.env` as `SEC_CONTACT_EMAIL=...` (never in git;
+  `config/news.yaml` `sec.contact_email_env` names the variable); EDGAR requires it in the User-Agent. Without it
+  this fallback is off; `company status` shows whether it is on.
 - Every request that is not a Finviz load (news pages, EDGAR, Alpaca) is logged in
   `logs\web_requests.log`.
 

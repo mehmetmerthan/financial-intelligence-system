@@ -1,10 +1,12 @@
 """SEC EDGAR: a company press release filed as an 8-K exhibit (EX-99), the official fallback source (decision D46).
 
 A network module (allowlist in tests/finviz/test_architecture.py, D32). EDGAR's fair-access rules: a declared
-User-Agent with a contact address (config/news.yaml sec.contact_email, set by the owner; without it this source is
-off) and at most 10 requests per second (`min_delay_s`). At most `max_requests_per_lookup` requests per headline:
-the ticker-to-CIK map (cached for the New York day), the company's filing list, then per recent 8-K its index and
-the exhibit. Every request is appended to the web log (source edgar).
+User-Agent with a contact address ("<name> <email>"; the address comes from the .env variable named by
+config/news.yaml sec.contact_email_env, set by the owner and never in git; without it this source is off) and at most
+10 requests per second (`min_delay_s` keeps it to 2). At most `max_requests_per_lookup` requests per headline: the
+ticker-to-CIK map (cached for the New York day), the company's filing list, then per recent 8-K its index and the
+exhibit. A refusal (HTTP 403, or 429 for the rate limit) stops EDGAR for the rest of the run (owner 2026-10-27).
+Every request is appended to the web log (source edgar).
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 
 import httpx
 
@@ -23,6 +25,7 @@ from company.services.web_log import WebLog
 from .settings import SecSettings
 
 EXHIBIT_NAME = re.compile(r"ex[-_]?99", re.I)
+REFUSED = (403, 429)                    # SEC's refusal and its rate-limit reply
 
 
 class EdgarError(Exception):
@@ -65,8 +68,16 @@ class Edgar:
         self.clock, self.sleep = clock, sleep
         self._today = today or dt.date.today
         self._last = -1e9
+        self.refused = ""                   # set by a 403 or 429: no more requests this run
         self._client = httpx.Client(timeout=20, follow_redirects=False, transport=transport,
                                     headers={"User-Agent": settings.agent(), "Accept-Encoding": "gzip, deflate"})
+
+    @classmethod
+    def from_env(cls, settings: SecSettings, environ: Mapping[str, str], cache_dir: Path,
+                 web_log: WebLog | None = None, **kw: Any) -> "Edgar":
+        """The contact address from the environment (.env `contact_email_env`); unset, the source is off."""
+        email = (environ.get(settings.contact_email_env) or "").strip() or None
+        return cls(settings.model_copy(update={"contact_email": email}), cache_dir, web_log, **kw)
 
     @property
     def enabled(self) -> bool:
@@ -76,7 +87,10 @@ class Edgar:
         """EX-99 exhibits of the company's 8-K (or 6-K) filings filed since..until, newest first."""
         out = Lookup()
         if not self.enabled:
-            out.note = "SEC EDGAR is off: no contact email in config/news.yaml"
+            out.note = f"SEC EDGAR is off: no contact email (.env {self.s.contact_email_env})"
+            return out
+        if self.refused:
+            out.note = f"SEC EDGAR stopped for this run after a refusal ({self.refused})"
             return out
         budget = self.s.max_requests_per_lookup
         try:
@@ -148,6 +162,9 @@ class Edgar:
             raise EdgarError(f"network error: {type(e).__name__}: {e}") from None
         self._last = self.clock()
         self.log.write(url, r.status_code, "edgar", self._last - t0, "")
+        if r.status_code in REFUSED:
+            self.refused = f"HTTP {r.status_code} for {url}"
+            raise EdgarError(f"SEC refused the request ({self.refused}); no more EDGAR requests this run")
         if r.status_code != 200:
             raise EdgarError(f"HTTP {r.status_code} for {url}")
         return r

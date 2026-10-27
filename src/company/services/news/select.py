@@ -16,6 +16,9 @@
    release (a press-release wire source), the newest first; other stories by the kind of link (a wire's own page, a
    free copy, a Finviz-hosted copy, other sites), then the newest. Never just the oldest.
 4. Events are read in this order: the catalyst story, then press-release events, then other news, newest first.
+5. An Associated Press "Earnings Snapshot" (also from "Associated Press Finance") is never opened (owner 2026-10-27):
+   a short automated summary that never reached a full text (all six too short in the live test of 27 October, about
+   53 of its 167 s). It stays in the analyst's headline list as skipped, in no event.
 """
 from __future__ import annotations
 
@@ -42,6 +45,7 @@ NOTICE = re.compile(r"\b(?:schedules?|scheduled|to (?:report|announce|release|ho
                     r"ring|attend|discuss)|will (?:report|announce|release|host|hold|present|participate)|"
                     r"conference call|earnings (?:call|webcast)|webcast|investor (?:day|conference)|fireside chat|"
                     r"(?:present|participate|presentation) at)\b")
+AP_SNAPSHOT = "AP earnings snapshot (short automated summary)"     # the outcome the analyst sees: "skipped: ..."
 
 
 @dataclass(frozen=True)
@@ -72,6 +76,7 @@ class Plan:
     catalyst: Optional[Headline]
     catalyst_note: str
     events: list[Event] = field(default_factory=list)      # in reading order
+    skipped: list[Headline] = field(default_factory=list)  # fresh (or catalyst) AP earnings snapshots, never opened
 
 
 def tokens(text: str) -> list[str]:
@@ -116,6 +121,10 @@ class Vectors:
 
 def is_notice(title: str) -> bool:
     return bool(NOTICE.search(title.lower()))
+
+
+def is_ap_snapshot(h: Headline) -> bool:
+    return h.source.casefold().startswith("associated press") and "earnings snapshot" in h.title.casefold()
 
 
 def is_press_release(h: Headline, sources: list[str]) -> bool:
@@ -187,8 +196,9 @@ def plan_reading(headlines: list[Headline], why_text: str, why_at: Optional[dt.d
     pool = list(fresh)
     if catalyst is not None and catalyst not in pool:
         pool.append(catalyst)
-    pool.sort(key=lambda h: h.position)
-    plan = Plan(headlines=headlines, fresh=fresh, catalyst=catalyst, catalyst_note=note)
+    skipped = sorted((h for h in pool if is_ap_snapshot(h)), key=lambda h: h.position)
+    pool = sorted((h for h in pool if h not in skipped), key=lambda h: h.position)
+    plan = Plan(headlines=headlines, fresh=fresh, catalyst=catalyst, catalyst_note=note, skipped=skipped)
 
     def member_key(h: Headline) -> tuple:
         newest = -h.when.timestamp() if h.when else float("inf")

@@ -97,7 +97,8 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   page opens and 120 s per candidate; nothing is opened after `analyst_cutoff` − 15 min.
 - **What the analyst receives:** `articles` (id, headline, date, source, site, role, text, what was removed, whether it
   was cut) and, on every fresh headline, `full_text`: "read in full: A1", "same event as A1", "not read: over the limit
-  (reason)" or "no text found (reason)". Older headlines stay a plain list up to the `get_news` limit (20).
+  (reason)", "no text found (reason)" or "skipped: AP earnings snapshot (short automated summary)" (never opened,
+  owner 2026-10-27). Older headlines stay a plain list up to the `get_news` limit (20).
 - **Stored before the analyst call** (and reused when a resumed run reaches the candidate again): `news_items` (every
   listed headline's outcome and each source tried, with its time) and `news_articles` (each text with its source URL).
   `assessments.completed` carries the run's coverage (fresh headlines, events, texts read, sources, failures by

@@ -6,7 +6,7 @@ import datetime as dt
 
 from company.core.clock import NY
 from company.services.finviz.errors import ArticleBlockedError, FetchError, ParseError
-from company.services.news import InputLimits, NewsReader, NewsSettings
+from company.services.news import InputLimits, NewsReader, NewsSettings, coverage_line
 from company.services.news.edgar import Exhibit, Lookup
 from company.services.news.browser import BrowserSession
 from tests.support.finviz_site import ROOT
@@ -216,6 +216,28 @@ def test_no_site_is_skipped_in_advance_a_walled_page_is_recorded_and_the_sec_exh
     assert edgar.calls and edgar.calls[0][0] == "OPK"
     assert pack.coverage()["sites"] == {"barrons.com": {"paywall": 1}, "finance.yahoo.com": {"no_match": 1},
                                         "sec.gov": {"read": 1}}
+
+
+class RefusingEdgar(FakeEdgar):
+    """EDGAR answering 403: the real client stops itself for the run (test_edgar.py)."""
+    refused = ""
+
+    def press_releases(self, ticker, since, until):
+        self.calls.append((ticker, since, until))
+        self.refused = "HTTP 403 for https://www.sec.gov/files/company_tickers.json"
+        return Lookup(requests=1, note=f"SEC refused the request ({self.refused}); no more EDGAR requests this run")
+
+
+def test_a_sec_refusal_is_the_attempts_outcome_and_noted_once_per_run():
+    link = "https://www.barrons.com/articles/qumulusai"
+    teaser = release_paragraphs(WALLED)[:2] + ["Subscribe to continue reading. Already a subscriber? Sign in."]
+    r = reader(web=SyntheticWeb({link: FakePage(article_html(WALLED, teaser), title=WALLED)}), edgar=RefusingEdgar())
+    news = {"news": [row(WALLED, "Business Wire", link)]}
+    pack, again = read(r, news), read(r, news)
+    assert [(a["site"], a["outcome"]) for a in pack.items[0].attempts][-1] == ("sec.gov", "refused")
+    assert pack.notes == ["SEC EDGAR stopped for this run after a refusal "
+                          "(HTTP 403 for https://www.sec.gov/files/company_tickers.json)"]
+    assert not any("SEC" in n for n in again.notes)                              # the same run: noted once
 
 
 REPURCHASE, RESULTS = "OPKO Health Announces Share Repurchase Program", "OPKO Health Reports Third Quarter Results"
@@ -461,17 +483,46 @@ def test_a_different_release_with_the_same_boilerplate_is_its_own_text():
 
 def test_no_yahoo_fallback_when_the_failed_link_was_its_yahoo_copy():
     """Rehearsal 20261027-8d59b2: five AP "Earnings Snapshot" items were Yahoo pages rejected as too short; the Yahoo
-    fallback then opened the news page only to find the same link (about 7.5 s each). It is skipped now."""
-    snapshot = "Easterly Government Properties: Q3 Earnings Snapshot"
-    link = "https://finance.yahoo.com/real-estate/articles/easterly-government-properties-q3-earnings-103944169.html"
-    web = SyntheticWeb({link: FakePage(article_html(snapshot, ["Easterly posted third-quarter results. " * 6]),
-                                       snapshot)})
+    fallback then opened the news page only to find the same link (about 7.5 s each). AP snapshots are no longer
+    opened at all (next test); any other short Yahoo copy still skips the fallback."""
+    short = "Easterly Government Properties Stock Outperforms Competitors on Strong Trading Day"
+    link = "https://finance.yahoo.com/markets/stocks/articles/easterly-government-properties-stock-142000123.html"
+    web = SyntheticWeb({link: FakePage(article_html(short, ["Easterly shares rose on Monday. " * 6]), short)})
     r = reader(web=web)
-    pack = read(r, {"news": [row(snapshot, "Associated Press", link)]})
+    pack = read(r, {"news": [row(short, "MarketWatch", link)]})
     item = pack.items[0]
     assert (item.status, item.reason) == ("no_text", "too_short")
     assert [(a["site"], a["outcome"]) for a in item.attempts] == [("finance.yahoo.com", "too_short")]
     assert r.browser._driver.visited == [link] and pack.page_opens == 1          # no Yahoo news page opened
+
+
+DEA_SNAPSHOT = "Easterly Government Properties: Q3 Earnings Snapshot"
+DEA_SNAPSHOT_LINK = ("https://finance.yahoo.com/real-estate/articles/easterly-government-properties-q3-earnings-"
+                     "103944169.html")
+
+
+def test_an_ap_earnings_snapshot_is_listed_as_skipped_and_never_opened():
+    """Owner 2026-10-27: an AP "Earnings Snapshot" (from "Associated Press" or "Associated Press Finance"; all six too
+    short in the live test of 27 October) uses no page open, no fallback and no reading time, and stays in the list
+    with its outcome, also as the catalyst; another AP story is read as before."""
+    kalu = "Kaiser: Q3 Earnings Snapshot"
+    kalu_link = "https://finance.yahoo.com/markets/stocks/articles/kaiser-q3-earnings-snapshot-205718681.html"
+    news = {"news": [row(DEA_SNAPSHOT, "Associated Press", DEA_SNAPSHOT_LINK, hour=8),
+                     row(kalu, "Associated Press Finance", kalu_link, hour=7),
+                     row(AP, "Associated Press Finance", YAHOO, hour=6)],
+            "why_moving": {"why_moving_datetime": iso(15, 8, 10),
+                           "why_moving_headline": "Easterly Government Properties Q3 earnings snapshot"}}
+    r = reader(web=ap_web())
+    pack = read(r, news)
+    skipped = pack.items[:2]
+    assert [(i.status, i.reason, i.event, i.attempts) for i in skipped] == [
+        ("skipped", "AP earnings snapshot (short automated summary)", None, [])] * 2
+    assert [i.label() for i in skipped] == ["skipped: AP earnings snapshot (short automated summary)"] * 2
+    assert pack.catalyst_position == 0 and [i.role for i in skipped] == ["catalyst", "other"]
+    assert (pack.items[2].status, pack.items[2].article) == ("read", "A1")      # an AP story that is no snapshot
+    assert r.browser._driver.visited == [YAHOO] and pack.page_opens == 1 and pack.events == 1
+    assert pack.coverage()["skipped"] == 2 and pack.coverage()["no_text"] == {}
+    assert "skipped 2" in coverage_line(pack.coverage())
 
 
 class Reset(Exception):

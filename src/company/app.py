@@ -128,8 +128,9 @@ class Company:
         if news is None:                   # D46: the article pages behind the headlines, read by code
             news = NewsReader(news_settings, finviz, BrowserSession(news_settings.browser, web_log,
                                                                     driver_log_dir=paths.logs_dir / "chromedriver"),
-                              Edgar(news_settings.sec, paths.data_dir / Path(news_settings.paths.edgar_cache).name,
-                                    web_log), now=clk.now)
+                              Edgar.from_env(news_settings.sec, env,
+                                             paths.data_dir / Path(news_settings.paths.edgar_cache).name, web_log),
+                              now=clk.now)
         if bars is None:                   # D47: Alpaca's daily bars, only when its keys are in .env
             bars = AlpacaBars.from_env(prices_config.alpaca, env, web_log=web_log)
         prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
@@ -650,7 +651,9 @@ def status(company: Company) -> Outcome:
         lines.append(f"Alpaca daily bars: {'configured' if company.services.get('bars') is not None else 'not configured'}"
                      f" (.env {alp.key_id_env} and {alp.secret_env})")
     if news is not None:
-        lines.append(f"SEC EDGAR fallback: {'on' if news.sec.enabled else 'off (no contact email in config/news.yaml)'}")
+        edgar = getattr(company.services.get("news"), "edgar", None)
+        lines.append(f"SEC EDGAR fallback: {'on' if edgar is not None and edgar.enabled else 'off'}"
+                     f" (.env {news.sec.contact_email_env})")
     return Outcome(EXIT_OK, "ok", lines=lines)
 
 

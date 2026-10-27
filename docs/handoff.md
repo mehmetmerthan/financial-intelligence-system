@@ -43,11 +43,15 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
   `measure()` measures c1's open outcomes under the new cohort too, with Alpaca closes (a close is lost only 5 sessions
   late), and it creates open-based outcomes for c1's subjects (open question below). Recommended order: (1) the c1
   backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
-  the merge (owner's go); (3) the first run of the new code, which opens cohort `690437c526bee0bf`, at the earliest on
+  the merge (owner's go); (3) the first run of the new code, which opens cohort `0b35aefd6ce8ca50`, at the earliest on
   Friday 30 October, 07:05 New York = 14:05 Istanbul. The first start migrates schema 3 to 5 (4 and 5 are additive).
 - **Owner decisions of 2026-10-26 (D49):** c1's subjects get no open-based outcomes; a browser that cannot start does
   not stop the run (the notes say why, from the preflight on). The deferred fixes are in: the candidate rule, the $1
   floor on the last close, empty evidence rows, "Sorunlar" without a decision, the screener tree in the cohort key.
+- **Owner decisions of 2026-10-27 (D49):** AP earnings snapshots are not opened (listed as skipped, `news-9`); the SEC
+  contact is in both `.env` files (`SEC_CONTACT_EMAIL`, never in git), so the SEC fallback is on, and a SEC refusal
+  stops EDGAR for the run. Also built that day: a page whose browser connection broke is read once more on the
+  restarted Chrome, and ChromeDriver writes its own log per run (`logs/chromedriver/<run id>.log`).
 - **Signal codes on the new screener page (2026-10-26, one load):** `s=n_upgrades` is kept (no redirect, the page
   echoes it) and applied (0 rows of the whole market at 03:51 New York, not the whole list). Whether `n_upgrades`
   returns rows when upgrades exist is shown by the first screen that uses it on a morning with upgrades.
@@ -326,8 +330,8 @@ Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter 
 - **v0.5 note.** Once opening prices are available from a historical source, split the results into the day-1 move
   and the drift after it. v0 measures close to close from the close of the first session after the decision (D30).
   **Built on the branch (D47):** the open-based measures give exactly this split.
-- **For the branch (§11):** the Alpaca keys, the SEC contact email, the settings still to confirm, the reader's
-  browser mode (after the site survey of 2026-10-16), and the go for each next step.
+- **For the branch (§11):** the settings still to confirm and the go for each next step (the Alpaca keys, the SEC
+  contact and the reader's browser mode are settled).
 
 ## 8. New decision
 
@@ -437,6 +441,8 @@ fuse of $60. The others still await confirmation:
 | Walls (owner decision 2026-10-16; the wall-phrase rule confirmed the same day) | no site skipped in advance; every link tried once; a page with a subscription or login wall is recorded per site and not used (a clear wall phrase counts even above a long teaser) | `services/news/extract.py` `WALL_MARKERS` |
 | Per-run site stop (owner decision 2026-10-16) | a site that shows a bot check or refuses the connection is skipped for the rest of the run (`site_stopped`, with the reason); its headlines go to their fallbacks; tried again the next run. Chrome's own error page is a `connection_error` | `services/news/reader.py` `STOP_SITE_ON` |
 | Wire site search * | off until verified | `sources.wire_search.enabled` |
+| AP earnings snapshots * (owner decision 2026-10-27) | not opened: listed as "skipped: AP earnings snapshot (short automated summary)" | code (`select.py`), pipeline `news-9` |
+| SEC EDGAR contact (owner decision 2026-10-27) | in `.env`, never in git; User-Agent "<name> <email>"; at most 2 requests a second (SEC allows 10), 6 per headline; a 403 or 429 stops EDGAR for the run | `SEC_CONTACT_EMAIL` (`sec.contact_email_env`) |
 | robots.txt | not read (owner decision 2026-10-16) | — |
 | Browser mode * (owner decision 2026-10-17) | `headless`: the daily mode. It removes "HeadlessChrome" from the User-Agent and client hints and reports a real screen size, checked before any page. Re-check of 2026-10-16: the same as the visible window except Reuters (only the visible window gets in); Business Wire refuses both modes (its releases come from Finviz-hosted copies) | `browser.mode` |
 | Minimum for a full article read in the browser * (owner decision 2026-10-17) | 1,400 characters: between the longest teaser seen (1,153, Barron's Advisor) and the shortest real article (1,667, PR Newswire); a shorter page is too short and the fallbacks are tried. Finviz copies and SEC exhibits keep 400 | `extraction.min_article_chars` |
@@ -459,8 +465,10 @@ its JSON block; 111 of the 113 stock columns are mapped (`catalog/screener/page_
 (`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) in `C:\Projects\Finance\finvizz-map\.env` (the c1 backfill, the daily
 runs after the switch) and in `C:\Projects\Finance\finvizz-map-news\.env` (the branch's dry run).
 
+**SEC EDGAR contact (owner, 2026-10-27):** `SEC_CONTACT_EMAIL` in both `.env` files (the variable
+`config/news.yaml` `sec.contact_email_env` names; never in git): the SEC fallback is on.
+
 **What the owner must do before the next step:**
-- Give a contact email for SEC EDGAR (`config/news.yaml` `sec.contact_email`); without it the SEC fallback stays off.
 - Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
 - Approve or change the settings above that are not yet confirmed. The browser mode is decided (headless, owner
   2026-10-17); the survey and re-check results (2026-10-16) are in that session's scratchpad.

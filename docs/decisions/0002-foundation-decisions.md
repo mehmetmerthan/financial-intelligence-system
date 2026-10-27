@@ -207,11 +207,14 @@ or tag alone, because ordinary pages carry them too (the survey's AP pages had C
   most 12,000 characters after the boilerplate (safe harbour, about-the-company, contacts, wire end matter) is removed,
   48,000 characters (about 12,000 tokens) per candidate; the lowest-priority texts are trimmed first and dropped when
   too little would remain.
-  Every headline not read in full stays in the list with its reason: same event, over the limit, or no text found.
+  Every headline not read in full stays in the list with its reason: same event, over the limit, no text found, or
+  skipped (an AP earnings snapshot, owner decision 2026-10-27, D49).
 - *Sources and fallbacks:* the headline's link (a Finviz-hosted copy through `FinvizGateway.news_article`, anything else
   in the browser; no site is skipped in advance, see *Walls*), then the other headlines of the same event (for example a
   Yahoo copy), then the issuing wire's own page via its site search (built, off until verified live), then the SEC
-  exhibit (EX-99 of an 8-K, with a declared User-Agent; off until the owner sets the contact email). A company
+  exhibit (EX-99 of an 8-K, with the User-Agent SEC requires, "<name> <email>"; the address is in `.env` as
+  `SEC_CONTACT_EMAIL`, the variable `config/news.yaml` `sec.contact_email_env` names, never in git; set by the owner
+  2026-10-27; without it the source is off). A company
   investor-relations page is not searched (no reliable source for its address). The outcome of every headline is
   stored (`news_items`), every text with its source URL (`news_articles`).
 - *Per-run site stop (owner decision 2026-10-16):* a site that shows a bot check or refuses the connection is not
@@ -310,7 +313,8 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   expected closes and outcomes.
 
 **D49. Deferred fixes for the next cohort, and two owner decisions (2026-10-26).** All on branch
-`feat/news-fulltext-alpaca`; they change the cohort key (`690437c526bee0bf` after the fixes of 26 October), which is expected before the switch.
+`feat/news-fulltext-alpaca`; they change the cohort key (`0b35aefd6ce8ca50` after the changes of 27 October, `690437c526bee0bf`
+after those of 26 October), which is expected before the switch.
 - *Owner decision:* cohort c1's subjects get no open-based outcomes; open-based measures (D47) start with the next
   cohort (`NO_OPEN_MEASURES` in `departments/audit/measure.py`). c1 keeps its close-to-close outcomes.
 - *Owner decision:* when ChromeDriver or Chrome cannot start (or the driver of a new Chrome cannot be fetched), the run
@@ -351,7 +355,8 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   8-word shingles measured on the longer text): DEA's brand-identity release was dropped as "the same as" a one-sentence
   dividend notice whose text was mostly the company's About section, which the release carries too. Pipeline `news-8`.
 - *No Yahoo fallback when the failed link was its Yahoo copy* (the AP "Earnings Snapshot" pages rejected as too short):
-  the news page would list the same link (about 7.5 s each in the rehearsal, no text).
+  the news page would list the same link (about 7.5 s each in the rehearsal, no text). AP snapshots are no longer
+  opened at all (below); the rule still holds for any other short Yahoo copy.
 - *Retry after a browser restart (owner 2026-10-27; ChromeDriver died on Yahoo pages in rehearsal 20261026-1d377b and
   in the live reading test of 26 October):* a page on which the browser connection broke is opened once more on the
   restarted Chrome, within the restart cap (2 a run), the per-candidate time and page-open limits and the reading
@@ -359,3 +364,13 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
 - *ChromeDriver's own log:* each run's ChromeDriver writes its log (level INFO, appended across restarts) to
   `logs/chromedriver/<run id>.log`, cut to its newest 5 MB after a crash and at the end; the path is a run note,
   which informs and is no problem (not under "Sorunlar", not `completed_with_issues`).
+- *AP earnings snapshots are not opened (owner decision 2026-10-27; in the live reading test of that morning all six
+  were too short and took about 53 of its 167 s):* a headline from Associated Press (also "Associated Press Finance")
+  whose title contains "Earnings Snapshot" stays in the analyst's headline list with the outcome "skipped: AP earnings
+  snapshot (short automated summary)", in no event; it uses no page open, no fallback and no reading time. Pipeline
+  `news-9`.
+- *SEC contact (owner decision 2026-10-27):* the SEC fallback reads its contact address from `.env`
+  (`SEC_CONTACT_EMAIL`, in both project roots, never in git; `config/news.yaml` names only the variable,
+  `sec.contact_email_env`); `company status` shows whether the fallback is on. It sends the User-Agent SEC requires
+  ("<name> <email>") and at most 2 requests a second (SEC allows 10), at most 6 per headline. A refusal (HTTP 403, or
+  429 for the rate limit) stops EDGAR for the rest of the run and is noted in the run notes.

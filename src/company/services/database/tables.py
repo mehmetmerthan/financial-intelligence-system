@@ -284,7 +284,8 @@ class CorporateActionRow(Base):
 # ----------------------------------------------------------------------------- news texts (schema 4, D46)
 class NewsItemRow(Base):
     """Every headline in the analyst's list and what happened to it: read in full, same event as another, over the
-    limit, no text found (with the reason), or older than the fresh window. `attempts` records each source tried."""
+    limit, no text found (with the reason), skipped (an AP earnings snapshot), or older than the fresh window.
+    `attempts` records each source tried."""
     __tablename__ = "news_items"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
@@ -297,7 +298,7 @@ class NewsItemRow(Base):
     fresh: Mapped[bool] = mapped_column(Boolean, default=False)
     event: Mapped[Optional[int]] = mapped_column(Integer)     # event group within the ticker (fresh and catalyst)
     role: Mapped[str] = mapped_column(String(16))             # catalyst | press_release | other | older
-    status: Mapped[str] = mapped_column(String(16))           # read | same_event | over_limit | no_text | older
+    status: Mapped[str] = mapped_column(String(16))           # read | same_event | over_limit | no_text | skipped | older
     reason: Mapped[str] = mapped_column(String(64), default="")
     article_ref: Mapped[str] = mapped_column(String(8), default="")
     attempts: Mapped[list[Any]] = mapped_column(default=list)

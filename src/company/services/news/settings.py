@@ -9,7 +9,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-PIPELINE_VERSION = "news-8"      # bump when code changes what the analyst receives (selection, extraction, trimming)
+PIPELINE_VERSION = "news-9"      # bump when code changes what the analyst receives (selection, extraction, trimming)
 
 
 class _Strict(BaseModel):
@@ -87,7 +87,8 @@ class ReadLimits(_Strict):
 
 
 class SecSettings(_Strict):
-    contact_email: Optional[str] = None
+    contact_email_env: str                  # the .env variable with the owner's contact address (never in git)
+    contact_email: Optional[str] = None     # filled from that variable (Edgar.from_env), never from config/news.yaml
     user_agent: str
     base_url: str
     data_url: str

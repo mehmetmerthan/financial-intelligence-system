@@ -1,5 +1,5 @@
-"""SEC EDGAR (D46), offline: off without a contact email, a declared User-Agent, the ticker map cached for the day, the
-8-K filter, the EX-99 exhibit, and the request budget."""
+"""SEC EDGAR (D46), offline: off without a contact email, the contact from .env, a declared User-Agent, the ticker map
+cached for the day, the 8-K filter, the EX-99 exhibit, the request budget, and the stop after a refusal."""
 from __future__ import annotations
 
 import datetime as dt
@@ -67,3 +67,31 @@ def test_the_request_budget_bounds_a_lookup(tmp_path):
     e.s = e.s.model_copy(update={"max_requests_per_lookup": 3})
     look = e.press_releases("OPK", D("2026-10-14"), D("2026-10-16"))
     assert look.exhibits == [] and "budget" in look.note and len(calls) == 2
+
+
+def test_the_contact_comes_from_the_environment_and_the_user_agent_names_it(tmp_path):
+    """Owner 2026-10-27: the address lives in .env, in the variable config/news.yaml names, never in git; the
+    User-Agent is SEC's "<name> <email>" form."""
+    assert SEC.contact_email_env == "SEC_CONTACT_EMAIL" and SEC.contact_email is None
+    off = Edgar.from_env(SEC, {}, tmp_path / "edgar")
+    on = Edgar.from_env(SEC, {"SEC_CONTACT_EMAIL": " owner@example.com "}, tmp_path / "edgar")
+    assert not off.enabled and "(.env SEC_CONTACT_EMAIL)" in off.press_releases("OPK", D("2026-10-14"),
+                                                                                  D("2026-10-16")).note
+    assert on.enabled and on._client.headers["User-Agent"] == "finvizz-map news reader owner@example.com"
+    assert on._client.headers["Accept-Encoding"] == "gzip, deflate" and SEC.min_delay_s >= 0.1    # <= 10 per second
+
+
+def test_a_refusal_or_rate_limit_reply_stops_edgar_for_the_run(tmp_path):
+    for status in (403, 429):
+        calls = []
+
+        def answer(url, headers):
+            calls.append(url)
+            return status, "Request Rate Threshold Exceeded", None
+        e = Edgar(SEC.model_copy(update={"contact_email": "owner@example.com"}), tmp_path / f"edgar{status}",
+                  WebLog(tmp_path / "web.log"), transport=mock_transport(answer), sleep=lambda s: None,
+                  today=lambda: D("2026-10-16"))
+        first = e.press_releases("OPK", D("2026-10-14"), D("2026-10-16"))
+        second = e.press_releases("DEA", D("2026-10-14"), D("2026-10-16"))
+        assert e.refused.startswith(f"HTTP {status} for ") and "no more EDGAR requests this run" in first.note
+        assert second.note.startswith("SEC EDGAR stopped for this run after a refusal") and len(calls) == 1

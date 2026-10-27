@@ -25,13 +25,13 @@ from tests.support.prices import ScriptedPrices
 MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
 
 
-def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None):
+def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None, environ=None):
     clock = FakeClock(at)
     finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
                            transport=mock_transport(site or FixtureSite()), clock=clock.time, sleep=clock.sleep)
     fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
     c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
-                      env_file=False, environ={})
+                      env_file=False, environ=environ or {})
     c.services["prices"] = prices if prices is not None else ScriptedPrices()
     return c
 
@@ -316,6 +316,14 @@ def test_status_lists_runs_spend_and_cohort(tmp_path):
     daily(c, calibration=True)
     text = "\n".join(status(c).lines)
     assert "Last runs:" in text and "cohort c1" in text and "last 30 days" in text and "billing" not in text
+
+
+def test_status_shows_the_sec_fallback_on_only_with_the_contact_in_env(tmp_path):
+    """Owner 2026-10-27: the contact address is in .env (never in git) and is never printed."""
+    off = "\n".join(status(make(tmp_path / "off")).lines)
+    on = "\n".join(status(make(tmp_path / "on", environ={"SEC_CONTACT_EMAIL": "owner@example.com"})).lines)
+    assert "SEC EDGAR fallback: off (.env SEC_CONTACT_EMAIL)" in off
+    assert "SEC EDGAR fallback: on (.env SEC_CONTACT_EMAIL)" in on and "owner@example.com" not in on
 
 
 # ---------------------------------------------------------------------------------------------- audit steps 1-2
