@@ -242,3 +242,22 @@ def test_pages_of_one_site_are_spaced_and_the_browser_quits():
     assert max(waits) >= SETTINGS.same_site_delay_s - SETTINGS.settle_s - SETTINGS.min_gap_s - 1e-9
     s.close()
     assert driver.quit_called
+
+
+def test_chromedriver_writes_its_own_log_for_the_run(tmp_path):
+    """Owner 2026-10-27: ChromeDriver's own log per run (logs/chromedriver/<run id>.log), appended across restarts and
+    cut to its newest part, so a crash shows its cause."""
+    import sys
+    from company.services.news import browser
+    s = BrowserSession(SETTINGS, driver_log_dir=tmp_path / "chromedriver", factory=lambda x: None)
+    s.begin_run("20261027-abc123")
+    assert s.driver_log == tmp_path / "chromedriver" / "20261027-abc123.log"
+    with browser._driver_log_args(s.driver_log):
+        service = sys.modules["selenium.webdriver.chromium.service"]
+        made = service.ChromiumService("chromedriver.exe")
+    assert f"--log-path={s.driver_log}" in made.service_args and "--append-log" in made.service_args
+    assert isinstance(sys.modules["selenium.webdriver.chromium.service"].ChromiumService, type)     # restored
+    s.driver_log.write_bytes(b"x" * 100 + b"crash at the end")
+    browser.cap_log(s.driver_log, cap=40)
+    text = s.driver_log.read_bytes()
+    assert text.startswith(b"[older lines cut") and text.endswith(b"crash at the end") and len(text) < 100

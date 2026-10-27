@@ -8,8 +8,9 @@ from company.core.clock import NY
 from company.services.finviz.errors import ArticleBlockedError, FetchError, ParseError
 from company.services.news import InputLimits, NewsReader, NewsSettings
 from company.services.news.edgar import Exhibit, Lookup
+from company.services.news.browser import BrowserSession
 from tests.support.finviz_site import ROOT
-from tests.support.news import (FakePage, SyntheticWeb, article_html, chrome_error_html, offline_browser,
+from tests.support.news import (FakeDriver, FakePage, SyntheticWeb, article_html, chrome_error_html, offline_browser,
                                 release_paragraphs)
 
 SETTINGS = NewsSettings.load(ROOT / "config" / "news.yaml")
@@ -471,3 +472,74 @@ def test_no_yahoo_fallback_when_the_failed_link_was_its_yahoo_copy():
     assert (item.status, item.reason) == ("no_text", "too_short")
     assert [(a["site"], a["outcome"]) for a in item.attempts] == [("finance.yahoo.com", "too_short")]
     assert r.browser._driver.visited == [link] and pack.page_opens == 1          # no Yahoo news page opened
+
+
+class Reset(Exception):
+    pass
+
+
+ARTICLE_LINK = "https://news.example.com/acme-contract"
+ACME = "Acme Signs Three-Year Supply Contract With a Federal Agency"
+
+
+def breaking_session(breaks, restarts_before=0):
+    """A browser whose first `breaks` page loads break the connection to ChromeDriver (each on its own Chrome)."""
+    state, drivers = {"n": 0}, []
+    web = SyntheticWeb({ARTICLE_LINK: FakePage(article_html(ACME, release_paragraphs(ACME)), ACME)})
+
+    def factory(settings):
+        d = FakeDriver(web)
+        get = d.get
+
+        def flaky(url, d=d, get=get):
+            state["n"] += 1
+            if state["n"] <= breaks:
+                d.visited.append(url)
+                raise Reset("('Connection aborted.', ConnectionResetError(10054, 'An existing connection was forcibly "
+                            "closed by the remote host'))")
+            return get(url)
+        d.get = flaky
+        drivers.append(d)
+        return d
+    t = {"now": 0.0}
+    s = BrowserSession(SETTINGS.browser, factory=factory, clock=lambda: t["now"],
+                       sleep=lambda x: t.__setitem__("now", t["now"] + x))
+    s.restarts = restarts_before
+    return s, drivers
+
+
+def read_with(session):
+    r = NewsReader(SETTINGS, FakeGateway(), session, None, now=lambda: RUN)
+    return read(r, {"news": [row(ACME, "Example News", ARTICLE_LINK)]})
+
+
+def test_a_page_whose_browser_connection_broke_is_read_again_on_the_new_chrome():
+    """Owner 2026-10-27 (ChromeDriver died on Yahoo pages twice): the same page once more after the restart."""
+    session, drivers = breaking_session(breaks=1)
+    pack = read_with(session)
+    item = pack.items[0]
+    assert (item.status, item.article) == ("read", "A1") and len(drivers) == 2 and session.restarts == 1
+    assert item.attempts[0]["outcome"] == "read"
+    assert item.attempts[0]["note"].startswith("retried after a browser restart (first try: the browser connection "
+                                               "broke: Reset: ")
+    assert pack.page_opens == 2                                          # the retry counts as a page open
+
+
+def test_when_the_retry_breaks_too_both_reasons_are_kept():
+    session, drivers = breaking_session(breaks=2)
+    pack = read_with(session)
+    first = pack.items[0].attempts[0]
+    assert first["outcome"] == "error" and first["note"].count("the browser connection broke") == 2
+    assert "; first try: the browser connection broke" in first["note"]
+    assert [d.visited[:1] for d in drivers[:2]] == [[ARTICLE_LINK], [ARTICLE_LINK]]   # the page on both Chromes
+    assert pack.items[0].status == "no_text"
+
+
+def test_no_retry_once_the_restart_cap_is_reached():
+    from company.services.news.browser import MAX_RESTARTS
+    session, drivers = breaking_session(breaks=1, restarts_before=MAX_RESTARTS)
+    pack = read_with(session)
+    first = pack.items[0].attempts[0]
+    assert first["outcome"] == "error" and "first try" not in first["note"] and len(drivers) == 1
+    assert session.unavailable.startswith(f"the browser connection broke {MAX_RESTARTS + 1} times this run")
+    assert pack.items[0].status == "no_text"

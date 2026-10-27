@@ -27,6 +27,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+from contextlib import contextmanager
 import shutil
 import subprocess
 import tempfile
@@ -71,6 +72,8 @@ NET_ERROR = re.compile(r"\b(?:net::)?(ERR_[A-Z0-9_]{3,})\b")
 START_ATTEMPTS = 3                          # Chrome starts tried per run before the browser counts as unavailable
 START_WAITS = (2.0, 5.0)                    # seconds before the second and the third try
 MAX_RESTARTS = 2                            # a broken browser connection restarts Chrome at most this often per run
+DRIVER_LOG_CAP = 5_000_000                  # bytes of ChromeDriver's log kept per run (the newest part)
+DRIVER_LOG_ARGS = ("--log-level=INFO", "--append-log", "--readable-timestamp")
 # a session that no longer answers (besides a broken connection): Chrome is restarted for the next page
 DEAD_SESSION = ("invalid session id", "chrome not reachable", "disconnected", "session deleted", "no such window",
                 "target window already closed")
@@ -106,6 +109,8 @@ class Page:
     http_status: Optional[int] = None     # the main document's status, as the page reports it
     seconds: float = 0.0
     actions: list[str] = field(default_factory=list)
+    broken: bool = False                  # the browser connection broke on this page (Chrome is restarted)
+    retried: bool = False                 # the page was opened again after such a restart
 
 
 def _file_version(exe: str) -> str:
@@ -204,6 +209,37 @@ def matching_driver(major: int, note: Callable[[str], None]) -> tuple[Path, str]
     return path, got
 
 
+@contextmanager
+def _driver_log_args(path: Path | None):
+    """ChromeDriver's own log: undetected-chromedriver 3.5.5 builds the driver's service without arguments (its
+    service_args are commented out), so the service class it looks up is wrapped for the one call that starts it."""
+    if path is None:
+        yield
+        return
+    import selenium.webdriver.chromium.service as service
+    path.parent.mkdir(parents=True, exist_ok=True)
+    original = service.ChromiumService
+
+    def with_log(executable_path: Any = None, *args: Any, **kwargs: Any) -> Any:
+        kwargs["service_args"] = [*(kwargs.get("service_args") or []), f"--log-path={path}", *DRIVER_LOG_ARGS]
+        return original(executable_path, *args, **kwargs)
+    service.ChromiumService = with_log
+    try:
+        yield
+    finally:
+        service.ChromiumService = original
+
+
+def cap_log(path: Path | None, cap: int = DRIVER_LOG_CAP) -> None:
+    """Keep the newest `cap` bytes of a log (a crash is at its end)."""
+    if path is None or not path.exists() or path.stat().st_size <= cap:
+        return
+    with path.open("rb") as fh:
+        fh.seek(-cap, os.SEEK_END)
+        tail = fh.read()
+    path.write_bytes(b"[older lines cut: the log keeps its newest %d bytes]\n" % cap + tail)
+
+
 def _fetch_driver(major: int) -> str:
     """undetected-chromedriver fetches (Chrome for Testing) and patches the driver of this major; -> its path."""
     import undetected_chromedriver as uc
@@ -238,9 +274,10 @@ def prepare_driver(settings: BrowserSettings, note: Callable[[str], None]) -> st
     return f"Chrome {chrome or major}, ChromeDriver {version}"
 
 
-def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambda text: None) -> Any:
-    """The real browser: undetected-chromedriver with the installed Chrome and a ChromeDriver of its major version.
-    Tests replace this function (offline)."""
+def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambda text: None,
+                  driver_log: Path | None = None) -> Any:
+    """The real browser: undetected-chromedriver with the installed Chrome and a ChromeDriver of its major version;
+    `driver_log`: ChromeDriver's own log (appended across restarts). Tests replace this function (offline)."""
     try:
         import undetected_chromedriver as uc
     except ImportError as e:
@@ -258,8 +295,9 @@ def chrome_driver(settings: BrowserSettings, note: Callable[[str], None] = lambd
     opts.page_load_strategy = settings.page_load_strategy     # eager: the parsed document, then settle_s
     headless = settings.mode == "headless"
     try:
-        driver = uc.Chrome(options=opts, headless=headless, version_main=major, driver_executable_path=str(driver_path),
-                           use_subprocess=True)
+        with _driver_log_args(driver_log):
+            driver = uc.Chrome(options=opts, headless=headless, version_main=major,
+                               driver_executable_path=str(driver_path), use_subprocess=True)
     except Exception as e:                                      # reported as unavailable, never swallowed
         raise BrowserUnavailable(start_failure(e, chrome, version)) from None
     driver.versions = {"chrome": chrome, "driver": version}
@@ -331,8 +369,10 @@ def mask_headless(driver: Any) -> dict[str, Any]:
 class BrowserSession:
     def __init__(self, settings: BrowserSettings, web_log: WebLog | None = None,
                  factory: Callable[[BrowserSettings], Any] | None = None, clock: Callable[[], float] | None = None,
-                 sleep: Callable[[float], None] | None = None) -> None:
+                 sleep: Callable[[float], None] | None = None, driver_log_dir: Path | None = None) -> None:
         self.s = settings
+        self.driver_log_dir = Path(driver_log_dir) if driver_log_dir else None
+        self.driver_log: Path | None = None                 # this run's ChromeDriver log (begin_run)
         self.log = web_log or WebLog(None)
         self._factory = factory
         self.clock = clock or (lambda: _clock())          # module functions, looked up at call time (tests replace them)
@@ -346,6 +386,11 @@ class BrowserSession:
         self.restarts = 0                                  # Chrome restarted after a broken connection
 
     # ------------------------------------------------------------------ public
+    def begin_run(self, run_id: str) -> None:
+        """The run whose ChromeDriver log the next Chrome start writes (logs/chromedriver/<run id>.log)."""
+        if self.driver_log_dir is not None:
+            self.driver_log = self.driver_log_dir / f"{run_id}.log"
+
     def prepare(self) -> str:
         """Before the news reading (the run's preflight): Chrome's version and a driver of its major, fetched when
         missing; Chrome itself starts later, at the first page. A failure makes the browser unavailable for the run
@@ -407,10 +452,12 @@ class BrowserSession:
                 page.status = "error"
                 page.note = f"{type(e).__name__}: {str(e).splitlines()[0][:160] if str(e) else ''}"
                 if any(s in str(e).lower() for s in DEAD_SESSION):
+                    page.broken = True
                     self._drop_driver(page.note)
         except Exception as e:                                  # the driver's connection broke (rehearsal 2026-10-26:
             page.status = "error"                               # ProtocolError, connection reset): a new Chrome next
             page.note = f"the browser connection broke: {_message(e)}"[:300]
+            page.broken = True
             self._drop_driver(page.note)
         finally:
             self._last_any = self._last_site[site] = self.clock()
@@ -434,6 +481,7 @@ class BrowserSession:
             self.log.write("", "error", "news.browser.quit", 0.0, f"{type(q).__name__}: {q}")
         self._driver = None
         self.restarts += 1
+        cap_log(self.driver_log)
         if self.restarts > MAX_RESTARTS:
             self.unavailable = f"the browser connection broke {self.restarts} times this run; the last: {why}"
 
@@ -444,6 +492,7 @@ class BrowserSession:
             except Exception as e:                              # recorded in the web log, never swallowed silently
                 self.log.write("", "error", "news.browser.quit", 0.0, f"{type(e).__name__}: {e}")
             self._driver = None
+        cap_log(self.driver_log)
 
     # ------------------------------------------------------------------ internals
     def _ensure(self) -> Any:
@@ -454,7 +503,8 @@ class BrowserSession:
             t0 = self.clock()
             for attempt in range(1, START_ATTEMPTS + 1):
                 try:
-                    self._driver = self._factory(self.s) if self._factory else chrome_driver(self.s, self._noted)
+                    self._driver = (self._factory(self.s) if self._factory
+                                    else chrome_driver(self.s, self._noted, self.driver_log))
                     break
                 except Exception as e:                          # every failed start is logged in full, then retried
                     detail = str(e) if isinstance(e, BrowserUnavailable) else _message(e)

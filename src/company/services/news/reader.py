@@ -163,6 +163,7 @@ class NewsReader:
         self._run = _Run("")
         self._ticker = ""
         self._yahoo: Optional[dict[str, Any]] = None      # the candidate's Yahoo news page: status and its links
+        self._limits: tuple[dt.datetime, float] = (dt.datetime.max.replace(tzinfo=dt.timezone.utc), float("inf"))
 
     # ------------------------------------------------------------------ public
     def link_kind(self, link: str) -> str:
@@ -189,10 +190,13 @@ class NewsReader:
         pages may still use (the run's cap minus the reserve for quote pages still to load)."""
         if self._run.run_id != run_id:
             self._run = _Run(run_id)
+            if self.browser is not None:
+                self.browser.begin_run(run_id)
         self._ticker = ticker
         self._yahoo = None                                # at most one Yahoo news page per candidate
         stopped_before = set(self._run.stopped_sites)
         t0 = self.elapsed()
+        self._limits = (stop_at, t0)                      # for a retry after a browser restart (_open)
         headlines = [Headline(position=i, when=_when(n.get("news_datetime")), title=n.get("news_headline") or "",
                               source=n.get("news_source") or "", link=n.get("news_link") or "")
                      for i, n in enumerate(news.get("news") or [])]
@@ -299,6 +303,21 @@ class NewsReader:
                 reason = attempt["outcome"]
         return None, reason
 
+    def _open(self, url: str, opens: dict, kind: str = "news") -> Any:
+        """A browser page; when the browser connection broke on it and Chrome is restarted (within MAX_RESTARTS), the
+        same page once more on the new Chrome, if the time, the reading cutoff and the page-open limit allow (owner
+        2026-10-27); a failed retry keeps both reasons."""
+        page = self.browser.open(url, kind=kind)
+        opens["n"] += 1
+        if page.broken and not self.browser.unavailable and not self._out_of_time(*self._limits, opens):
+            first = page.note
+            page = self.browser.open(url, kind=kind)
+            opens["n"] += 1
+            page.retried = True
+            page.note = (f"retried after a browser restart (first try: {first})" if page.status == "ok"
+                         else f"{page.note}; first try: {first}")[:400]
+        return page
+
     def _out_of_time(self, stop_at: dt.datetime, t0: float, opens: dict) -> bool:
         return (self.now() >= stop_at or self.elapsed() - t0 >= self.s.limits.max_seconds_per_candidate
                 or opens["n"] >= self.s.limits.max_page_opens_per_candidate)
@@ -380,12 +399,13 @@ class NewsReader:
         if self.browser.unavailable:
             attempt.update(outcome="browser_unavailable", note=self.browser.unavailable[:200])
             return None
-        page = self.browser.open(m.link)
-        opens["n"] += 1
+        page = self._open(m.link, opens)
         if page.status != "ok":
             attempt.update(outcome="browser_unavailable" if page.status == "unavailable" else page.status,
-                           note=page.note[:200])
+                           note=page.note[:400])
             return None
+        if page.retried:
+            attempt["note"] = page.note[:400]
         ex = teaser_check(extract_html(page.html, page.final_url or m.link, m.title, self.s.extraction), self.s.extraction)
         if page.actions:
             attempt["note"] = "; ".join(page.actions)[:200]
@@ -407,8 +427,7 @@ class NewsReader:
         if attempt["site"] in self._run.stopped_sites:
             attempt.update(outcome="site_stopped", note=self._run.stopped_sites[attempt["site"]])
             return None, attempt
-        page = self.browser.open(url, kind="search")
-        opens["n"] += 1
+        page = self._open(url, opens, kind="search")
         if page.status != "ok":
             attempt.update(outcome=page.status, seconds=round(self.elapsed() - t, 2))
             self._stop_site(attempt["site"], page.status)
@@ -428,8 +447,7 @@ class NewsReader:
             return None, attempt
         target = urljoin(url, best["href"])
         attempt["url"] = target
-        page = self.browser.open(target)
-        opens["n"] += 1
+        page = self._open(target, opens)
         art = None
         if page.status == "ok":
             ex = teaser_check(extract_html(page.html, page.final_url or target, rep.title, self.s.extraction),
@@ -466,8 +484,7 @@ class NewsReader:
             return None, attempt
         t = self.elapsed()
         if self._yahoo is None:
-            page = self.browser.open(url, kind="yahoo_news")
-            opens["n"] += 1
+            page = self._open(url, opens, kind="yahoo_news")
             self._yahoo = {"status": page.status, "note": page.note,
                            "links": _page_links(page.html, page.final_url or url) if page.status == "ok" else []}
             if page.status != "ok":
@@ -491,8 +508,7 @@ class NewsReader:
             attempt.update(outcome="over_limit", note="page opens per candidate", seconds=round(self.elapsed() - t, 2))
             return None, attempt
         attempt["url"] = best
-        page = self.browser.open(best)
-        opens["n"] += 1
+        page = self._open(best, opens)
         art = None
         if page.status == "ok":
             ex = teaser_check(extract_html(page.html, page.final_url or best, member.title, self.s.extraction),

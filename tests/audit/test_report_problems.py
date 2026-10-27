@@ -29,3 +29,9 @@ def test_a_day_without_a_decision_says_so_with_the_reason():
 def test_a_decision_without_picks_is_a_decision():
     made = SimpleNamespace(status="made", no_pick_reason="nothing strong enough today")
     assert _problems(RUN, {5: step("done")}, [], [], "", made) == ["## Sorunlar", "", "Sorun yok.", ""]
+
+
+def test_the_chromedriver_log_note_informs_and_is_no_problem():
+    run = SimpleNamespace(notes=["ChromeDriver log: logs/chromedriver/20261027-abc123.log"])
+    made = SimpleNamespace(status="made", no_pick_reason="")
+    assert _problems(run, {5: step("done")}, [], [], "", made) == ["## Sorunlar", "", "Sorun yok.", ""]

@@ -17,7 +17,7 @@ def _offline_browser(monkeypatch):
     from company.services.news import browser
     from tests.support.news import FakeDriver, SyntheticWeb
 
-    monkeypatch.setattr(browser, "chrome_driver", lambda settings, note=None: FakeDriver(SyntheticWeb()))
+    monkeypatch.setattr(browser, "chrome_driver", lambda settings, note=None, driver_log=None: FakeDriver(SyntheticWeb()))
     monkeypatch.setattr(browser, "prepare_driver", lambda settings, note=None: "Chrome (test), ChromeDriver (test)")
     monkeypatch.setattr(browser, "_sleep", lambda seconds: None)
 

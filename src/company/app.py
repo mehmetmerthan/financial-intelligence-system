@@ -52,6 +52,7 @@ log = logging.getLogger("company.app")
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
 AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("executive", "ceo"))
 TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
+DRIVER_LOG_NOTE = "ChromeDriver log: "       # a run note that informs (reports.py INFO_NOTES), not a problem
 # Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
 # news_analyst: the data and headlines (25,000) plus the full texts at their limit (news_total_chars 48,000, D46);
 # ceo: the assessments now carry quotes.
@@ -125,7 +126,8 @@ class Company:
             departments = default_departments(paths, config)
         web_log = WebLog(paths.logs_dir / Path(news_settings.paths.web_log).name)
         if news is None:                   # D46: the article pages behind the headlines, read by code
-            news = NewsReader(news_settings, finviz, BrowserSession(news_settings.browser, web_log),
+            news = NewsReader(news_settings, finviz, BrowserSession(news_settings.browser, web_log,
+                                                                    driver_log_dir=paths.logs_dir / "chromedriver"),
                               Edgar(news_settings.sec, paths.data_dir / Path(news_settings.paths.edgar_cache).name,
                                     web_log), now=clk.now)
         if bars is None:                   # D47: Alpaca's daily bars, only when its keys are in .env
@@ -465,6 +467,7 @@ def _finish(company: Company, ctx: RunContext, statuses: dict[int, str], report:
             reports_dir: Path | None = None, report_name: str | None = None) -> Outcome:
     problems = [f"step {sid}: {st}" for sid, st in sorted(statuses.items()) if st in PROBLEMS]
     problems += _candidate_failures(ctx)
+    _note_driver_log(company, ctx)
     status = "blocked" if "blocked" in statuses.values() else ("completed_with_issues" if problems else "completed")
     return _close(company, ctx, status, problems, statuses, report, reports_dir, report_name)
 
@@ -492,6 +495,15 @@ def _candidate_failures(ctx: RunContext) -> list[str]:
         if browser is not None and browser.unavailable:
             out.append(f"the browser for news pages could not start: {browser.unavailable[:900]}")
     return out
+
+
+def _note_driver_log(company: Company, ctx: RunContext) -> None:
+    """The run's ChromeDriver log in the run notes: information for the next crash, not a problem (owner 2026-10-27;
+    the report's "Sorunlar" leaves it out, and it does not make the run completed_with_issues)."""
+    path = getattr(getattr(ctx.services.get("news"), "browser", None), "driver_log", None)
+    if path is not None and path.exists():
+        with company.db.session() as s:
+            Runs.add_note(s, ctx.run_id, f"{DRIVER_LOG_NOTE}{path}")
 
 
 def _close(company: Company, ctx: RunContext, status: str, problems: list[str],

@@ -352,3 +352,10 @@ closes only from Finviz's Prev Close, lost the closes of 16 and 19 October.
   dividend notice whose text was mostly the company's About section, which the release carries too. Pipeline `news-8`.
 - *No Yahoo fallback when the failed link was its Yahoo copy* (the AP "Earnings Snapshot" pages rejected as too short):
   the news page would list the same link (about 7.5 s each in the rehearsal, no text).
+- *Retry after a browser restart (owner 2026-10-27; ChromeDriver died on Yahoo pages in rehearsal 20261026-1d377b and
+  in the live reading test of 26 October):* a page on which the browser connection broke is opened once more on the
+  restarted Chrome, within the restart cap (2 a run), the per-candidate time and page-open limits and the reading
+  cutoff; the retry counts as a page open, and a failed retry keeps both reasons.
+- *ChromeDriver's own log:* each run's ChromeDriver writes its log (level INFO, appended across restarts) to
+  `logs/chromedriver/<run id>.log`, cut to its newest 5 MB after a crash and at the end; the path is a run note,
+  which informs and is no problem (not under "Sorunlar", not `completed_with_issues`).

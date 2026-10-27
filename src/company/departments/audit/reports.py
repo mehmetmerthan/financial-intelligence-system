@@ -373,6 +373,9 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], a
     return out + [""]
 
 
+INFO_NOTES = ("ChromeDriver log: ",)          # run notes that inform (the review lists them) and are no problem
+
+
 def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow],
               calls: list[LlmCallRow], drift: str = "", decision: DecisionRow | None = None) -> list[str]:
     texts = " ".join([*run.notes, *(s.note for s in steps.values())])
@@ -389,7 +392,7 @@ def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRo
         items.append(FUSE_TR)
     if drift:
         items.append(drift)
-    items += list(run.notes)
+    items += [n for n in run.notes if not str(n).startswith(INFO_NOTES)]      # information, not a problem
     items += [f"Aday {c.ticker}: {tr(c.status)}" for c in cands
               if c.status in ("failed", "refused", "truncated", "late", "budget_skipped")]
     out = ["## Sorunlar", ""]

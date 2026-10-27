@@ -373,3 +373,21 @@ def test_a_daily_run_review_says_it_is_measured_and_not_a_rehearsal(tmp_path):
     assert "cutoffs (New York): analysts 09:00:00, CEO 09:15:00; calibration: yes" in text
     assert "Measured and part of the scorecard: cohort key" in text and "owns the day slot" in text
     assert "Rehearsal" not in text and "Excluded from every scorecard" not in text and "API key check" not in text
+
+
+def test_the_runs_chromedriver_log_is_named_in_the_run_notes(tmp_path, monkeypatch):
+    """Owner 2026-10-27: the path of the run's ChromeDriver log in the run notes (information, not a problem)."""
+    from company.services.news import browser
+    from tests.support.news import FakeDriver, SyntheticWeb
+
+    def chrome(settings, note=None, driver_log=None):
+        driver_log.parent.mkdir(parents=True, exist_ok=True)
+        driver_log.write_text("[1.0][INFO]: Starting ChromeDriver\n", encoding="utf-8")
+        return FakeDriver(SyntheticWeb())
+    monkeypatch.setattr(browser, "chrome_driver", chrome)
+    c = make(tmp_path, dry_run=True)
+    out = daily(c)
+    notes = run_row(c, out.run_id).notes
+    log_note = [n for n in notes if n.startswith("ChromeDriver log: ")]
+    assert out.exit_code == EXIT_OK and len(log_note) == 1 and log_note[0].endswith(f"{out.run_id}.log")
+    assert "chromedriver" in log_note[0] and "ChromeDriver log" not in out.report.read_text(encoding="utf-8")
