@@ -32,9 +32,6 @@ from .exits import DayBar, Exit, Rule, first_exit
 from .measure import TRADE_FINAL as FINAL
 from .measure import BENCHMARK, Backfill, Closes, no_open_runs, sessions_between, splits_by_ticker, subjects
 
-REASONS = ("stop", "target", "time", "last_close")
-
-
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

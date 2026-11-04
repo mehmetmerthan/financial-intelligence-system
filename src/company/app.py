@@ -119,6 +119,9 @@ class Company:
         if bad := sorted({r.horizon for r in trades.rules} - set(config.horizons)):
             raise ValueError(f"config/measurement.yaml: rule horizons {bad} are not in config/company.yaml horizons "
                              f"{config.horizons} (their bars would never be fetched)")
+        plan_problem = trade_plan_mismatch(mandate, trades)
+        if plan_problem:
+            raise ValueError(plan_problem)
         db = (Database(config.database_url) if config.database_url and not paths.dryrun
               else Database.for_file(paths.db_file))
         db.create_schema()
@@ -227,6 +230,19 @@ class Company:
                     "mandate": self.mandate.text(), "prices": FinvizPriceSource(self.finviz), **self.services}
         return RunContext(run_id=run_id, clock=self.clock, calendar=self.calendar, db=self.db, board=board,
                           config=config, services=services, plan=plan)
+
+
+def trade_plan_mismatch(mandate: Mandate, trades: Any) -> str:
+    """The agents read the mandate's trade plan; the scorecard uses the primary rule: they must agree (D51)."""
+    plan = mandate.trade_plan
+    if plan is None:
+        return ""
+    rule = next(r for r in trades.rules if r.name == trades.primary_rule)
+    if (rule.horizon, rule.stop_pct, rule.target_pct) != (mandate.horizon_sessions, plan.stop_pct, plan.target_pct):
+        return (f"config/mandate.yaml trade_plan (horizon {mandate.horizon_sessions}, stop {plan.stop_pct}, target "
+                f"{plan.target_pct}) differs from config/measurement.yaml primary_rule {rule.name} (horizon "
+                f"{rule.horizon}, stop {rule.stop_pct}, target {rule.target_pct}); change both together")
+    return ""
 
 
 def default_departments(paths: Paths, config: CompanyConfig) -> list[Department]:

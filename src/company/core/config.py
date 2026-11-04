@@ -178,6 +178,13 @@ class CompanyConfig(_Strict):
         return cls.model_validate(load_yaml(path))
 
 
+class TradePlan(_Strict):
+    """How every prediction is measured (D51): from the entry session's open to a stop, a target or the horizon's
+    close; config/measurement.yaml's primary rule must say the same (checked when the company is built)."""
+    stop_pct: float | None = Field(default=None, gt=0, lt=100)
+    target_pct: float | None = Field(default=None, gt=0)
+
+
 class Mandate(_Strict):
     """What the firm looks for (owner decision 2026-10-10, 0002 D42): the prompts hold only how each agent works and the
     firm's fixed principles; the universe is enforced on every screen by config/finviz_rules.yaml."""
@@ -185,6 +192,7 @@ class Mandate(_Strict):
     universe: str
     risk_profile: Literal["high", "medium", "low"]
     horizon_sessions: int
+    trade_plan: TradePlan | None = None
     long_only: bool
     notes: list[str]
 
@@ -195,6 +203,18 @@ class Mandate(_Strict):
     def text(self) -> str:
         """The mandate as it appears in every agent's system prompt."""
         lines = [f"Goal: {self.goal}", f"Universe: {self.universe}", f"Risk profile: {self.risk_profile}.",
-                 f"Horizon: {self.horizon_sessions} trading sessions.",
-                 "Long only." if self.long_only else "Long and short."]
+                 f"Horizon: {self.horizon_sessions} trading sessions."]
+        if self.trade_plan is not None:
+            lines.append(self.trade_plan_text())
+        lines.append("Long only." if self.long_only else "Long and short.")
         return "\n".join(lines + [f"- {n}" for n in self.notes])
+
+    def trade_plan_text(self) -> str:
+        p, h = self.trade_plan, self.horizon_sessions
+        exits = [f"at a {p.stop_pct:g} % loss" if p.stop_pct else "", f"at a {p.target_pct:g} % gain" if p.target_pct
+                 else ""]
+        exits = [e for e in exits if e]
+        sell = (f"sell {' or '.join(exits)} from that open, whichever comes first, otherwise at the close {h} sessions "
+                "after the entry session" if exits else f"sell at the close {h} sessions after the entry session")
+        return ("Trade plan: buy at the open of the first regular session after the decision; " + sell +
+                ". Results are measured after trading costs.")

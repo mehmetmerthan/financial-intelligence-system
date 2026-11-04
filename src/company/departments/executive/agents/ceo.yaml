@@ -2,7 +2,7 @@ name: ceo
 department: executive
 role: Reads all assessments of the day and picks 0-5 predictions
 model_profile: deep
-prompt: executive/ceo.v3.md
+prompt: executive/ceo.v4.md
 inputs: []
 tools: []
 output_schema: PredictionSet

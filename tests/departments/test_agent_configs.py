@@ -17,11 +17,14 @@ SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
 REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
             "promot", "pump-and-dump", "mandate"]
-VERSIONS = {"screener_specialist": 3, "news_analyst": 4, "ceo": 3}     # news_analyst v4: full texts (D46, 2026-10-16)
+VERSIONS = {"screener_specialist": 3, "news_analyst": 5, "ceo": 4}     # news_analyst v4: full texts (D46, 2026-10-16)
+# news_analyst v5 and ceo v4 (2026-11-04, D51): the entry is the next session's open, under the mandate's trade plan
 # screener_specialist v3 (2026-10-26): fill the list from usable rows, a reason for each one left out
 NEWS_LIMITS = {"news_texts", "news_text_chars", "news_total_chars"}    # the full-text limits (D46), not capabilities
 # Desk reviews of the prompts (v1 2026-10-10; v2 and v3 after the rehearsals): what each prompt must say.
-PRICED = ["the key judgment", "judge whether the market has priced the news correctly",
+PRICED = ["the key judgment", "the firm buys at the open of the next regular session",
+          "a pre-market move is already in the entry price, the regular session's reaction is not",
+          "judge whether the news is priced correctly at that entry",
           "under-reaction: the news is bigger than the move so far, or not yet understood; this favours continuation",
           "over-reaction: the move is bigger than the news warrants; this can favour a reversal",
           "fully priced: the move matches the news; there is no edge"]
@@ -53,6 +56,8 @@ REQUIRED_BY_AGENT = {
                               "code checks every quote against the stored text",
                               "a press release states the company's own claims"],
     "ceo": PRICED + ["each `thesis` states which case applies", "the analyst's `pricing_case`",
+                     "measured as the trade in the mandate's trade plan", "after trading costs",
+                     "a pick that touches the stop is sold at a loss even if it recovers later",
                      'describe the conviction with exactly these turkish words: 1 "avantaj yok", 2 "zayıf", 3 "hafif '
                      'avantaj", 4 "belirgin avantaj", 5 "güçlü"', "pick only candidates the analyst rated `up`",
                      "same catalyst or theme", "one bet", "1 = no edge", "4 = clear edge",

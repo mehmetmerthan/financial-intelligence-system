@@ -1,8 +1,6 @@
 """Trade outcomes (D51), offline: exit rules on daily bars, costs, open entry, survivorship, early finals, no entry."""
 from __future__ import annotations
 
-import datetime as dt
-
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -186,3 +184,15 @@ def test_cohort_c1_gets_no_trade_outcomes(db):
         capture(s, WEEK, now)
         assert sum(measure_trades(s, CAL, now, CONFIG).values()) == 0
         assert s.scalars(select(TradeOutcomeRow)).first() is None
+
+
+def test_the_mandate_trade_plan_and_the_primary_rule_must_agree():
+    """The agents read the mandate's trade plan; the scorecard uses the primary rule (D51)."""
+    from company.app import trade_plan_mismatch
+    from company.core.config import Mandate
+    mandate = Mandate.load(ROOT / "config" / "mandate.yaml")
+    assert trade_plan_mismatch(mandate, CONFIG) == ""
+    assert "Trade plan: buy at the open of the first regular session after the decision; sell at a 10 % loss or at a " \
+           "20 % gain from that open" in mandate.text()
+    other = settings(RuleSettings(name="wide", horizon=5, stop_pct=15, target_pct=30))
+    assert "differs from config/measurement.yaml primary_rule wide" in trade_plan_mismatch(mandate, other)

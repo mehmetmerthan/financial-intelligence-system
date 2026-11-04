@@ -11,6 +11,9 @@ universe: >-
   Every screen applies these limits automatically.
 risk_profile: high
 horizon_sessions: 5
+trade_plan:                   # how every prediction is measured (D51); must equal the primary rule of
+  stop_pct: 10                # config/measurement.yaml (checked at start): a 10 % loss or a 20 % gain from the entry
+  target_pct: 20              # open, otherwise the close `horizon_sessions` sessions after the entry session
 long_only: true
 notes:
   - v0 records predictions only; no money is at risk and nothing is traded.

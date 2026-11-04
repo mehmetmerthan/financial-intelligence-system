@@ -2,7 +2,7 @@ name: news_analyst
 department: research
 role: Reads a candidate's data, news and the full text of its recent news; judges whether the news is genuine and whether a move can continue
 model_profile: deep
-prompt: research/news_analyst.v4.md
+prompt: research/news_analyst.v5.md
 inputs: [get_quote, get_news, get_analyst_ratings, get_insider]   # prepared by code, stored as the input snapshot
 # get_news: older headlines shown (every fresh one is shown). news_*: the full texts (D46): at most 6 texts, each at
 # most 12,000 characters (about 3,000 tokens) after boilerplate removal, 48,000 characters (about 12,000 tokens) per

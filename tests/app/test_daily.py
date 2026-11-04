@@ -338,7 +338,7 @@ def test_a_prompt_edited_without_a_version_bump_is_refused(tmp_path):
         s.add(LlmCallRow(agent="ceo", provider="anthropic", model="m", max_tokens=1, timeout_s=1,
                          prompt_version=specs["ceo"].prompt_version, prompt_hash="0" * 64, started_at=MONDAY))
     assert prompt_hash_problems(c.db, specs) == [
-        "prompts/ceo.v3.md changed since it was used; save it as a new version"]
+        "prompts/ceo.v4.md changed since it was used; save it as a new version"]
 
 
 def test_status_lists_runs_spend_and_cohort(tmp_path):
