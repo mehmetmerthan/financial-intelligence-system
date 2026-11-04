@@ -26,7 +26,7 @@ GROUPS = ("ceo", "candidates", "baseline")
 FAR_FUTURE = dt.datetime(9999, 1, 1, tzinfo=dt.timezone.utc)
 SCHEDULED_ISTANBUL = dt.time(15, 5)                     # Task Scheduler time (docs/how-to/schedule-daily-run.md)
 STEP_NAMES = {0: "Ön kontrol", 1: "Fiyat yakalama", 2: "Sonuç ölçümü", 3: "Tarama ve adaylar", 6: "Rastgele kıyas grubu",
-              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor"}
+              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor", 8: "Risk kontrolü (gölge)"}
 STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "geç kalındı", "blocked": "engellendi",
              "budget_reached": "bütçe doldu", "pending": "bekliyor", "running": "yarım kaldı",
              "completed": "tamamlandı", "completed_with_issues": "sorunlarla tamamlandı",
@@ -133,6 +133,8 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         traded = list(s.scalars(select(TradeOutcomeRow).where(TradeOutcomeRow.measured_at >= run.started_at,
                                                               TradeOutcomeRow.measured_at <= until)
                                 .order_by(TradeOutcomeRow.subject_type, TradeOutcomeRow.ticker, TradeOutcomeRow.rule)))
+        risk_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
+                                                              MessageRow.type == "risk.assessed")).first()
         price_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                                MessageRow.type == "prices.captured")).first()
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
@@ -150,6 +152,7 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _quality(quality)
         lines += _news(quality)
         lines += _baseline(baseline)
+        lines += _risk(risk_msg)
         lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded,
                                skipped=(price_msg or {}).get("status") == "skipped")
         lines += _problems(run, steps, cands, calls, drift, decision)
@@ -220,7 +223,7 @@ def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
                                                                          .items())) or "—"),
            "- Not: v0 işlem yapmaz; bu rapor yalnızca tahminleri ve ölçümleri gösterir.", "", "## Adımlar", "",
            "| Adım | Durum | Not |", "|---|---|---|"]
-    for sid in (0, 1, 2, 3, 6, 4, 5):
+    for sid in (0, 1, 2, 3, 6, 4, 5, 8):
         r = steps.get(sid)
         out.append(f"| {sid} {STEP_NAMES[sid]} | {tr(r.status) if r else 'çalışmadı'} | {cell(r.note) if r else ''} |")
     return out + [""]
@@ -274,6 +277,37 @@ def _baseline(b: BaselineRow | None) -> list[str]:
         return ["## Rastgele kıyas grubu", "", "Bu çalıştırmada kıyas grubu çekilmedi.", ""]
     return ["## Rastgele kıyas grubu", "",
             f"{', '.join(b.tickers) or '—'} (taramaların {b.universe_size} hissesinden, tohum {b.seed}).", ""]
+
+
+FLAG_TR = {"offering": "hisse satışı (SEC kaydı)", "unregistered_sale": "özel satış (8-K 3.02)",
+           "delisting_notice": "borsa kotu uyarısı (8-K 3.01)", "reverse_split": "ters bölünme",
+           "thin_liquidity": "düşük işlem hacmi"}
+
+
+def _risk(p: dict | None) -> list[str]:
+    """D55: the Risk department's flags per checked ticker (shadow mode: nothing reached the CEO)."""
+    if not p:
+        return []
+    out = ["## Risk kontrolü (gölge mod)", ""]
+    if p.get("status") != "done":
+        return out + [f"Risk kontrolü: {tr(p.get('status') or '')} — {p.get('note') or ''}", ""]
+    checks = p.get("checks") or []
+    out += ["Gölge mod: bayraklar CEO'ya gitmez, hiçbir seçim veto edilmez. Bayraklı ve bayraksız hisselerin ölçülen "
+            "işlemleri, vetonun işe yarayıp yaramayacağını gösterecek.", ""]
+    shown = [c for c in checks if c.get("flags") or c.get("missing")]
+    if shown:
+        out += ["| Hisse | Grup | Veto olurdu | Bayraklar | Eksik kaynak |", "|---|---|---|---|---|"]
+        for c in shown:
+            flags = "; ".join(f"{FLAG_TR.get(f['code'], f['code'])} ({'veto' if f['severity'] == 'veto' else 'uyarı'}): "
+                              f"{f['detail']}" for f in c.get("flags") or []) or "—"
+            out.append(f"| {c['ticker']} | {'aday' if c['role'] == 'candidate' else 'kıyas'} | "
+                       f"{'evet' if c.get('would_veto') else 'hayır'} | {cell(flags)} | "
+                       f"{cell('; '.join(c.get('missing') or [])) or '—'} |")
+        out.append("")
+    out.append(f"Kontrol edilen hisse {len(checks)}; bayraklı {sum(bool(c.get('flags')) for c in checks)}; veto "
+               f"olurdu {sum(bool(c.get('would_veto')) for c in checks)}; SEC isteği {p.get('sec_requests', 0)}, "
+               f"Alpaca isteği {p.get('alpaca_requests', 0)}.")
+    return out + [""]
 
 
 def _news(q: dict | None) -> list[str]:

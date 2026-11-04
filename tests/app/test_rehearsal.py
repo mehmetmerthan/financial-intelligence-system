@@ -59,7 +59,7 @@ def test_a_rehearsal_runs_every_agent_with_the_real_models_and_writes_the_review
     assert {d["model"] for d in run.config_snapshot["specs"].values()} == set(MODELS)      # real models, not "fake"
     with c.db.session() as s:
         assert {k: v.status for k, v in Runs.steps(s, run.id).items()} == {
-            0: "done", 1: "skipped", 2: "skipped", 3: "done", 6: "done", 4: "done", 5: "done"}
+            0: "done", 1: "skipped", 2: "skipped", 3: "done", 6: "done", 4: "done", 5: "done", 8: "skipped"}
     for agent in ("screener_specialist", "news_analyst", "ceo"):
         assert first_task(fake, agent).startswith(REHEARSAL_NOTE + "\n\n"), agent
     assert "at most 8 candidates" in first_task(fake, "screener_specialist")

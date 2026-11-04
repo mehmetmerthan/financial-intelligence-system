@@ -18,6 +18,8 @@ from company.core.message import payload_model
 from company.departments.audit.department import Audit
 from company.departments.executive.department import Executive
 from company.departments.research.department import Research
+from company.departments.risk.department import Risk
+from company.departments.risk.rules import RiskSettings
 from company.llm.settings import LLMSettings
 from company.services.finviz.catalog import Catalog
 from tests.support.finviz_site import ROOT
@@ -130,7 +132,8 @@ def test_every_department_has_a_docs_page_and_notes_for_claude(name):
 
 def test_the_step_table_matches_what_departments_declare():
     config = CompanyConfig.load(ROOT / "config" / "company.yaml")
-    depts = {d.name: d for d in (Audit(), Research(), Executive())}
+    depts = {d.name: d for d in (Audit(), Research(), Executive(),
+                                 Risk(RiskSettings.load(ROOT / "config" / "risk.yaml")))}
     assert set(config.departments) == set(depts) == set(department_names())
     for step in config.steps:
         d = depts[step.department]

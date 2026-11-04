@@ -51,7 +51,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     c = make(tmp_path)
     out = daily(c, calibration=True)
     assert out.exit_code == EXIT_OK, out.lines
-    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done"}
+    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done", 8: "skipped"}
     r = run_row(c, out.run_id)
     assert r.slot and r.calibration and r.trading_date == dt.date(2026, 10, 5) and len(r.cohort_key) == 16
     assert {"mandate", "screen_rules", "screener_tree"} <= set(r.cohort)   # the universe and the tree (D35, D43)
@@ -102,7 +102,8 @@ def test_the_browser_check_is_no_problem_when_it_passes_and_named_when_it_fails(
     c2 = make(tmp_path / "second", dry_run=True)
     out2 = daily(c2)
     notes = run_row(c2, out2.run_id).notes
-    assert out2.status == "completed_with_issues" and set(steps(c2, out2.run_id).values()) == {"done"}
+    assert out2.status == "completed_with_issues"
+    assert {v for k, v in steps(c2, out2.run_id).items() if k != 8} == {"done"}     # 8: no risk source in tests
     assert "the browser for news pages could not start: before the news reading: no ChromeDriver for Chrome 156: " \
            "OSError: no network" in notes
 
@@ -192,7 +193,7 @@ def test_start_window_and_force(tmp_path):
     c = make(tmp_path / "c", at=MONDAY.replace(hour=9, minute=20))
     out = daily(c, force=True, calibration=True)
     assert out.exit_code == EXIT_FAILED
-    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "late", 6: "late", 4: "late", 5: "late"}
+    assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "late", 6: "late", 4: "late", 5: "late", 8: "late"}
 
 
 def test_weekends_only_measure_and_claim_no_slot(tmp_path):
@@ -253,7 +254,7 @@ def test_credit_exhaustion_stops_every_llm_step(tmp_path):
     out = daily(c, calibration=True)
     assert out.exit_code == EXIT_FAILED
     assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "budget_reached", 6: "budget_reached",
-                                    4: "budget_reached", 5: "budget_reached"}
+                                    4: "budget_reached", 5: "budget_reached", 8: "budget_reached"}
     assert "API kredisi bitti" in out.report.read_text(encoding="utf-8")
 
 

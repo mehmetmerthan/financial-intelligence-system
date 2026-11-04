@@ -1,0 +1,32 @@
+# Risk department (decision D55; docs/departments/risk.md). Read by src/company/departments/risk/.
+#
+# Shadow mode: every candidate and every random-baseline ticker is checked, the flags go into the board and the daily
+# report, and nothing reaches the CEO or vetoes a pick. Both groups are measured as trades, so the scorecard can show
+# whether the names a veto would have removed did worse, before the veto is switched on (that will be a new cohort).
+# The thresholds are rules of thumb for US small caps, not measured values.
+
+mode: shadow
+lookback_days: 90                    # SEC filings read back from the run's New York date
+
+offering:                            # registration statements and prospectuses: new shares for sale
+  forms: [S-1, S-1/A, F-1, F-1/A, S-3, S-3/A, F-3, F-3/A, S-3ASR, F-3ASR, 424B1, 424B2, 424B3, 424B4, 424B5, 424B7]
+  veto_forms: [S-1, S-1/A, F-1, F-1/A, 424B1, 424B2, 424B3, 424B4, 424B5, 424B7]   # a sale priced or about to be
+  veto_days: 10                      # a veto form filed this recently: an offering in progress
+  warn_days: 30                      # any offering form this recently (a shelf S-3 alone is a warning)
+
+unregistered_sale:                   # 8-K item 3.02: shares or warrants sold privately (PIPE, convertible)
+  item: "3.02"
+  veto_days: 30
+
+delisting_notice:                    # 8-K item 3.01: notice of delisting or failure to meet a listing rule
+  item: "3.01"
+  warn_days: 90
+
+reverse_split:                       # Alpaca's corporate actions
+  veto_days: 90
+  warn_days: 365
+
+liquidity:                           # average dollar volume (close x volume) of the last sessions, Alpaca's bars
+  sessions: 20
+  warn_below_usd: 1000000
+  veto_below_usd: 300000

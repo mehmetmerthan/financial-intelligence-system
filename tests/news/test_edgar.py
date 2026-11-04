@@ -197,3 +197,22 @@ def test_the_companys_name_alone_is_no_title_match():
     assert not m.ok and m.score == 0.0
     plain = edgar_exhibit("x.htm", ["Exhibit 99.1 attachment"], ["A table without a title."])
     assert not release_match(exhibit(plain, "2026-10-26"), DEA_RELEASE, D("2026-10-26"), names("DEA"), SEC).ok
+
+
+def test_the_recent_filings_list_with_8k_items_for_the_risk_department(tmp_path):
+    """D55: one submissions request (plus the ticker map once a day) gives every form with its date and 8-K items."""
+    subs = {"filings": {"recent": {
+        "form": ["8-K", "424B5", "10-Q", "S-3"], "filingDate": ["2026-10-15", "2026-10-12", "2026-10-10", "2026-05-01"],
+        "accessionNumber": ["0001-26-000100", "0001-26-000095", "0001-26-000090", "0001-26-000010"],
+        "items": ["3.02,9.01", "", "", ""], "primaryDocument": ["opk-8k.htm", "opk-424b5.htm", "opk-10q.htm", "s3.htm"]}}}
+    e, calls = edgar(tmp_path, responses={"company_tickers.json": TICKERS, "CIK0000944809.json": subs})
+    got = e.filings("OPK", D("2026-07-18"), D("2026-10-16"))
+    assert got.found and got.note == "" and got.requests == 2 and got.company == "OPKO HEALTH, INC."
+    assert [(f.form, f.filed, f.items) for f in got.filings] == [("8-K", D("2026-10-15"), ("3.02", "9.01")),
+                                                                  ("424B5", D("2026-10-12"), ()),
+                                                                  ("10-Q", D("2026-10-10"), ())]
+    assert got.filings[0].url.endswith("/Archives/edgar/data/944809/000126000100/opk-8k.htm")
+    missing = e.filings("ZZZ", D("2026-07-18"), D("2026-10-16"))
+    assert not missing.found and missing.note == "ZZZ is not in EDGAR's ticker list" and missing.requests == 0
+    off, off_calls = edgar(tmp_path / "off", email=None)
+    assert "no contact email" in off.filings("OPK", D("2026-07-18"), D("2026-10-16")).note and off_calls == []

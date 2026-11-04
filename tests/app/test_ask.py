@@ -50,7 +50,7 @@ def test_an_ask_runs_the_firm_on_the_request_in_the_production_database(tmp_path
         picks = list(s.scalars(select(PredictionRow).where(PredictionRow.run_id == run.id)))
     assert (run.kind, run.slot, run.cohort_key, run.status) == ("ask", False, "", "completed")
     assert run.config_snapshot["ask"]["request"] == REQUEST and run.config_snapshot["ask"]["max_candidates"] == 8
-    assert steps == {0: "done", 1: "skipped", 2: "skipped", 3: "done", 6: "done", 4: "done", 5: "done"}
+    assert steps == {0: "done", 1: "skipped", 2: "skipped", 3: "done", 6: "done", 4: "done", 5: "done", 8: "skipped"}
     for agent in ("screener_specialist", "news_analyst", "ceo"):
         task = first_task(fake, agent)
         assert f"The request: {REQUEST}" in task and "the trade plan still apply" in task, agent

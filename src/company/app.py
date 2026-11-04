@@ -144,16 +144,19 @@ class Company:
             departments = default_departments(paths, config)
         web_log = WebLog(paths.logs_dir / Path(news_settings.paths.web_log).name)
         if news is None:                   # D46: the article pages behind the headlines, read by code
+            edgar = Edgar.from_env(news_settings.sec, env, paths.data_dir / Path(news_settings.paths.edgar_cache).name,
+                                   web_log)
             news = NewsReader(news_settings, finviz, BrowserSession(news_settings.browser, web_log,
                                                                     driver_log_dir=paths.logs_dir / "chromedriver"),
-                              Edgar.from_env(news_settings.sec, env,
-                                             paths.data_dir / Path(news_settings.paths.edgar_cache).name, web_log),
-                              now=clk.now)
+                              edgar, now=clk.now)
+        else:
+            edgar = getattr(news, "edgar", None)
         if bars is None:                   # D47: Alpaca's daily bars, only when its keys are in .env
             bars = AlpacaBars.from_env(prices_config.alpaca, env, web_log=web_log)
         prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
         services = {"caller_prefix": prefix + "research.screen", "news": news, "bars": bars,
-                    "prices_config": prices_config, "trades": trades}
+                    "prices_config": prices_config, "trades": trades,
+                    "edgar": edgar}                # shared with the Risk department (D55): one refusal stops both
         return cls(paths, config, settings, mandate, db, clk, load_calendar(paths.root), finviz,
                    provider, departments, services, rehearsal, news_settings)
 
@@ -269,7 +272,12 @@ def default_departments(paths: Paths, config: CompanyConfig) -> list[Department]
     from company.departments.audit.department import Audit
     from company.departments.executive.department import Executive
     from company.departments.research.department import Research
-    return [Audit(), Research(), Executive()]
+    out: list[Department] = [Audit(), Research(), Executive()]
+    if "risk" in config.departments:                       # D55: code only, shadow mode
+        from company.departments.risk.department import Risk
+        from company.departments.risk.rules import RiskSettings
+        out.append(Risk(RiskSettings.load(paths.root / "config" / "risk.yaml")))
+    return out
 
 
 def _provider(settings: LLMSettings, dry_run: bool, environ: Mapping[str, str]) -> Provider | None:

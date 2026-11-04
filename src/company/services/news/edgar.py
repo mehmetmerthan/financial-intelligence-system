@@ -20,6 +20,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from functools import cached_property
+from itertools import zip_longest
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
@@ -175,6 +176,24 @@ def release_match(ex: Exhibit, headline: str, day: dt.date, names: frozenset[str
     return Match(ok=not reasons, title=title, score=round(score, 2), reason="; ".join(reasons))
 
 
+@dataclass(frozen=True)
+class Filing:
+    form: str
+    filed: dt.date
+    accession: str
+    items: tuple[str, ...]            # 8-K item numbers ("3.02"), empty for other forms
+    url: str                          # the primary document (or the filing's folder)
+
+
+@dataclass
+class FilingList:
+    filings: list[Filing] = field(default_factory=list)
+    company: str = ""
+    found: bool = False               # the ticker is in EDGAR's ticker list
+    requests: int = 0
+    note: str = ""                    # why nothing was read (off, refused, not listed, an error)
+
+
 class Edgar:
     def __init__(self, settings: SecSettings, cache_dir: Path, web_log: WebLog | None = None, transport: Any = None,
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
@@ -241,6 +260,40 @@ class Edgar:
                 out.note = f"no {'/'.join(self.s.forms)} filed {since}..{until}"
         except EdgarError as e:
             out.note = str(e)[:300]
+        return out
+
+    def filings(self, ticker: str, since: dt.date, until: dt.date) -> FilingList:
+        """Every filing in the company's recent-filings list filed since..until, newest first, with the 8-K item
+        numbers: one request, plus the ticker map once a day (the Risk department, D55)."""
+        out = FilingList()
+        if not self.enabled:
+            out.note = f"SEC EDGAR is off: no contact email (.env {self.s.contact_email_env})"
+            return out
+        if self.refused:
+            out.note = f"SEC EDGAR stopped for this run after a refusal ({self.refused})"
+            return out
+        try:
+            cik, out.company, used = self._cik(ticker)
+            out.requests += used
+            if cik is None:
+                out.note = f"{ticker} is not in EDGAR's ticker list"
+                return out
+            out.found = True
+            subs = self._json(f"{self.s.data_url}/submissions/CIK{cik:010d}.json")
+            out.requests += 1
+            recent = subs.get("filings", {}).get("recent", {})
+            for form, day, acc, items, doc in zip_longest(recent.get("form", []), recent.get("filingDate", []),
+                                                          recent.get("accessionNumber", []), recent.get("items", []),
+                                                          recent.get("primaryDocument", []), fillvalue=""):
+                filed = dt.date.fromisoformat(day)
+                if not since <= filed <= until:
+                    continue
+                folder = f"{self.s.base_url}/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
+                out.filings.append(Filing(form=form, filed=filed, accession=acc,
+                                          items=tuple(i.strip() for i in (items or "").split(",") if i.strip()),
+                                          url=f"{folder}/{doc}" if doc else folder))
+        except (EdgarError, ValueError) as e:
+            out.note = f"{type(e).__name__}: {e}"[:300]
         return out
 
     def close(self) -> None:

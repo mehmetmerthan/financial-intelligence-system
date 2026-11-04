@@ -190,6 +190,31 @@ class CandidatesProposed(StepResult):
     left_out: list[dict[str, Any]] = []      # the specialist's usable rows not proposed, with its reasons
 
 
+class RiskFlag(Contract):
+    code: str                                # offering | unregistered_sale | delisting_notice | reverse_split | thin_liquidity
+    severity: Literal["veto", "warn"]
+    detail: str                              # what was seen, with its date
+    source: str                              # sec | alpaca
+    url: str = ""
+
+
+class RiskCheck(Contract):
+    ticker: str
+    role: Literal["candidate", "baseline"]
+    flags: list[RiskFlag] = []
+    would_veto: bool = False                 # a flag of severity veto (shadow mode: nothing is vetoed)
+    checked: list[str] = []                  # the sources that answered: sec, alpaca_splits, alpaca_bars
+    missing: list[str] = []                  # the sources that did not, with the reason
+
+
+@message_type("risk.assessed")
+class RiskAssessed(StepResult):
+    mode: Literal["shadow", "veto"] = "shadow"
+    checks: list[RiskCheck] = []
+    sec_requests: int = 0
+    alpaca_requests: int = 0
+
+
 @message_type("baseline.drawn")
 class BaselineDrawn(StepResult):
     tickers: list[str] = []
