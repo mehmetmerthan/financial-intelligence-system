@@ -21,6 +21,10 @@ targets:
   - {section_id: home, name: home, priority: P1, url: "https://finviz.com/"}              # captured (MCP)
 
   # ---------------------------------------------------------------- screener (P1)
+  # 2026-10-22 (owner's go, up to 10 loads): the screener moved to /screener/stocks on 2026-10-21; the price
+  # capture's page rendered, to see which columns a free user is shown and how they are formatted
+  - {section_id: screener.views, name: stocks_prices_c1, priority: P1, ready: "table",
+     url: "https://finviz.com/screener/stocks?v=151&t=SPY,BBAI,BETR,BKSY,BMBL,BMEA,CAST,CRML,DGXX,DQ,ENVX,FLNC,GLND,GOGO,GRML,HYFT,INMD,LAES,MAN,MXCT&c=1,86,87,88,65,81,66,67"}
   - {section_id: screener.views, name: v111_default, priority: P1, url: "https://finviz.com/screener"}   # captured (MCP)
   - {section_id: screener.filters, name: all_ft4, priority: P1, url: "https://finviz.com/screener?v=111&ft=4"}  # captured (MCP)
   - {section_id: screener.filters, name: fundamental_ft2, priority: P1, url: "https://finviz.com/screener?v=111&ft=2"}  # captured (MCP, verification)

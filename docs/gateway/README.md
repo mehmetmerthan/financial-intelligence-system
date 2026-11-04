@@ -40,6 +40,8 @@ recorded in [0001-finviz-gateway](../decisions/0001-finviz-gateway.md).
 
 Library only (not a tool, not in MCP): `price_bars(tickers)` returns open/high/low/price/prev close/volume for the v0 audit, 20 tickers per screener page, without mandatory filters or a screen-log entry; a failed chunk is reported in `failed_tickers` while the others load ([v0 §6.2](../versions/v0.md)).
 
+Library only, for the news reader (branch 2026-10-16, [0002 D46](../decisions/0002-foundation-decisions.md)): `news_article(link)` reads a Finviz-hosted article page (`/news/<id>/<slug>`, the links `get_news` returns; `is_news_link(link)` tells them apart) and returns its visible title, byline and body blocks (parser `parsers/article.py`, catalog section `news.article`; nothing outside the article body is read). One counted page load, cached for a day; no retries; its own block rule (below).
+
 The AI chooses the filters itself. The flow is: `list_filters`, then `describe_filter` or `find_option`, then
 `build_screen`, then `run_screen`. Fixed tools take no Finviz codes.
 
@@ -131,6 +133,10 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
 - **Retries.** Only network errors and HTTP 5xx are retried (twice, backoff 2 s then 6 s).
 - **Blocking.** A 403, a 429 or a CAPTCHA raises `BlockedError` at once, with no retry. It also opens a circuit
   breaker that refuses Finviz requests for 30 minutes. Cached results are still served while the breaker is open.
+- **Article pages (D46).** On a Finviz-hosted article page (`news_article`) a 403, a 429 or a CAPTCHA raises
+  `ArticleBlockedError` instead: article pages stop for the rest of the America/New_York day (`articles_blocked` in
+  `fetcher.status()`), the circuit breaker stays closed, so quote and screener pages and the run go on. The news reader
+  then uses other sources and the run reports the block.
 - **Caps:**
   - 500 requests per America/New_York day. Gateway loads do not count against the 400-load mapping budget.
   - per call: 100 tickers, 5 preset pages, 10 screen pages.
@@ -144,15 +150,24 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
   - Elite-only options and filters are rejected;
   - two options of one filter are rejected.
   - v0 executes only the custom view 151, whose rows map to column keys.
+  - Since 2026-10-21 the screener is at `/screener/stocks` (ETFs at `/screener/etf`) and draws its table from a JSON
+    block: the gateway reads each column from its key and formats it as the page shows it
+    (`catalog/screener/page_columns.json`; 111 of the 113 stock columns mapped, so the presets run; 52W Range and
+    Candlestick, which the page computes or codes, and the 17 ETF-only columns are refused);
+    tickers the stocks page lacks (SPY) are asked once from the ETF screener (D48).
 - **Mandatory filters and row bounds.** `config/finviz_rules.yaml` holds the firm's universe (owner decision
   2026-10-10, [0002 D43](../decisions/0002-foundation-decisions.md)), applied to every `run_screen` and
   `run_preset_screen`:
-  - `required_filters` (`cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200`, `ind_stocksonlyspac`) is validated at
+  - `required_filters` (`cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200`, `industry_stocksexshell`: Finviz's name since
+    2026-10-21 for `ind_stocksonlyspac`, D48) is validated at
     startup and appended to every screen. If a caller passes another option of the same filter, that is an error
     (even a narrower option: a known v0 limitation). A preset that contradicts the rules (`large_cap_gainers`) is
     refused and is not offered in the tool description or input schema (agents and MCP).
-  - `row_bounds` (`market_cap` >= 50,000,000) covers what no single free option expresses: the column is added to
-    every screen, and rows outside the bound or without a value are dropped before they are returned or logged.
+  - `row_bounds` (`market_cap` >= 50,000,000; `prev_close` >= 1 since 2026-10-26, the $1 floor on the last close,
+    D49) covers what no single free option expresses: the column is added to every screen, and rows outside the bound
+    or without a value are dropped before they are returned or logged.
+  - `required_columns` (`news_time` since 2026-10-26, D49): columns every screen returns (the research step's
+    candidate rule reads the age of each row's newest headline).
     `meta.rows_loaded`, `meta.rows_dropped` and `meta.rows_dropped_empty` count them, and a note says so.
   - `price_bars()` and `track_prices` are not screens and are not limited.
 - **Screen log.** Every executed screen is written to `data/screen_log.jsonl`. The `ScreenLogStore` interface lets a

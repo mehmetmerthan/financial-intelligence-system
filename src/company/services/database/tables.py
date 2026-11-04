@@ -118,6 +118,7 @@ class CandidateRow(Base):
     reason: Mapped[str] = mapped_column(Text)
     screen_id: Mapped[int] = mapped_column(ForeignKey("screens.id"))
     status: Mapped[str] = mapped_column(String(16), default="proposed")
+    added_by_code: Mapped[bool] = mapped_column(Boolean, default=False)   # schema 5: the candidate rule (2026-10-26)
     __table_args__ = (UniqueConstraint("run_id", "ticker"),)
 
 
@@ -207,6 +208,12 @@ class PriceBarRow(Base):
     prev_close: Mapped[Optional[float]] = mapped_column(Float)
     volume: Mapped[Optional[float]] = mapped_column(Float)
     capture_id: Mapped[int] = mapped_column(ForeignKey("price_captures.id"))
+    # schema 4 (D47): where each value came from, and the Alpaca cross-check of a Finviz close
+    open_source: Mapped[str] = mapped_column(String(32), default="")      # alpaca.sip.daily_bar | ""
+    close_source: Mapped[str] = mapped_column(String(32), default="")     # finviz.prev_close | alpaca.sip.daily_bar
+    alpaca_close: Mapped[Optional[float]] = mapped_column(Float)          # Alpaca's close next to a Finviz close
+    close_diff_pct: Mapped[Optional[float]] = mapped_column(Float)        # (alpaca - finviz) / finviz * 100
+    close_check: Mapped[str] = mapped_column(String(16), default="")      # "" | ok | differs (above the threshold)
     __table_args__ = (UniqueConstraint("ticker", "session"),)
 
 
@@ -230,6 +237,99 @@ class OutcomeRow(Base):
     flags: Mapped[list[Any]] = mapped_column(default=list)
     measured_at: Mapped[Optional[dt.datetime]]
     __table_args__ = (UniqueConstraint("subject_type", "subject_id", "ticker", "horizon"),)
+
+
+class OpenOutcomeRow(Base):
+    """Open-based measures (D47), next to the close-to-close outcomes, which stay the primary measure.
+
+    Entry = the open of the same entry session as the close-based outcome. Horizon 0 is the day-1 move (that session's
+    open to its close); horizon N runs from that open to the close of the session N sessions after the entry session,
+    the close-based outcome's exit. So 1 + open-based return = (1 + day-1 move) x (1 + close-to-close return)."""
+    __tablename__ = "open_outcomes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    subject_type: Mapped[str] = mapped_column(String(16))
+    subject_id: Mapped[int] = mapped_column(Integer)
+    ticker: Mapped[str] = mapped_column(String(16))
+    subject_at: Mapped[dt.datetime]
+    horizon: Mapped[int] = mapped_column(Integer)             # 0 = day-1 move
+    entry_session: Mapped[dt.date] = mapped_column(Date)
+    exit_session: Mapped[dt.date] = mapped_column(Date)
+    entry_open: Mapped[Optional[float]] = mapped_column(Float)
+    exit_close: Mapped[Optional[float]] = mapped_column(Float)
+    ret: Mapped[Optional[float]] = mapped_column(Float)
+    spy_return: Mapped[Optional[float]] = mapped_column(Float)
+    excess: Mapped[Optional[float]] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(16))           # pending | measured | missing_data | ticker_missing
+    flags: Mapped[list[Any]] = mapped_column(default=list)
+    measured_at: Mapped[Optional[dt.datetime]]
+    __table_args__ = (UniqueConstraint("subject_type", "subject_id", "ticker", "horizon"),)
+
+
+class CorporateActionRow(Base):
+    """Stock splits from Alpaca's corporate actions (D47). A split whose ex-date falls after an outcome's entry
+    session and on or before its exit flags the close-to-close outcome and adjusts the open-based one."""
+    __tablename__ = "corporate_actions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ticker: Mapped[str] = mapped_column(String(16))
+    kind: Mapped[str] = mapped_column(String(16))             # forward_split | reverse_split
+    ex_date: Mapped[dt.date] = mapped_column(Date)
+    new_rate: Mapped[float] = mapped_column(Float)
+    old_rate: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(32))
+    fetched_at: Mapped[dt.datetime]
+    __table_args__ = (UniqueConstraint("ticker", "kind", "ex_date"),)
+
+
+# ----------------------------------------------------------------------------- news texts (schema 4, D46)
+class NewsItemRow(Base):
+    """Every headline in the analyst's list and what happened to it: read in full, same event as another, over the
+    limit, no text found (with the reason), skipped (an AP earnings snapshot), or older than the fresh window.
+    `attempts` records each source tried."""
+    __tablename__ = "news_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    ticker: Mapped[str] = mapped_column(String(16))
+    position: Mapped[int] = mapped_column(Integer)            # order on the Finviz page (0 = newest)
+    headline: Mapped[str] = mapped_column(Text)
+    news_source: Mapped[str] = mapped_column(String(64), default="")
+    news_datetime: Mapped[Optional[dt.datetime]]
+    link: Mapped[str] = mapped_column(Text, default="")       # as listed on Finviz
+    fresh: Mapped[bool] = mapped_column(Boolean, default=False)
+    event: Mapped[Optional[int]] = mapped_column(Integer)     # event group within the ticker (fresh and catalyst)
+    role: Mapped[str] = mapped_column(String(16))             # catalyst | press_release | other | older
+    status: Mapped[str] = mapped_column(String(16))           # read | same_event | over_limit | no_text | skipped | older
+    reason: Mapped[str] = mapped_column(String(64), default="")
+    article_ref: Mapped[str] = mapped_column(String(8), default="")
+    attempts: Mapped[list[Any]] = mapped_column(default=list)
+    __table_args__ = (UniqueConstraint("run_id", "ticker", "position"),)
+
+
+class NewsArticleRow(Base):
+    """The full text given to the analyst for one event, with the page it came from."""
+    __tablename__ = "news_articles"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    ticker: Mapped[str] = mapped_column(String(16))
+    ref: Mapped[str] = mapped_column(String(8))                # A1, A2, ... (the analyst cites it)
+    position: Mapped[int] = mapped_column(Integer)             # the headline it is the text of
+    headline: Mapped[str] = mapped_column(Text)
+    news_source: Mapped[str] = mapped_column(String(64), default="")
+    headline_date: Mapped[str] = mapped_column(String(10), default="")
+    url: Mapped[str] = mapped_column(Text)                     # the source URL the text was read from
+    site: Mapped[str] = mapped_column(String(128), default="")
+    source_kind: Mapped[str] = mapped_column(String(16))       # finviz | wire | free | other | sec
+    method: Mapped[str] = mapped_column(String(16))            # gateway | browser | edgar
+    title: Mapped[str] = mapped_column(Text, default="")       # as extracted from the page
+    published: Mapped[str] = mapped_column(String(64), default="")
+    text: Mapped[str] = mapped_column(Text)                    # exactly what the analyst received
+    chars_extracted: Mapped[int] = mapped_column(Integer, default=0)
+    chars_trimmed: Mapped[int] = mapped_column(Integer, default=0)
+    removed: Mapped[list[Any]] = mapped_column(default=list)   # boilerplate sections taken out
+    truncated: Mapped[bool] = mapped_column(Boolean, default=False)
+    fetched_at: Mapped[dt.datetime]
+    seconds: Mapped[float] = mapped_column(Float, default=0.0)
+    __table_args__ = (UniqueConstraint("run_id", "ticker", "ref"),)
 
 
 # ----------------------------------------------------------------------------- LLM calls

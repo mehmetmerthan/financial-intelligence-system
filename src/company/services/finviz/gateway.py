@@ -21,6 +21,7 @@ from .models import (AnalystRatingsResult, BuildScreenResult, DescribeFilterResu
                      ListColumnsResult, ListFiltersResult, ListSignalsResult, Meta, Models, NewsResult,
                      PresetScreenResult, PriceBarsResult, QuoteResult, Result, ScreenResult, TrackPricesResult)
 from .normalize import Context, MarketCalendar, convert, expand_cell, news_datetimes, normalize_record
+from .parsers.article import parse_article_page
 from .parsers.quote import HEADER, INSIDER, NEWS, PROFILE, RATINGS, STOCK, WHY, parse_quote_page
 from .parsers.screener import parse_screener_page
 from .rules import Rules, save_debug_page
@@ -29,6 +30,7 @@ from .screener_tools import ScreenerTools, normalize_tickers
 
 QUOTE_PARSER = "quote_page.v3"        # cache entries are keyed by parser id + URL (v3: news_table_missing)
 SCREENER_PARSER = "screener_page.v1"
+ARTICLE_PARSER = "news_article.v1"    # Finviz-hosted article pages (D46)
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
 PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 66, 67)   # ticker, open, high, low, price, prev close, change, volume
@@ -174,6 +176,12 @@ class FinvizGateway:
             rows += [model(**self._row(cells, b["parts"]["columns"], "track_prices", ctx)) for cells in raw_rows]
         returned = {r.ticker for r in rows}
         missing = [t for t in tick if t not in returned]
+        if missing:                                  # ETFs (SPY) are on the ETF screener since 2026-10-21
+            res, extra = self._etf_rows(missing, ids, "track_prices", "track_prices", model)
+            results += res
+            rows += extra
+            returned |= {r.ticker for r in extra}
+            missing = [t for t in missing if t not in returned]
         notes = [f"Finviz returned no row for {', '.join(missing)} (unknown or delisted tickers are dropped silently)"] if missing else []
         return TrackPricesResult(meta=self._meta("track_prices", results, notes=notes), rows=rows, missing_tickers=missing)
 
@@ -201,9 +209,33 @@ class FinvizGateway:
             rows += [model(**self._row(cells, b["parts"]["columns"], "run_screen", ctx)) for cells in raw_rows]
         returned = {r.ticker for r in rows}
         missing = [t for t in tick if t not in returned and t not in failed]
+        if missing:                                  # ETFs (SPY) are on the ETF screener since 2026-10-21
+            try:
+                res, extra = self._etf_rows(missing, list(PRICE_BAR_COLUMNS), "price_bars", "run_screen", model)
+                results += res
+                rows += extra
+                returned |= {r.ticker for r in extra}
+            except (FetchError, ParseError) as e:
+                failed += missing
+                errors.append(f"{', '.join(missing)} (ETF screener): {type(e).__name__}: {e}")
+            missing = [t for t in tick if t not in returned and t not in failed]
         notes = [f"Finviz returned no row for {', '.join(missing)}"] if missing else []
         return PriceBarsResult(meta=self._meta("price_bars", results, notes=notes + errors), rows=rows,
                                missing_tickers=missing, failed_tickers=failed, errors=errors)
+
+    def _etf_rows(self, tickers: list[str], ids: list[int], capability: str, parse_as: str, model: Any
+                  ) -> tuple[list[FetchResult], list]:
+        """Tickers the stocks screener did not return, asked once from the ETF screener (/screener/etf, the same page
+        and columns; since 2026-10-21 the stocks screener lists stocks only, so SPY is there)."""
+        results, rows = [], []
+        for i in range(0, len(tickers), TICKERS_PER_REQUEST):
+            b = self.tools.build_screen(tickers=tickers[i:i + TICKERS_PER_REQUEST], columns=ids)
+            url = b["url"].replace("/screener/stocks?", "/screener/etf?", 1)
+            res, _total, raw_rows = self._screen_pages(url, b["parts"]["columns"], 1, capability, parse_as=parse_as)
+            results += res
+            ctx = self._ctx(res[0])
+            rows += [model(**self._row(cells, b["parts"]["columns"], parse_as, ctx)) for cells in raw_rows]
+        return results, rows
 
     # ================================================================== quote page (network, shared)
     def get_quote(self, ticker: str) -> QuoteResult:
@@ -257,6 +289,32 @@ class FinvizGateway:
         return InsiderResult(meta=self._meta("get_insider", [r], notes=notes, parse_warnings=warnings,
                                              sections=[INSIDER, STOCK]),
                              insider_trading=rows, snapshot=snapshot)
+
+    # ================================================================== Finviz-hosted articles (library only, D46)
+    def is_news_link(self, link: str) -> bool:
+        """True for a Finviz-hosted article link as get_news lists it (/news/<id>/<slug>)."""
+        return self.fetcher.is_news_link(link)
+
+    def news_article(self, link: str) -> dict:
+        """The visible text of a Finviz-hosted article page: one page load, logged and capped like every Finviz load.
+
+        Not a capability: the news reader (services/news) calls it so agents never browse (D16). Article pages have
+        their own block rule: a 403 / 429 / CAPTCHA stops them for the New York day (ArticleBlockedError) and never
+        opens the circuit breaker, so they cannot stop a run. Parsed results are cached for a day (an article does not
+        change); a page that fails to parse gets a masked debug copy like any other."""
+        if not self.fetcher.is_news_link(link):
+            raise ValidationError("link", link, "not a Finviz-hosted news article link (/news/<id>/...)")
+
+        def parse(text: str, final_url: str, fetched_at: dt.datetime) -> dict:
+            try:
+                return parse_article_page(text)
+            except ParseError as e:
+                raise self._debug(e, text, final_url, "news_article") from None
+
+        r = self.fetcher.get(link, parse, ARTICLE_PARSER, self.config.ttl.get("article", 86400), note="news_article",
+                             kind="article")
+        return {"url": r.url, "fetched_at": r.fetched_at.isoformat(), "from_cache": r.from_cache,
+                "requests_used": r.requests_used, **r.data}
 
     # ================================================================== dispatch and health
     def call(self, capability: str, arguments: dict | None = None, caller: str | None = None) -> Result:
@@ -471,7 +529,7 @@ class FinvizGateway:
 
             def parse(text: str, final_url: str, fetched_at: dt.datetime) -> dict:
                 try:
-                    data = parse_screener_page(text, headers)
+                    data = parse_screener_page(text, headers, ids, self.catalog.page_columns)
                     ctx = self._ctx(FetchResult(data, final_url, fetched_at, False, 0))
                     for cells in data["rows"]:
                         self._row(cells, ids, parse_as or capability, ctx)

@@ -22,9 +22,9 @@
       ],
       "prompt_tokens": {
         "docs/finviz/roles/screener_specialist.md": 1866,
-        "docs/finviz/screener-tree.stock.md": 2468
+        "docs/finviz/screener-tree.stock.md": 2482
       },
-      "prompt_tokens_total": 4334
+      "prompt_tokens_total": 4348
     },
     "news_analyst": {
       "purpose": "Follows company and market news and explains price moves.",

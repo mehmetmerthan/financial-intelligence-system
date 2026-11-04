@@ -13,11 +13,16 @@ from .conftest import ROOT
 
 PACKAGE = ROOT / "src" / "company" / "services" / "finviz"
 FETCHER = PACKAGE / "fetcher.py"
-HTTP_MODULES = {"httpx", "httpx2", "requests", "aiohttp", "urllib3", "http.client", "urllib.request", "playwright", "socket"}
+HTTP_MODULES = {"httpx", "httpx2", "requests", "aiohttp", "urllib3", "http.client", "urllib.request", "playwright", "socket",
+                "selenium", "undetected_chromedriver"}
 # Network modules: the only files that may import an HTTP client (repo-relative patterns; `*` stays inside one folder).
 # LLM provider adapters use the official SDKs (anthropic, openai); they are listed so an adapter may pass an HTTP
-# client to its SDK.
-NETWORK_MODULES = ("src/company/services/finviz/fetcher.py", "src/company/llm/providers/*.py")
+# client to its SDK. D32 as widened by the owner on 2026-10-16 (D45-D47): the browser that reads news pages, the SEC
+# EDGAR client and the Alpaca market-data client. finviz.com still appears only in fetcher.py: Finviz-hosted article
+# pages go through FinvizGateway.
+NETWORK_MODULES = ("src/company/services/finviz/fetcher.py", "src/company/llm/providers/*.py",
+                   "src/company/services/news/browser.py", "src/company/services/news/edgar.py",
+                   "src/company/services/prices/alpaca.py")
 # scripts/mapping is the closed mapping-phase toolchain (own page budget; new loads need owner approval, CLAUDE.md)
 EXEMPT = ROOT / "scripts" / "mapping"
 
@@ -57,10 +62,22 @@ def test_only_network_modules_import_an_http_client():
 def test_network_allowlist_matches_only_its_files():
     assert is_network_module(FETCHER)
     assert is_network_module(ROOT / "src" / "company" / "llm" / "providers" / "anthropic.py")
+    services = ROOT / "src" / "company" / "services"
+    for module in (services / "news" / "browser.py", services / "news" / "edgar.py", services / "prices" / "alpaca.py"):
+        assert is_network_module(module), module
     for other in (PACKAGE / "gateway.py", ROOT / "src" / "company" / "llm" / "gateway.py",
                   ROOT / "src" / "company" / "llm" / "providers" / "sub" / "x.py",
-                  ROOT / "tests" / "src" / "company" / "services" / "finviz" / "fetcher.py"):
+                  ROOT / "tests" / "src" / "company" / "services" / "finviz" / "fetcher.py",
+                  services / "news" / "reader.py", services / "news" / "extract.py", services / "web_log.py"):
         assert not is_network_module(other), other
+
+
+def test_only_the_browser_module_drives_a_browser():
+    """D45: undetected-chromedriver and selenium are imported by services/news/browser.py alone."""
+    drivers = {"selenium", "undetected_chromedriver"}
+    users = sorted(str(p.relative_to(ROOT)) for p in python_files()
+                   if any(m.split(".")[0] in drivers for m in imported_modules(p)))
+    assert users == [str((ROOT / "src" / "company" / "services" / "news" / "browser.py").relative_to(ROOT))]
 
 
 def test_finviz_host_appears_only_in_the_fetcher():

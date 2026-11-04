@@ -67,6 +67,28 @@ TARGETS = [
     ("crypto", "crypto", "crypto", "https://finviz.com/crypto", "page"),
     ("api_statement", "api", "statement_TDUP_IA", "https://finviz.com/api/statement?t=TDUP&so=F&s=IA", "api"),
     ("api_options_chain", "api", "options_TDUP", "https://finviz.com/api/options/TDUP?expiry=2026-11-20", "api"),
+    # 2026-10-22, owner's go (up to 10 loads): the screener moved to /screener/stocks on 2026-10-21 and the run's
+    # health check failed. The c1 screen as the gateway built it (old address, old filter code: the redirect is
+    # recorded hop by hop), and the filter list on the new address (labels and option codes).
+    ("screener_stocks_c1_redirect", "screener.views", "stocks_c1_rules",
+     "https://finviz.com/screener?v=151&f=cap_smallunder,sh_price_o1,sh_avgvol_o200,ind_stocksonlyspac"
+     "&c=0,1,2,3,4,5,6,7,65,66,67", "page"),
+    ("screener_stocks_filters_all", "screener.filters", "stocks_all_ft4", "https://finviz.com/screener/stocks?v=111&ft=4",
+     "page"),
+    # the renamed filter: the c1 rules without the industry filter, and with "Shell Companies" (counts only)
+    ("screener_stocks_count_no_industry", "screener.views", "stocks_c1_no_industry",
+     "https://finviz.com/screener/stocks?v=111&f=cap_smallunder,sh_avgvol_o200,sh_price_o1", "page"),
+    ("screener_stocks_count_shell", "screener.views", "stocks_c1_shell",
+     "https://finviz.com/screener/stocks?v=111&f=cap_smallunder,industry_shellcompanies,sh_avgvol_o200,sh_price_o1", "page"),
+    # the price capture's page on the new address: SPY and 19 of c1's tracked tickers, the capture's columns
+    ("screener_stocks_prices", "screener.views", "stocks_prices_c1",
+     "https://finviz.com/screener/stocks?v=151&t=SPY,BBAI,BETR,BKSY,BMBL,BMEA,CAST,CRML,DGXX,DQ,ENVX,FLNC,GLND,GOGO,GRML,"
+     "HYFT,INMD,LAES,MAN,MXCT&c=1,86,87,88,65,81,66,67", "page"),
+    # the renamed filter counted again close in time to the two counts above; SPY on the ETF screener
+    ("screener_stocks_count_exshell", "screener.views", "stocks_c1_exshell",
+     "https://finviz.com/screener/stocks?v=111&f=cap_smallunder,industry_stocksexshell,sh_avgvol_o200,sh_price_o1", "page"),
+    ("screener_etf_spy", "screener.views", "etf_prices_spy",
+     "https://finviz.com/screener/etf?v=151&t=SPY&c=1,86,87,88,65,81,66,67", "page"),
 ]
 
 CHALLENGE_MARKERS = ("cf-chl", "challenge-platform", "captcha", "Just a moment...", "Attention Required")
@@ -167,6 +189,8 @@ def main() -> int:
                 except mask_hidden_data.MaskingError as err:
                     failures.append(f"{page_type}: masking failed: {err}")
                     print(f"ERROR {page_type}: masking failed: {err}")
+                    out.unlink()                                  # never keep an unmasked page (owner rule)
+                    man.pop(key, None)
                 imc.save_manifest(man)
                 entry["fixture"] = out.relative_to(common.ROOT).as_posix()
             entry["challenge_or_block"] = challenge

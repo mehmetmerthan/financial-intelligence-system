@@ -39,7 +39,7 @@ def test_cli_validation_error_exit_code(tmp_path):
 
 def test_cli_build_only_prints_url(tmp_path):
     out = cli("screen", "--filter", "geo_usa", "--columns", "1,65", "--build-only", data_dir=tmp_path)
-    assert out.stdout.strip() == "https://finviz.com/screener?v=151&f=geo_usa&c=1,65"   # mandatory filters: at run time
+    assert out.stdout.strip() == "https://finviz.com/screener/stocks?v=151&f=geo_usa&c=1,65"   # mandatory filters: at run time
 
 
 def test_mcp_server_over_stdio(tmp_path):

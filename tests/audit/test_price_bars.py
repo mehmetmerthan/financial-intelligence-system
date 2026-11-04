@@ -33,15 +33,18 @@ def test_bars_have_ohlc_prev_close_and_volume_without_rules_or_screen_log(tmp_pa
     assert set(bars) == {"KOSS", "MSFT", "TDUP", "SPY"}
     assert set(bars["MSFT"]) == {"ticker", "open_price", "high_price", "low_price", "price", "prev_close", "change_pct",
                                  "volume"}
-    assert r.missing_tickers == ["ZZZZ"] and r.failed_tickers == [] and r.meta.requests_used == 1
+    assert r.missing_tickers == ["ZZZZ"] and r.failed_tickers == [] and r.meta.requests_used == 2
     assert "f=" not in site.calls[0] and r.meta.capability == "price_bars"
+    assert "/screener/etf?v=151&t=ZZZZ&" in site.calls[1]          # a ticker the stocks page lacks: the ETF screener
     assert not (tmp_path / "data" / "screen_log.jsonl").exists()
 
 
 def test_tickers_are_loaded_twenty_per_page(tmp_path):
     site = FixtureSite()
     r = gateway(tmp_path, site).price_bars([f"T{i:02d}" for i in range(21)] + ["MSFT"])
-    assert len(site.calls) == 2 and r.meta.requests_used == 2
+    # 2 stock pages (20 + 2 tickers); the 21 it lacks on the ETF screener (since 2026-10-21): 2 more
+    assert len(site.calls) == 4 and r.meta.requests_used == 4
+    assert [c.split("?")[0].rsplit("/", 1)[1] for c in site.calls] == ["stocks", "stocks", "etf", "etf"]
 
 
 def test_a_failed_chunk_is_reported_and_the_rest_still_loads(tmp_path):

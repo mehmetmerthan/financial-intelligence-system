@@ -52,21 +52,24 @@ def test_track_prices_reports_missing_tickers(make_gateway, site):
     r = gw.track_prices(["MSFT", "tdup", "ZZZZQ", "MSFT"])
     d = r.to_dict()
     assert [x["ticker"] for x in d["rows"]] == ["MSFT", "TDUP"] and d["missing_tickers"] == ["ZZZZQ"]
-    assert set(d["rows"][0]) == {"ticker", "price", "change_pct", "volume"} and r.meta.requests_used == 1
-    assert "&t=MSFT,TDUP,ZZZZQ&c=1,65,66,67" in site.calls[0]
+    assert set(d["rows"][0]) == {"ticker", "price", "change_pct", "volume"} and r.meta.requests_used == 2
+    assert "/screener/stocks?v=151&t=MSFT,TDUP,ZZZZQ&c=1,65,66,67" in site.calls[0]
+    assert "/screener/etf?v=151&t=ZZZZQ&c=1,65,66,67" in site.calls[1]          # a ticker the stocks page lacks
 
 
 def test_track_prices_chunks_of_20(make_gateway, site):
     gw = make_gateway(at=captured(ALL_COLUMNS))
     tickers = ["MSFT", "TDUP", "KOSS", "SPY"] + [f"ZZ{i}" for i in range(21)]
     r = gw.track_prices(tickers)
-    assert r.meta.requests_used == 2 and len(site.calls) == 2 and len(r.missing_tickers) == 21
+    # 2 stock pages, then the 21 tickers they lacked on the ETF screener (20 per page): 2 more
+    assert r.meta.requests_used == 4 and len(site.calls) == 4 and len(r.missing_tickers) == 21
+    assert all("/screener/etf?" in c for c in site.calls[2:])
 
 
 def test_run_preset_screen_with_mandatory_filter(make_gateway, site, tmp_path):
     gw = make_gateway(at=captured(ALL_COLUMNS), rules=["geo_usa"])
     r = gw.run_preset_screen("large_cap_gainers", caller="test")
-    assert site.calls[0] == "https://finviz.com/screener?v=151&s=ta_topgainers&f=cap_largeover,geo_usa&c=1,2,3,4,6,65,66,67,64"
+    assert site.calls[0] == "https://finviz.com/screener/stocks?v=151&s=ta_topgainers&f=cap_largeover,geo_usa&c=1,2,3,4,6,65,66,67,64"
     assert r.meta.mandatory_filters_applied == ["geo_usa"] and r.meta.total_results == 4
     assert set(r.rows[0].model_dump()) == {"ticker", "company", "sector", "industry", "market_cap", "price",
                                            "change_pct", "volume", "rel_volume"}
@@ -101,13 +104,13 @@ def test_run_screen_logs_and_mandatory_conflict(make_gateway, tmp_path):
     entry = json.loads((tmp_path / "data" / "screen_log.jsonl").read_text(encoding="utf-8").splitlines()[-1])
     assert entry["filters"] == ["cap_mega"] and entry["caller"] == "agent-7" and entry["total"] == 4
     with pytest.raises(ValidationError, match="mandatory"):
-        gw.run_screen("https://finviz.com/screener?v=151&f=geo_canada&c=1,65")
+        gw.run_screen("https://finviz.com/screener/stocks?v=151&f=geo_canada&c=1,65")
 
 
 def test_run_screen_revalidates_tampered_urls(make_gateway, site):
     gw = make_gateway()
     with pytest.raises(ValidationError, match="unknown filter code"):
-        gw.run_screen("https://finviz.com/screener?v=151&f=cap_zzzz&c=1,65")
+        gw.run_screen("https://finviz.com/screener/stocks?v=151&f=cap_zzzz&c=1,65")
     with pytest.raises(ValidationError, match="between 1 and 10"):
         gw.run_screen(gw.build_screen().url, pages=11)
     assert site.calls == []

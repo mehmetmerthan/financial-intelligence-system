@@ -7,7 +7,7 @@ fixtures and the validation outputs (`scripts/mapping/build_docs.py`); the rest 
 <!-- BEGIN GENERATED: coverage-summary -->
 - Capture date 2026-10-05; page loads used **239 / 400** (http_test 29, mcp 46, script 164); no CAPTCHA/403/429.
 - Inventory: 58 items, every one documented (`site-inventory.md` → documentation map); 25 section documents + `sections/other-pages.md` (13 pages).
-- Fixtures: 129 rendered_dom, 35 raw_http (manifest), all masked (MASK_VERSION 2).
+- Fixtures: 131 rendered_dom, 42 raw_http (manifest), all masked (MASK_VERSION 2).
 - Catalog: 50 field sections, **647 fields** (elite_only 24, free 623; 14 unverified), 513 distinct keys.
 - Screener: 107 filters (85 with free options, 22 Elite only), 5425 free options (3650 list items, 1774 with structured meaning, 1 unparsed), 34 signals, 133 sort options, 18 views, 130 custom columns (111 linked to a quote-page field).
 - Filter code validation (one load per filter): changed 85, unchanged 0, zero 0, error 0; baseline 11704; invalid codes are ignored (returns the unfiltered universe) (`screener/validation.md`).

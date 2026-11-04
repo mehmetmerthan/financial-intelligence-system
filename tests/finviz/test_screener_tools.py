@@ -64,7 +64,7 @@ def test_find_option_list_filter_needs_label(make_gateway):
 def test_build_screen_url(make_gateway):
     b = make_gateway().build_screen(filters=["cap_mega", "geo_usa"], signal="ta_topgainers", sort="marketcap",
                                     descending=True, columns=[1, "price", 66], tickers=["msft"])
-    assert b.url == "https://finviz.com/screener?v=151&s=ta_topgainers&f=cap_mega,geo_usa&o=-marketcap&t=MSFT&c=1,65,66"
+    assert b.url == "https://finviz.com/screener/stocks?v=151&s=ta_topgainers&f=cap_mega,geo_usa&o=-marketcap&t=MSFT&c=1,65,66"
 
 
 def test_build_screen_adds_ticker_column_and_defaults(make_gateway, catalog):
@@ -118,8 +118,8 @@ def test_required_filters_validated_at_startup(make_gateway, rules, problem):
 @pytest.mark.parametrize("url,problem", [
     ("https://example.com/screener?v=151&c=1", "not a finviz.com URL"),
     ("https://finviz.com/stock?t=MSFT", "not a screener URL"),
-    ("https://finviz.com/screener?v=151&r=21&c=1", "unsupported parameters"),
-    ("https://finviz.com/screener?f=cap_mega&c=1", "missing v=151"),
+    ("https://finviz.com/screener/stocks?v=151&r=21&c=1", "unsupported parameters"),
+    ("https://finviz.com/screener/stocks?f=cap_mega&c=1", "missing v=151"),
 ])
 def test_parse_screen_url_rejects(make_gateway, url, problem):
     with pytest.raises(ValidationError, match=problem):

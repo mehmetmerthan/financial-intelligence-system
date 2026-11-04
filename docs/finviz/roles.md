@@ -6,7 +6,7 @@ Role views generated from `config/roles.yaml`: the capabilities each future depa
 
 | Role | Purpose | Capabilities | Prompt files (tokens) |
 |---|---|---|---|
-| `screener_specialist` | Builds, validates and runs custom screens step by step; the only role that sees Finviz codes. | `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`, `build_screen`, `run_screen`, `run_preset_screen`, `track_prices`, `get_quote` | `docs/finviz/roles/screener_specialist.md` (1866)<br>`docs/finviz/screener-tree.stock.md` (2468) |
+| `screener_specialist` | Builds, validates and runs custom screens step by step; the only role that sees Finviz codes. | `list_filters`, `describe_filter`, `find_option`, `list_signals`, `list_columns`, `build_screen`, `run_screen`, `run_preset_screen`, `track_prices`, `get_quote` | `docs/finviz/roles/screener_specialist.md` (1866)<br>`docs/finviz/screener-tree.stock.md` (2482) |
 | `news_analyst` | Follows company and market news and explains price moves. | `get_news`, `get_market_news`, `get_quote`, `track_prices`, `run_preset_screen`, `get_calendar` | `docs/finviz/roles/news_analyst.md` (1625) |
 | `fundamental_technical_analyst` | Assesses valuation, financial statements, estimates, technical state and derivatives of single tickers. | `get_quote`, `get_financials`, `get_earnings`, `get_analyst_ratings`, `get_dividends`, `get_short_interest`, `get_options`, `get_ownership`, `get_etf_holdings`, `track_prices` | `docs/finviz/roles/fundamental_technical_analyst.md` (3055) |
 | `insider_analyst` | Watches insider and institutional buying and selling. | `get_insider`, `get_insider_market`, `get_ownership`, `get_manager_holdings`, `get_filings`, `get_quote` | `docs/finviz/roles/insider_analyst.md` (1497) |

@@ -10,7 +10,7 @@ Capture date 2026-10-06. **107 filters**, 5425 free options (3650 list items, 17
 - **Applies to**: `stock`, `etf` or `both`, from the SPY value of the matching screener column (`-` = metric missing for ETFs); `(inferred)` when no column exists (basis in filters.json).
 - Every filter also offers *Custom (Elite only)* ranges; their syntax is not visible to free users.
 - **Option semantics** (filters.json): `{operator, value | min/max, unit}` plus `measure`/`period`/`name` where needed. `basis` = `label` (stated in the label), `label+code` (direction from the code, e.g. `d15u` = under), `inferred` (e.g. "Up 5%" read as ≥ 5 %, "50% Above Price" as ≥ 50 %, "Overbought (70)" as RSI > 70; accepted by the owner), `label_typo_verified` (Finviz label has a typo, corrected after a load test; see the note at the filter). Counts by basis: inferred 133, label 1376, label+code 263, label_typo_verified 2.
-- Description, *Açıklama* and *Neden önemli*: based on Finviz's own tooltip; description_source `owner_reviewed` 107 (owner_reviewed = reviewed by the owner).
+- Description, *Açıklama* and *Neden önemli*: based on Finviz's own tooltip; description_source `ai_unreviewed` 1, `owner_reviewed` 106 (owner_reviewed = reviewed by the owner).
 
 ## Descriptive (22 filters)
 
@@ -35,12 +35,12 @@ Capture date 2026-10-06. **107 filters**, 5425 free options (3650 list items, 17
 - Applies to: **both** · availability: free · in All tab: yes
 - Options: 11 options (list): Basic Materials, Communication Services, Consumer Cyclical, Consumer Defensive, Energy, Financial, … Utilities
 
-### Industry — `ind`
-- Industry in which the company operates; also isolates ETFs or excludes funds.
-- *Açıklama:* Şirketin faaliyet gösterdiği endüstri; ETF'leri ayırmak veya fonları dışlamak için de kullanılır.
-- *Neden önemli:* Benzer iş modellerini karşılaştırmayı ve fonları hisselerden ayırmayı sağlar.
-- Applies to: **both** · availability: free · in All tab: yes
-- Options: 151 options (list): Stocks only (ex-Funds), Stocks only (ex-Funds & Shell Companies), Exchange Traded Fund, Advertising Agencies, Aerospace & Defense, Agricultural Inputs, … Waste Management
+### Industry — `industry`
+- Industry in which the company operates; also excludes shell companies (the stocks screener lists stocks only since 2026-10-21).
+- *Açıklama:* Şirketin faaliyet gösterdiği endüstri; kabuk şirketleri dışlamak için de kullanılır (hisse tarayıcısı 2026-10-21'den beri yalnızca hisseleri listeler).
+- *Neden önemli:* Benzer iş modellerini karşılaştırmayı ve kabuk şirketleri hisselerden ayırmayı sağlar.
+- Applies to: **stock** · availability: free · in All tab: yes
+- Options: 146 options (list): Stocks Only (ex-Shell Companies), Shell Companies, Advertising Agencies, Aerospace & Defense, Agricultural Inputs, Airlines, … Waste Management
 
 ### Country — `geo`
 - Country where the company is headquartered, or a regional group.

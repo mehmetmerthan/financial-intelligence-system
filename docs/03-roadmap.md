@@ -26,14 +26,16 @@ measurement freeze until the decision meeting (about 17–20 November 2026). Sta
 
 **Gate to v1:** at least 4 weeks and about 60 CEO predictions; the owner reviews the scorecard. The CEO's picks should beat the random baseline and SPY on average excess return, and confidence should be calibrated. If not, improve prompts, screens or data before adding complexity.
 
+**Built ahead, on a branch (owner decision 2026-10-16; decisions D45-D47):** full news texts for the analyst and Alpaca daily open and close with open-based measures. They start a new cohort, so they go live only when the owner switches (after a dry run and a rehearsal with the real models); cohort c1 keeps running unchanged on `main` meanwhile. Details: `versions/v0.md` §15 "Built 2026-10-16".
+
 ## v0.5 — Sharper inputs (only what v0's data asks for)
 
 Candidates, chosen by what v0 shows to be weak:
 - **News-first path:** ticker-tagged news feed → same filters ("reverse funnel"); tag each prediction with its path and compare.
-- **Full news text** (Alpaca news) instead of headlines only.
+- **Full news text** instead of headlines only: built 2026-10-16 (branch) from the article pages behind the Finviz headlines and SEC exhibits (D45, D46). Alpaca is not a news source.
 - **Earnings-date analysis:** v0 records the earnings date; if predictions near earnings behave differently, add a dedicated catalyst module.
-- **Filings:** SEC 8-K and offering filings to catch dilution early (`get_filings`).
-- **Price history from Alpaca** for gap-free measurement.
+- **Filings:** SEC 8-K and offering filings to catch dilution early (`get_filings`). Press-release exhibits of 8-Ks are already read as a news fallback (D46).
+- **Price history from Alpaca** for gap-free measurement: built 2026-10-16 (branch) as daily bars: the open of every session, closes Finviz missed, a cross-check, the day-1 move and open-based measures (D47).
 
 ## v1 — Paper trading
 

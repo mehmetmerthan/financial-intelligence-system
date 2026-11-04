@@ -18,8 +18,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from company.services.database.repositories import cohort_labels
-from company.services.database.tables import (AssessmentRow, CandidateRow, DecisionRow, OutcomeRow, PredictionRow,
-                                              RunRow, ScreenRow)
+from company.services.database.tables import (AssessmentRow, CandidateRow, DecisionRow, OpenOutcomeRow, OutcomeRow,
+                                              PredictionRow, RunRow, ScreenRow)
 
 GROUPS = ("ceo", "candidates", "baseline")
 SUBJECT_GROUP = {"prediction": "ceo", "candidate": "candidates", "baseline": "baseline"}
@@ -81,16 +81,20 @@ class CohortCard:
     screens: list[dict[str, Any]] = field(default_factory=list)
     cost: dict[str, Any] = field(default_factory=dict)
     verdict_ready: bool = False
+    # D47: open-based measures next to the close-to-close ones (horizon 0 = the day-1 move)
+    open_groups: dict[tuple[str, int], Stats] = field(default_factory=dict)
+    open_spy: dict[int, Stats] = field(default_factory=dict)
 
 
-def load(s: Session) -> list[Item]:
+def load(s: Session, table: Any = OutcomeRow) -> list[Item]:
+    """Outcomes as scorecard items; `table` = OpenOutcomeRow for the open-based measures (D47)."""
     runs = {r.id: r for r in s.scalars(select(RunRow).where(RunRow.kind.in_(("daily", "dryrun"))))}
     assess = {a.id: a for a in s.scalars(select(AssessmentRow))}
     cands = {c.id: c for c in s.scalars(select(CandidateRow))}
     screens = {sc.id: sc for sc in s.scalars(select(ScreenRow))}
     picks = {p.id: p for p in s.scalars(select(PredictionRow))}
     items = []
-    for o in s.scalars(select(OutcomeRow)):
+    for o in s.scalars(select(table)):
         run = runs.get(o.run_id)
         if run is None:
             continue
@@ -168,6 +172,7 @@ def paired(items: list[Item], horizon: int, resamples: int, level: float, rng: r
 
 def build(s: Session, horizons: list[int], primary: int, resamples: int, level: float, seed: int) -> list[CohortCard]:
     items = load(s)
+    open_items = load(s, OpenOutcomeRow)
     labels = cohort_labels(s)
     rng = random.Random(seed)
     runs = list(s.scalars(select(RunRow).where(RunRow.kind.in_(("daily", "dryrun"))).order_by(RunRow.started_at)))
@@ -247,8 +252,28 @@ def build(s: Session, horizons: list[int], primary: int, resamples: int, level: 
                      "per_prediction_usd": total / picks if picks else None}
         weeks = ((card.last_day - card.first_day).days / 7) if days else 0.0
         card.verdict_ready = weeks >= VERDICT_WEEKS and picks >= VERDICT_PICKS
+        opens = [i for i in open_items if i.cohort == key]       # D47, computed last: earlier draws stay the same
+        for h in [0, *horizons]:
+            for g in GROUPS:
+                gi = [i for i in opens if i.group == g and i.horizon == h]
+                st = describe(gi)
+                st.ci = cluster_ci(_by_day(gi), resamples, level, rng)
+                card.open_groups[(g, h)] = st
+            card.open_spy[h] = _spy_stats([i for i in opens if i.horizon == h])
         cards.append(card)
     return cards
+
+
+def _spy_stats(items: list[Item]) -> Stats:
+    """SPY's return over the same sessions, once per run day."""
+    days: dict[dt.date, float] = {}
+    for i in items:
+        if i.status == "measured" and i.spy is not None:
+            days.setdefault(i.day, i.spy)
+    vals = list(days.values())
+    return Stats(n=len(vals), measured=len(vals), mean_ret=statistics.fmean(vals) if vals else None,
+                 median_ret=statistics.median(vals) if vals else None,
+                 share_up=sum(v > 0 for v in vals) / len(vals) if vals else None)
 
 
 def current_cohort(s: Session) -> str | None:

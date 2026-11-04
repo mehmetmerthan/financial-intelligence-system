@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError, StatementError
 
 from company.core.clock import NY, UTC
-from company.services.database.engine import Database, backup_daily
+from company.services.database.engine import SCHEMA_VERSION, Database, backup_daily
 from company.services.database.repositories import Blobs, Runs
 from company.services.database.tables import RunRow
 
@@ -95,12 +95,31 @@ def test_backup_per_new_york_date_keeps_the_newest(db, tmp_path):
         assert c.execute("select id from runs").fetchall() == [("r1",)]
 
 
+V4_COLUMNS = ("open_source", "close_source", "alpaca_close", "close_diff_pct", "close_check")
+V4_TABLES = ("news_items", "news_articles", "open_outcomes", "corporate_actions")
+
+
+def _shape_as_version_4(c) -> None:
+    """Undo schema 5 on a fresh database: the candidate rule's column."""
+    c.execute("ALTER TABLE candidates DROP COLUMN added_by_code")
+
+
+def _shape_as_version_3(c) -> None:
+    """Undo schemas 5 and 4 on a fresh database: the price_bars columns and the tables schema 4 added."""
+    _shape_as_version_4(c)
+    for col in V4_COLUMNS:
+        c.execute(f"ALTER TABLE price_bars DROP COLUMN {col}")
+    for table in V4_TABLES:
+        c.execute(f"DROP TABLE {table}")
+
+
 def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(tmp_path):
     path = tmp_path / "v2.db"
     d = Database.for_file(path)
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:                                   # shape it like a version-2 database
+        _shape_as_version_3(c)
         c.execute("ALTER TABLE assessments DROP COLUMN pricing_case")
         c.execute("INSERT INTO blobs (sha256, text) VALUES ('h', '{}')")
         c.execute("PRAGMA user_version = 2")
@@ -113,8 +132,68 @@ def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(t
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 5
         assert c.execute("SELECT ticker, pricing_case FROM assessments").fetchall() == [("KOSS", "")]
+
+
+def test_a_version_3_database_gains_the_news_and_price_source_parts_and_keeps_every_row(tmp_path):
+    """Schema 4 (D46, D47) is additive: the cohort-c1 database keeps every row and value; its closes are labelled by
+    their capture (Finviz Prev Close, or Alpaca for the c1 backfill, D48); the new tables start empty; the file is backed
+    up before the migration."""
+    path = tmp_path / "v3.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        _shape_as_version_3(c)
+        c.execute("PRAGMA foreign_keys = OFF")
+        c.execute("INSERT INTO price_captures (id, run_id, session, source, requested, returned, failed_chunks, "
+                  "session_state, captured_at) VALUES (1, NULL, '2026-10-14', 'finviz.prev_close', '[\"OPK\"]', "
+                  "'[\"OPK\"]', '[]', 'premarket', '2026-10-15T12:25:27.000000+00:00')")
+        c.execute("INSERT INTO price_bars (ticker, session, close, capture_id) VALUES ('OPK', '2026-10-14', 1.37, 1)")
+        c.execute("INSERT INTO price_captures (id, run_id, session, source, requested, returned, failed_chunks, "
+                  "session_state, captured_at) VALUES (2, NULL, '2026-10-16', 'alpaca.sip.daily_bar', '[\"OPK\"]', "
+                  "'[\"OPK\"]', '[]', 'alpaca_backfill', '2026-10-22T21:20:00.000000+00:00')")
+        c.execute("INSERT INTO price_bars (ticker, session, close, capture_id) VALUES ('OPK', '2026-10-16', 1.41, 2)")
+        c.execute("PRAGMA user_version = 3")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+        assert c.execute("SELECT ticker, session, close, open, close_source, open_source, alpaca_close, close_check "
+                         "FROM price_bars ORDER BY session").fetchall() == [
+            ("OPK", "2026-10-14", 1.37, None, "finviz.prev_close", "", None, ""),
+            ("OPK", "2026-10-16", 1.41, None, "alpaca.sip.daily_bar", "", None, "")]
+    backups = list((tmp_path / "backups").glob(f"v3-before-schema-{SCHEMA_VERSION}-*.db"))
+    assert len(backups) == 1
+    with sqlite3.connect(backups[0]) as c:                                 # the file as it was before the migration
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert c.execute("SELECT COUNT(*) FROM price_bars").fetchone()[0] == 2
+    with sqlite3.connect(path) as c:
+        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert set(V4_TABLES) <= tables
+        assert all(c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] == 0 for t in V4_TABLES)
+
+
+def test_a_version_4_database_gains_the_candidate_rule_column(tmp_path):
+    """Schema 5 (2026-10-26): candidates.added_by_code, false for every existing candidate."""
+    path = tmp_path / "v4.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        _shape_as_version_4(c)
+        c.execute("PRAGMA foreign_keys = OFF")
+        c.execute("INSERT INTO candidates (run_id, ticker, reason, screen_id, status) VALUES ('r', 'ITG', 'r', 1, "
+                  "'assessed')")
+        c.execute("PRAGMA user_version = 4")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert c.execute("SELECT ticker, added_by_code FROM candidates").fetchall() == [("ITG", 0)]
 
 
 def test_version_1_is_still_refused(tmp_path):
@@ -122,6 +201,6 @@ def test_version_1_is_still_refused(tmp_path):
     with sqlite3.connect(path) as c:
         c.execute("PRAGMA user_version = 1")
     d = Database.for_file(path)
-    with pytest.raises(RuntimeError, match="schema version 1, this code expects 3"):
+    with pytest.raises(RuntimeError, match=f"schema version 1, this code expects {SCHEMA_VERSION}"):
         d.create_schema()
     d.dispose()

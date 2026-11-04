@@ -34,6 +34,16 @@ class BlockedError(FinvizGatewayError):
         self.reason, self.until = reason, until
 
 
+class ArticleBlockedError(FinvizGatewayError):
+    """A Finviz-hosted article page answered 403 / 429 / CAPTCHA, or article pages are already stopped for the New York
+    day (decision D46). Deliberately not a BlockedError: it never opens the circuit breaker and never stops a run; the
+    news reader falls back to another source."""
+
+    def __init__(self, reason: str, url: str | None = None) -> None:
+        super().__init__(f"Finviz article pages are stopped for today: {reason}", reason=reason, url=url)
+        self.reason = reason
+
+
 class ParseError(FinvizGatewayError):
     """The page does not match the catalog; no partial data is returned. A masked copy may be in data/debug/."""
 

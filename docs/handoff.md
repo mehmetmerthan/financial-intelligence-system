@@ -1,4 +1,4 @@
-# Handoff (state on 2026-10-14; c1 ended 2026-10-22, see §2)
+# Handoff (state on 2026-10-23)
 
 Read this first in a new session, then CLAUDE.md and the documents it lists. This file points to the sources; it does
 not replace them.
@@ -19,16 +19,48 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 
 ## 2. Current state
 
-- **Cohort c1 ended on 2026-10-22 (owner decision; D48 on the branch).** No new c1 predictions.
-  - **Never run `run-daily` or `measure` on `main`.** Finviz moved its screener to `/screener/stocks` on 2026-10-21;
-    `main`'s price capture still reads the old page, so a pass would lose c1's closes and mark the open outcomes that
-    need them `missing_data` (final).
-  - c1's closes of 16-22 October came from Alpaca on 2026-10-22 (run `20261022-4059d4`): 141 outcomes measured, 47
-    pending (exits 27-29 October). The Alpaca backfill script (`scripts/c1_alpaca_backfill.py` on the branch) fills
-    them after the close on 29 October, with a separate owner go.
-  - The new system (full news texts, Alpaca prices, the screener repair) lives on branch `feat/news-fulltext-alpaca`,
-    worktree `C:\Projects\Finance\finvizz-map-news`; its docs/handoff.md is the current handoff.
-  - The rest of this file describes c1 as of 2026-10-14.
+- **Cohort c1 ended on 2026-10-22 (owner decision, [D48](decisions/0002-foundation-decisions.md)).** No new c1
+  predictions. Do not run `run-daily` or `measure` on `main`: `main`'s capture reads Finviz's old screener page, so a
+  pass would lose the closes from 23 October on and mark the outcomes that need them `missing_data` (final). c1's
+  picks, candidates, random group and SPY are measured to completion with Alpaca closes. On 2026-10-21 Finviz moved its
+  screener to `/screener/stocks`; that day's run (`20261021-543cae`) stopped at the Finviz health check. The repair is
+  on the branch (§11).
+- **c1 Alpaca backfill, 2026-10-22 after the close (run `20261022-4059d4`, kind `measure`):** 165 closes (the 33
+  tickers of c1's open outcomes, SPY among them, on 16, 19, 20, 21 and 22 October), then c1's own measurement: 101
+  outcomes measured, none `missing_data`, none flagged. c1 now has 141 measured and 47 pending outcomes (10-session
+  exits on 27 October: 20, 28 October: 20, 29 October: 7). The copy run first showed only these closes added and no
+  existing value changed; every measured value recomputes from the stored closes. Alpaca against the 76 Finviz closes
+  stored since 13 October: none differs by more than 0.5 % (72 identical; the largest 0.48 %, BMEA, a sub-dollar stock
+  that Finviz rounds to two decimals). Backup before: `data/backups/company-20261022-211136-before-c1-alpaca-backfill.db`;
+  bars, apply and verify output: `data/c1-backfill/2026-10-22/`.
+- **c1's remaining closes (proposal, needs the owner's go):** one more pass of the same script after the close on
+  Thursday 29 October (from 23:30 Istanbul): fetch 23-29 October (and 22 October again, to confirm it), compare,
+  apply to a copy, verify, then `data/company.db`; it measures the last 47 outcomes and closes c1's measurement.
+- **The switch (analysis 2026-10-26, on copies of `data/company.db` only).** The first start of the branch's code
+  migrates the database from schema 3 to 4 (`services/database/engine.py`): additive, every c1 row and value kept, a
+  backup `data/backups/company-before-schema-4-<time>.db` first, closes labelled by their capture (165 Alpaca, 77
+  Finviz). `main`'s old code refuses a schema-4 database, so a rollback restores that backup. The branch's
+  `measure()` measures c1's open outcomes under the new cohort too, with Alpaca closes (a close is lost only 5 sessions
+  late), and it creates open-based outcomes for c1's subjects (open question below). Recommended order: (1) the c1
+  backfill after the close on 29 October on schema 3 with `main`'s code (all 188 c1 outcomes final); (2) a backup and
+  the merge (owner's go); (3) the first run of the new code, which opens cohort `e163fe40127eccee`, at the earliest on
+  Friday 30 October, 07:05 New York = 14:05 Istanbul. The first start migrates schema 3 to 5 (4 and 5 are additive).
+- **Owner decisions of 2026-10-26 (D49):** c1's subjects get no open-based outcomes; a browser that cannot start does
+  not stop the run (the notes say why, from the preflight on). The deferred fixes are in: the candidate rule, the $1
+  floor on the last close, empty evidence rows, "Sorunlar" without a decision, the screener tree in the cohort key.
+- **Owner decisions of 2026-10-27 (D49):** AP earnings snapshots are not opened (listed as skipped, `news-9`); the SEC
+  contact is in both `.env` files (`SEC_CONTACT_EMAIL`, never in git), so the SEC fallback is on, and a SEC refusal
+  stops EDGAR for the run. Also built that day: a page whose browser connection broke is read once more on the
+  restarted Chrome, and ChromeDriver writes its own log per run (`logs/chromedriver/<run id>.log`). The SEC fix
+  (owner go, `news-10`): exhibits are read without EDGAR's filing wrapper, and an exhibit is a headline's text only
+  when it is that release (filed within one business day, its own title matching the headline). After dry run
+  `20261027-295b66` (completed, no crash): a page read after a Chrome restart keeps the crash note in its stored
+  outcome, and the daily report and the review show the run's Chrome starts, restarts, retries and texts lost to a
+  crash (reports only, cohort key unchanged). No more code changes before Friday without the owner's go.
+- **Signal codes on the new screener page (2026-10-26, one load):** `s=n_upgrades` is kept (no redirect, the page
+  echoes it) and applied (0 rows of the whole market at 03:51 New York, not the whole list). Whether `n_upgrades`
+  returns rows when upgrades exist is shown by the first screen that uses it on a morning with upgrades.
+- **Answered 2026-10-26 (D49):** c1's subjects get no open-based outcomes; they start with the next cohort.
 - **Measurement started 2026-10-13.** Cohort key **`55154a9d7325192f`** (label `c1`), in `data/company.db`
   (schema version 3).
 - **Production runs so far** (`runs` with kind `daily` in `data/company.db`):
@@ -37,8 +69,10 @@ SPY. The question is whether the AI beats random picks from the same screens. Sp
 |---|---|---|---|---|---|
 | `20261013-b333d0` | 2026-10-13 | 12 | PRLD (3), DGXX (3), BETR (2) | $2.6989 | 19 |
 | `20261014-97a253` | 2026-10-14 | 13 | ENVX (3), TRDA (2) | $2.9286 | 20 |
+| `20261015-213bff` | 2026-10-15 | 2 | none (`insufficient_input`: the CEO needs 3 assessments) | $0.5910 | 9 |
 
-  Both runs completed. One invalid output each was repaired (known issue 6a). All 80 outcomes are `pending`.
+  The runs completed. One invalid output each was repaired on 2026-10-13 and 2026-10-14 (known issue 6a). On
+  2026-10-15 the screener proposed only 2 candidates (narrow screens), so no decision was made.
 - **When the scorecard is ready:** the verdict banner clears once a cohort covers at least 4 weeks *and* about 60 CEO
   picks (`VERDICT_WEEKS, VERDICT_PICKS = 4, 60`, [scorecard.py](../src/company/departments/audit/scorecard.py)).
 - **Timeline to the decision meeting (~17–20 November 2026):**
@@ -72,9 +106,21 @@ the owner starts each run.
 | New York | What | Istanbul until Sat 2026-10-31 (EDT, NY + 7 h) | Istanbul from Mon 2026-11-02 (EST, NY + 8 h) |
 |---|---|---|---|
 | 07:00 | start window opens; price capture window opens | 14:00 | 15:00 |
+| 08:20 | latest start for a full day: every candidate's news read before 08:45 on a slow day (below) | 15:20 | 16:20 |
+| 08:45 | no news page is opened after it (`analyst_cutoff` − 15 min) | 15:45 | 16:45 |
 | 09:00 | `analyst_cutoff`: no screener or analyst call starts after it | 16:00 | 17:00 |
 | 09:15 | `decision_cutoff`: no CEO call starts after it; start window closes | 16:15 | 17:15 |
 | 09:30 | regular open; price capture window closes | 16:30 | 17:30 |
+
+**Timing (rehearsal 20261027-8d59b2, 15 candidates):** preflight and screen about 1 min (screen 52 s); the 15
+assessments 12 min 25 s, about 50 s each (quote page and news reading about 14 s, analyst call 36 s on average, 53 s at
+most); CEO 26 s. A slow day (reading and model time +50 %) needs about 21 minutes from the start to the CEO, and the
+15th candidate's reading begins about 19.5 minutes after the start. A start at 08:45 New York (15:45 Istanbul until
+31 October, 16:45 from 2 November) leaves no time to read: no news page opens after 08:45, so every analyst gets
+headlines without texts, and on a slow day the last candidate's analyst call would come after 09:00 and be `late`
+(the gateway does not start a call after its cutoff; the candidate is recorded `late`, without an assessment; a CEO
+call after 09:15 is likewise `late`). The latest safe start is therefore **08:20 New York = 15:20 Istanbul until
+31 October, 16:20 from 2 November**; the usual 15:05 Istanbul start is well inside it.
 
 The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual start time of 15:05 Istanbul is
 08:05 New York before the change and 07:05 after it. Both are inside the window. A run takes about 7–9 minutes
@@ -121,9 +167,9 @@ The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual st
   still captures the close; the analysis for that day is lost. After 09:15, `run-daily` refuses without `--force`;
   with `--force`, steps 3–5 become `late`. After 09:30 the capture is skipped, and `run-daily` only measures (it
   finalises the lost closes as `missing_data`).
-- **Nothing can backfill a lost close in v0.** The v0.5 note on a historical price source (Alpaca, v0.md "Deviations")
-  is the only planned way. It would need new code to insert closes before the next measurement pass, because final
-  outcomes are not reopened.
+- **Nothing in `main`'s code can backfill a lost close.** For c1 the branch's `scripts/c1_alpaca_backfill.py` (D48)
+  stores Alpaca closes before a measurement pass (`fetch` with `--go`, `compare`, `apply`, `verify`); final outcomes
+  are never reopened.
 - **Weekends and holidays** need no run: the Monday-morning run captures Friday's close. A missed Monday morning
   therefore loses Friday's close.
 
@@ -186,7 +232,7 @@ The US clocks change on Sunday 2026-11-01; Istanbul stays on UTC+3. The usual st
   `prompts/research/news_analyst.v3.md`, `prompts/executive/ceo.v3.md` (earlier versions kept).
 - Configuration: `config/company.yaml` (steps, cutoffs, `max_candidates` 15), `config/mandate.yaml` (what the firm
   looks for, D42), `config/finviz_rules.yaml` (the universe, D43), `config/llm.yaml` (profiles, timeouts, prices,
-  `daily_fuse_usd` 45), `.env` (API key; never read, print or commit it).
+  `daily_fuse_usd` 45 on `main`; 60 on the branch, §11), `.env` (API key; never read, print or commit it).
 - Department docs: [departments/](departments/).
 
 **CLI** (`.venv/Scripts/company.exe`, [cli.py](../src/company/cli.py)):
@@ -208,14 +254,18 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
 - **(a) Blank evidence row (2026-10-13 SEDG, 2026-10-14 GRML).** The news analyst sometimes adds an extra evidence row
   with an empty headline and date. The evidence check rejects it, and the one repair call fixes it (about $0.14 each).
   The prompt asks for at most 5 rows, but the validator allows up to 8 (nominal limit × 1.5,
-  [core/limits.py](../src/company/core/limits.py)).
+  [core/limits.py](../src/company/core/limits.py)). **Closed on the branch for the next cohort (D49):** an empty row
+  is dropped without a repair and noted; the limit is 5 exactly.
 - **(b) $1 floor on the pre-market price (2026-10-14 MXCT, previous close $0.96).** Finviz applies `sh_price_o1` to
   the pre-market price, so a stock whose last close is below $1 can pass. The CEO rejected MXCT itself. The same holds
-  for the market-cap bounds (D43).
+  for the market-cap bounds (D43). **Closed on the branch for the next cohort (D49):** the row bound
+  `prev_close >= 1`.
 - **(c) Unchecked `why` text.** The evidence check verifies titles and dates, not the `why` text. The misattribution
-  found in rehearsal 0ce3da (RELL) would pass it; only the v2+ prompt rule addresses it.
+  found in rehearsal 0ce3da (RELL) would pass it; only the v2+ prompt rule addresses it. **Closed on the branch for the
+  next cohort (D46):** an evidence item that rests on an article quotes it, and code checks the quote against the
+  stored text.
 - **(d) Screener tree outside the cohort key.** `docs/finviz/screener-tree.stock.md` is part of the screener's input
-  but not hashed in the cohort key (see the freeze above).
+  but not hashed in the cohort key (see the freeze above). **Closed on the branch for the next cohort (D49).**
 - **(e) Mandatory filters cannot be narrowed** (Micro only, price over $5, one industry). A known v0 limitation; sector
   filters and signals work. Revisit only if the specialist is hampered.
 - **(f) One sort for every screen.** In rehearsal 72a5a6 the screener used relative volume for all three screens; the
@@ -248,6 +298,30 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
     - `test_measure_still_saves_the_closes_on_a_blocked_day`.
   - **Rule: if a run ends `blocked`, do not rerun it; tell the owner first.**
 
+Known issues of the branch `feat/news-fulltext-alpaca` (2026-10-16; they matter from the next cohort on):
+
+- **(l) Finviz-hosted article pages were never loaded live by the gateway.** The parser follows the rendered fixture of
+  2026-10-05; whether the plain HTML the gateway receives holds the article body is unknown (checked in the live test
+  of Part C, see §11). If it does not, every such page fails to parse, the reader stops using them after two failures
+  in a run and falls back to the other sources.
+- **(m) The wire site search is built but off** (`sources.wire_search.enabled: false`): its search pages are not
+  verified. No company investor-relations page is searched (no reliable source of its address).
+- **(n) Alpaca's daily open and close are bar values,** built from consolidated trades under Alpaca's own condition
+  rules, not guaranteed to equal the official auction prices; the cross-check against Finviz's Prev Close (flag above
+  0.5 %) measures the gap for closes. Opens have no second source.
+- **(o) Splits can arrive late** in Alpaca's corporate actions; an outcome finalised before its split is known keeps
+  only the ±60 % flag. Dividends are not adjusted (price returns).
+- **(p) The event grouping is a heuristic** (headline words and time): a commentary piece about the same event
+  ("Why X stock is soaring") usually forms its own event and uses one of the 6 texts; the same-text check catches
+  copies of one release only. Since 2026-10-26 a notice never joins news with substance, the catalyst is read
+  itself, and headlines of different days are one event only when republished (D46, D49).
+- **(r) The Yahoo fallback depends on Yahoo's news page** listing the headline with its title (first used live in the
+  rehearsal of 2026-10-26); a page that lists other headlines only, or shows a consent or bot page, gives no copy and
+  the reader goes on to the next fallback.
+- **(q) The candidate rule reads Finviz's News Time as displayed** ("33 min", "2 hours", "Oct-14"); a new display
+  form would count as not fresh (the rule then adds fewer rows, never wrong ones). Short lists of earlier days: 2026-10-15
+  (2 of 6), rehearsal 20261023-39ab74 (6 of 40+, limit 8).
+
 ## 7. Pending owner items
 
 - **`billing_cycle_day`.** There is no such key in `config/llm.yaml`. It was removed by the owner decision of
@@ -260,6 +334,9 @@ The `finviz` CLI and the MCP server (docs/how-to/connect-finviz-mcp.md) have no 
   [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md), Arguments `run-daily --go`.
 - **v0.5 note.** Once opening prices are available from a historical source, split the results into the day-1 move
   and the drift after it. v0 measures close to close from the close of the first session after the decision (D30).
+  **Built on the branch (D47):** the open-based measures give exactly this split.
+- **For the branch (§11):** the settings still to confirm and the go for each next step (the Alpaca keys, the SEC
+  contact and the reader's browser mode are settled).
 
 ## 8. New decision
 
@@ -340,3 +417,77 @@ bench in v0. Recorded in [decisions/0002](decisions/0002-foundation-decisions.md
 - **The review must show the complete input,** so every stated fact can be traced.
 - **Cheap rehearsals with the real models ($1–2) found the prompt weaknesses** that offline tests cannot.
 - **A code-level guard (`--go`) is safer than a rule alone.** A live command once ran without the owner's go.
+
+## 11. Branch `feat/news-fulltext-alpaca` (owner decision 2026-10-16)
+
+**What it is.** Full news texts for the news analyst (D45, D46) and Alpaca daily open and close with open-based
+measures (D47), built in the worktree `C:\Projects\Finance\finvizz-map-news` (its own `.venv`; `data/` and `logs/` of
+its own). Cohort c1 keeps running on `main` unchanged until the owner switches. Spec and "Built 2026-10-16" log:
+[versions/v0.md](versions/v0.md) §15; decisions: [decisions/0002](decisions/0002-foundation-decisions.md) D45-D47.
+
+**New cohort.** The key changes in the news analyst's part (prompt v4 and its hash, output-schema hash, input limits)
+and gains a `news` part: `fca8fcbca2c075e8` (c1: `55154a9d7325192f`). Screener and CEO parts are unchanged. Schema 4 is
+an additive migration (checked on a copy of the c1 database: every row kept).
+
+**Settings** (mine unless marked as the owner's; each one in a config file, those marked * in the cohort key). The
+owner confirmed on 2026-10-16: 6 texts per candidate, 12,000 characters per text, 48,000 per candidate, the
+wall-phrase rule; decided the same day: no advance skip, no robots.txt, the per-run site stop, the cap of 80, the
+fuse of $60. The others still await confirmation:
+
+| Setting | Value | Where |
+|---|---|---|
+| Texts per candidate * | 6 (confirmed by the owner 2026-10-16) | agent `input_limits.news_texts` |
+| Characters per text after boilerplate removal * | 12,000, about 3,000 tokens (confirmed 2026-10-16) | `news_text_chars` |
+| Characters per candidate * | 48,000, about 12,000 tokens (confirmed 2026-10-16) | `news_total_chars` |
+| Fresh window * | 7 days before the run | `config/news.yaml` `selection.fresh_days` |
+| Event grouping * | cosine 0.35 (0.20 with a shared figure), at most 72 h apart | `selection.grouping` |
+| why_moving match * | similarity 0.25, headline up to 96 h before | `selection.why_moving_match` |
+| Minimum text * | 400 characters; the page must hold half of the headline's words | `extraction` |
+| Walls (owner decision 2026-10-16; the wall-phrase rule confirmed the same day) | no site skipped in advance; every link tried once; a page with a subscription or login wall is recorded per site and not used (a clear wall phrase counts even above a long teaser) | `services/news/extract.py` `WALL_MARKERS` |
+| Per-run site stop (owner decision 2026-10-16) | a site that shows a bot check or refuses the connection is skipped for the rest of the run (`site_stopped`, with the reason); its headlines go to their fallbacks; tried again the next run. Chrome's own error page is a `connection_error` | `services/news/reader.py` `STOP_SITE_ON` |
+| Wire site search * | off until verified | `sources.wire_search.enabled` |
+| AP earnings snapshots * (owner decision 2026-10-27) | not opened: listed as "skipped: AP earnings snapshot (short automated summary)" | code (`select.py`), pipeline `news-9` |
+| SEC EDGAR contact (owner decision 2026-10-27) | in `.env`, never in git; User-Agent "<name> <email>"; at most 2 requests a second (SEC allows 10), 6 per headline; a 403 or 429 stops EDGAR for the run | `SEC_CONTACT_EMAIL` (`sec.contact_email_env`) |
+| SEC exhibit match * (owner decision 2026-10-27) | only the headline's own release: filed within 1 business day of the headline, and the release's title (its first lines, before the dateline) matching the headline 0.6 both ways (the Yahoo rule), the company's name left out; otherwise `no_match` with the reason | `sec.max_business_days_apart`, `sec.min_title_similarity`; pipeline `news-10` |
+| robots.txt | not read (owner decision 2026-10-16) | — |
+| Browser mode * (owner decision 2026-10-17) | `headless`: the daily mode. It removes "HeadlessChrome" from the User-Agent and client hints and reports a real screen size, checked before any page. Re-check of 2026-10-16: the same as the visible window except Reuters (only the visible window gets in); Business Wire refuses both modes (its releases come from Finviz-hosted copies) | `browser.mode` |
+| Minimum for a full article read in the browser * (owner decision 2026-10-17) | 1,400 characters: between the longest teaser seen (1,153, Barron's Advisor) and the shortest real article (1,667, PR Newswire); a shorter page is too short and the fallbacks are tried. Finviz copies and SEC exhibits keep 400 | `extraction.min_article_chars` |
+| Bot check (owner decision 2026-10-16) | only a challenge page (title), a 401 / 403 / 429 status or a short page (under 1,000 visible characters) with a vendor's script or tag; never a script or tag alone. Wall phrases are checked before bot markers | `services/news/browser.py`, `extract.py` |
+| Browser timing | 25 s page timeout, 10 s for a bot check to clear, 5 s between pages of one site | `browser` |
+| Per candidate | 10 page opens, 120 s | `limits` |
+| Stop reading | 15 min before `analyst_cutoff` (08:45 New York) | `limits.stop_reading_minutes_before_cutoff` |
+| Finviz article budget | 30 pages per run, 1 page kept per candidate still to load | `limits.finviz_articles_per_run` |
+| `finviz_requests_per_run_cap` | 80 (owner decision 2026-10-16; `main` keeps 50 until the switch): quote and screen pages need up to about 30, articles up to 30, plus a margin | `config/company.yaml` |
+| Alpaca close cross-check | flag above 0.5 % | `config/prices.yaml` |
+| Grace before a close or open is lost | 5 sessions | `config/prices.yaml` |
+| Daily fuse | $60 (owner decision 2026-10-16; was $45); the worst-case full day is now $43.05 (was about $36) | `config/llm.yaml` |
+
+**Screener repair (2026-10-22, D48; wide capture 2026-10-23).** Finviz's screener page since 2026-10-21 is read from
+its JSON block; 111 of the 113 stock columns are mapped (`catalog/screener/page_columns.json`) and the 17 presets run;
+52W Range, Candlestick and the 17 ETF-only columns are refused; SPY comes from the ETF screener; the universe uses
+`industry_stocksexshell`. Fixtures of 2026-10-22 in `fixtures/finviz/screener.*/`; masking rule `screener.page` (v3).
+
+**Alpaca keys (owner, 2026-10-22; in place and working since 2026-10-22 evening):** the same two lines
+(`APCA_API_KEY_ID`, `APCA_API_SECRET_KEY`) in `C:\Projects\Finance\finvizz-map\.env` (the c1 backfill, the daily
+runs after the switch) and in `C:\Projects\Finance\finvizz-map-news\.env` (the branch's dry run).
+
+**SEC EDGAR contact (owner, 2026-10-27):** `SEC_CONTACT_EMAIL` in both `.env` files (the variable
+`config/news.yaml` `sec.contact_email_env` names; never in git): the SEC fallback is on.
+
+**What the owner must do before the next step:**
+- Chrome is installed (version 155 on 2026-10-16); the first browser start downloads the matching chromedriver.
+- Approve or change the settings above that are not yet confirmed. The browser mode is decided (headless, owner
+  2026-10-17); the survey and re-check results (2026-10-16) are in that session's scratchpad.
+
+**Plan (each step needs its own go):**
+1. *Dry run with the fake LLM* on the branch, in the pre-market window (07:00-09:30 New York = 14:00-16:30 Istanbul
+   until 1 November; proposed: 14:30 Istanbul on a trading day; no c1 run precedes it since c1 ended):
+   `run-daily --dry-run --force --go` from the worktree. It loads live Finviz and news pages and Alpaca's bars, writes
+   only the worktree's `data/dryrun.db`; it measures the reading time of a real 15-candidate day. (The wide screener
+   capture of 2026-10-23 mapped the remaining columns, so the 17 presets work again.)
+2. *Rehearsal with the real models* (`company rehearsal --go`, about $3-5) on the branch, the review read by the owner.
+3. *The switch:* merge the branch into `main` (owner's go), the first daily run on the new code opens the new cohort;
+   the c1 database is migrated to schema 4 on its first start (a backup first).
+
+**Live checks of Part C (2026-10-16):** see the owner report of that day and v0.md §15 (to be completed with the
+results).

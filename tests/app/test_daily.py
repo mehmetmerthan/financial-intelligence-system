@@ -25,13 +25,13 @@ from tests.support.prices import ScriptedPrices
 MONDAY = dt.datetime(2026, 10, 5, 8, 0, tzinfo=NY)
 
 
-def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None):
+def make(tmp_path, at=MONDAY, scripts=None, site=None, dry_run=False, provider="fake", prices=None, environ=None):
     clock = FakeClock(at)
     finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
                            transport=mock_transport(site or FixtureSite()), clock=clock.time, sleep=clock.sleep)
     fake = FakeProvider(scripts if scripts is not None else dict(DRY_RUN_SCRIPTS)) if provider == "fake" else None
     c = Company.build(ROOT, data_dir=tmp_path / "data", dry_run=dry_run, clock=clock, finviz=finviz, provider=fake,
-                      env_file=False, environ={})
+                      env_file=False, environ=environ or {})
     c.services["prices"] = prices if prices is not None else ScriptedPrices()
     return c
 
@@ -54,7 +54,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     assert steps(c, out.run_id) == {0: "done", 1: "done", 2: "done", 3: "done", 6: "done", 4: "done", 5: "done"}
     r = run_row(c, out.run_id)
     assert r.slot and r.calibration and r.trading_date == dt.date(2026, 10, 5) and len(r.cohort_key) == 16
-    assert {"mandate", "screen_rules"} <= set(r.cohort)                 # the universe is part of the cohort (D35, D43)
+    assert {"mandate", "screen_rules", "screener_tree"} <= set(r.cohort)   # the universe and the tree (D35, D43)
     specs = r.config_snapshot["specs"]
     assert specs["news_analyst"]["max_tokens"] == 32000 and specs["ceo"]["max_tokens"] == 32000
     assert r.cohort["max_candidates"] == 5 and r.cost_usd > 0 and r.finviz_requests >= 5
@@ -67,7 +67,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
                  "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
                  "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run).",
-                 "## Taramalar", "| 1.1 | sh_relvol_o2, geo_usa | 4 | 4 | 0 (0) | 4 | evet |",
+                 "## Taramalar", "| 1.1 | — | 4 | 4 | 0 (0) | 4 | evet |",        # the dry-run screen: the universe
                  "| Güven | Fiyatlama |", "| 3 | katalizör yok |"):
         assert part in text, part
     assert "tavan" not in text and "fatura" not in text
@@ -87,6 +87,26 @@ def test_a_dry_run_uses_its_own_database_and_prefix(tmp_path):
         assert {row.cost_usd for row in s.scalars(select(LlmCallRow))} == {0.0}
 
 
+def test_the_browser_check_is_no_problem_when_it_passes_and_named_when_it_fails(tmp_path, monkeypatch):
+    """Dry run 20261026-65a080 listed the passed check under "Sorunlar"; a passed check writes no run note. When the
+    driver of the installed Chrome cannot be had, the run goes on (owner 2026-10-26, D49) and the notes say why."""
+    from company.services.news import browser
+    from company.services.news.browser import BrowserUnavailable
+    c = make(tmp_path, dry_run=True)
+    out = daily(c)
+    assert out.exit_code == EXIT_OK and not any("browser" in n for n in run_row(c, out.run_id).notes)
+
+    def no_driver(settings, note=None):
+        raise BrowserUnavailable("no ChromeDriver for Chrome 156: OSError: no network")
+    monkeypatch.setattr(browser, "prepare_driver", no_driver)
+    c2 = make(tmp_path / "second", dry_run=True)
+    out2 = daily(c2)
+    notes = run_row(c2, out2.run_id).notes
+    assert out2.status == "completed_with_issues" and set(steps(c2, out2.run_id).values()) == {"done"}
+    assert "the browser for news pages could not start: before the news reading: no ChromeDriver for Chrome 156: " \
+           "OSError: no network" in notes
+
+
 def test_a_dry_run_skips_the_money_checks(tmp_path):
     c = make(tmp_path, dry_run=True)
     c.settings.budget.daily_fuse_usd = 0.01              # would stop every real run (fuse below a full day)
@@ -104,7 +124,7 @@ def test_a_normal_run_is_never_cut_by_the_fuse_and_a_too_low_fuse_is_refused_at_
     out = daily(c)
     assert out.exit_code == EXIT_FAILED and out.status == "preflight_failed"
     assert any("below the worst case of a full day" in line for line in out.lines)
-    c.settings.budget.daily_fuse_usd = 45.0              # the configured fuse covers a full normal day
+    c.settings.budget.daily_fuse_usd = 60.0              # the configured fuse covers a full normal day
     retry = daily(c)                                     # nothing ran: the retry takes today's parameters
     assert retry.exit_code == EXIT_OK, retry.lines
     assert retry.run_id == out.run_id and not run_row(c, out.run_id).calibration
@@ -298,6 +318,14 @@ def test_status_lists_runs_spend_and_cohort(tmp_path):
     assert "Last runs:" in text and "cohort c1" in text and "last 30 days" in text and "billing" not in text
 
 
+def test_status_shows_the_sec_fallback_on_only_with_the_contact_in_env(tmp_path):
+    """Owner 2026-10-27: the contact address is in .env (never in git) and is never printed."""
+    off = "\n".join(status(make(tmp_path / "off")).lines)
+    on = "\n".join(status(make(tmp_path / "on", environ={"SEC_CONTACT_EMAIL": "owner@example.com"})).lines)
+    assert "SEC EDGAR fallback: off (.env SEC_CONTACT_EMAIL)" in off
+    assert "SEC EDGAR fallback: on (.env SEC_CONTACT_EMAIL)" in on and "owner@example.com" not in on
+
+
 # ---------------------------------------------------------------------------------------------- audit steps 1-2
 def test_step_1_stores_prev_close_as_last_sessions_close_once(tmp_path):
     prices = ScriptedPrices({("SPY", dt.date(2026, 10, 2)): 769.64})
@@ -353,3 +381,21 @@ def test_a_daily_run_review_says_it_is_measured_and_not_a_rehearsal(tmp_path):
     assert "cutoffs (New York): analysts 09:00:00, CEO 09:15:00; calibration: yes" in text
     assert "Measured and part of the scorecard: cohort key" in text and "owns the day slot" in text
     assert "Rehearsal" not in text and "Excluded from every scorecard" not in text and "API key check" not in text
+
+
+def test_the_runs_chromedriver_log_is_named_in_the_run_notes(tmp_path, monkeypatch):
+    """Owner 2026-10-27: the path of the run's ChromeDriver log in the run notes (information, not a problem)."""
+    from company.services.news import browser
+    from tests.support.news import FakeDriver, SyntheticWeb
+
+    def chrome(settings, note=None, driver_log=None):
+        driver_log.parent.mkdir(parents=True, exist_ok=True)
+        driver_log.write_text("[1.0][INFO]: Starting ChromeDriver\n", encoding="utf-8")
+        return FakeDriver(SyntheticWeb())
+    monkeypatch.setattr(browser, "chrome_driver", chrome)
+    c = make(tmp_path, dry_run=True)
+    out = daily(c)
+    notes = run_row(c, out.run_id).notes
+    log_note = [n for n in notes if n.startswith("ChromeDriver log: ")]
+    assert out.exit_code == EXIT_OK and len(log_note) == 1 and log_note[0].endswith(f"{out.run_id}.log")
+    assert "chromedriver" in log_note[0] and "ChromeDriver log" not in out.report.read_text(encoding="utf-8")

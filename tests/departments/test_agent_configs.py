@@ -17,7 +17,9 @@ SETTINGS = LLMSettings.load(ROOT / "config" / "llm.yaml")
 CATALOG = Catalog(ROOT)
 REQUIRED = ["percent points", "null", "before the 09:30 open", "pre-market trading", "regular-session close",
             "promot", "pump-and-dump", "mandate"]
-VERSIONS = {"screener_specialist": 2, "news_analyst": 3, "ceo": 3}     # desk review of rehearsal 72a5a6 (2026-10-11)
+VERSIONS = {"screener_specialist": 3, "news_analyst": 4, "ceo": 3}     # news_analyst v4: full texts (D46, 2026-10-16)
+# screener_specialist v3 (2026-10-26): fill the list from usable rows, a reason for each one left out
+NEWS_LIMITS = {"news_texts", "news_text_chars", "news_total_chars"}    # the full-text limits (D46), not capabilities
 # Desk reviews of the prompts (v1 2026-10-10; v2 and v3 after the rehearsals): what each prompt must say.
 PRICED = ["the key judgment", "judge whether the market has priced the news correctly",
           "under-reaction: the news is bigger than the move so far, or not yet understood; this favours continuation",
@@ -27,8 +29,10 @@ REQUIRED_BY_AGENT = {
     "screener_specialist": ["mandatory filters", "earnings reported after yesterday's close or before today's open",
                             "major news", "analyst upgrades", "insider buying", "unusual pre-market movers",
                             "only the first pages of each screen are loaded", "sort order",
-                            "propose up to the number of candidates the task message allows",
-                            "the news analyst and the ceo do the filtering",
+                            "fill the list up to the number of candidates the task message allows with usable rows",
+                            "for every usable row you leave out, give that reason in `left_out`",
+                            "a usable row is a row of your screens whose newest headline is from the last 7 days",
+                            "the news analyst reads the news and the ceo does the final filtering",
                             "do not sort every screen by today's change", "relative volume",
                             "the universe filters (market cap, price, average volume, stocks only) are applied to "
                             "every screen automatically", "do not add them yourself",
@@ -38,10 +42,16 @@ REQUIRED_BY_AGENT = {
                               "`pricing_case`: `under_reaction`, `over_reaction`, `fully_priced` or `no_catalyst`",
                               "one line that explains the `pricing_case`", "7 calendar days", "`no_recent_news`",
                               "10b5-1", "short float", "initiation", "1 = no edge (normally with `unclear`)",
-                              "4 = clear edge", "5 = strong, well-supported view", "not the articles",
+                              "4 = clear edge", "5 = strong, well-supported view",
                               "never fill in details from memory",
-                              "state only facts that appear in a headline title, the `why_moving` line or a data field",
-                              "a summary written by finviz, not an independent source"],
+                              "state only facts that appear in an article text, a headline title, the `why_moving` "
+                              "line or a data field",
+                              "a summary written by finviz, not an independent source",
+                              # v4 (D46): the full texts and the quote rule
+                              "`articles` holds one text per news event", "never guess what a cut or missing part said",
+                              "a short `quote` copied exactly from that text",
+                              "code checks every quote against the stored text",
+                              "a press release states the company's own claims"],
     "ceo": PRICED + ["each `thesis` states which case applies", "the analyst's `pricing_case`",
                      'describe the conviction with exactly these turkish words: 1 "avantaj yok", 2 "zayıf", 3 "hafif '
                      'avantaj", 4 "belirgin avantaj", 5 "güçlü"', "pick only candidates the analyst rated `up`",
@@ -67,7 +77,7 @@ def test_agent_config_points_to_existing_parts(dept, name):
     for earlier in range(1, version):                    # earlier versions stay as the rehearsals saw them
         assert (ROOT / "prompts" / cfg.prompt.replace(f".v{version}.md", f".v{earlier}.md")).exists()
     assert set(cfg.tools + cfg.inputs) <= set(CATALOG.v0_ids)
-    assert set(cfg.input_limits) <= set(cfg.inputs)
+    assert set(cfg.input_limits) <= set(cfg.inputs) | NEWS_LIMITS
 
 
 @pytest.mark.parametrize("dept,name", AGENTS)

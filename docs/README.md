@@ -16,7 +16,7 @@ Read in this order. These documents are the project's entry point; the v0 build 
 | 3 | [02-glossary.md](02-glossary.md) | Company concepts ↔ code names, finance terms (with Turkish) |
 | 4 | [03-roadmap.md](03-roadmap.md) | Done, v0, v0.5, v1, v2, v3 |
 | 5 | [versions/v0.md](versions/v0.md) | v0 specification and "Built" section (prediction lab; built offline 2026-10-09, live runs pending) |
-| 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) |
+| 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) (D45-D47: full news texts and Alpaca prices, 2026-10-16) |
 
 ## The company (v0)
 
@@ -26,6 +26,7 @@ Read in this order. These documents are the project's entry point; the v0 build 
 | [departments/executive.md](departments/executive.md) | Executive: the CEO's decision (step 5) |
 | [departments/audit.md](departments/audit.md) | Audit: prices, outcomes, random baseline, reports |
 | [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md) | Windows Task Scheduler for `company run-daily` (15:05 Istanbul), exit codes |
+| [how-to/add-alpaca-keys.md](how-to/add-alpaca-keys.md) | Owner guide: the Alpaca market-data keys in `.env` (branch 2026-10-16, D47) |
 
 ## Finviz map (`finviz/`)
 

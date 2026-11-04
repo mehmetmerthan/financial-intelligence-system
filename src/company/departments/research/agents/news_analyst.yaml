@@ -1,9 +1,12 @@
 name: news_analyst
 department: research
-role: Reads a candidate's data and news; judges whether the news is genuine and whether a move can continue
+role: Reads a candidate's data, news and the full text of its recent news; judges whether the news is genuine and whether a move can continue
 model_profile: deep
-prompt: research/news_analyst.v3.md
+prompt: research/news_analyst.v4.md
 inputs: [get_quote, get_news, get_analyst_ratings, get_insider]   # prepared by code, stored as the input snapshot
-input_limits: {get_news: 20, get_analyst_ratings: 10, get_insider: 10}
+# get_news: older headlines shown (every fresh one is shown). news_*: the full texts (D46): at most 6 texts, each at
+# most 12,000 characters (about 3,000 tokens) after boilerplate removal, 48,000 characters (about 12,000 tokens) per
+# candidate in total. All of them are part of the cohort key (D35).
+input_limits: {get_news: 20, get_analyst_ratings: 10, get_insider: 10, news_texts: 6, news_text_chars: 12000, news_total_chars: 48000}
 tools: []                                                          # same data every time, so no tools (D33)
 output_schema: Assessment

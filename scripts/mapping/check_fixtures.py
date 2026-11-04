@@ -88,6 +88,20 @@ def header_table(s, words) -> list:
     return [t for t in s.find_all("table") if t.find("tr") and all(w in t.find("tr").get_text(" ") for w in words)]
 
 
+def page_block(s):
+    """The new screener page's JSON block (data/rows, data/totalCount), or None."""
+    for sc in s.find_all("script", type="application/json"):
+        text = sc.string or ""
+        if '"totalCount"' in text:
+            try:
+                block = json.loads(text)
+            except ValueError:
+                return None
+            if isinstance(block.get("data"), dict) and isinstance(block["data"].get("rows"), list):
+                return block
+    return None
+
+
 def key_check(e: dict, s: BeautifulSoup, text: str) -> tuple[bool, str, str]:
     """Return (ok, description, severity-if-not-ok)."""
     sec, raw = e["section_id"], e["kind"] == "raw_http"
@@ -124,14 +138,23 @@ def key_check(e: dict, s: BeautifulSoup, text: str) -> tuple[bool, str, str]:
     if sec.startswith("screener"):
         if raw or sec == "screener.filters" and not s.select("#screener-total"):
             pass
+        block = page_block(s)       # the screener page since 2026-10-21 (/screener/stocks, /screener/etf): JSON block
         if sec == "screener.filters":
             c = n("select[data-filter]")
+            if c == 0 and block is not None:
+                c = len((block.get("filters") or {}).get("filters") or [])
+                return (c >= 1, f"filters in the page's JSON block = {c}", "FAIL")
             return (c >= 1, f"filter selects = {c}", "FAIL")
         if (q.get("v") or [""])[0] == "711":  # Maps view: a canvas map instead of the result table
             c = n("canvas")
             return (c >= 1, f"map canvas = {c}", "FAIL")
         tot = s.select_one("#screener-total")
         rows = n("a.tab-link") + n("[data-boxover-ticker]") + n("img[src*='chart']") + n("canvas")
+        if tot is None and block is not None:
+            count = s.select_one(".fv-table_toolbar-count")
+            json_rows = len(block["data"]["rows"])
+            return (count is not None and json_rows >= 1, f"total ({'yes' if count else 'no'}) and rows in the page's "
+                    f"JSON block = {json_rows}", "FAIL")
         return (bool(tot) and rows >= 1, f"#screener-total={'yes' if tot else 'no'}, result items = {rows}", "FAIL")
     if sec == "home":
         c = n("table")
@@ -270,7 +293,10 @@ def main() -> int:
                 (issues if sev == "FAIL" else nts).append(f"key element: {key_desc}")
             if e["kind"] == "rendered_dom":
                 png = common.ROOT / e["png"] if e.get("png") else None
-                if not png or not png.exists():
+                if (not png or not png.exists()) and e.get("png_note"):
+                    nts.append(f"no screenshot: {e['png_note']}")          # a documented exception (manifest)
+                    png_desc = "none (documented)"
+                elif not png or not png.exists():
                     issues.append("PNG screenshot missing")
                     png_desc = "missing"
                 elif png.stat().st_size < MIN_PNG:

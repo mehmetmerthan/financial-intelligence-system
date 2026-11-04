@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from company.core.contracts import Assessment, CandidateList, PredictionSet
 from company.departments.executive.schemas import prediction_set_validator
-from company.departments.research.schemas import assessment_validator, candidate_list_validator, input_headlines
+from company.departments.research.schemas import (assessment_validator, candidate_list_validator, input_articles,
+                                                  input_headlines)
 
 
 def text(n):
@@ -30,11 +31,17 @@ def test_candidate_list_rules_are_exact():
     executed = lambda: {7: {"KOSS", "MSFT"}, 8: {"TDUP"}}    # noqa: E731
     v = candidate_list_validator(executed, max_candidates=2)
 
-    def cl(cands, screens=(7, 8)):
+    def cl(cands, screens=(7, 8), left=()):
         return CandidateList(screens=[{"screen_id": s, "rationale": "fits"} for s in screens],
-                             candidates=[{"ticker": t, "reason": "news", "screen_id": s} for t, s in cands])
+                             candidates=[{"ticker": t, "reason": "news", "screen_id": s} for t, s in cands],
+                             left_out=[{"ticker": t, "screen_id": s, "reason": "down 60 % on an offering"}
+                                       for t, s in left])
 
     assert v(cl([("koss", 7), ("TDUP", 8)])) == []
+    assert v(cl([("KOSS", 7)], left=[("MSFT", 7)])) == []                     # a usable row left out, with a reason
+    errors = v(cl([("KOSS", 7)], left=[("KOSS", 7), ("TDUP", 7), ("MSFT", 9), ("MSFT", 9)]))
+    assert "left_out KOSS: also a candidate" in errors and "left_out TDUP: not in the rows of screen 7" in errors
+    assert "left_out MSFT: screen_id 9 was not run in this session" in errors and "left_out: each ticker once" in errors
     errors = v(cl([("KOSS", 7), ("KOSS", 7), ("TDUP", 7)], screens=(7, 9)))
     assert any("at most 2" in e for e in errors) and any("each ticker once" in e for e in errors)
     assert any("TDUP: not in the rows of screen 7" in e for e in errors)
@@ -85,8 +92,9 @@ DATA = {"news": {"news": [{"news_datetime": "2026-10-07T16:05:00-04:00", "news_s
                                 "why_moving_headline": "Richardson Electronics posts strong Q1 with 19% growth"}}}
 
 
-def evidence(headline, date, source="GlobeNewswire"):
-    return {"headline": headline, "date": date, "source": source, "why": "it matters"}
+def evidence(headline, date, source="GlobeNewswire", article="", quote=""):
+    return {"headline": headline, "date": date, "source": source, "article": article, "quote": quote,
+            "why": "it matters"}
 
 
 def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
@@ -100,6 +108,38 @@ def test_evidence_must_quote_an_input_headline_or_the_why_moving_line():
     errors = v(assessment(ticker="RELL", evidence=bad))
     assert [e.split(":")[0] for e in errors] == ["evidence 1", "evidence 2", "evidence 3"]
     assert "quote a headline title or the why_moving line exactly, with the date it shows" in errors[0]
+
+
+ARTICLE_TEXT = ("ELK GROVE VILLAGE, Ill., Oct. 7, 2026 -- Richardson Electronics reported net sales of $52.9 million, "
+                "up 19% from the prior year.\nThe order backlog reached a record $70.4 million at quarter end.")
+DATA2 = {**DATA, "articles": [{"id": "A1", "headline": "Richardson Electronics Reports Strong First Quarter Results",
+                               "date": "2026-10-07", "source": "GlobeNewswire", "text": ARTICLE_TEXT}]}
+TITLE = "Richardson Electronics Reports Strong First Quarter Results"
+
+
+def test_an_article_quote_must_appear_in_its_stored_text():
+    """D46 (and known issue c): a fact quoted from an article is checked against the text the analyst received."""
+    v = assessment_validator("RELL", input_headlines(DATA2), input_articles(DATA2))
+    ok = [evidence(TITLE, "2026-10-07", article="A1",
+                   quote="“reported net sales of $52.9 million,  up 19% from the prior year”"),
+          evidence(TITLE, "2026-10-07", article="a1", quote="...The order backlog reached a record $70.4 million."),
+          evidence("Richardson Electronics posts strong Q1 with 19% growth", "2026-10-10", "why_moving")]
+    assert v(assessment(ticker="RELL", evidence=ok)) == []             # quote marks, spacing, ellipses forgiven
+    bad = [evidence(TITLE, "2026-10-07", article="A1", quote="net sales of $52.9 million, up 25% from the prior year"),
+           evidence(TITLE, "2026-10-07", article="A2", quote="net sales of $52.9 million"),
+           evidence("Richardson Electronics posts strong Q1 with 19% growth", "2026-10-10", "why_moving",
+                    article="A1", quote="net sales of $52.9 million"),
+           evidence(TITLE, "2026-10-07", quote="net sales of $52.9 million"),
+           evidence(TITLE, "2026-10-07", article="A1", quote="")]
+    errors = v(assessment(ticker="RELL", evidence=bad))
+    assert "evidence 1: the quote does not appear in article A1" in errors[0]
+    assert errors[1].startswith("evidence 2: article 'A2' is not in the input")
+    assert errors[2].startswith("evidence 3: article A1 is the text of the headline on 2026-10-07")
+    assert errors[3].startswith("evidence 4: a quote needs the id of the article")
+    assert errors[4].startswith("evidence 5: an item that cites article A1 quotes a short passage")
+    long_quote = " ".join(["word"] * 50)
+    errs = v(assessment(ticker="RELL", evidence=[evidence(TITLE, "2026-10-07", article="A1", quote=long_quote)]))
+    assert any("quote" in e and "words" in e for e in errs)            # nominal 30 words, rejected above 45
 
 
 def test_the_input_headlines_include_the_why_moving_line_only_when_present():

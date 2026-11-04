@@ -79,13 +79,19 @@ MUST_MASK = [
 ]
 
 
-def check_must_mask(rule: str | None, data) -> list[str]:
+def check_must_mask(rule: str | None, data, soup=None) -> list[str]:
     bad = []
     for r, pred in MUST_MASK:
         if r != rule:
             continue
         for p, v in leaves(data):
             if pred(p) and v != MASK:
+                bad.append("/".join(map(str, p)))
+    if rule == "screener.page" and isinstance(data, dict):       # a result row: only the shown columns stay
+        shown = M.screener_shown_keys(data, soup)
+        for p, v in leaves(data):
+            if len(p) >= 5 and p[0] == "data" and p[1] == "rows" and p[3] in ("text", "numbers") \
+                    and p[4] not in shown and v != MASK:
                 bad.append("/".join(map(str, p)))
     return bad
 
@@ -126,9 +132,11 @@ def main() -> int:
             if bad:
                 fails.append(f"MUST_MASK violated in {e['html']}: {len(bad)} leaves, e.g. {bad[:3]}")
         else:
+            cp = M.counterpart_path(e, manifest)
+            soup = M._dom(str(cp) if cp else None).soup
             for bid, _a, _b, data in M.html_blocks(text):
                 rule, _ = M.find_rule(bid, e["section_id"], None)
-                bad = check_must_mask(rule, data)
+                bad = check_must_mask(rule, data, soup)
                 if bad:
                     fails.append(f"MUST_MASK violated in {e['html']} block {bid}: {len(bad)} leaves, e.g. {bad[:3]}")
             # DOM check: statements tables show at most 3 value cells per row

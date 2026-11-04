@@ -16,6 +16,29 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
 4. A dry run works (it loads live Finviz pages, so it also needs the owner's go): `.venv\Scripts\company.exe run-daily --dry-run --force --go` (fake LLM, live Finviz, separate database
    `data\dryrun.db`, report in `data\reports\dryrun\`).
 
+## With the full news texts and Alpaca (the next cohort, branch of 2026-10-16)
+
+- **Chrome must be installed** (Google Chrome; 155 was installed on 2026-10-16). The news reader starts it in the
+  mode `browser.mode` in `config/news.yaml` sets (`headless` by default; `visible` opens a Chrome window, so the
+  computer must then be logged in, unlocked and awake during the run and the task set to "Run only when user is logged
+  on"), once per run (up to 3 tries, each failure in the logs), with a fresh temporary profile and a ChromeDriver of
+  the installed Chrome's major version, fetched once and kept in `%LOCALAPPDATA%\company-news\chromedriver`. The
+  run's preflight reads the version of `chrome.exe` itself and fetches the driver of a new major (a Chrome that updated
+  itself overnight), before any news page; if that fails, the run notes say why and the run continues without browser
+  pages (Finviz-hosted copies are still read; exit code 1). Without Chrome
+  the run still completes, every news page is recorded as "browser unavailable" and the report's "Sorunlar" names it
+  (exit code 1).
+- **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened
+  after 08:45 New York (`analyst_cutoff` − 15 min). The 15:05 Istanbul start leaves well over an hour. The latest
+  start for a full day is 08:20 New York (15:20 Istanbul until 31 October, 16:20 from 2 November): a 15-candidate
+  day took about 14 minutes in rehearsal 20261027-8d59b2 and needs about 21 on a slow day (docs/handoff.md §3).
+- **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
+- **SEC EDGAR fallback** (optional): put your contact email in `.env` as `SEC_CONTACT_EMAIL=...` (never in git;
+  `config/news.yaml` `sec.contact_email_env` names the variable); EDGAR requires it in the User-Agent. Without it
+  this fallback is off; `company status` shows whether it is on.
+- Every request that is not a Finviz load (news pages, EDGAR, Alpaca) is logged in
+  `logs\web_requests.log`.
+
 ## Create the task
 
 Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the settings below):

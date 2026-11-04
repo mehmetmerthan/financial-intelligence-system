@@ -1,15 +1,24 @@
-"""Outcome measurement, close to close (docs/versions/v0.md §6; decisions D30 and D37).
+"""Outcome measurement (docs/versions/v0.md §6; decisions D30, D37 and D47).
 
+Close to close, the primary measure (unchanged by D47):
 - Entry session = the first regular session that opens strictly after the subject's stored timestamp (decision time
   for predictions, assessment time for candidates, draw time for the baseline); entry = its close.
 - Exit for horizon N = the close N sessions after the entry session. Return = exit / entry - 1; excess = return - SPY's
   return over the same sessions. The same rule for every group.
-- A session's close comes only from the next morning's Prev Close: once the next session has opened without a
-  capture, that close is lost (`missing_data`, never interpolated). `ticker_missing` when a capture that worked did not
-  return the ticker.
-- Flags: a move beyond ±60% between consecutive stored closes (`move_over_60pct`; also catches reverse splits) and a
-  missing stored close inside the window (`closes_incomplete`).
-- A final outcome (measured, missing_data, ticker_missing) is never changed again (the memory brief relies on it).
+- Without Alpaca (no keys) a session's close comes only from the next morning's Prev Close: once the next session has
+  opened without a capture, that close is lost (`missing_data`, never interpolated). With Alpaca (D47) a close Finviz
+  did not capture is filled from Alpaca's daily bar, and it is lost only if neither source has it: Alpaca answered
+  without that bar, or `backfill_grace_sessions` more sessions have opened. `ticker_missing` when a Finviz capture that
+  worked did not return the ticker (and Alpaca has no bar for it either).
+- Flags: a move beyond ±60% between consecutive stored closes (`move_over_60pct`; also catches reverse splits), a
+  missing stored close inside the window (`closes_incomplete`) and, with Alpaca, a split whose ex-date falls inside the
+  window (`split_in_window`; the close-to-close return is not adjusted, as before).
+
+Open based, next to it (D47): entry = the open of the same entry session (Alpaca); horizon 0 is the day-1 move (open to
+that session's close); horizon N runs from that open to the close-based exit. A split inside the window is adjusted
+(`split_adjusted`). Measured only when Alpaca is configured.
+
+A final outcome (measured, missing_data, ticker_missing) is never changed again (the memory brief relies on it).
 """
 from __future__ import annotations
 
@@ -20,12 +29,14 @@ from typing import Any, Iterable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from company.services.database.tables import (AssessmentRow, BaselineRow, DecisionRow, OutcomeRow, PredictionRow,
-                                              PriceBarRow, PriceCaptureRow, RunRow)
+from company.services.database.tables import (AssessmentRow, BaselineRow, CorporateActionRow, DecisionRow,
+                                              OpenOutcomeRow, OutcomeRow, PredictionRow, PriceBarRow,
+                                              PriceCaptureRow, RunRow)
 
 BENCHMARK = "SPY"
 FINAL = frozenset({"measured", "missing_data", "ticker_missing"})
 MOVE_LIMIT = 0.60
+ALPACA_PREFIX = "alpaca"                 # price_captures.source of Alpaca's capture records
 
 
 @dataclass(frozen=True)
@@ -35,6 +46,17 @@ class Subject:
     ticker: str
     at: dt.datetime
     run_id: str
+
+
+# Owner decision 2026-10-26 (D49): cohort c1's subjects get no open-based outcomes; they start with the next cohort.
+NO_OPEN_MEASURES = frozenset({"55154a9d7325192f"})
+
+
+@dataclass(frozen=True)
+class Backfill:
+    """How Alpaca takes part in a measurement pass (None = Finviz closes only, the v0 rule)."""
+    grace_sessions: int = 5           # a close neither source has is lost once this many more sessions have opened
+    open_grace_sessions: int = 5      # an open still missing this many sessions after its session: missing_data
 
 
 def subjects(s: Session) -> list[Subject]:
@@ -61,9 +83,21 @@ def final_keys(s: Session) -> set[tuple[str, int, str, int]]:
             for o in s.scalars(select(OutcomeRow).where(OutcomeRow.status.in_(FINAL)))}
 
 
-def open_subjects(s: Session, horizons: list[int]) -> list[Subject]:
+def final_open_keys(s: Session) -> set[tuple[str, int, str, int]]:
+    return {(o.subject_type, o.subject_id, o.ticker, o.horizon)
+            for o in s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.status.in_(FINAL)))}
+
+
+def open_subjects(s: Session, horizons: list[int], with_opens: bool = False) -> list[Subject]:
+    """Subjects with a close-based outcome still open (and, `with_opens`, an open-based one)."""
     done = final_keys(s)
-    return [x for x in subjects(s) if any((x.type, x.id, x.ticker, h) not in done for h in horizons)]
+    done_open = final_open_keys(s) if with_opens else set()
+    out = []
+    for x in subjects(s):
+        if any((x.type, x.id, x.ticker, h) not in done for h in horizons) or \
+                (with_opens and any((x.type, x.id, x.ticker, h) not in done_open for h in [0, *horizons])):
+            out.append(x)
+    return out
 
 
 def capture_targets(s: Session, calendar: Any, session: dt.date, horizons: list[int]) -> list[str]:
@@ -76,37 +110,96 @@ def capture_targets(s: Session, calendar: Any, session: dt.date, horizons: list[
     return sorted(out)
 
 
-class Closes:
-    """Stored closes and capture records, to decide per needed close: present, pending, lost or ticker_missing."""
+def sessions_between(calendar: Any, first: dt.date, last: dt.date) -> list[dt.date]:
+    out, d = [first], first
+    while d < last:
+        d = calendar.next_trading_day(d)
+        out.append(d)
+    return out
 
-    def __init__(self, s: Session, calendar: Any, now: dt.datetime) -> None:
-        self.calendar, self.now = calendar, now
-        self.close = {(b.ticker, b.session): b.close for b in s.scalars(select(PriceBarRow))
-                      if b.close is not None}
-        self.absent: set[tuple[str, dt.date]] = set()
+
+def bar_needs(s: Session, calendar: Any, now: dt.datetime, horizons: list[int]) -> dict[str, set[dt.date]]:
+    """Alpaca (D47): every session, up to the last completed one, whose open or close an open subject needs (its whole
+    window, for the flags), plus the last completed session for every tracked ticker and SPY."""
+    last = calendar.last_completed_session(now)
+    out: dict[str, set[dt.date]] = {BENCHMARK: {last}}
+    for x in open_subjects(s, horizons, with_opens=True):
+        entry, exits = windows(calendar, x.at, horizons)
+        if entry > last:
+            continue
+        days = set(sessions_between(calendar, entry, min(max(exits.values()), last)))
+        out.setdefault(x.ticker, set()).update(days)
+        out[BENCHMARK].update(days)
+    for t in capture_targets(s, calendar, last, horizons):
+        out.setdefault(t, set()).add(last)
+    return out
+
+
+def splits_by_ticker(s: Session) -> dict[str, list[CorporateActionRow]]:
+    out: dict[str, list[CorporateActionRow]] = {}
+    for a in s.scalars(select(CorporateActionRow).order_by(CorporateActionRow.ex_date)):
+        out.setdefault(a.ticker, []).append(a)
+    return out
+
+
+class Closes:
+    """Stored opens, closes and capture records, to decide per needed value: present, pending, lost or
+    ticker_missing."""
+
+    def __init__(self, s: Session, calendar: Any, now: dt.datetime, backfill: Backfill | None = None) -> None:
+        self.calendar, self.now, self.backfill = calendar, now, backfill
+        bars = list(s.scalars(select(PriceBarRow)))
+        self.close = {(b.ticker, b.session): b.close for b in bars if b.close is not None}
+        self.open = {(b.ticker, b.session): b.open for b in bars if b.open is not None}
+        self.absent: set[tuple[str, dt.date]] = set()          # a Finviz capture that worked did not return it
+        self.alpaca_absent: set[tuple[str, dt.date]] = set()   # Alpaca answered without that bar
         for c in s.scalars(select(PriceCaptureRow)):
-            for t in set(c.requested) - set(c.returned) - set(c.failed_chunks):
-                self.absent.add((t, c.session))
+            missing = {(t, c.session) for t in set(c.requested) - set(c.returned) - set(c.failed_chunks)}
+            (self.alpaca_absent if c.source.startswith(ALPACA_PREFIX) else self.absent).update(missing)
+
+    def _after(self, session: dt.date, sessions: int) -> dt.datetime:
+        """The open of the trading day `sessions` trading days after `session`."""
+        d = session
+        for _ in range(sessions):
+            d = self.calendar.next_trading_day(d)
+        return self.calendar.session_open(d)
 
     def state(self, ticker: str, session: dt.date) -> str:
         if (ticker, session) in self.close:
             return "present"
-        if (ticker, session) in self.absent:
-            return "ticker_missing"
-        deadline = self.calendar.session_open(self.calendar.next_trading_day(session))
-        return "lost" if self.now >= deadline else "pending"
+        finviz_absent = (ticker, session) in self.absent
+        deadline = self._after(session, 1)
+        if self.backfill is None:                                   # the v0 rule: Finviz's next-morning capture only
+            if finviz_absent:
+                return "ticker_missing"
+            return "lost" if self.now >= deadline else "pending"
+        if (ticker, session) in self.alpaca_absent:                 # neither source has it (once Finviz's time passed)
+            if finviz_absent:
+                return "ticker_missing"
+            return "lost" if self.now >= deadline else "pending"
+        if self.now >= self._after(session, 1 + self.backfill.grace_sessions):
+            return "ticker_missing" if finviz_absent else "lost"
+        return "pending"
+
+    def open_state(self, ticker: str, session: dt.date) -> str:
+        if (ticker, session) in self.open:
+            return "present"
+        if self.backfill is None:
+            return "pending"
+        if (ticker, session) in self.alpaca_absent:
+            return "lost"
+        return "lost" if self.now >= self._after(session, 1 + self.backfill.open_grace_sessions) else "pending"
 
     def sessions_between(self, first: dt.date, last: dt.date) -> list[dt.date]:
-        out, d = [first], first
-        while d < last:
-            d = self.calendar.next_trading_day(d)
-            out.append(d)
-        return out
+        return sessions_between(self.calendar, first, last)
 
 
-def measure(s: Session, calendar: Any, now: dt.datetime, horizons: list[int]) -> dict[str, int]:
-    """Create or update outcome rows; returns counts of this pass (new finals by status, still pending)."""
-    closes = Closes(s, calendar, now)
+def measure(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
+            backfill: Backfill | None = None) -> dict[str, int]:
+    """Create or update close-to-close outcome rows; returns counts of this pass (new finals by status, still
+    pending)."""
+    closes = Closes(s, calendar, now, backfill)
+    splits = splits_by_ticker(s) if backfill else {}
     rows = {(o.subject_type, o.subject_id, o.ticker, o.horizon): o for o in s.scalars(select(OutcomeRow))}
     counts = {"measured": 0, "pending": 0, "missing_data": 0, "ticker_missing": 0}
     for x in subjects(s):
@@ -117,12 +210,46 @@ def measure(s: Session, calendar: Any, now: dt.datetime, horizons: list[int]) ->
             if row is not None and row.status in FINAL:
                 continue
             status, values, flags = _outcome(closes, x.ticker, entry, exit_)
+            if status == "measured" and _splits_in(splits, x.ticker, entry, exit_):
+                flags = [*flags, "split_in_window"]
             if row is None:
                 row = OutcomeRow(run_id=x.run_id, subject_type=x.type, subject_id=x.id, ticker=x.ticker, horizon=h,
                                  subject_at=x.at, entry_session=entry, exit_session=exit_, status=status, flags=[])
                 s.add(row)
             row.status, row.flags = status, flags
             row.entry_price, row.exit_price, row.ret, row.spy_return, row.excess = values
+            row.measured_at = now if status in FINAL else None
+            counts[status] += 1
+    s.flush()
+    return counts
+
+
+def measure_open(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
+                 backfill: Backfill) -> dict[str, int]:
+    """Create or update the open-based rows (D47): horizon 0 (day-1 move) and every close-based horizon. Not for the
+    runs of a cohort in NO_OPEN_MEASURES (c1: open-based measures start with the next cohort, owner 2026-10-26)."""
+    closes = Closes(s, calendar, now, backfill)
+    splits = splits_by_ticker(s)
+    rows = {(o.subject_type, o.subject_id, o.ticker, o.horizon): o for o in s.scalars(select(OpenOutcomeRow))}
+    counts = {"measured": 0, "pending": 0, "missing_data": 0, "ticker_missing": 0}
+    excluded = set(s.scalars(select(RunRow.id).where(RunRow.cohort_key.in_(NO_OPEN_MEASURES))))
+    for x in subjects(s):
+        if x.run_id in excluded:
+            continue
+        entry, exits = windows(calendar, x.at, horizons)
+        for h, exit_ in {0: entry, **exits}.items():
+            key = (x.type, x.id, x.ticker, h)
+            row = rows.get(key)
+            if row is not None and row.status in FINAL:
+                continue
+            status, values, flags = _open_outcome(closes, splits, x.ticker, entry, exit_)
+            if row is None:
+                row = OpenOutcomeRow(run_id=x.run_id, subject_type=x.type, subject_id=x.id, ticker=x.ticker,
+                                     horizon=h, subject_at=x.at, entry_session=entry, exit_session=exit_,
+                                     status=status, flags=[])
+                s.add(row)
+            row.status, row.flags = status, flags
+            row.entry_open, row.exit_close, row.ret, row.spy_return, row.excess = values
             row.measured_at = now if status in FINAL else None
             counts[status] += 1
     s.flush()
@@ -141,6 +268,38 @@ def _outcome(closes: Closes, ticker: str, entry: dt.date, exit_: dt.date) -> tup
     se, sx = closes.close[(BENCHMARK, entry)], closes.close[(BENCHMARK, exit_)]
     ret, spy = x / e - 1, sx / se - 1
     return "measured", (e, x, ret, spy, ret - spy), _flags(closes, ticker, entry, exit_)
+
+
+def _open_outcome(closes: Closes, splits: dict[str, list[CorporateActionRow]], ticker: str, entry: dt.date,
+                  exit_: dt.date) -> tuple[str, tuple, list[str]]:
+    opens = {t: closes.open_state(t, entry) for t in (ticker, BENCHMARK)}
+    exits = {t: closes.state(t, exit_) for t in (ticker, BENCHMARK)}
+    if exits[ticker] == "ticker_missing":
+        return "ticker_missing", (None,) * 5, []
+    if "lost" in opens.values() or any(v in ("lost", "ticker_missing") for v in exits.values()):
+        return "missing_data", (None,) * 5, []
+    if "pending" in opens.values() or "pending" in exits.values():
+        return "pending", (None,) * 5, []
+    e, x = closes.open[(ticker, entry)], closes.close[(ticker, exit_)]
+    se, sx = closes.open[(BENCHMARK, entry)], closes.close[(BENCHMARK, exit_)]
+    flags: list[str] = []
+    factor = 1.0
+    for a in _splits_in(splits, ticker, entry, exit_):
+        factor *= a.new_rate / a.old_rate
+        flags.append("split_adjusted")
+    spy_factor = 1.0
+    for a in _splits_in(splits, BENCHMARK, entry, exit_):
+        spy_factor *= a.new_rate / a.old_rate
+    ret, spy = x * factor / e - 1, sx * spy_factor / se - 1
+    if exit_ > entry:
+        flags += [f for f in _flags(closes, ticker, entry, exit_) if f not in flags]
+    return "measured", (e, x, ret, spy, ret - spy), sorted(set(flags))
+
+
+def _splits_in(splits: dict[str, list[CorporateActionRow]], ticker: str, entry: dt.date,
+               exit_: dt.date) -> list[CorporateActionRow]:
+    """Splits that change the price basis between the entry session and the exit: entry < ex-date <= exit."""
+    return [a for a in splits.get(ticker, []) if entry < a.ex_date <= exit_]
 
 
 def _flags(closes: Closes, ticker: str, entry: dt.date, exit_: dt.date) -> list[str]:

@@ -71,6 +71,10 @@ class Catalog:
         self.tree: dict = self._json("catalog/screener_tree.json")
         self.views: dict[str, dict] = {str(v["code"]): v for v in self.tree["views"] if v["code"]}
         self.columns: dict[int, dict] = {c["id"]: c for c in self._json("catalog/screener/columns.json")["columns"]}
+        # the screener page since 2026-10-21: where each column's value is and how the page shows it
+        page = self._json("catalog/screener/page_columns.json")
+        self.page_columns: dict[int, dict] = {c["id"]: c for c in page["columns"]}
+        self.etf_only_columns: set[int] = set(page.get("etf_only") or [])     # not on the stocks page since 2026-10-21
         self.column_by_key: dict[str, dict] = {c["key"]: c for c in self.columns.values()}
         self.url_spec: dict = self._json("catalog/screener/url.json")
         self.sections: dict[str, dict] = {sid: self._json(f"catalog/sections/{sid}.json") for sid in V0_SECTIONS}

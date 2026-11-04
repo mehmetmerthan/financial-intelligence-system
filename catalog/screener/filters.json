@@ -310,17 +310,17 @@
       "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
     },
     {
-      "code_prefix": "ind",
+      "code_prefix": "industry",
       "label": "Industry",
       "tab": "Descriptive",
       "position_in_tab": 4,
       "in_all_tab": true,
-      "applies_to": "both",
-      "applies_to_basis": "SPY in screener column(s) 4='Exchange Traded Fund'",
+      "applies_to": "stock",
+      "applies_to_basis": "since 2026-10-21 the filter is on the stocks screener only (/screener/stocks; its screenerTypes are ['stocks']); ETFs are on /screener/etf",
       "applies_to_status": "verified",
       "option_style": "list",
       "availability": "free",
-      "url_syntax": "f=ind_<option value>; several filters comma-separated",
+      "url_syntax": "f=industry_<option value>; several filters comma-separated",
       "custom_range": {
         "offered": true,
         "availability": "elite_only",
@@ -329,1001 +329,9 @@
       },
       "options": [
         {
-          "label": "Stocks only (ex-Funds)",
-          "value": "stocksonly",
-          "code": "ind_stocksonly",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Stocks only (ex-Funds & Shell Companies)",
-          "value": "stocksonlyspac",
-          "code": "ind_stocksonlyspac",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Exchange Traded Fund",
-          "value": "exchangetradedfund",
-          "code": "ind_exchangetradedfund",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Advertising Agencies",
-          "value": "advertisingagencies",
-          "code": "ind_advertisingagencies",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Aerospace & Defense",
-          "value": "aerospacedefense",
-          "code": "ind_aerospacedefense",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Agricultural Inputs",
-          "value": "agriculturalinputs",
-          "code": "ind_agriculturalinputs",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Airlines",
-          "value": "airlines",
-          "code": "ind_airlines",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Airports & Air Services",
-          "value": "airportsairservices",
-          "code": "ind_airportsairservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Aluminum",
-          "value": "aluminum",
-          "code": "ind_aluminum",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Apparel Manufacturing",
-          "value": "apparelmanufacturing",
-          "code": "ind_apparelmanufacturing",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Apparel Retail",
-          "value": "apparelretail",
-          "code": "ind_apparelretail",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Asset Management",
-          "value": "assetmanagement",
-          "code": "ind_assetmanagement",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Auto Manufacturers",
-          "value": "automanufacturers",
-          "code": "ind_automanufacturers",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Auto Parts",
-          "value": "autoparts",
-          "code": "ind_autoparts",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Auto & Truck Dealerships",
-          "value": "autotruckdealerships",
-          "code": "ind_autotruckdealerships",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Banks - Diversified",
-          "value": "banksdiversified",
-          "code": "ind_banksdiversified",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Banks - Regional",
-          "value": "banksregional",
-          "code": "ind_banksregional",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Beverages - Brewers",
-          "value": "beveragesbrewers",
-          "code": "ind_beveragesbrewers",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Beverages - Non-Alcoholic",
-          "value": "beveragesnonalcoholic",
-          "code": "ind_beveragesnonalcoholic",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Beverages - Wineries & Distilleries",
-          "value": "beverageswineriesdistilleries",
-          "code": "ind_beverageswineriesdistilleries",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Biotechnology",
-          "value": "biotechnology",
-          "code": "ind_biotechnology",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Broadcasting",
-          "value": "broadcasting",
-          "code": "ind_broadcasting",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Building Materials",
-          "value": "buildingmaterials",
-          "code": "ind_buildingmaterials",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Building Products & Equipment",
-          "value": "buildingproductsequipment",
-          "code": "ind_buildingproductsequipment",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Business Equipment & Supplies",
-          "value": "businessequipmentsupplies",
-          "code": "ind_businessequipmentsupplies",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Capital Markets",
-          "value": "capitalmarkets",
-          "code": "ind_capitalmarkets",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Chemicals",
-          "value": "chemicals",
-          "code": "ind_chemicals",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Closed-End Fund - Debt",
-          "value": "closedendfunddebt",
-          "code": "ind_closedendfunddebt",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Closed-End Fund - Equity",
-          "value": "closedendfundequity",
-          "code": "ind_closedendfundequity",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Closed-End Fund - Foreign",
-          "value": "closedendfundforeign",
-          "code": "ind_closedendfundforeign",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Coking Coal",
-          "value": "cokingcoal",
-          "code": "ind_cokingcoal",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Communication Equipment",
-          "value": "communicationequipment",
-          "code": "ind_communicationequipment",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Computer Hardware",
-          "value": "computerhardware",
-          "code": "ind_computerhardware",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Confectioners",
-          "value": "confectioners",
-          "code": "ind_confectioners",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Conglomerates",
-          "value": "conglomerates",
-          "code": "ind_conglomerates",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Consulting Services",
-          "value": "consultingservices",
-          "code": "ind_consultingservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Consumer Electronics",
-          "value": "consumerelectronics",
-          "code": "ind_consumerelectronics",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Copper",
-          "value": "copper",
-          "code": "ind_copper",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Credit Services",
-          "value": "creditservices",
-          "code": "ind_creditservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Department Stores",
-          "value": "departmentstores",
-          "code": "ind_departmentstores",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Diagnostics & Research",
-          "value": "diagnosticsresearch",
-          "code": "ind_diagnosticsresearch",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Discount Stores",
-          "value": "discountstores",
-          "code": "ind_discountstores",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Drug Manufacturers - General",
-          "value": "drugmanufacturersgeneral",
-          "code": "ind_drugmanufacturersgeneral",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Drug Manufacturers - Specialty & Generic",
-          "value": "drugmanufacturersspecialtygeneric",
-          "code": "ind_drugmanufacturersspecialtygeneric",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Education & Training Services",
-          "value": "educationtrainingservices",
-          "code": "ind_educationtrainingservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Electrical Equipment & Parts",
-          "value": "electricalequipmentparts",
-          "code": "ind_electricalequipmentparts",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Electronic Components",
-          "value": "electroniccomponents",
-          "code": "ind_electroniccomponents",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Electronic Gaming & Multimedia",
-          "value": "electronicgamingmultimedia",
-          "code": "ind_electronicgamingmultimedia",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Electronics & Computer Distribution",
-          "value": "electronicscomputerdistribution",
-          "code": "ind_electronicscomputerdistribution",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Engineering & Construction",
-          "value": "engineeringconstruction",
-          "code": "ind_engineeringconstruction",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Entertainment",
-          "value": "entertainment",
-          "code": "ind_entertainment",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Farm & Heavy Construction Machinery",
-          "value": "farmheavyconstructionmachinery",
-          "code": "ind_farmheavyconstructionmachinery",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Farm Products",
-          "value": "farmproducts",
-          "code": "ind_farmproducts",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Financial Conglomerates",
-          "value": "financialconglomerates",
-          "code": "ind_financialconglomerates",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Financial Data & Stock Exchanges",
-          "value": "financialdatastockexchanges",
-          "code": "ind_financialdatastockexchanges",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Food Distribution",
-          "value": "fooddistribution",
-          "code": "ind_fooddistribution",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Footwear & Accessories",
-          "value": "footwearaccessories",
-          "code": "ind_footwearaccessories",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Furnishings, Fixtures & Appliances",
-          "value": "furnishingsfixturesappliances",
-          "code": "ind_furnishingsfixturesappliances",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Gambling",
-          "value": "gambling",
-          "code": "ind_gambling",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Gold",
-          "value": "gold",
-          "code": "ind_gold",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Grocery Stores",
-          "value": "grocerystores",
-          "code": "ind_grocerystores",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Healthcare Plans",
-          "value": "healthcareplans",
-          "code": "ind_healthcareplans",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Health Information Services",
-          "value": "healthinformationservices",
-          "code": "ind_healthinformationservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Home Improvement Retail",
-          "value": "homeimprovementretail",
-          "code": "ind_homeimprovementretail",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Household & Personal Products",
-          "value": "householdpersonalproducts",
-          "code": "ind_householdpersonalproducts",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Industrial Distribution",
-          "value": "industrialdistribution",
-          "code": "ind_industrialdistribution",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Information Technology Services",
-          "value": "informationtechnologyservices",
-          "code": "ind_informationtechnologyservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Infrastructure Operations",
-          "value": "infrastructureoperations",
-          "code": "ind_infrastructureoperations",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance Brokers",
-          "value": "insurancebrokers",
-          "code": "ind_insurancebrokers",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance - Diversified",
-          "value": "insurancediversified",
-          "code": "ind_insurancediversified",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance - Life",
-          "value": "insurancelife",
-          "code": "ind_insurancelife",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance - Property & Casualty",
-          "value": "insurancepropertycasualty",
-          "code": "ind_insurancepropertycasualty",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance - Reinsurance",
-          "value": "insurancereinsurance",
-          "code": "ind_insurancereinsurance",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Insurance - Specialty",
-          "value": "insurancespecialty",
-          "code": "ind_insurancespecialty",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Integrated Freight & Logistics",
-          "value": "integratedfreightlogistics",
-          "code": "ind_integratedfreightlogistics",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Internet Content & Information",
-          "value": "internetcontentinformation",
-          "code": "ind_internetcontentinformation",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Internet Retail",
-          "value": "internetretail",
-          "code": "ind_internetretail",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Leisure",
-          "value": "leisure",
-          "code": "ind_leisure",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Lodging",
-          "value": "lodging",
-          "code": "ind_lodging",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Lumber & Wood Production",
-          "value": "lumberwoodproduction",
-          "code": "ind_lumberwoodproduction",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Luxury Goods",
-          "value": "luxurygoods",
-          "code": "ind_luxurygoods",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Marine Shipping",
-          "value": "marineshipping",
-          "code": "ind_marineshipping",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Medical Care Facilities",
-          "value": "medicalcarefacilities",
-          "code": "ind_medicalcarefacilities",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Medical Devices",
-          "value": "medicaldevices",
-          "code": "ind_medicaldevices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Medical Distribution",
-          "value": "medicaldistribution",
-          "code": "ind_medicaldistribution",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Medical Instruments & Supplies",
-          "value": "medicalinstrumentssupplies",
-          "code": "ind_medicalinstrumentssupplies",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Metal Fabrication",
-          "value": "metalfabrication",
-          "code": "ind_metalfabrication",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Mortgage Finance",
-          "value": "mortgagefinance",
-          "code": "ind_mortgagefinance",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas Drilling",
-          "value": "oilgasdrilling",
-          "code": "ind_oilgasdrilling",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas E&P",
-          "value": "oilgasep",
-          "code": "ind_oilgasep",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas Equipment & Services",
-          "value": "oilgasequipmentservices",
-          "code": "ind_oilgasequipmentservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas Integrated",
-          "value": "oilgasintegrated",
-          "code": "ind_oilgasintegrated",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas Midstream",
-          "value": "oilgasmidstream",
-          "code": "ind_oilgasmidstream",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Oil & Gas Refining & Marketing",
-          "value": "oilgasrefiningmarketing",
-          "code": "ind_oilgasrefiningmarketing",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Other Industrial Metals & Mining",
-          "value": "otherindustrialmetalsmining",
-          "code": "ind_otherindustrialmetalsmining",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Other Precious Metals & Mining",
-          "value": "otherpreciousmetalsmining",
-          "code": "ind_otherpreciousmetalsmining",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Packaged Foods",
-          "value": "packagedfoods",
-          "code": "ind_packagedfoods",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Packaging & Containers",
-          "value": "packagingcontainers",
-          "code": "ind_packagingcontainers",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Paper & Paper Products",
-          "value": "paperpaperproducts",
-          "code": "ind_paperpaperproducts",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Personal Services",
-          "value": "personalservices",
-          "code": "ind_personalservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Pharmaceutical Retailers",
-          "value": "pharmaceuticalretailers",
-          "code": "ind_pharmaceuticalretailers",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Pollution & Treatment Controls",
-          "value": "pollutiontreatmentcontrols",
-          "code": "ind_pollutiontreatmentcontrols",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Publishing",
-          "value": "publishing",
-          "code": "ind_publishing",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Railroads",
-          "value": "railroads",
-          "code": "ind_railroads",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Real Estate - Development",
-          "value": "realestatedevelopment",
-          "code": "ind_realestatedevelopment",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Real Estate - Diversified",
-          "value": "realestatediversified",
-          "code": "ind_realestatediversified",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Real Estate Services",
-          "value": "realestateservices",
-          "code": "ind_realestateservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Recreational Vehicles",
-          "value": "recreationalvehicles",
-          "code": "ind_recreationalvehicles",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Diversified",
-          "value": "reitdiversified",
-          "code": "ind_reitdiversified",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Healthcare Facilities",
-          "value": "reithealthcarefacilities",
-          "code": "ind_reithealthcarefacilities",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Hotel & Motel",
-          "value": "reithotelmotel",
-          "code": "ind_reithotelmotel",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Industrial",
-          "value": "reitindustrial",
-          "code": "ind_reitindustrial",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Mortgage",
-          "value": "reitmortgage",
-          "code": "ind_reitmortgage",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Office",
-          "value": "reitoffice",
-          "code": "ind_reitoffice",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Residential",
-          "value": "reitresidential",
-          "code": "ind_reitresidential",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Retail",
-          "value": "reitretail",
-          "code": "ind_reitretail",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "REIT - Specialty",
-          "value": "reitspecialty",
-          "code": "ind_reitspecialty",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Rental & Leasing Services",
-          "value": "rentalleasingservices",
-          "code": "ind_rentalleasingservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Residential Construction",
-          "value": "residentialconstruction",
-          "code": "ind_residentialconstruction",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Resorts & Casinos",
-          "value": "resortscasinos",
-          "code": "ind_resortscasinos",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Restaurants",
-          "value": "restaurants",
-          "code": "ind_restaurants",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Scientific & Technical Instruments",
-          "value": "scientifictechnicalinstruments",
-          "code": "ind_scientifictechnicalinstruments",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Security & Protection Services",
-          "value": "securityprotectionservices",
-          "code": "ind_securityprotectionservices",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Semiconductor Equipment & Materials",
-          "value": "semiconductorequipmentmaterials",
-          "code": "ind_semiconductorequipmentmaterials",
-          "kind": "preset",
-          "availability": "free",
-          "disabled": false
-        },
-        {
-          "label": "Semiconductors",
-          "value": "semiconductors",
-          "code": "ind_semiconductors",
+          "label": "Stocks Only (ex-Shell Companies)",
+          "value": "stocksexshell",
+          "code": "industry_stocksexshell",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1331,7 +339,959 @@
         {
           "label": "Shell Companies",
           "value": "shellcompanies",
-          "code": "ind_shellcompanies",
+          "code": "industry_shellcompanies",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Advertising Agencies",
+          "value": "advertisingagencies",
+          "code": "industry_advertisingagencies",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Aerospace & Defense",
+          "value": "aerospacedefense",
+          "code": "industry_aerospacedefense",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Agricultural Inputs",
+          "value": "agriculturalinputs",
+          "code": "industry_agriculturalinputs",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Airlines",
+          "value": "airlines",
+          "code": "industry_airlines",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Airports & Air Services",
+          "value": "airportsairservices",
+          "code": "industry_airportsairservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Aluminum",
+          "value": "aluminum",
+          "code": "industry_aluminum",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Apparel Manufacturing",
+          "value": "apparelmanufacturing",
+          "code": "industry_apparelmanufacturing",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Apparel Retail",
+          "value": "apparelretail",
+          "code": "industry_apparelretail",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Asset Management",
+          "value": "assetmanagement",
+          "code": "industry_assetmanagement",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Auto Manufacturers",
+          "value": "automanufacturers",
+          "code": "industry_automanufacturers",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Auto Parts",
+          "value": "autoparts",
+          "code": "industry_autoparts",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Auto & Truck Dealerships",
+          "value": "autotruckdealerships",
+          "code": "industry_autotruckdealerships",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Banks - Diversified",
+          "value": "banksdiversified",
+          "code": "industry_banksdiversified",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Banks - Regional",
+          "value": "banksregional",
+          "code": "industry_banksregional",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Beverages - Brewers",
+          "value": "beveragesbrewers",
+          "code": "industry_beveragesbrewers",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Beverages - Non-Alcoholic",
+          "value": "beveragesnonalcoholic",
+          "code": "industry_beveragesnonalcoholic",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Beverages - Wineries & Distilleries",
+          "value": "beverageswineriesdistilleries",
+          "code": "industry_beverageswineriesdistilleries",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Biotechnology",
+          "value": "biotechnology",
+          "code": "industry_biotechnology",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Broadcasting",
+          "value": "broadcasting",
+          "code": "industry_broadcasting",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Building Materials",
+          "value": "buildingmaterials",
+          "code": "industry_buildingmaterials",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Building Products & Equipment",
+          "value": "buildingproductsequipment",
+          "code": "industry_buildingproductsequipment",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Business Equipment & Supplies",
+          "value": "businessequipmentsupplies",
+          "code": "industry_businessequipmentsupplies",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Capital Markets",
+          "value": "capitalmarkets",
+          "code": "industry_capitalmarkets",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Chemicals",
+          "value": "chemicals",
+          "code": "industry_chemicals",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Coking Coal",
+          "value": "cokingcoal",
+          "code": "industry_cokingcoal",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Communication Equipment",
+          "value": "communicationequipment",
+          "code": "industry_communicationequipment",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Computer Hardware",
+          "value": "computerhardware",
+          "code": "industry_computerhardware",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Confectioners",
+          "value": "confectioners",
+          "code": "industry_confectioners",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Conglomerates",
+          "value": "conglomerates",
+          "code": "industry_conglomerates",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Consulting Services",
+          "value": "consultingservices",
+          "code": "industry_consultingservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Consumer Electronics",
+          "value": "consumerelectronics",
+          "code": "industry_consumerelectronics",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Copper",
+          "value": "copper",
+          "code": "industry_copper",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Credit Services",
+          "value": "creditservices",
+          "code": "industry_creditservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Department Stores",
+          "value": "departmentstores",
+          "code": "industry_departmentstores",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Diagnostics & Research",
+          "value": "diagnosticsresearch",
+          "code": "industry_diagnosticsresearch",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Discount Stores",
+          "value": "discountstores",
+          "code": "industry_discountstores",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Drug Manufacturers - General",
+          "value": "drugmanufacturersgeneral",
+          "code": "industry_drugmanufacturersgeneral",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Drug Manufacturers - Specialty & Generic",
+          "value": "drugmanufacturersspecialtygeneric",
+          "code": "industry_drugmanufacturersspecialtygeneric",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Education & Training Services",
+          "value": "educationtrainingservices",
+          "code": "industry_educationtrainingservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Electrical Equipment & Parts",
+          "value": "electricalequipmentparts",
+          "code": "industry_electricalequipmentparts",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Electronic Components",
+          "value": "electroniccomponents",
+          "code": "industry_electroniccomponents",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Electronic Gaming & Multimedia",
+          "value": "electronicgamingmultimedia",
+          "code": "industry_electronicgamingmultimedia",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Electronics & Computer Distribution",
+          "value": "electronicscomputerdistribution",
+          "code": "industry_electronicscomputerdistribution",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Engineering & Construction",
+          "value": "engineeringconstruction",
+          "code": "industry_engineeringconstruction",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Entertainment",
+          "value": "entertainment",
+          "code": "industry_entertainment",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Farm & Heavy Construction Machinery",
+          "value": "farmheavyconstructionmachinery",
+          "code": "industry_farmheavyconstructionmachinery",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Farm Products",
+          "value": "farmproducts",
+          "code": "industry_farmproducts",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Financial Conglomerates",
+          "value": "financialconglomerates",
+          "code": "industry_financialconglomerates",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Financial Data & Stock Exchanges",
+          "value": "financialdatastockexchanges",
+          "code": "industry_financialdatastockexchanges",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Food Distribution",
+          "value": "fooddistribution",
+          "code": "industry_fooddistribution",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Footwear & Accessories",
+          "value": "footwearaccessories",
+          "code": "industry_footwearaccessories",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Furnishings, Fixtures & Appliances",
+          "value": "furnishingsfixturesappliances",
+          "code": "industry_furnishingsfixturesappliances",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Gambling",
+          "value": "gambling",
+          "code": "industry_gambling",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Gold",
+          "value": "gold",
+          "code": "industry_gold",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Grocery Stores",
+          "value": "grocerystores",
+          "code": "industry_grocerystores",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Healthcare Plans",
+          "value": "healthcareplans",
+          "code": "industry_healthcareplans",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Health Information Services",
+          "value": "healthinformationservices",
+          "code": "industry_healthinformationservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Home Improvement Retail",
+          "value": "homeimprovementretail",
+          "code": "industry_homeimprovementretail",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Household & Personal Products",
+          "value": "householdpersonalproducts",
+          "code": "industry_householdpersonalproducts",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Industrial Distribution",
+          "value": "industrialdistribution",
+          "code": "industry_industrialdistribution",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Information Technology Services",
+          "value": "informationtechnologyservices",
+          "code": "industry_informationtechnologyservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Infrastructure Operations",
+          "value": "infrastructureoperations",
+          "code": "industry_infrastructureoperations",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance Brokers",
+          "value": "insurancebrokers",
+          "code": "industry_insurancebrokers",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance - Diversified",
+          "value": "insurancediversified",
+          "code": "industry_insurancediversified",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance - Life",
+          "value": "insurancelife",
+          "code": "industry_insurancelife",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance - Property & Casualty",
+          "value": "insurancepropertycasualty",
+          "code": "industry_insurancepropertycasualty",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance - Reinsurance",
+          "value": "insurancereinsurance",
+          "code": "industry_insurancereinsurance",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Insurance - Specialty",
+          "value": "insurancespecialty",
+          "code": "industry_insurancespecialty",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Integrated Freight & Logistics",
+          "value": "integratedfreightlogistics",
+          "code": "industry_integratedfreightlogistics",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Internet Content & Information",
+          "value": "internetcontentinformation",
+          "code": "industry_internetcontentinformation",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Internet Retail",
+          "value": "internetretail",
+          "code": "industry_internetretail",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Leisure",
+          "value": "leisure",
+          "code": "industry_leisure",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Lodging",
+          "value": "lodging",
+          "code": "industry_lodging",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Lumber & Wood Production",
+          "value": "lumberwoodproduction",
+          "code": "industry_lumberwoodproduction",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Luxury Goods",
+          "value": "luxurygoods",
+          "code": "industry_luxurygoods",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Marine Shipping",
+          "value": "marineshipping",
+          "code": "industry_marineshipping",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Medical Care Facilities",
+          "value": "medicalcarefacilities",
+          "code": "industry_medicalcarefacilities",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Medical Devices",
+          "value": "medicaldevices",
+          "code": "industry_medicaldevices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Medical Distribution",
+          "value": "medicaldistribution",
+          "code": "industry_medicaldistribution",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Medical Instruments & Supplies",
+          "value": "medicalinstrumentssupplies",
+          "code": "industry_medicalinstrumentssupplies",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Metal Fabrication",
+          "value": "metalfabrication",
+          "code": "industry_metalfabrication",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Mortgage Finance",
+          "value": "mortgagefinance",
+          "code": "industry_mortgagefinance",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas Drilling",
+          "value": "oilgasdrilling",
+          "code": "industry_oilgasdrilling",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas E&P",
+          "value": "oilgasep",
+          "code": "industry_oilgasep",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas Equipment & Services",
+          "value": "oilgasequipmentservices",
+          "code": "industry_oilgasequipmentservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas Integrated",
+          "value": "oilgasintegrated",
+          "code": "industry_oilgasintegrated",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas Midstream",
+          "value": "oilgasmidstream",
+          "code": "industry_oilgasmidstream",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Oil & Gas Refining & Marketing",
+          "value": "oilgasrefiningmarketing",
+          "code": "industry_oilgasrefiningmarketing",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Other Industrial Metals & Mining",
+          "value": "otherindustrialmetalsmining",
+          "code": "industry_otherindustrialmetalsmining",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Other Precious Metals & Mining",
+          "value": "otherpreciousmetalsmining",
+          "code": "industry_otherpreciousmetalsmining",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Packaged Foods",
+          "value": "packagedfoods",
+          "code": "industry_packagedfoods",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Packaging & Containers",
+          "value": "packagingcontainers",
+          "code": "industry_packagingcontainers",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Paper & Paper Products",
+          "value": "paperpaperproducts",
+          "code": "industry_paperpaperproducts",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Personal Services",
+          "value": "personalservices",
+          "code": "industry_personalservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Pharmaceutical Retailers",
+          "value": "pharmaceuticalretailers",
+          "code": "industry_pharmaceuticalretailers",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Pollution & Treatment Controls",
+          "value": "pollutiontreatmentcontrols",
+          "code": "industry_pollutiontreatmentcontrols",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Publishing",
+          "value": "publishing",
+          "code": "industry_publishing",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Railroads",
+          "value": "railroads",
+          "code": "industry_railroads",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Real Estate - Development",
+          "value": "realestatedevelopment",
+          "code": "industry_realestatedevelopment",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Real Estate - Diversified",
+          "value": "realestatediversified",
+          "code": "industry_realestatediversified",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Real Estate Services",
+          "value": "realestateservices",
+          "code": "industry_realestateservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Recreational Vehicles",
+          "value": "recreationalvehicles",
+          "code": "industry_recreationalvehicles",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Diversified",
+          "value": "reitdiversified",
+          "code": "industry_reitdiversified",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Healthcare Facilities",
+          "value": "reithealthcarefacilities",
+          "code": "industry_reithealthcarefacilities",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Hotel & Motel",
+          "value": "reithotelmotel",
+          "code": "industry_reithotelmotel",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Industrial",
+          "value": "reitindustrial",
+          "code": "industry_reitindustrial",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Mortgage",
+          "value": "reitmortgage",
+          "code": "industry_reitmortgage",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Office",
+          "value": "reitoffice",
+          "code": "industry_reitoffice",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Residential",
+          "value": "reitresidential",
+          "code": "industry_reitresidential",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Retail",
+          "value": "reitretail",
+          "code": "industry_reitretail",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "REIT - Specialty",
+          "value": "reitspecialty",
+          "code": "industry_reitspecialty",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Rental & Leasing Services",
+          "value": "rentalleasingservices",
+          "code": "industry_rentalleasingservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Residential Construction",
+          "value": "residentialconstruction",
+          "code": "industry_residentialconstruction",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Resorts & Casinos",
+          "value": "resortscasinos",
+          "code": "industry_resortscasinos",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Restaurants",
+          "value": "restaurants",
+          "code": "industry_restaurants",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Scientific & Technical Instruments",
+          "value": "scientifictechnicalinstruments",
+          "code": "industry_scientifictechnicalinstruments",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Security & Protection Services",
+          "value": "securityprotectionservices",
+          "code": "industry_securityprotectionservices",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Semiconductor Equipment & Materials",
+          "value": "semiconductorequipmentmaterials",
+          "code": "industry_semiconductorequipmentmaterials",
+          "kind": "preset",
+          "availability": "free",
+          "disabled": false
+        },
+        {
+          "label": "Semiconductors",
+          "value": "semiconductors",
+          "code": "industry_semiconductors",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1339,7 +1299,7 @@
         {
           "label": "Silver",
           "value": "silver",
-          "code": "ind_silver",
+          "code": "industry_silver",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1347,7 +1307,7 @@
         {
           "label": "Software - Application",
           "value": "softwareapplication",
-          "code": "ind_softwareapplication",
+          "code": "industry_softwareapplication",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1355,7 +1315,7 @@
         {
           "label": "Software - Infrastructure",
           "value": "softwareinfrastructure",
-          "code": "ind_softwareinfrastructure",
+          "code": "industry_softwareinfrastructure",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1363,7 +1323,7 @@
         {
           "label": "Solar",
           "value": "solar",
-          "code": "ind_solar",
+          "code": "industry_solar",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1371,7 +1331,7 @@
         {
           "label": "Specialty Business Services",
           "value": "specialtybusinessservices",
-          "code": "ind_specialtybusinessservices",
+          "code": "industry_specialtybusinessservices",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1379,7 +1339,7 @@
         {
           "label": "Specialty Chemicals",
           "value": "specialtychemicals",
-          "code": "ind_specialtychemicals",
+          "code": "industry_specialtychemicals",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1387,7 +1347,7 @@
         {
           "label": "Specialty Industrial Machinery",
           "value": "specialtyindustrialmachinery",
-          "code": "ind_specialtyindustrialmachinery",
+          "code": "industry_specialtyindustrialmachinery",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1395,7 +1355,7 @@
         {
           "label": "Specialty Retail",
           "value": "specialtyretail",
-          "code": "ind_specialtyretail",
+          "code": "industry_specialtyretail",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1403,7 +1363,7 @@
         {
           "label": "Staffing & Employment Services",
           "value": "staffingemploymentservices",
-          "code": "ind_staffingemploymentservices",
+          "code": "industry_staffingemploymentservices",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1411,7 +1371,7 @@
         {
           "label": "Steel",
           "value": "steel",
-          "code": "ind_steel",
+          "code": "industry_steel",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1419,7 +1379,7 @@
         {
           "label": "Telecom Services",
           "value": "telecomservices",
-          "code": "ind_telecomservices",
+          "code": "industry_telecomservices",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1427,7 +1387,7 @@
         {
           "label": "Textile Manufacturing",
           "value": "textilemanufacturing",
-          "code": "ind_textilemanufacturing",
+          "code": "industry_textilemanufacturing",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1435,7 +1395,7 @@
         {
           "label": "Thermal Coal",
           "value": "thermalcoal",
-          "code": "ind_thermalcoal",
+          "code": "industry_thermalcoal",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1443,7 +1403,7 @@
         {
           "label": "Tobacco",
           "value": "tobacco",
-          "code": "ind_tobacco",
+          "code": "industry_tobacco",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1451,7 +1411,7 @@
         {
           "label": "Tools & Accessories",
           "value": "toolsaccessories",
-          "code": "ind_toolsaccessories",
+          "code": "industry_toolsaccessories",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1459,7 +1419,7 @@
         {
           "label": "Travel Services",
           "value": "travelservices",
-          "code": "ind_travelservices",
+          "code": "industry_travelservices",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1467,7 +1427,7 @@
         {
           "label": "Trucking",
           "value": "trucking",
-          "code": "ind_trucking",
+          "code": "industry_trucking",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1475,7 +1435,7 @@
         {
           "label": "Uranium",
           "value": "uranium",
-          "code": "ind_uranium",
+          "code": "industry_uranium",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1483,7 +1443,7 @@
         {
           "label": "Utilities - Diversified",
           "value": "utilitiesdiversified",
-          "code": "ind_utilitiesdiversified",
+          "code": "industry_utilitiesdiversified",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1491,7 +1451,7 @@
         {
           "label": "Utilities - Independent Power Producers",
           "value": "utilitiesindependentpowerproducers",
-          "code": "ind_utilitiesindependentpowerproducers",
+          "code": "industry_utilitiesindependentpowerproducers",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1499,7 +1459,7 @@
         {
           "label": "Utilities - Regulated Electric",
           "value": "utilitiesregulatedelectric",
-          "code": "ind_utilitiesregulatedelectric",
+          "code": "industry_utilitiesregulatedelectric",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1507,7 +1467,7 @@
         {
           "label": "Utilities - Regulated Gas",
           "value": "utilitiesregulatedgas",
-          "code": "ind_utilitiesregulatedgas",
+          "code": "industry_utilitiesregulatedgas",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1515,7 +1475,7 @@
         {
           "label": "Utilities - Regulated Water",
           "value": "utilitiesregulatedwater",
-          "code": "ind_utilitiesregulatedwater",
+          "code": "industry_utilitiesregulatedwater",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1523,7 +1483,7 @@
         {
           "label": "Utilities - Renewable",
           "value": "utilitiesrenewable",
-          "code": "ind_utilitiesrenewable",
+          "code": "industry_utilitiesrenewable",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1531,7 +1491,7 @@
         {
           "label": "Waste Management",
           "value": "wastemanagement",
-          "code": "ind_wastemanagement",
+          "code": "industry_wastemanagement",
           "kind": "preset",
           "availability": "free",
           "disabled": false
@@ -1546,19 +1506,20 @@
         }
       ],
       "option_counts": {
-        "preset_free": 151,
+        "preset_free": 146,
         "elite_only": 1,
-        "total_option_elements_incl_any": 153
+        "total_option_elements_incl_any": 148
       },
       "finviz_tooltip_title": "Industry",
       "finviz_tooltip_text": "Industry in which a company operates.",
-      "description_en": "Industry in which the company operates; also isolates ETFs or excludes funds.",
-      "aciklama_tr": "Şirketin faaliyet gösterdiği endüstri; ETF'leri ayırmak veya fonları dışlamak için de kullanılır.",
-      "neden_onemli_tr": "Benzer iş modellerini karşılaştırmayı ve fonları hisselerden ayırmayı sağlar.",
-      "description_source": "owner_reviewed",
+      "description_en": "Industry in which the company operates; also excludes shell companies (the stocks screener lists stocks only since 2026-10-21).",
+      "aciklama_tr": "Şirketin faaliyet gösterdiği endüstri; kabuk şirketleri dışlamak için de kullanılır (hisse tarayıcısı 2026-10-21'den beri yalnızca hisseleri listeler).",
+      "neden_onemli_tr": "Benzer iş modellerini karşılaştırmayı ve kabuk şirketleri hisselerden ayırmayı sağlar.",
+      "description_source": "ai_unreviewed",
       "description_basis": "finviz_tooltip",
       "status": "verified",
-      "source_fixture": "fixtures/finviz/screener.views/v111_default__2026-10-05.html"
+      "source_fixture": "fixtures/finviz/screener.filters/stocks_all_ft4__raw_http__2026-10-22.html",
+      "rebuilt": "2026-10-22: from the new screener page's filter list (Finviz renamed ind_ to industry_ on 2026-10-21; ind_stocksonlyspac 'Stocks only (ex-Funds & Shell Companies)' became industry_stocksexshell 'Stocks Only (ex-Shell Companies)'; the fund industries and 'Stocks only (ex-Funds)' left the stocks screener). extract_screener_catalog.py does not read the new page yet."
     },
     {
       "code_prefix": "geo",

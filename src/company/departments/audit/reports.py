@@ -18,8 +18,8 @@ from company.llm.budget import BudgetGuard, full_day_worst_case
 from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
-                                              MessageRow, OutcomeRow, PredictionRow, PriceCaptureRow, RunRow,
-                                              RunStepRow, ScreenRow)
+                                              MessageRow, NewsItemRow, OpenOutcomeRow, OutcomeRow, PredictionRow,
+                                              PriceCaptureRow, RunRow, RunStepRow, ScreenRow)
 
 IST = ZoneInfo("Europe/Istanbul")
 GROUPS = ("ceo", "candidates", "baseline")
@@ -46,7 +46,19 @@ CREDIT_TR = ("**API kredisi bitti.** Anthropic Console'da (platform.claude.com �
              "adımları durdu; kredi yüklendikten sonraki çalıştırmalar normal devam eder.")
 FUSE_TR = ("**Günlük sigorta devreye girdi** (`budget.daily_fuse_usd`): bu, olağan dışı bir harcamaya işaret eder; "
            "`logs/company.log` dosyasını inceleyin.")
-PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 25_000, "ceo": 40_000}
+PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 73_000, "ceo": 50_000}   # as in app.py (D46)
+SUBJECT_TR = {"prediction": "CEO", "candidate": "aday", "baseline": "rastgele"}
+# News reading (D46): where texts came from and why some were not found
+SOURCE_KIND_TR = {"wire": "bülten servisi", "finviz": "Finviz kopyası", "free": "ücretsiz kopya", "other": "diğer site",
+                  "sec": "SEC eki"}
+NO_TEXT_TR = {"bot_check": "bot kontrolü", "paywall": "abonelik duvarı", "login_wall": "giriş duvarı",
+              "error": "hata", "wrong_page": "başka sayfa", "too_short": "metin çok kısa", "no_text": "metin yok",
+              "connection_error": "bağlantı hatası",
+              "site_stopped": "bu çalıştırmada atlandı", "finviz_blocked": "Finviz engeli", "finviz_budget": "Finviz bütçesi",
+              "browser_unavailable": "tarayıcı açılamadı", "reader_unavailable": "okuyucu yok",
+              "parse_error": "sayfa okunamadı", "no link": "bağlantı yok", "no_match": "eşleşme yok",
+              "same text as an earlier article": "aynı metin"}
+BLOCK_OUTCOMES = ("paywall", "login_wall", "bot_check", "connection_error")   # what a site gave instead of the article
 
 
 def tr(value: Any) -> str:
@@ -97,11 +109,17 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         assessed = {a.ticker: a for a in s.scalars(select(AssessmentRow).where(AssessmentRow.run_id == run_id))}
         screens = {r.id: r for r in s.scalars(select(ScreenRow).where(ScreenRow.run_id == run_id))}
         baseline = s.scalars(select(BaselineRow).where(BaselineRow.run_id == run_id)).first()
-        captures = list(s.scalars(select(PriceCaptureRow).where(PriceCaptureRow.run_id == run_id)))
+        captures = [c for c in s.scalars(select(PriceCaptureRow).where(PriceCaptureRow.run_id == run_id))
+                    if not c.source.startswith("alpaca")]
         until = run.ended_at or FAR_FUTURE
         measured = list(s.scalars(select(OutcomeRow).where(OutcomeRow.measured_at >= run.started_at,
                                                            OutcomeRow.measured_at <= until)
                                   .order_by(OutcomeRow.subject_type, OutcomeRow.ticker, OutcomeRow.horizon)))
+        opened = list(s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.measured_at >= run.started_at,
+                                                             OpenOutcomeRow.measured_at <= until)
+                                .order_by(OpenOutcomeRow.subject_type, OpenOutcomeRow.ticker, OpenOutcomeRow.horizon)))
+        price_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
+                                                               MessageRow.type == "prices.captured")).first()
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
         quality = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                              MessageRow.type == "assessments.completed")).first()
@@ -115,9 +133,10 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _candidates(cands, assessed, screens)
         lines += _screens(screens)
         lines += _quality(quality)
+        lines += _news(quality)
         lines += _baseline(baseline)
-        lines += _measurements(measured, captures)
-        lines += _problems(run, steps, cands, calls, drift)
+        lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened)
+        lines += _problems(run, steps, cands, calls, drift, decision)
         spend = BudgetGuard(db, fuse_usd or 0.0).spend(run.ended_at or run.started_at, run_id)
         lines += _spend(run, calls, spend, fuse_usd, drift, len(previous))
         if run.calibration:
@@ -218,13 +237,18 @@ def _candidates(cands: list[CandidateRow], assessed: dict[str, AssessmentRow],
         a = assessed.get(c.ticker)
         sc = screens.get(c.screen_id)
         screen = (sc.preset or ", ".join(sc.filters) or "—") if sc else "—"
+        ticker = f"{c.ticker} (kod ekledi)" if c.added_by_code else c.ticker
         if a:
-            out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | {DIRECTION_TR[a.direction]} | "
+            out.append(f"| {ticker} | {cell(screen)} | {tr(c.status)} | {DIRECTION_TR[a.direction]} | "
                        f"{a.confidence} | {PRICING_TR.get(a.pricing_case, a.pricing_case)} | "
                        f"{MOVE_TR[a.expected_move]} | {VERDICT_TR[a.news_verdict]} | "
                        f"{cell(a.summary)} |")
         else:
-            out.append(f"| {c.ticker} | {cell(screen)} | {tr(c.status)} | — | — | — | — | — |")
+            out.append(f"| {ticker} | {cell(screen)} | {tr(c.status)} | — | — | — | — | — |")
+    added = [c.ticker for c in cands if c.added_by_code]
+    if added:
+        out += ["", f"Kodun eklediği adaylar: {', '.join(added)}. Uzman, aday sınırı ile son 7 günde haberi olan "
+                    "kullanılabilir satır sayısının küçüğünden az aday önerdi; kalan satırlar tarama sırasıyla eklendi."]
     return out + [""]
 
 
@@ -235,7 +259,98 @@ def _baseline(b: BaselineRow | None) -> list[str]:
             f"{', '.join(b.tickers) or '—'} (taramaların {b.universe_size} hissesinden, tohum {b.seed}).", ""]
 
 
-def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow]) -> list[str]:
+def _news(q: dict | None) -> list[str]:
+    """D46: the news coverage line (fresh headlines, events, texts read, sources, failures by reason)."""
+    c = (q or {}).get("news_coverage") or {}
+    if not c:
+        return []
+    sources = ", ".join(f"{SOURCE_KIND_TR.get(k, k)} {v}" for k, v in sorted((c.get("sources") or {}).items()))
+    failed = c.get("no_text") or {}
+    reasons = ", ".join(f"{NO_TEXT_TR.get(k, k)} {v}" for k, v in sorted(failed.items()))
+    over = sum((c.get("over_limit") or {}).values())
+    secs = float(c.get("seconds") or 0)
+    return ["## Haber kapsamı", "",
+            f"- Taze başlık {c.get('fresh', 0)}, olay {c.get('events', 0)}, tam metni okunan {c.get('read', 0)}"
+            + (f" ({sources})" if sources else "") + f"; aynı olay {c.get('same_event', 0)}; sınır nedeniyle "
+            f"okunmayan {over}; metin bulunamayan {sum(failed.values())}" + (f" ({reasons})" if reasons else "") + ".",
+            f"- Okuma süresi {int(secs // 60)} dk {int(secs % 60)} sn ({c.get('candidates', 0)} aday); açılan sayfa "
+            f"{c.get('page_opens', 0)}, Finviz makale yüklemesi {c.get('finviz_loads', 0)}, SEC EDGAR isteği "
+            f"{c.get('edgar_requests', 0)}.", *_chrome(c), *_walls(c), ""]
+
+
+def _chrome(c: dict) -> list[str]:
+    """The run's browser (owner 2026-10-27): Chrome starts, restarts after a crash, pages retried, texts lost."""
+    ch = c.get("chrome")
+    if ch is None:                                      # a run stored before 2026-10-27
+        return []
+    lost = ch.get("lost_to_crash") or []
+    return [f"- Tarayıcı: Chrome başlatma {ch.get('starts', 0)}, çökme sonrası yeniden başlatma "
+            f"{ch.get('restarts', 0)}, yeniden denenen sayfa {ch.get('retries', 0)}; çökme yüzünden metni kaybolan "
+            f"başlık: " + (f"{len(lost)} ({'; '.join(lost)})" if lost else "yok") + "."]
+
+
+def _walls(c: dict) -> list[str]:
+    """Sites that showed a wall or a bot check, or refused the connection, instead of the article, with the links
+    skipped after it in the run (no site is skipped in advance; a blocked site is skipped for the rest of the run)."""
+    blocked = {site: {k: v for k, v in outcomes.items() if k in (*BLOCK_OUTCOMES, "site_stopped")}
+               for site, outcomes in (c.get("sites") or {}).items()}
+    blocked = {site: o for site, o in blocked.items() if o}
+    if not blocked:
+        return []
+    return ["- Duvar ya da engel gösteren siteler: " + "; ".join(
+        f"{site} (" + ", ".join(f"{NO_TEXT_TR.get(k, k)} {v}" for k, v in sorted(o.items())) + ")"
+        for site, o in sorted(blocked.items())) + "."]
+
+
+def site_table(s: Any) -> list[str]:
+    """All stored runs: what each news site gave when its links were tried (owner decision 2026-10-16: no site is
+    skipped in advance, so this shows which sites really show a subscription or login wall)."""
+    tally: dict[str, dict[str, int]] = {}
+    for attempts in s.scalars(select(NewsItemRow.attempts)):
+        for a in attempts or []:
+            if a.get("site"):
+                row = tally.setdefault(a["site"], {})
+                row[a.get("outcome") or "none"] = row.get(a.get("outcome") or "none", 0) + 1
+    out = ["## Haber siteleri: gözlenen sonuç (tüm çalıştırmalar)", "",
+           "Hiçbir site önceden atlanmaz; her bağlantı bir kez denenir. Abonelik ya da giriş duvarı gösteren sayfa "
+           "kaydedilir ve kullanılmaz (duvarı aşmak için hiçbir hile yapılmaz). Bot kontrolü gösteren ya da bağlantıyı "
+           "reddeden site, o çalıştırmanın geri kalanında atlanır ve sonraki çalıştırmada yeniden denenir.", ""]
+    if not tally:
+        return out + ["Henüz denenen site yok.", ""]
+    out += ["| Site | Deneme | Okundu | Abonelik duvarı | Giriş duvarı | Bot kontrolü | Bağlantı hatası | Diğer | "
+            "Aynı çalıştırmada atlanan |", "|---|---|---|---|---|---|---|---|---|"]
+    tries = {site: sum(v for k, v in row.items() if k != "site_stopped") for site, row in tally.items()}
+    for site, row in sorted(tally.items(), key=lambda kv: (-tries[kv[0]], kv[0])):
+        other = tries[site] - row.get("read", 0) - sum(row.get(k, 0) for k in BLOCK_OUTCOMES)
+        out.append(f"| {cell(site)} | {tries[site]} | {row.get('read', 0)} | {row.get('paywall', 0)} | "
+                   f"{row.get('login_wall', 0)} | {row.get('bot_check', 0)} | {row.get('connection_error', 0)} | "
+                   f"{other} | {row.get('site_stopped', 0)} |")
+    return out + [""]
+
+
+def _alpaca_line(a: dict | None) -> list[str]:
+    """D47: opens stored, closes filled for Finviz gaps, the close cross-check, splits."""
+    if not a or a.get("status") in (None, "not_configured"):
+        return ["- Alpaca: yapılandırılmadı (.env'de anahtar yok); yalnızca Finviz kapanışları kullanıldı."]
+    if a.get("status") == "nothing_needed":
+        return ["- Alpaca: istenecek seans yoktu."]
+    filled, differ = a.get("closes_filled") or [], a.get("closes_differ") or []
+    line = (f"- Alpaca günlük çubukları ({a.get('requests', 0)} istek): {a.get('opens_stored', 0)} açılış kaydedildi; "
+            f"Finviz'in yakalamadığı {len(filled)} kapanış Alpaca'dan tamamlandı"
+            + (f" ({', '.join(filled[:8])}{' …' if len(filled) > 8 else ''})" if filled else "")
+            + f"; {a.get('closes_checked', 0)} Finviz kapanışı karşılaştırıldı, eşiği (config/prices.yaml) aşan "
+              f"fark {len(differ)}"
+            + (f" ({'; '.join(differ[:5])})" if differ else "")
+            + (f"; Alpaca'da bulunamayan {len(a.get('missing') or [])}" if a.get("missing") else "")
+            + (f"; bölünme: {', '.join(a.get('splits') or [])}" if a.get("splits") else "") + ".")
+    out = [line]
+    if a.get("status") == "failed" or a.get("errors"):
+        out.append(f"- **Alpaca hatası:** {cell('; '.join(a.get('errors') or [])[:300])}")
+    return out
+
+
+def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], alpaca: dict | None = None,
+                  opened: list[OpenOutcomeRow] | None = None) -> list[str]:
     out = ["## Fiyatlar ve ölçümler", ""]
     for c in captures:
         missing = sorted(set(c.requested) - set(c.returned) - set(c.failed_chunks))
@@ -244,6 +359,7 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow]) -
                    + (f"; **yüklenemeyen: {', '.join(c.failed_chunks)}**" if c.failed_chunks else ""))
     if not captures:
         out.append("- Bu çalıştırmada fiyat yakalanmadı.")
+    out += _alpaca_line(alpaca)
     done = [o for o in measured if o.status == "measured"]
     gaps = [o for o in measured if o.status in ("missing_data", "ticker_missing")]
     out.append(f"- Bu çalıştırmada ölçülen sonuç: {len(done)}; veri eksik: "
@@ -251,23 +367,43 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow]) -
                f"{sum(o.status == 'ticker_missing' for o in gaps)}")
     if done:
         out += ["", "| Grup | Hisse | Ufuk (seans) | Getiri | SPY | Fazla getiri | İşaret |", "|---|---|---|---|---|---|---|"]
-        group = {"prediction": "CEO", "candidate": "aday", "baseline": "rastgele"}
-        out += [f"| {group[o.subject_type]} | {o.ticker} | {o.horizon} | {pct(o.ret)} | {pct(o.spy_return)} | "
+        out += [f"| {SUBJECT_TR[o.subject_type]} | {o.ticker} | {o.horizon} | {pct(o.ret)} | {pct(o.spy_return)} | "
                 f"{pct(o.excess)} | {', '.join(o.flags) or ''} |" for o in done]
+    opened_done = [o for o in opened or [] if o.status == "measured"]
+    if opened:
+        out += ["", f"Açılış bazlı ölçümler (ek ölçü, D47; ana ölçü kapanıştan kapanışadır): bu çalıştırmada "
+                    f"{len(opened_done)} ölçüldü, {sum(o.status != 'measured' for o in opened)} veri eksik. Ufuk 0 = "
+                    "giriş seansının açılıştan kapanışa hareketi (1. gün); ufuk N = o açılıştan N seans sonraki "
+                    "kapanışa."]
+    if opened_done:
+        out += ["", "| Grup | Hisse | Ufuk | Açılış | Çıkış kapanışı | Getiri | SPY | Fazla getiri | İşaret |",
+                "|---|---|---|---|---|---|---|---|---|"]
+        out += [f"| {SUBJECT_TR[o.subject_type]} | {o.ticker} | {'1. gün' if o.horizon == 0 else o.horizon} | "
+                f"{o.entry_open:g} | {o.exit_close:g} | {pct(o.ret)} | {pct(o.spy_return)} | {pct(o.excess)} | "
+                f"{', '.join(o.flags) or ''} |" for o in opened_done]
     return out + [""]
 
 
+INFO_NOTES = ("ChromeDriver log: ",)          # run notes that inform (the review lists them) and are no problem
+
+
 def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRow],
-              calls: list[LlmCallRow], drift: str = "") -> list[str]:
+              calls: list[LlmCallRow], drift: str = "", decision: DecisionRow | None = None) -> list[str]:
     texts = " ".join([*run.notes, *(s.note for s in steps.values())])
     items = []
+    if decision is None or decision.status != "made":      # a day without a CEO decision is never "Sorun yok"
+        step = steps.get(5)
+        why = (decision.no_pick_reason if decision is not None else "") or (step.note if step is not None else "")
+        what = tr(decision.status) if decision is not None else (
+            f"CEO adımı {tr(step.status)}" if step is not None else "CEO adımı çalışmadı")
+        items.append(f"CEO kararı yok: {what}" + (f" — {why}" if why else ""))
     if "ProviderBudgetExhausted" in texts or "credit_exhausted" in texts:
         items.append(CREDIT_TR)
     if "daily fuse" in texts or any(c.status == "budget_blocked" for c in calls):
         items.append(FUSE_TR)
     if drift:
         items.append(drift)
-    items += list(run.notes)
+    items += [n for n in run.notes if not str(n).startswith(INFO_NOTES)]      # information, not a problem
     items += [f"Aday {c.ticker}: {tr(c.status)}" for c in cands
               if c.status in ("failed", "refused", "truncated", "late", "budget_skipped")]
     out = ["## Sorunlar", ""]
@@ -393,7 +529,29 @@ def write_weekly(db: Database, reports_dir: Path, now: dt.datetime, horizons: li
         return _write(reports_dir, year, week, lines + ["Henüz ölçülecek bir çalıştırma yok.", ""])
     for card in sorted(cards, key=lambda c: c.first_day or dt.date.min, reverse=True):
         lines += _cohort(card, horizons, primary, card.key == current)
+    with db.session() as s:
+        lines += site_table(s)
     return _write(reports_dir, year, week, lines)
+
+
+def _open_section(card: Any, horizons: list[int]) -> list[str]:
+    """D47: the open-based measures next to the close-to-close ones (horizon 0 = the day-1 move)."""
+    opens = getattr(card, "open_groups", {}) or {}
+    measured = sum(st.measured for st in opens.values())
+    out = ["", "### Açılış bazlı ölçüler (ek ölçü, D47)", "",
+           "Giriş: kapanış bazlı ölçüyle aynı giriş seansının açılışı (Alpaca). 1. gün: o seansın açılıştan kapanışa "
+           "hareketi; N seans: o açılıştan, kapanış bazlı ölçünün çıkış kapanışına. Böylece (1 + açılış bazlı getiri) "
+           "= (1 + 1. gün) × (1 + kapanıştan kapanışa getiri). Ana ölçü kapanıştan kapanışadır.", ""]
+    if not measured:
+        return out + ["Henüz açılış bazlı ölçüm yok (Alpaca anahtarları ya da açılış verisi bekleniyor).", ""]
+    out += ["| Ufuk | " + " | ".join(GROUP_TR[g] for g in GROUPS) + " | SPY |", "|---|---|---|---|---|"]
+    for h in [0, *horizons]:
+        spy = card.open_spy.get(h)
+        out.append(f"| {'1. gün' if h == 0 else f'{h} seans'} | " + " | ".join(
+            f"{pct(opens[(g, h)].mean_ret)} / fazla {pct(opens[(g, h)].mean_excess)} {_ci(opens[(g, h)].ci)} "
+            f"(n={opens[(g, h)].measured})" for g in GROUPS)
+            + f" | {pct(spy.mean_ret) if spy else '—'} |")
+    return out + ["", "Hücre: ortalama getiri / ortalama fazla getiri (SPY'ye göre), aralık ve ölçülen sayısı.", ""]
 
 
 def _write(reports_dir: Path, year: int, week: int, lines: list[str]) -> Path:
@@ -437,6 +595,7 @@ def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> l
         out.append(f"| {h} seans | " + " | ".join(
             f"{pct(card.groups[(g, h)].mean_excess)} {_ci(card.groups[(g, h)].ci)} (n={card.groups[(g, h)].measured})"
             for g in GROUPS) + " |")
+    out += _open_section(card, horizons)
     out += ["", f"### Analist kalibrasyonu ({primary} seans)", "",
             "Güven puanı yükseldikçe isabet artıyor mu? İsabet: yön yukarı iken getiri > 0, aşağı iken getiri < 0.", "",
             "| Güven | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
