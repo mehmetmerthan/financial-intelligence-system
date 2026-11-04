@@ -35,16 +35,17 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   from schema 3 to 5 on 2026-11-04 (backup `data/backups/company-before-schema-5-20261104-183443.db`; every row kept).
   The rehearsal database is `data/dryrun.db`; the pre-c1 rehearsals are in `data/archive/main/`.
 - **Cohort c1 (`55154a9d7325192f`) ended on 2026-10-22 (D48)** when Finviz moved its screener. It produced 3 daily
-  runs, 5 CEO picks on 2 days and $6.22 of LLM spend:
+  runs, 5 CEO picks on 2 days and $6.22 of LLM spend. Final (all 188 outcomes measured on 2026-11-04; close to close,
+  no costs):
 
-| Group (5 sessions) | n | Mean return | Excess over SPY |
-|---|---|---|---|
-| CEO picks (PRLD, DGXX, BETR, ENVX, TRDA) | 5 | +4.94 % | +5.45 % |
-| All assessed candidates | 27 | −1.81 % | −1.45 % |
-| Random baseline | 15 | −7.10 % | −6.53 % |
+| Group | n | 5 sessions: mean / median | 10 sessions: mean / median | Up after 10 |
+|---|---|---|---|---|
+| CEO picks (BETR, DGXX, PRLD, ENVX, TRDA) | 5 | +4.9 % / +2.2 % | +34.7 % / +9.0 % | 4 of 5 |
+| All assessed candidates | 27 | −1.8 % / −1.2 % | +7.2 % / +0.2 % | 14 of 27 |
+| Random baseline | 15 | −7.1 % / −6.9 % | +2.9 % / +3.1 % | 8 of 15 |
 
-  The CEO's lead rests on one stock (BETR +33 %); without it the other four average −2.2 %. Five picks are no
-  evidence either way. 47 ten-session outcomes are still pending (they need one Alpaca measurement pass, §5).
+  SPY averaged −0.4 % over the 10-session windows. BETR (+132 %) and ENVX (+44 %) carry the CEO's 10-session mean.
+  Five picks from two days, made by the old prompts, are no evidence either way.
 - **The next cohort** (key `e163fe40127eccee`: screener prompt v3, analyst v4 with full news texts, CEO v3, the D49
   fixes) has not run live. Its rehearsals: `20261027-8d59b2` (15 candidates, $4.31, picks KALU, CNOB, INSE, no problems)
   and dry run `20261027-295b66` (completed). News reading in that rehearsal: 27 pages too short, 6 paywalls, 3 timeouts,
@@ -103,10 +104,9 @@ rerun without the owner (issue k).
 
 ## 5. Next steps
 
-**Waiting for the owner's go:**
-1. Push `main` to GitHub (`git push origin main`, a fast-forward of `origin/main`).
-2. Close c1: one `company measure --go` outside 07:00–09:30 New York (Alpaca only) fills c1's missing closes and
-   finalises its 47 pending outcomes. If Alpaca fails, restore the schema-5 backup before anything else.
+**Done on 2026-11-04:** `main` pushed to GitHub (by the owner); c1 closed (one `company measure --go`, Alpaca only:
+128 closes filled, 76 cross-checked against Finviz without a difference, 47 outcomes finalised, none lost; backup
+`data/backups/company-before-c1-closeout-20261104.db`).
 
 **The plan** (approved 2026-11-04; each phase ships with tests, and anything live needs a go):
 

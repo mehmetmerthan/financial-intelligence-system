@@ -204,7 +204,8 @@ that are not Finviz loads are logged in `logs/web_requests.log` (no page bodies,
 **D48. Cohort c1 ends; Finviz's new screener page (owner 2026-10-22 and 2026-10-23).** On 2026-10-21 Finviz moved its
 screener to `/screener/stocks` (a JSON block draws the table); that day's c1 run stopped at its health check, and c1
 had already lost two closes on days without a run. c1 ends: no new c1 predictions; its open outcomes are measured with
-Alpaca closes (`scripts/c1_alpaca_backfill.py` on 2026-10-22; 47 outcomes still pending on 2026-11-04). The gateway
+Alpaca closes (a one-off backfill on 2026-10-22; the last 47 were finalised by `company measure --go` on 2026-11-04,
+none lost; the backfill script is retired, git history keeps it). The gateway
 now reads the new page's JSON block (`catalog/screener/page_columns.json`: 111 of 113 stock columns; the presets run;
 SPY from the ETF screener). The universe filter `ind_stocksonlyspac` is now `industry_stocksexshell` (verdict accepted
 2026-10-23). The cohort key changes.
