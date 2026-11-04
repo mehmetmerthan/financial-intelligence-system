@@ -7,18 +7,19 @@ An AI-agent firm that looks for US small caps likely to move sharply on real cat
 Phase 2 (D51) is built: a $100 monthly LLM cap in code, prices no clock can lose, and the trade (open entry, exit rule,
 costs) as the primary measure. Since 2026-11-04 (D52) the daily run is scheduled (15:05 Istanbul) under the owner's
 standing go; its first run (2026-11-05) opens cohort `78a0443ad95724e5`. Phase 3 closed without a switch (D53); Phase
-4 built (`company ask`, D54); Phase 5 built in shadow mode (Risk department, step 8, D55); next: Phase 6 (the Lab).
+4 built (`company ask`, D54); Phase 5 built in shadow mode (Risk department, step 8, D55); Phase 6 step 1 built (the Lab's event studies, D56).
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D55).
+   versions/v0 → decisions/ (0002: D1–D56).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)
 - Departments never import each other (typed messages on the board only); only LLM provider adapters import SDKs.
 - HTTP clients only in the allowlisted modules: `services/finviz/fetcher.py`, `llm/providers/*`,
   `services/news/browser.py` (the only module that drives a browser), `services/news/edgar.py`,
-  `services/prices/alpaca.py` (D32). Alpaca is market data only: no trading endpoint or client (a test checks it).
+  `services/prices/alpaca.py` (D32). Alpaca is market data only, plus its read-only asset list (GET `/v2/assets`,
+  D56): no other trading endpoint and no trading client (a test checks it).
 - Agent configs point to existing prompts, schemas, model profiles and tools; every department has a docs page.
 - Tests run offline (fake LLM, recorded fixtures, a fake browser from `tests/conftest.py`); live tests are opt-in
   (`-m live`, at most 10 page loads).

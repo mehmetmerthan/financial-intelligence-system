@@ -71,6 +71,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company run-daily --go` | The daily run (`--dry-run`: fake LLM, `data/dryrun.db`; `--force`: start outside the window) | Finviz, news sites, Alpaca, SEC, Anthropic |
 | `company measure --go` | Prices and measurement only; any time of day (Alpaca reads sessions settled 4 h after the close) | Finviz (07:00–09:30 only), Alpaca |
 | `company rehearsal --go [--max-candidates N]` | Real models on today's data, `data/dryrun.db`, never measured | all |
+| `company lab fetch --go` / `company lab study` | The Lab (D56, `lab.md`): Alpaca's asset list and daily bars into `data/lab.db`; event studies of the firm's trade, report in `data/reports/lab/` | Alpaca (fetch only) |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
@@ -138,7 +139,7 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
 | 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. Left: the veto in the CEO's input and validator once the measured trades show it helps (a new cohort); promotion signals |
-| 6 Lab | Point-in-time backtests and event studies on Alpaca bars and news, then the agents' added value on post-cutoff windows; output `config/playbook.yaml` (revises D44) |
+| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade. Left: news- and filing-driven setups, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
 | later | Alpaca paper trading with a risk engine and a realism ledger, only after positive expectancy after costs |
 

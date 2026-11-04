@@ -334,3 +334,21 @@ veto rule matched, and every source that did not answer (never read as "no risk"
 - *Live check (D52) before the first scheduled run:* the department's code on a scratch database for the 13 tickers of
   rehearsal `20261105-291152`: 14 SEC and 2 Alpaca requests, every source answered; flags: VIR 8-K item 3.02 (a veto),
   NAVI S-3ASR (a warning), TKNO two 424B5 filed 14–15 days before (warnings).
+
+**D56. The Lab, and Alpaca's read-only asset list (Phase 6, owner go 2026-11-05).** Revises D44 (no backtests) and
+widens D47 by one request.
+- *The asset list:* to study the past without survivorship bias the universe must include delisted symbols, and only
+  Alpaca's trading API lists them. The owner allowed one read-only request: GET `/v2/assets` (active and inactive US
+  equities) on the host the keys belong to (`assets_base_url`, the paper-trading host; the live host answered 401).
+  `services/prices/alpaca.py` stays the only Alpaca module; the architecture test allows the trading host only on that
+  config line and the paths `/v2/assets`, `/v2/stocks/bars` and `/v1/corporate-actions` only; orders, positions,
+  account and trading clients stay forbidden.
+- *The Lab* (`src/company/lab/`, `docs/lab.md`, `data/lab.db`; not a department, never in a run): `company lab fetch
+  --go` (Alpaca only, resumable) and `company lab study` (offline). Step 1 is code only: four setups fixed in advance
+  (gainer, gap-up and loser on 3 × volume, and a baseline sample), the firm's trade measured with the Audit's own exit
+  and cost functions, delisted names kept, a day-clustered bootstrap, in-sample and holdout periods.
+- *Next steps:* news-driven setups (SEC filings, the Risk department's flags) and the agents' added value on windows
+  after the models' training cutoff, inside the monthly cap; the results go into `config/playbook.yaml` and the
+  scanners of Phase 7.
+- *Reason:* live forward measurement gives about one decision a day; the Lab gives base rates on years of history
+  within minutes, so the agents can be judged against what the setup alone would have earned.
