@@ -54,7 +54,7 @@ Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the se
 start window; `--calibration` stays available but is unused.
 
 **The task's arguments include `--go`.** Every command that can make live requests (`run-daily`, `measure`,
-`verify-prices`) refuses without it, with exit code 2 and nothing done (docs/decisions/0002-foundation-decisions.md
+`rehearsal`) refuses without it, with exit code 2 and nothing done (docs/decisions/0002-foundation-decisions.md
 D41). Setting up the task is the owner's go for the scheduled runs; any other live run needs the owner's go for that run.
 
 The command finds the project folder from its own installation, so "Start in" is only a convenience. A second process

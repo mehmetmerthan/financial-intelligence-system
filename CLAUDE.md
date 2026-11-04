@@ -45,7 +45,7 @@ the measurement freeze is lifted; the plan's Phase 2 (measurement and budget) is
   Alpaca request outside a normal scheduled run; anything irreversible (deleting data or a database, rewriting git
   history, pushing); changing a value or decision the owner set. No go needed: offline work (code, tests, docs,
   commits) and reading local files. Never run a live command to test wiring: use fixtures or `--help`. `run-daily`,
-  `measure`, `verify-prices` and `rehearsal` refuse without `--go` (D41); never pass `--go` without the owner's go for
+  `measure` and `rehearsal` refuse without `--go` (D41); never pass `--go` without the owner's go for
   that run. When a go is needed: stop, ask in one line, and wait.
 - **Scripts never swallow errors (2026-10-05):** every failed step is logged, appears in the end-of-run summary, and
   the script exits non-zero (also in Playwright snippets: no `.catch(() => {})`).

@@ -23,8 +23,6 @@ LIVE = [
     ["run-daily", "--dry-run", "--max-candidates", "15"],
     ["measure"],
     ["measure", "--dry-run"],
-    ["verify-prices"],
-    ["verify-prices", "--json"],
     ["rehearsal"],
     ["rehearsal", "--max-candidates", "3"],
 ]
@@ -77,8 +75,8 @@ def test_go_is_an_option_of_exactly_the_live_commands():
         assert p.parse_args(argv).go is False
     for argv in (["status"], ["report", "weekly"], ["report", "daily", "2026-10-12"]):
         assert not hasattr(p.parse_args(argv), "go")                   # local reads only
-    with pytest.raises(SystemExit):                                    # no switch around the time window
-        p.parse_args(["verify-prices", "--go", "--anytime"])
+    with pytest.raises(SystemExit):                                    # the one-off command is gone (D51)
+        p.parse_args(["verify-prices", "--go"])
 
 
 def test_the_scheduled_task_passes_go_and_nothing_else():

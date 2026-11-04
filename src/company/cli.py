@@ -4,10 +4,9 @@
   company measure --go [--dry-run]
   company report daily [DATE] [--dry-run]
   company status [--dry-run]
-  company verify-prices --go
   company rehearsal --go [--max-candidates N]
 
-The commands that can make live requests (run-daily, measure, verify-prices, rehearsal) refuse without --go, before
+The commands that can make live requests (run-daily, measure, rehearsal) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
 
 Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
@@ -17,11 +16,9 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import json
 import logging
 import sys
 
-from company.core.clock import NY, SystemClock, load_calendar
 from company.core.config import Paths
 
 
@@ -99,33 +96,6 @@ def cmd_status(args: argparse.Namespace) -> int:
     return _print(status(_company(args)))
 
 
-def cmd_verify_prices(args: argparse.Namespace) -> int:
-    from company.services.finviz import FinvizGateway, FinvizGatewayError
-    from company.services.prices.verify import in_window, report, verify
-
-    if _refused_without_go(args):
-        return 2
-    paths = Paths.default()
-    calendar, now = load_calendar(paths.root), SystemClock().now()
-    if not in_window(now, calendar):
-        print("verify-prices runs only on trading days between 07:00 and 09:15 New York time (docs/versions/v0.md "
-              "§6.2); refused", file=sys.stderr)
-        return 2
-    try:
-        d = verify(FinvizGateway(paths.root), now)
-    except FinvizGatewayError as e:
-        print(json.dumps(e.to_dict(), ensure_ascii=False), file=sys.stderr)
-        return 1
-    paths.data_dir.mkdir(parents=True, exist_ok=True)
-    saved = paths.data_dir / f"verify-prices-{now.astimezone(NY):%Y-%m-%d-%H%M}.json"
-    saved.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(d, ensure_ascii=False, indent=2) if args.json else report(d))
-    print()
-    print(f"saved: {saved}")
-    sc = d["screener"]
-    return 1 if sc["missing_tickers"] or sc["failed_tickers"] or sc["errors"] else 0
-
-
 def _go(p: argparse.ArgumentParser) -> None:
     p.add_argument("--go", action="store_true",
                    help="required: the owner's go for this live run (Finviz page loads, LLM API calls)")
@@ -157,11 +127,6 @@ def parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status", help="last runs, spend, open measurements, cohort")
     st.add_argument("--dry-run", action="store_true")
     st.set_defaults(func=cmd_status)
-
-    v = sub.add_parser("verify-prices", help="one-off pre-market check of the screener price columns (3 page loads)")
-    v.add_argument("--json", action="store_true")
-    _go(v)
-    v.set_defaults(func=cmd_verify_prices)
 
     rh = sub.add_parser("rehearsal", help="the screener, the analysts and the CEO with the real models on today's "
                                           "data, for review (costs API money; data/dryrun.db, never measured)")
