@@ -57,6 +57,9 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 - average cost and how the trades exited;
 - a 95 % interval of the mean, from a bootstrap that resamples whole entry days.
 
+**First results** (2026-11-05): see D56 in `decisions/0002-foundation-decisions.md`. In short, every price-and-volume
+setup loses after costs, by about 2 % per trade under the primary rule, and the sub-$5 names lose most.
+
 **Limits:**
 - The costs are assumptions.
 - Daily bars cannot order a day's high and low, so both levels in one bar count as the stop.

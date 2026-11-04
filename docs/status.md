@@ -32,6 +32,10 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
 - **Tests:** 618 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
+- **The Lab (D56), first results 2026-11-05:** after costs, buying small caps the day after a +10 % move (or a
+  +10 % gap, or a −10 % drop) on 3 × volume lost 1.8–2.3 % per trade under the primary rule (2024–2026, about 19,000
+  trades, holdout agrees); a random universe day −0.65 %; below $5 is the worst bucket (gainers −3 %). The agents must
+  beat these base rates, not zero. Details: `data/reports/lab/study-2026-11-05.md`, D56.
 - **Risk department (D55):** step 8, code only, shadow mode: SEC offerings and 8-K items 3.02 / 3.01, reverse splits,
   dollar volume for every candidate and baseline name; flags in the report, nothing reaches the CEO yet.
 
@@ -119,6 +123,8 @@ rerun without the owner (issue k).
   cannot tell the order of high and low (both levels in one bar count as the stop) and fill touched levels at their
   price. The Lab (Phase 6) or paper trading can calibrate both.
 - **(u)** The memory brief the analyst reads still shows close-to-close outcomes (changing it is a new cohort).
+- **(v)** The Lab's survivorship coverage is partial: Alpaca's asset list holds only part of the delisted names (190
+  symbols stop trading inside 2024–2026), so its base rates are, if anything, too kind.
 
 ## 5. Next steps
 

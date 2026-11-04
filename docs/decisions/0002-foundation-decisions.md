@@ -352,3 +352,20 @@ widens D47 by one request.
   scanners of Phase 7.
 - *Reason:* live forward measurement gives about one decision a day; the Lab gives base rates on years of history
   within minutes, so the agents can be judged against what the setup alone would have earned.
+- *First results (2026-11-05;* `data/reports/lab/study-2026-11-05.md`*):*
+  - **Data:** bars 2024-01-02 to 2026-11-03, 990 Alpaca requests, 22,090 symbols asked, 5,508 with bars, 1.5 million
+    universe days.
+  - **Primary rule (stop 10 %, target 20 %, 5 sessions), mean net per trade:** gainers on 3 × volume −1.87 % (9,361
+    trades; 95 % interval −2.25 to −1.48 %); gap-ups −2.26 %; losers −1.81 %; the baseline sample −0.65 %.
+  - **Holdout:** the in-sample and holdout periods agree.
+  - **Exits:** about half of the movers' trades hit the stop.
+  - **By entry price:** below $5 is the worst bucket (gainers −3.03 %, baseline −1.92 %, assumed cost 1.7–2.0 %).
+    From $5 the averages are near zero to slightly negative (gainers $5–20 −0.66 %, ≥ $20 −0.39 %). Gross of costs,
+    sub-$5 gainers still lose about 1.4 % in 5 sessions.
+  - **Robustness:** trimming the top and bottom 1 % does not change the sign.
+  - **Survivorship:** coverage is partial. Only 190 symbols stop trading inside the period, so the missing delisted
+    names would make these numbers worse, not better.
+  - *Meaning:* buying small caps that moved on volume at the next open loses money on average after costs. The firm's
+    agents must pick the minority that keeps going, and their picks are judged against these base rates (about −2 %
+    per trade), not against zero. A higher price floor removes the worst bucket; that is an owner decision (D43
+    set the $1 floor).
