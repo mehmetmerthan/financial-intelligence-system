@@ -6,9 +6,9 @@ time (from 2026-11-01); the start window 07:00–09:15 New York covers both, so 
 
 ## Before the first scheduled run (once)
 
-**Create the scheduled task only with the owner's standing go for the scheduled runs** (D50, D51): the task runs
-every trading morning without asking, so the monthly cap (`budget.monthly_cap_usd` in `config/llm.yaml`, $100) is what
-bounds its spend.
+**Create the scheduled task only with the owner's standing go for the scheduled runs** (given on 2026-11-04, D52; the
+task exists since then): the task runs every trading morning without asking, so the monthly cap
+(`budget.monthly_cap_usd` in `config/llm.yaml`, $100) is what bounds its spend.
 
 1. The package is installed in the project's virtual environment: `.venv\Scripts\python -m pip install -e ".[test]"`.
 2. `.env` in the project folder holds `ANTHROPIC_API_KEY`, `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (Alpaca's
@@ -51,7 +51,22 @@ Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the se
 | General | Name `catalyst-capital company run-daily`; "Run only when user is logged on" (or "whether user is logged on or not" with your password) |
 | Triggers | New → Daily, start 15:05, recur every 1 day |
 | Actions | New → Start a program. Program (with the quotes; the path has a space): `"C:\Projects\Finance\finance company\.venv\Scripts\company.exe"`. Arguments: `run-daily --go`. Start in (without quotes): `C:\Projects\Finance\finance company` |
-| Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours |
+| Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours. "Run task as soon as possible after a scheduled start is missed": on (a late start inside the window still runs the day; after 09:30 New York it only captures prices and measures) |
+| Conditions | Power: "Start the task only if the computer is on AC power" **off** (a laptop on battery still runs) |
+
+The task was created on 2026-11-04 (D52) with the same settings from PowerShell:
+
+```
+$root = 'C:\Projects\Finance\finance company'
+$action = New-ScheduledTaskAction -Execute ('"' + "$root\.venv\Scripts\company.exe" + '"') -Argument 'run-daily --go' -WorkingDirectory $root
+$trigger = New-ScheduledTaskTrigger -Daily -At '15:05'
+$settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 3) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName 'catalyst-capital company run-daily' -Action $action -Trigger $trigger -Settings $settings -Principal $principal
+```
+
+It runs only while the owner is logged on; a console window shows the run (closing it stops the run). Remove it with
+`Unregister-ScheduledTask -TaskName 'catalyst-capital company run-daily'`.
 
 **Never add `--force` or `--calibration` to the scheduled task.** `--force` exists for manual starts outside the
 start window; `--calibration` stays available but is unused.

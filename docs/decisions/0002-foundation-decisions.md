@@ -271,4 +271,22 @@ Built under the owner's go for Phase 2; nothing here needed a live request excep
   change only the sentences about the entry and the measurement. This starts the cohort `78a0443ad95724e5` (replacing
   the never-run `e163fe40127eccee`). The memory brief still shows close-to-close outcomes.
 - *Still open in Phase 2:* the scheduled daily run with a standing go (the owner decides), and a rehearsal of the new
-  prompts with the real models (needs a go).
+  prompts with the real models (needs a go). *(Both done on 2026-11-04, D52.)*
+
+**D52. The owner's standing go: the scheduled daily run and the development (2026-11-04).** The owner: "you can go
+ahead and develop and run the system as you wish; I give my approval."
+- *The scheduled run:* the Task Scheduler task `catalyst-capital company run-daily` starts `run-daily --go` every day
+  at 15:05 Istanbul (07:05 New York in winter, 08:05 in summer); creating it was the owner's go for every scheduled
+  run. The monthly cap (D51) and the daily fuse (D36) bound its spend; a non-trading day only measures.
+- *The development:* the phases of D50 go ahead one after another without a check-in before each; each ships with
+  tests and the owner hears what changed. The live steps that work needs are covered: rehearsals, `measure` and dry
+  runs, a probe of a new data source, normal (fast-forward) pushes of `main`, inside the monthly cap and the
+  data-source rules (free Finviz only, no evasion, the stop rule for blocks).
+- *Still the owner's explicit go:* deleting data or a database, rewriting git history or a force push, raising the
+  budget or changing another value or decision the owner set, any trading (paper or live), a new paid service or
+  account.
+- *Before the task was created:* rehearsal `20261105-291152` ran the new prompts (analyst v5, CEO v4) with the real
+  models: 8 candidates, all answers valid, $2.16; no pick, because all 8 reported earnings after that day's close
+  (the analysts: the entry open would be a bet on an unseen report). Two earlier attempts stopped in preflight on
+  Finviz's quote page of 2026-11-04 (new industry link, ratings island, MSFT's insider fields blank), repaired the same
+  day (`docs/finviz/README.md` §7). The monthly cap now counts rehearsal spend too (it is in `data/dryrun.db`).

@@ -30,7 +30,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 587 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 595 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 
 ## 2. Where it stands
 
@@ -53,10 +53,13 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   Five picks from two days, made by the old prompts, are no evidence either way.
 - **The next cohort** (key `78a0443ad95724e5`: screener prompt v3, analyst v5, CEO v4, the mandate's trade plan, the
   D49 fixes) has not run live. The prompts differ from the rehearsed ones (analyst v4, CEO v3, key `e163fe40127eccee`)
-  only in the sentences about the entry and the measurement (D51). Rehearsals of the earlier key: `20261027-8d59b2` (15
-  candidates, $4.31, picks KALU, CNOB, INSE, no problems) and dry run `20261027-295b66`. News reading in that rehearsal:
-  27 pages too short, 6 paywalls, 3 timeouts, 2 bot checks.
-- **No scheduled task exists.** Every live run is started by the owner.
+  only in the sentences about the entry and the measurement (D51). Rehearsal of the new prompts: `20261105-291152`
+  (2026-11-04 at 15:18 New York, 8 candidates, every answer valid, $2.16, no pick: all 8 reported earnings after that
+  day's close; 11 of 14 texts read, 1 bot check, 1 paywall). Earlier key: rehearsal `20261027-8d59b2` (15 candidates,
+  $4.31, picks KALU, CNOB, INSE) and dry run `20261027-295b66`.
+- **The daily run is scheduled (D52):** Task Scheduler task `catalyst-capital company run-daily`, every day at 15:05
+  Istanbul, `run-daily --go`, under the owner's standing go (`how-to/schedule-daily-run.md`); first run 2026-11-05. The
+  PC must be on and the owner logged on.
 
 ## 3. Running it
 
@@ -110,7 +113,6 @@ rerun without the owner (issue k).
 - **(s)** Trading costs are assumed buckets (`config/measurement.yaml`), not measured fills; exits from daily bars
   cannot tell the order of high and low (both levels in one bar count as the stop) and fill touched levels at their
   price. The Lab (Phase 6) or paper trading can calibrate both.
-- **(t)** The new prompts (analyst v5, CEO v4) have not been rehearsed with the real models.
 - **(u)** The memory brief the analyst reads still shows close-to-close outcomes (changing it is a new cohort).
 
 ## 5. Next steps
@@ -119,19 +121,16 @@ rerun without the owner (issue k).
 128 closes filled, 76 cross-checked against Finviz without a difference, 47 outcomes finalised, none lost; backup
 `data/backups/company-before-c1-closeout-20261104.db`). Phase 2 built (D51): the monthly cap, prices no clock can
 lose, trade outcomes as the primary measure, the agents told the trade plan (new cohort `78a0443ad95724e5`),
-`verify-prices` removed.
+`verify-prices` removed. Then, under the owner's standing go (D52): Finviz's quote page of 2026-11-04 repaired (new
+industry link, analyst ratings in a new table, a health check that tolerates a few of Finviz's blanks); the monthly
+cap counts rehearsal spend; rehearsal `20261105-291152` of the new prompts; the scheduled task created.
 
-**Waiting for the owner:**
-1. The scheduled daily run (`how-to/schedule-daily-run.md`): whether the task may run every trading morning under a
-   standing go, inside the monthly cap. Until then every run needs a go.
-2. Optionally first: one rehearsal of the new prompts (`company rehearsal --go`, about $3–4, outside the window is
-   fine) or one dry run on a trading morning (fake LLM, real Finviz and news pages).
-
-**The plan** (approved 2026-11-04; each phase ships with tests, and anything live needs a go):
+**The plan** (approved 2026-11-04; the owner's standing go of D52 covers the phases one after another, each with tests;
+deleting data, trading, raising the budget and the other D52 exceptions still need the owner's go):
 
 | Phase | Content |
 |---|---|
-| 2 Measurement and budget | **Built (D51)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan. Left: the scheduled daily scan with a standing go (owner) |
+| 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
 | 3 News by API | Alpaca's news API (Benzinga, with article content) as the first text source; the browser reader off by default after a coverage probe |
 | 4 Requests | `company ask "<requirements>"` and an MCP tool: the CEO turns the request into a validated brief, the firm runs on it, the answer is measured |
 | 5 Risk department | Independent, code first: dilution (EDGAR S-1 / S-3 / 424B / 8-K), reverse splits, promotion, liquidity; a veto the CEO's validator enforces |
