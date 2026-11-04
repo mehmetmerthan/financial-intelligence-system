@@ -7,10 +7,14 @@ Two limits, both read from `llm_calls` (a settled call counts its cost, an open 
   is a budget: a call that does not fit is not made, and the analysts keep the CEO's share free, so a day that reaches
   the cap ends with fewer assessments instead of none. Preflight skips the LLM steps when what is left this month
   cannot pay for a minimal day.
+Both limits count every call the API key pays: the guard of a daily run also reads the rehearsal database
+(data/dryrun.db), a rehearsal's guard the production database (`shared`; dry runs pay nothing and share nothing).
 """
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Sequence
+from pathlib import Path
 
 from sqlalchemy import func, select
 
@@ -51,16 +55,31 @@ def full_day_worst_case(screener_call: float, analyst_call: float, ceo_call: flo
 
 
 class BudgetGuard:
-    def __init__(self, db: Database, daily_fuse_usd: float, monthly_cap_usd: float | None = None) -> None:
+    def __init__(self, db: Database, daily_fuse_usd: float, monthly_cap_usd: float | None = None,
+                 shared: Sequence[Path] = ()) -> None:
+        """`shared`: other SQLite files whose calls the same API key pays; read only, a missing file counts nothing."""
         self.db, self.daily_fuse_usd, self.monthly_cap_usd = db, daily_fuse_usd, monthly_cap_usd
+        self.shared = tuple(Path(p) for p in shared)
 
-    def booked(self, start: dt.datetime, end: dt.datetime, run_id: str | None = None) -> float:
-        with self.db.session() as s:
+    @staticmethod
+    def _booked(db: Database, start: dt.datetime, end: dt.datetime, run_id: str | None) -> float:
+        with db.session() as s:
             q = select(func.coalesce(func.sum(func.coalesce(LlmCallRow.cost_usd, LlmCallRow.reserved_usd)), 0.0)) \
                 .where(LlmCallRow.started_at >= start, LlmCallRow.started_at < end)
             if run_id is not None:
                 q = q.where(LlmCallRow.run_id == run_id)
             return float(s.scalar(q))
+
+    def booked(self, start: dt.datetime, end: dt.datetime, run_id: str | None = None) -> float:
+        total = self._booked(self.db, start, end, run_id)
+        for path in self.shared:
+            if path.exists():                     # never create or migrate the other database: a plain read
+                other = Database(f"sqlite:///{path.resolve().as_posix()}")
+                try:
+                    total += self._booked(other, start, end, run_id)
+                finally:
+                    other.dispose()
+        return total
 
     def day_left(self, now: dt.datetime) -> float:
         return self.daily_fuse_usd - self.booked(*day_window(now))

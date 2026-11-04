@@ -187,8 +187,19 @@ class Company:
             key_json["news"] = self.news_settings.cohort_part()
         return _sha(canonical_json(key_json))[:16], key_json
 
+    def budget_shared(self) -> tuple[Path, ...]:
+        """The other database whose LLM calls the same API key pays: a daily run's limits count the rehearsals
+        (data/dryrun.db), a rehearsal's the daily runs (data/company.db); a dry run pays nothing (D51)."""
+        if self.rehearsal:
+            return (self.paths.data_dir / "company.db",) if not self.config.database_url else ()
+        return () if self.paths.dryrun else (self.paths.data_dir / "dryrun.db",)
+
+    def budget_guard(self) -> BudgetGuard:
+        return BudgetGuard(self.db, self.settings.budget.daily_fuse_usd, self.settings.budget.monthly_cap_usd,
+                           shared=self.budget_shared())
+
     def llm_gateway(self, calibration: bool) -> LLMGateway:
-        guard = BudgetGuard(self.db, self.settings.budget.daily_fuse_usd, self.settings.budget.monthly_cap_usd)
+        guard = self.budget_guard()
         return LLMGateway(providers={name: self.provider for name in self.settings.providers},
                           prices=self.settings.price_table(), budget=guard, db=self.db, clock=self.clock,
                           chars_per_token=self.settings.chars_per_token,
@@ -562,7 +573,8 @@ def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
                            prices=company.settings.price_table().prices,
                            chars_per_token=company.settings.chars_per_token,
                            fuse_usd=company.settings.budget.daily_fuse_usd, name=report_name,
-                           monthly_cap_usd=company.settings.budget.monthly_cap_usd)
+                           monthly_cap_usd=company.settings.budget.monthly_cap_usd,
+                           budget_shared=company.budget_shared())
     if statuses is not None and ctx.board.latest(ctx.run_id, "run.completed") is None:
         with ctx.transaction("runtime") as tx:
             tx.publish(RunCompleted(status=status, steps={str(k): v for k, v in statuses.items()},
@@ -656,14 +668,15 @@ def report_daily(company: Company, day: dt.date | None = None) -> Outcome:
     path = write_daily(company.db, company.paths.reports_dir, run.id, company.calendar,
                        prices=company.settings.price_table().prices, chars_per_token=company.settings.chars_per_token,
                        fuse_usd=company.settings.budget.daily_fuse_usd,
-                       monthly_cap_usd=company.settings.budget.monthly_cap_usd)
+                       monthly_cap_usd=company.settings.budget.monthly_cap_usd,
+                       budget_shared=company.budget_shared())
     return Outcome(EXIT_OK, "written", run.id, [str(path)], path)
 
 
 def status(company: Company) -> Outcome:
     from company.services.database.repositories import cohort_labels
     now = company.clock.now()
-    guard = BudgetGuard(company.db, company.settings.budget.daily_fuse_usd, company.settings.budget.monthly_cap_usd)
+    guard = company.budget_guard()
     lines = ["Last runs:"]
     with company.db.session() as s:
         labels = cohort_labels(s)

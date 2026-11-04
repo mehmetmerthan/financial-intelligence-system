@@ -106,6 +106,26 @@ def test_the_monthly_cap_counts_this_month_and_limits_every_call(db):
     assert BudgetGuard(db, 60.0).month_left(T0) is None and BudgetGuard(db, 60.0).remaining(T0) == pytest.approx(59.5)
 
 
+def test_the_limits_count_the_calls_of_the_shared_database(db, tmp_path):
+    """The same API key pays the rehearsals (data/dryrun.db) and the daily runs (data/company.db): both count."""
+    from company.services.database.engine import Database
+    other = Database.for_file(tmp_path / "dryrun.db")
+    other.create_schema()
+    with other.session() as s:
+        s.add(_row(cost_usd=40.0, started_at=T0 - dt.timedelta(days=1)))           # a rehearsal this month
+        s.add(_row(reserved_usd=2.0, cost_usd=None, started_at=T0))                # one open today
+    other.dispose()
+    with db.session() as s:
+        s.add(_row(cost_usd=50.0, started_at=T0 - dt.timedelta(days=2)))
+    g = BudgetGuard(db, 60.0, monthly_cap_usd=100.0, shared=[tmp_path / "dryrun.db"])
+    assert g.month_left(T0) == pytest.approx(8.0) and g.day_left(T0) == pytest.approx(58.0)
+    with pytest.raises(BudgetExceeded, match="monthly cap"):
+        g.check(9.0, T0)
+    assert g.spend(T0)["month"] == pytest.approx(92.0)
+    missing = BudgetGuard(db, 60.0, monthly_cap_usd=100.0, shared=[tmp_path / "none.db"])
+    assert missing.month_left(T0) == pytest.approx(50.0) and not (tmp_path / "none.db").exists()
+
+
 def test_spend_is_shown_for_today_the_month_30_days_and_since_start(db):
     with db.session() as s:
         s.add(_row(cost_usd=1.0, started_at=T0))

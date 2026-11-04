@@ -97,8 +97,8 @@ def percentile(values: Sequence[float], q: float) -> float | None:
 def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
                 prices: dict[str, Price] | None = None, chars_per_token: float = 2.5,
                 fuse_usd: float | None = None, name: str | None = None,
-                monthly_cap_usd: float | None = None) -> Path:
-    text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd, monthly_cap_usd)
+                monthly_cap_usd: float | None = None, budget_shared: Sequence[Path] = ()) -> Path:
+    text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd, monthly_cap_usd, budget_shared)
     with db.session() as s:
         day = s.get(RunRow, run_id).trading_date
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +109,7 @@ def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
 
 def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Price] | None = None,
                  chars_per_token: float = 2.5, fuse_usd: float | None = None,
-                 monthly_cap_usd: float | None = None) -> str:
+                 monthly_cap_usd: float | None = None, budget_shared: Sequence[Path] = ()) -> str:
     with db.session() as s:
         run = s.get(RunRow, run_id)
         steps = {r.step: r for r in s.scalars(select(RunStepRow).where(RunStepRow.run_id == run_id))}
@@ -151,7 +151,8 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _baseline(baseline)
         lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded)
         lines += _problems(run, steps, cands, calls, drift, decision)
-        spend = BudgetGuard(db, fuse_usd or 0.0, monthly_cap_usd).spend(run.ended_at or run.started_at, run_id)
+        spend = BudgetGuard(db, fuse_usd or 0.0, monthly_cap_usd, budget_shared).spend(run.ended_at or run.started_at,
+                                                                                     run_id)
         lines += _spend(run, calls, spend, fuse_usd, drift, len(previous), monthly_cap_usd)
         if run.calibration:
             lines += _calibration(run, steps, calls, calendar, prices or {}, chars_per_token, fuse_usd)

@@ -148,6 +148,31 @@ def test_the_monthly_cap_skips_the_llm_steps_when_a_minimal_day_no_longer_fits(t
         assert s.scalar(select(func.count()).select_from(LlmCallRow).where(LlmCallRow.run_id == out.run_id)) == 0
 
 
+def test_the_cap_counts_the_rehearsals_and_a_rehearsal_counts_the_daily_runs(tmp_path):
+    """A rehearsal's real calls are in data/dryrun.db; the same key pays them, so the daily run's cap counts them (and
+    a rehearsal's guard counts the daily runs). A dry run pays nothing and shares nothing."""
+    from company.services.database.engine import Database
+    rehearsals = Database.for_file(tmp_path / "data" / "dryrun.db")
+    rehearsals.create_schema()
+    with rehearsals.session() as s:
+        s.add(LlmCallRow(agent="x", provider="anthropic", model="claude-fable-5-1", max_tokens=1, timeout_s=1,
+                         reserved_usd=95.0, cost_usd=95.0, cost_status="settled",
+                         started_at=dt.datetime(2026, 10, 1, 8, 0, tzinfo=NY)))
+    rehearsals.dispose()
+    c = make(tmp_path)
+    c.settings.budget.monthly_cap_usd = 100.0
+    assert c.budget_shared() == (tmp_path / "data" / "dryrun.db",)
+    assert "this month $95.0000 of the $100.00 monthly cap" in "\n".join(status(c).lines)
+    out = daily(c)
+    assert out.status == "completed_with_issues", out.lines
+    assert steps(c, out.run_id)[3] == "budget_reached"
+    assert any(n.startswith("monthly cap: $95.00 of $100.00") for n in run_row(c, out.run_id).notes)
+    r = Company.build(ROOT, data_dir=tmp_path / "data", rehearsal=True, clock=c.clock, finviz=c.finviz,
+                      provider=FakeProvider({}), env_file=False, environ={})
+    assert r.budget_shared() == (tmp_path / "data" / "company.db",)
+    assert make(tmp_path / "dry", dry_run=True).budget_shared() == ()
+
+
 def test_a_new_month_resets_the_cap(tmp_path):
     c = make(tmp_path)
     c.settings.budget.monthly_cap_usd = 100.0
