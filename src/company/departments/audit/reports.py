@@ -38,7 +38,8 @@ STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "
 EXIT_TR = {"stop": "zarar kes", "target": "kâr al", "time": "süre doldu", "last_close": "son kapanış"}
 VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karışık", "no_recent_news": "yeni haber yok"}
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
-KIND_TR = {"dryrun": "deneme / dry run", "rehearsal": "prova: gerçek modeller, ölçülmez ve karneye girmez"}
+KIND_TR = {"dryrun": "deneme / dry run", "rehearsal": "prova: gerçek modeller, ölçülmez ve karneye girmez",
+           "ask": "istek: sahibin talebi (company ask), ölçülür, günlük karneye girmez"}
 MOVE_TR = {"small": "küçük (<%5)", "medium": "orta (%5–15)", "large": "büyük (>%15)"}
 PRICING_TR = {"under_reaction": "az tepki", "over_reaction": "aşırı tepki", "fully_priced": "tam fiyatlanmış",
               "no_catalyst": "katalizör yok", "": "—"}

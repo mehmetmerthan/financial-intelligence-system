@@ -5,8 +5,9 @@
   company report daily [DATE] [--dry-run]
   company status [--dry-run]
   company rehearsal --go [--max-candidates N]
+  company ask "<request>" --go [--max-candidates N]
 
-The commands that can make live requests (run-daily, measure, rehearsal) refuse without --go, before
+The commands that can make live requests (run-daily, measure, rehearsal, ask) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
 
 Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
@@ -133,7 +134,25 @@ def parser() -> argparse.ArgumentParser:
     rh.add_argument("--max-candidates", type=int, help="candidates for this rehearsal (default 8)")
     _go(rh)
     rh.set_defaults(func=cmd_rehearsal)
+
+    ak = sub.add_parser("ask", help="the firm on your request, with the real models (costs API money; production "
+                                    "database; the picks are measured; refused 06:30-09:30 New York on trading days)")
+    ak.add_argument("request", help="what you are looking for, in your words (the mandate's limits still apply)")
+    ak.add_argument("--max-candidates", type=int, help="candidates for this request (default 8)")
+    _go(ak)
+    ak.set_defaults(func=cmd_ask)
     return p
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    from company.app import ASK_CANDIDATES, ask
+    if args.max_candidates is not None and args.max_candidates < 1:
+        print("--max-candidates must be at least 1", file=sys.stderr)
+        return 2
+    if _refused_without_go(args):
+        return 2
+    company = _company(args)
+    return _print(ask(company, args.request, max_candidates=args.max_candidates or ASK_CANDIDATES))
 
 
 def cmd_rehearsal(args: argparse.Namespace) -> int:

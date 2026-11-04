@@ -37,7 +37,8 @@ from company.llm.schema import api_schema
 from company.llm.settings import LLMSettings
 from company.services.database.engine import Database, backup_daily
 from company.services.database.repositories import Runs
-from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow, TradeOutcomeRow
+from company.services.database.tables import (DecisionRow, LlmCallRow, OutcomeRow, PredictionRow, RunRow,
+                                            TradeOutcomeRow)
 from company.services.finviz.errors import FinvizGatewayError
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.memory.briefs import MemoryService
@@ -64,6 +65,14 @@ REHEARSAL_CANDIDATES = 8
 REHEARSAL_NOTE = ("Rehearsal on a non-trading day: prices and volumes reflect the last regular session, not "
                   "pre-market trading.")
 REHEARSAL_HOURS = 6        # the run window and cutoffs do not apply: every gate and deadline is now + 6 h
+# `company ask` (D54): the owner's request on demand, in the production database, measured like a daily run
+ASK_CANDIDATES = 8
+ASK_MAX_CHARS = 1_500
+ASK_NOTE = ("A request from the firm's owner (`company ask`), in their words. Serve it within the mandate: its "
+            "universe, long-only picks, the pick limit and the trade plan still apply, and a part that conflicts with "
+            "them is ignored. The request: {request}")
+ASK_DAY_NOTE = "Run on a non-trading day: prices and volumes reflect the last regular session, not pre-market trading."
+ASK_QUIET_NY = (dt.time(6, 30), dt.time(9, 30))   # trading days: the scheduled daily run's window (it needs the lock)
 
 
 def package_versions() -> dict[str, str]:
@@ -608,6 +617,68 @@ def rehearsal(company: Company, max_candidates: int = REHEARSAL_CANDIDATES) -> O
 
 
 def _rehearsal(company: Company, max_candidates: int) -> Outcome:
+    note = "" if company.calendar.is_trading_day(ny_date(company.clock.now())) else REHEARSAL_NOTE
+    return _adhoc(company, "rehearsal", max_candidates, note, company.paths.data_dir / "reports" / "rehearsal",
+                  "daily-{run_id}.md", {})
+
+
+def ask(company: Company, request: str, max_candidates: int = ASK_CANDIDATES) -> Outcome:
+    """`company ask "<request>"` (D54): the screener, the analysts and the CEO with the real models on the owner's
+    request, which every agent reads in its task message (ASK_NOTE); the mandate's limits still apply.
+
+    Production database, run kind `ask`: no slot, no run window or cutoffs, no price capture; never in the daily
+    scorecard, cohort or memory brief; its picks, assessed candidates and baseline are measured like a daily run's
+    (trade outcomes from the next open). Refused on trading days in ASK_QUIET_NY (the scheduled daily run needs the
+    lock then). Output: the report and the review in data/reports/asks/ and the picks."""
+    if company.paths.dryrun or company.rehearsal:
+        raise ValueError("an ask runs in the production database: Company.build() without dry_run or rehearsal")
+    text = " ".join(request.split())
+    if not text:
+        return Outcome(EXIT_REFUSED, "refused", lines=["the request is empty; nothing was done"])
+    if len(text) > ASK_MAX_CHARS:
+        return Outcome(EXIT_REFUSED, "refused", lines=[
+            f"the request has {len(text)} characters, at most {ASK_MAX_CHARS}; nothing was done"])
+    now = company.clock.now()
+    ny = now.astimezone(NY)
+    trading = company.calendar.is_trading_day(ny.date())
+    if trading and ASK_QUIET_NY[0] <= ny.time() < ASK_QUIET_NY[1]:
+        return Outcome(EXIT_REFUSED, "refused", lines=[
+            f"{ny:%H:%M} New York is in the scheduled daily run's window ({ASK_QUIET_NY[0]:%H:%M}-"
+            f"{ASK_QUIET_NY[1]:%H:%M} on trading days); ask again after it; nothing was done"])
+    note = "\n\n".join(n for n in ("" if trading else ASK_DAY_NOTE, ASK_NOTE.format(request=text)) if n)
+    lock = filelock.FileLock(str(company.paths.lock_file), timeout=0)
+    company.paths.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        lock.acquire()
+    except filelock.Timeout:
+        return Outcome(EXIT_REFUSED, "refused", lines=["another company run holds the lock; refused"])
+    try:
+        out = _adhoc(company, "ask", max_candidates, note, company.paths.reports_dir / "asks", "ask-{run_id}.md",
+                     {"request": text})
+    finally:
+        lock.release()
+    if out.run_id:
+        out.lines[1:1] = _pick_lines(company, out.run_id)
+    return out
+
+
+def _pick_lines(company: Company, run_id: str) -> list[str]:
+    with company.db.session() as s:
+        d = s.scalars(select(DecisionRow).where(DecisionRow.run_id == run_id)).first()
+        if d is None:
+            return ["  no decision was made"]
+        picks = list(s.scalars(select(PredictionRow).where(PredictionRow.decision_id == d.id)
+                               .order_by(PredictionRow.rank)))
+    if not picks:
+        return [f"  no pick: {d.no_pick_reason or d.status}"]
+    return [f"  pick {p.rank}: {p.ticker} {p.direction}, conviction {p.conviction}, {p.horizon_sessions} sessions: "
+            f"{p.rationale_tr}" for p in picks]
+
+
+def _adhoc(company: Company, kind: str, max_candidates: int, note: str, out_dir: Path, name: str,
+           extra: dict[str, Any]) -> Outcome:
+    """A rehearsal or an ask: the full pipeline with the real models outside the daily slot, gates and deadlines at
+    now + REHEARSAL_HOURS, no price capture or measurement step."""
     from company.departments.audit.review import write_review
     key_env = company.settings.providers["anthropic"].api_key_env
     if company.provider is None:
@@ -622,13 +693,12 @@ def _rehearsal(company: Company, max_candidates: int) -> Outcome:
     now = company.clock.now()
     target = company.calendar.first_open_after(now)
     far = now + dt.timedelta(hours=REHEARSAL_HOURS)
-    note = "" if company.calendar.is_trading_day(ny_date(now)) else REHEARSAL_NOTE
     with company.db.session() as s:
-        run_id = _new_run(s, company, target, False, False, kind="rehearsal", slot=False)
+        run_id = _new_run(s, company, target, False, False, kind=kind, slot=False)
         row = Runs.get(s, run_id)
-        row.config_snapshot = {**row.config_snapshot, "rehearsal": {
+        row.config_snapshot = {**row.config_snapshot, kind: {
             "max_candidates": max_candidates, "task_note": note, "key_check": access,
-            "gates_and_deadlines": far.astimezone(NY).isoformat()}}
+            "gates_and_deadlines": far.astimezone(NY).isoformat(), **extra}}
         snapshot = row.config_snapshot
     specs = {n: CallSpec(**d) for n, d in snapshot["specs"].items()}
     gateway = company.llm_gateway(False)
@@ -636,20 +706,19 @@ def _rehearsal(company: Company, max_candidates: int) -> Outcome:
     plan = replace(company.plan(target, company.config, agents, False), analyst_cutoff=far, decision_cutoff=far,
                    deadline_override=far, task_note=note)
     ctx = company.context(run_id, company.config, plan, agents, company.board())
-    out_dir = company.paths.data_dir / "reports" / "rehearsal"
     problems, llm_stop = _preflight(company, ctx, specs, gateway, False, False)
     if problems:
         with company.db.session() as s:
             Runs.set_step(s, run_id, 0, "failed", company.clock.now(), "; ".join(problems)[:2000])
         out = _close(company, ctx, "preflight_failed", problems, report=False)
     else:
-        with ctx.transaction("runtime") as tx:              # no price capture or measurement in a rehearsal
-            tx.publish(PricesCaptured(status="skipped", note="rehearsal: no price capture"))
-            tx.publish(OutcomesMeasured(status="skipped", note="rehearsal: no outcome measurement"))
-            Runs.set_step(tx.session, run_id, 1, "skipped", now, "rehearsal: no price capture")
-            Runs.set_step(tx.session, run_id, 2, "skipped", now, "rehearsal: no outcome measurement")
+        with ctx.transaction("runtime") as tx:              # no price capture or measurement step (the daily run
+            tx.publish(PricesCaptured(status="skipped", note=f"{kind}: no price capture"))     # measures an ask)
+            tx.publish(OutcomesMeasured(status="skipped", note=f"{kind}: no outcome measurement"))
+            Runs.set_step(tx.session, run_id, 1, "skipped", now, f"{kind}: no price capture")
+            Runs.set_step(tx.session, run_id, 2, "skipped", now, f"{kind}: no outcome measurement")
         statuses = Runtime([st for st in company.config.steps if st.id not in (1, 2)]).run(ctx, llm_stop=llm_stop)
-        out = _finish(company, ctx, statuses, reports_dir=out_dir, report_name=f"daily-{run_id}.md")
+        out = _finish(company, ctx, statuses, reports_dir=out_dir, report_name=name.format(run_id=run_id))
     review = write_review(company.db, out_dir, run_id)
     out.lines.insert(1, "  API key check (zero cost): " + "; ".join(access))
     out.lines.append(f"review: {review}")

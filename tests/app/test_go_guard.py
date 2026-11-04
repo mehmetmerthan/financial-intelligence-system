@@ -25,6 +25,8 @@ LIVE = [
     ["measure", "--dry-run"],
     ["rehearsal"],
     ["rehearsal", "--max-candidates", "3"],
+    ["ask", "biotech under $10"],
+    ["ask", "biotech under $10", "--max-candidates", "3"],
 ]
 
 

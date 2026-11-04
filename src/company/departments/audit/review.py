@@ -102,12 +102,13 @@ def _tool_result_payload(block: dict[str, Any]) -> tuple[Any, str]:
 # ----------------------------------------------------------------------------- sections
 def _header(run: RunRow, calls: list[LlmCallRow]) -> list[str]:
     snap = run.config_snapshot or {}
-    reh = snap.get("rehearsal", {})
+    reh = snap.get("rehearsal") or snap.get("ask") or {}
     specs = snap.get("specs", {})
     ended = f", ended {_t(run.ended_at)}" if run.ended_at else ""
-    rehearsal = run.kind == "rehearsal"
+    rehearsal = run.kind in ("rehearsal", "ask")
     company = snap.get("company", {})
-    out = [f"# {'Rehearsal' if rehearsal else 'Run'} review — run `{run.id}`", "",
+    title = {"rehearsal": "Rehearsal", "ask": "Ask"}.get(run.kind, "Run")
+    out = [f"# {title} review — run `{run.id}`", "",
            f"- Kind: {run.kind}; status: **{run.status}**; target session {run.trading_date}; started "
            f"{run.started_at.astimezone(NY):%Y-%m-%d %H:%M:%S} New York{ended}"]
     if rehearsal:

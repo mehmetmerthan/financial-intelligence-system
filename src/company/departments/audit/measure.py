@@ -73,7 +73,7 @@ def no_open_runs(s: Session) -> set[str]:
 
 def subjects(s: Session) -> list[Subject]:
     out: list[Subject] = []
-    daily = select(RunRow.id).where(RunRow.kind.in_(("daily", "dryrun")))
+    daily = select(RunRow.id).where(RunRow.kind.in_(("daily", "dryrun", "ask")))     # an ask is measured too (D54)
     for p, at in s.execute(select(PredictionRow, DecisionRow.decided_at)
                            .join(DecisionRow, DecisionRow.id == PredictionRow.decision_id)
                            .where(PredictionRow.run_id.in_(daily))):
