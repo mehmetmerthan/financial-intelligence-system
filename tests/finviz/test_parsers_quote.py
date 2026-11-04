@@ -96,6 +96,23 @@ def test_locked_free_cell_raises(catalog):
         parse_quote_page(page, catalog)
 
 
+def test_header_reads_the_new_screener_links(catalog):
+    """Since 2026-11-04 the header links to /screener/stocks and writes the industry filter `industry_` (debug page
+    of the MSFT health check, rehearsal 20261105-1d98a4); the old form stays readable."""
+    old = html(RAW_MSFT)
+    new = (old.replace('screener?v=111&f=ind_softwareinfrastructure', 'screener/stocks?v=111&f=industry_softwareinfrastructure')
+           .replace('screener?v=111&f=', 'screener/stocks?v=111&f='))
+    assert new != old and "f=industry_softwareinfrastructure" in new
+    assert parse_quote_page(new, catalog)["header"] == parse_quote_page(old, catalog)["header"]
+    assert parse_quote_page(new, catalog)["header"]["industry"] == "Software - Infrastructure"
+
+
+def test_unknown_header_filter_raises(catalog):
+    page = html(RAW_MSFT).replace('f=ind_softwareinfrastructure', 'f=newprefix_softwareinfrastructure')
+    with pytest.raises(ParseError, match="unknown filter"):
+        parse_quote_page(page, catalog)
+
+
 def test_missing_header_raises(catalog):
     page = html(QUOTE_FIXTURES["MSFT"][0]).replace("quote-header-wrapper", "quote-header-gone")
     with pytest.raises(ParseError, match="quote header"):

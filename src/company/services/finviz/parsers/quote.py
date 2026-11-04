@@ -21,7 +21,10 @@ STOCK, ETF = "quote.overview.snapshot", "quote.etf.snapshot"
 HEADER, PROFILE, NEWS, WHY = "quote.overview.header", "quote.overview.profile", "quote.overview.news", "quote.overview.why_moving"
 RATINGS, INSIDER = "quote.overview.analyst_ratings", "quote.overview.insider_trading"
 WHY_SCRIPT_IDS = ("why-stock-moving-init-data-0", "why-stock-moving-init-data")
-CATEGORY_BY_PREFIX = {"sec": "Sector", "ind": "Industry", "geo": "Country", "cap": "Market cap group", "exch": "Exchange"}
+# The header's category links point to screener filters. The industry link's prefix became `industry_` (seen
+# 2026-11-04, after the screener moved to /screener/stocks, D48); `ind_` is the form of the 2026-10 captures.
+CATEGORY_BY_PREFIX = {"sec": "Sector", "ind": "Industry", "industry": "Industry", "geo": "Country",
+                      "cap": "Market cap group", "exch": "Exchange"}
 MASK = "__ELITE_MASKED__"
 
 
