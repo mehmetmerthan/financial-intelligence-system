@@ -122,11 +122,7 @@ class Audit(Department):
 
     # ------------------------------------------------------------------ step 2
     def measure(self, message: Message, ctx: RunContext) -> None:
-        backfill = None
-        if ctx.services.get("bars") is not None:
-            cfg = ctx.services.get("prices_config")
-            backfill = Backfill(cfg.measurement.backfill_grace_sessions, cfg.measurement.open_grace_sessions) \
-                if cfg else Backfill()
+        backfill = Backfill() if ctx.services.get("bars") is not None else None
         with ctx.transaction(self.name) as tx:
             horizons = list(ctx.config.horizons)
             counts = measure(tx.session, ctx.calendar, ctx.now(), horizons, backfill)

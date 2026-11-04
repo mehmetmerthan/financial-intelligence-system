@@ -1,9 +1,10 @@
 """Step 1, Alpaca part (decision D47): opens and closes with their source, Finviz gaps filled, closes cross-checked.
 
 Runs after the Finviz Prev Close capture, also outside the pre-market window (Alpaca's history does not depend on the
-time of day), so `company measure --go` later in the day can still fill a close the morning run missed. Writes only
-values that are missing: a stored Finviz close is never replaced; Alpaca's close next to it goes into `alpaca_close`
-with the difference, flagged above the threshold.
+time of day), so `company measure --go` at any later time can still fill a close the morning run missed; it asks only
+for settled sessions (`measure.SETTLE`, D51). Writes only values that are missing: a stored Finviz close is never
+replaced; Alpaca's close next to it goes into `alpaca_close` with the difference, flagged above the threshold. The
+session's high, low and volume (D51: exit rules and cost buckets) come from Alpaca only.
 """
 from __future__ import annotations
 
@@ -16,12 +17,12 @@ from sqlalchemy.orm import Session
 from company.core.contracts import AlpacaCapture
 from company.services.database.tables import CorporateActionRow, PriceBarRow, PriceCaptureRow
 
-from .measure import bar_needs
+from .measure import SETTLE, bar_needs
 
 
 def capture_alpaca(s: Session, calendar: Any, now: dt.datetime, horizons: list[int], client: Any,
-                   threshold_pct: float, run_id: str | None = None) -> AlpacaCapture:
-    needs = bar_needs(s, calendar, now, horizons)
+                   threshold_pct: float, run_id: str | None = None, settle: dt.timedelta = SETTLE) -> AlpacaCapture:
+    needs = bar_needs(s, calendar, now, horizons, settle)
     pairs = {(t, d) for t, days in needs.items() for d in days}
     if not pairs:
         return AlpacaCapture(status="nothing_needed")
@@ -54,7 +55,8 @@ def capture_alpaca(s: Session, calendar: Any, now: dt.datetime, horizons: list[i
             if bar.close is None:
                 continue
             row = PriceBarRow(ticker=t, session=d, close=bar.close, close_source=client.name, open=bar.open,
-                              open_source=client.name if bar.open is not None else "", capture_id=capture_ids[d])
+                              open_source=client.name if bar.open is not None else "", high=bar.high, low=bar.low,
+                              volume=bar.volume, capture_id=capture_ids[d])
             s.add(row)
             out.closes_filled.append(f"{t} {d}")
             if bar.open is not None:
@@ -63,6 +65,9 @@ def capture_alpaca(s: Session, calendar: Any, now: dt.datetime, horizons: list[i
         if row.open is None and bar.open is not None:
             row.open, row.open_source = bar.open, client.name
             out.opens_stored += 1
+        for name in ("high", "low", "volume"):                     # Alpaca's only (D51)
+            if getattr(row, name) is None and getattr(bar, name) is not None:
+                setattr(row, name, getattr(bar, name))
         if row.close is None and bar.close is not None:
             row.close, row.close_source = bar.close, client.name
             out.closes_filled.append(f"{t} {d}")

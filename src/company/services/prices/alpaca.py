@@ -53,8 +53,6 @@ class AlpacaSettings(_Strict):
 
 class PriceMeasurement(_Strict):
     close_check_threshold_pct: float = Field(gt=0)
-    backfill_grace_sessions: int = Field(ge=0)
-    open_grace_sessions: int = Field(ge=0)
 
 
 class PricesConfig(_Strict):

@@ -1,17 +1,18 @@
-"""Alpaca in steps 1-2 (D47), offline: opens with their source, closes filled for Finviz gaps, the cross-check, a close
-lost only when neither source has it, the open-based measures and the split rules."""
+"""Alpaca in steps 1-2 (D47, D51), offline: opens with their source, closes filled for Finviz gaps, the cross-check, a
+close lost only when Alpaca answered without it (never by time alone), settled sessions only, the session's range and
+volume, the open-based measures and the split rules."""
 from __future__ import annotations
 
 import pytest
 from sqlalchemy import select
 
 from company.departments.audit.bars import capture_alpaca
-from company.departments.audit.measure import Backfill, measure, measure_open
+from company.departments.audit.measure import Backfill, bar_needs, measure, measure_open
 from company.services.database.tables import OpenOutcomeRow, OutcomeRow, PriceBarRow
 from tests.audit.test_measure import CAL, D, H, closes, db, ny, outcome, prediction  # noqa: F401 (db is a fixture)
 from tests.support.alpaca import FakeAlpaca, alpaca_client
 
-GRACE = Backfill(grace_sessions=5, open_grace_sessions=5)
+GRACE = Backfill()
 
 
 def bars(rows):
@@ -67,16 +68,63 @@ def test_without_alpaca_the_v0_rule_still_loses_the_close(db):
         assert outcome(s, "prediction", 1).status == "missing_data"
 
 
-def test_a_close_is_lost_only_if_neither_source_has_it(db):
+def test_a_close_is_lost_only_when_alpaca_answered_without_it_never_by_time_alone(db):
     with db.session() as s:
         prediction(s, "KOSS", ny("2026-10-05T08:30"))
         closes(s, {"2026-10-05": {"KOSS": 4.00, "SPY": 700.0}})
-        # Alpaca not reachable yet: Tuesday's close stays pending through the grace period ...
+        # Alpaca not reachable (an outage, no keys yet): Tuesday's close stays pending, however long it takes (D51) ...
         measure(s, CAL, ny("2026-10-07T12:00"), H, GRACE)
         assert outcome(s, "prediction", 1).status == "pending"
-        # ... and is lost once the grace sessions have passed without any source
-        measure(s, CAL, ny("2026-10-14T12:00"), H, GRACE)
+        measure(s, CAL, ny("2026-10-30T12:00"), H, GRACE)
+        assert outcome(s, "prediction", 1).status == "pending"
+        # ... and is lost once Alpaca answers without the bar
+        now = ny("2026-10-30T12:00")
+        fake = FakeAlpaca(bars({"2026-10-06": {"SPY": (701.0, 707.0)}}))
+        capture_alpaca(s, CAL, now, H, alpaca_client(fake, now), 0.5)
+        measure(s, CAL, now, H, GRACE)
         assert outcome(s, "prediction", 1).status == "missing_data"
+
+
+def test_an_alpaca_failure_keeps_every_value_pending(db):
+    fake = FakeAlpaca(bars({"2026-10-06": {"KOSS": (4.1, 4.4), "SPY": (701.0, 707.0)}}), fail_symbols={"KOSS"})
+    with db.session() as s:
+        prediction(s, "KOSS", ny("2026-10-05T08:30"))
+        closes(s, {"2026-10-05": {"KOSS": 4.00, "SPY": 700.0}})
+        now = ny("2026-10-30T12:00")
+        out = capture_alpaca(s, CAL, now, H, alpaca_client(fake, now, retries=0), 0.5)
+        assert out.status == "failed"
+        measure(s, CAL, now, H, GRACE)
+        assert {o.status for o in s.scalars(select(OutcomeRow).where(OutcomeRow.subject_type == "prediction"))}             == {"pending"}
+
+
+def test_alpaca_is_asked_only_for_settled_sessions(db):
+    with db.session() as s:
+        prediction(s, "KOSS", ny("2026-10-05T08:30"))
+        afternoon = bar_needs(s, CAL, ny("2026-10-06T16:30"), H)        # Tuesday has closed but not settled
+        evening = bar_needs(s, CAL, ny("2026-10-06T20:00"), H)
+    assert max(afternoon["KOSS"]) == D("2026-10-05") and max(evening["KOSS"]) == D("2026-10-06")
+
+
+def test_the_range_and_volume_come_from_alpaca(db):
+    fake = FakeAlpaca(bars({"2026-10-05": {"KOSS": (3.8, 4.3, 3.7, 4.0, 250_000), "SPY": (699.0, 700.0)}}))
+    with db.session() as s:
+        prediction(s, "KOSS", ny("2026-10-05T08:30"))
+        closes(s, {"2026-10-05": {"KOSS": 4.00, "SPY": 700.0}})          # the Finviz close stays
+        now = ny("2026-10-06T08:00")
+        capture_alpaca(s, CAL, now, H, alpaca_client(fake, now), 0.5)
+        k = bar(s, "KOSS", "2026-10-05")
+        assert (k.open, k.high, k.low, k.close, k.volume, k.close_source) == (3.8, 4.3, 3.7, 4.0, 250_000, "")
+
+
+def test_c1_subjects_need_no_bars_once_their_close_outcomes_are_final(db):
+    from company.services.database.tables import RunRow
+    with db.session() as s:
+        prediction(s, "KOSS", ny("2026-10-05T08:30"))
+        s.get(RunRow, "r1").cohort_key = "55154a9d7325192f"
+        now = ny("2026-10-30T12:00")
+        assert "KOSS" in bar_needs(s, CAL, now, H)
+        measure(s, CAL, now, H)                                       # the v0 rule: every outcome final
+        assert "KOSS" not in bar_needs(s, CAL, now, H)
 
 
 def test_alpaca_answering_without_the_bar_makes_it_lost_at_once(db):

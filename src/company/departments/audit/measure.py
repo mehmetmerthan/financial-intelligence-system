@@ -6,10 +6,12 @@ Close to close, the primary measure (unchanged by D47):
 - Exit for horizon N = the close N sessions after the entry session. Return = exit / entry - 1; excess = return - SPY's
   return over the same sessions. The same rule for every group.
 - Without Alpaca (no keys) a session's close comes only from the next morning's Prev Close: once the next session has
-  opened without a capture, that close is lost (`missing_data`, never interpolated). With Alpaca (D47) a close Finviz
-  did not capture is filled from Alpaca's daily bar, and it is lost only if neither source has it: Alpaca answered
-  without that bar, or `backfill_grace_sessions` more sessions have opened. `ticker_missing` when a Finviz capture that
-  worked did not return the ticker (and Alpaca has no bar for it either).
+  opened without a capture, that close is lost (`missing_data`, never interpolated). With Alpaca (D47, D51) a close
+  Finviz did not capture is filled from Alpaca's daily bar, and it is lost only when neither source has it: Alpaca
+  answered without that bar and Finviz's next morning has passed. Time alone never loses a value: while Alpaca has not
+  answered (no keys yet, an outage), the outcome stays pending. Alpaca is asked only for sessions that closed at least
+  `SETTLE` ago, so a pass in the afternoon never stores a bar of a session still trading or settling. `ticker_missing`
+  when a Finviz capture that worked did not return the ticker (and Alpaca has no bar for it either).
 - Flags: a move beyond ±60% between consecutive stored closes (`move_over_60pct`; also catches reverse splits), a
   missing stored close inside the window (`closes_incomplete`) and, with Alpaca, a split whose ex-date falls inside the
   window (`split_in_window`; the close-to-close return is not adjusted, as before).
@@ -50,13 +52,22 @@ class Subject:
 
 # Owner decision 2026-10-26 (D49): cohort c1's subjects get no open-based outcomes; they start with the next cohort.
 NO_OPEN_MEASURES = frozenset({"55154a9d7325192f"})
+SETTLE = dt.timedelta(hours=4)           # D51: Alpaca's daily bar of a session is read from 20:00 New York on
 
 
 @dataclass(frozen=True)
 class Backfill:
-    """How Alpaca takes part in a measurement pass (None = Finviz closes only, the v0 rule)."""
-    grace_sessions: int = 5           # a close neither source has is lost once this many more sessions have opened
-    open_grace_sessions: int = 5      # an open still missing this many sessions after its session: missing_data
+    """Alpaca takes part in a measurement pass (D47); None = Finviz closes only, the v0 rule."""
+
+
+def settled_session(calendar: Any, now: dt.datetime, settle: dt.timedelta = SETTLE) -> dt.date:
+    """The latest session whose close is at least `settle` ago: the last one Alpaca is asked for."""
+    return calendar.last_completed_session(now - settle)
+
+
+def no_open_runs(s: Session) -> set[str]:
+    """Runs of a cohort in NO_OPEN_MEASURES (c1): no open-based measures."""
+    return set(s.scalars(select(RunRow.id).where(RunRow.cohort_key.in_(NO_OPEN_MEASURES))))
 
 
 def subjects(s: Session) -> list[Subject]:
@@ -89,13 +100,15 @@ def final_open_keys(s: Session) -> set[tuple[str, int, str, int]]:
 
 
 def open_subjects(s: Session, horizons: list[int], with_opens: bool = False) -> list[Subject]:
-    """Subjects with a close-based outcome still open (and, `with_opens`, an open-based one)."""
+    """Subjects with a close-based outcome still open (and, `with_opens`, an open-based one; never for c1)."""
     done = final_keys(s)
     done_open = final_open_keys(s) if with_opens else set()
+    excluded = no_open_runs(s) if with_opens else set()
     out = []
     for x in subjects(s):
         if any((x.type, x.id, x.ticker, h) not in done for h in horizons) or \
-                (with_opens and any((x.type, x.id, x.ticker, h) not in done_open for h in [0, *horizons])):
+                (with_opens and x.run_id not in excluded and
+                 any((x.type, x.id, x.ticker, h) not in done_open for h in [0, *horizons])):
             out.append(x)
     return out
 
@@ -118,10 +131,11 @@ def sessions_between(calendar: Any, first: dt.date, last: dt.date) -> list[dt.da
     return out
 
 
-def bar_needs(s: Session, calendar: Any, now: dt.datetime, horizons: list[int]) -> dict[str, set[dt.date]]:
-    """Alpaca (D47): every session, up to the last completed one, whose open or close an open subject needs (its whole
-    window, for the flags), plus the last completed session for every tracked ticker and SPY."""
-    last = calendar.last_completed_session(now)
+def bar_needs(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
+              settle: dt.timedelta = SETTLE) -> dict[str, set[dt.date]]:
+    """Alpaca (D47): every settled session whose bar an open subject needs (its whole window, for the flags), plus the
+    last settled session for every tracked ticker and SPY."""
+    last = settled_session(calendar, now, settle)
     out: dict[str, set[dt.date]] = {BENCHMARK: {last}}
     for x in open_subjects(s, horizons, with_opens=True):
         entry, exits = windows(calendar, x.at, horizons)
@@ -157,38 +171,23 @@ class Closes:
             missing = {(t, c.session) for t in set(c.requested) - set(c.returned) - set(c.failed_chunks)}
             (self.alpaca_absent if c.source.startswith(ALPACA_PREFIX) else self.absent).update(missing)
 
-    def _after(self, session: dt.date, sessions: int) -> dt.datetime:
-        """The open of the trading day `sessions` trading days after `session`."""
-        d = session
-        for _ in range(sessions):
-            d = self.calendar.next_trading_day(d)
-        return self.calendar.session_open(d)
-
     def state(self, ticker: str, session: dt.date) -> str:
         if (ticker, session) in self.close:
             return "present"
         finviz_absent = (ticker, session) in self.absent
-        deadline = self._after(session, 1)
-        if self.backfill is None:                                   # the v0 rule: Finviz's next-morning capture only
-            if finviz_absent:
-                return "ticker_missing"
-            return "lost" if self.now >= deadline else "pending"
-        if (ticker, session) in self.alpaca_absent:                 # neither source has it (once Finviz's time passed)
-            if finviz_absent:
-                return "ticker_missing"
-            return "lost" if self.now >= deadline else "pending"
-        if self.now >= self._after(session, 1 + self.backfill.grace_sessions):
-            return "ticker_missing" if finviz_absent else "lost"
-        return "pending"
+        deadline = self.calendar.session_open(self.calendar.next_trading_day(session))   # Finviz's next morning
+        if self.backfill is not None and (ticker, session) not in self.alpaca_absent:
+            return "pending"                                        # Alpaca has not answered for it yet (D51)
+        if finviz_absent:                                           # neither source has it
+            return "ticker_missing"
+        return "lost" if self.now >= deadline else "pending"
 
     def open_state(self, ticker: str, session: dt.date) -> str:
         if (ticker, session) in self.open:
             return "present"
-        if self.backfill is None:
-            return "pending"
-        if (ticker, session) in self.alpaca_absent:
+        if self.backfill is not None and (ticker, session) in self.alpaca_absent:
             return "lost"
-        return "lost" if self.now >= self._after(session, 1 + self.backfill.open_grace_sessions) else "pending"
+        return "pending"
 
     def sessions_between(self, first: dt.date, last: dt.date) -> list[dt.date]:
         return sessions_between(self.calendar, first, last)
@@ -232,7 +231,7 @@ def measure_open(s: Session, calendar: Any, now: dt.datetime, horizons: list[int
     splits = splits_by_ticker(s)
     rows = {(o.subject_type, o.subject_id, o.ticker, o.horizon): o for o in s.scalars(select(OpenOutcomeRow))}
     counts = {"measured": 0, "pending": 0, "missing_data": 0, "ticker_missing": 0}
-    excluded = set(s.scalars(select(RunRow.id).where(RunRow.cohort_key.in_(NO_OPEN_MEASURES))))
+    excluded = no_open_runs(s)
     for x in subjects(s):
         if x.run_id in excluded:
             continue

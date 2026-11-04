@@ -19,7 +19,8 @@ def bar_stamp(d: dt.date) -> str:
 
 
 class FakeAlpaca:
-    """bars: {(ticker, date): (open, close)}; splits: [(ticker, kind, ex_date, new_rate, old_rate)]."""
+    """bars: {(ticker, date): (open, close) or (open, high, low, close[, volume])};
+    splits: [(ticker, kind, ex_date, new_rate, old_rate)]."""
 
     def __init__(self, bars: dict[tuple[str, dt.date], tuple[float, float]] | None = None,
                  splits: list[tuple[str, str, dt.date, float, float]] | None = None, page_size: int | None = None,
@@ -61,10 +62,15 @@ class FakeAlpaca:
         lo = session_date(params["start"])
         hi = dt.datetime.fromisoformat(params["end"].replace("Z", "+00:00"))
         rows = []
-        for (t, d), (o, c) in sorted(self.bars.items()):
+        for (t, d), values in sorted(self.bars.items()):
+            if len(values) == 2:
+                o, c = values
+                h, lo_, v = max(o, c), min(o, c), 1000
+            else:
+                o, h, lo_, c, v = (*values, 1000)[:5]
             stamp = dt.datetime.fromisoformat(bar_stamp(d).replace("Z", "+00:00"))
             if t in symbols and d >= lo and stamp < hi:
-                rows.append((t, {"t": bar_stamp(d), "o": o, "h": max(o, c), "l": min(o, c), "c": c, "v": 1000,
+                rows.append((t, {"t": bar_stamp(d), "o": o, "h": h, "l": lo_, "c": c, "v": v,
                                  "n": 10, "vw": (o + c) / 2}))
         offset = int(params.get("page_token") or 0)
         size = self.page_size or len(rows) or 1
