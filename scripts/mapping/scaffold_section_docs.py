@@ -22,7 +22,7 @@ import common  # noqa: E402
 
 SECTIONS_DIR = common.DOCS_DIR / "sections"
 
-# section_id: facts (hand-written from Phase 1-2 observations; see PROGRESS.md / url-grammar.md)
+# section_id: facts (hand-written from Phase 1-2 observations; see docs/history/finviz-progress.md / url-grammar.md)
 S = {
     "home": dict(
         name="Home page", prio="P1", avail="free (some widgets' settings are Elite per pricing table)",

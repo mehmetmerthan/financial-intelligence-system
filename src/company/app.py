@@ -305,7 +305,7 @@ def _daily(company: Company, *, force: bool, calibration: bool) -> Outcome:
 
 
 def _blocked_refusal(s: Any, holder: RunRow, steps: list[StepConfig]) -> Outcome | None:
-    """A blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/handoff.md): the steps
+    """A blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/status.md): the steps
     after a block stay `skipped`, so a resume would end `completed` without the day's analysis. run-daily refuses
     before any check or page load and leaves the run's status and steps as they are; `measure` still works."""
     rows = Runs.steps(s, holder.id)
@@ -321,7 +321,7 @@ def _blocked_refusal(s: Any, holder: RunRow, steps: list[StepConfig]) -> Outcome
     else:
         what = "no step is marked blocked"
     lines = [f"the run {holder.id} for {holder.trading_date} is blocked: {what}",
-             "refused: v0 does not resume a blocked run (known issue (k), docs/handoff.md §6); its status and steps "
+             "refused: v0 does not resume a blocked run (known issue (k), docs/status.md §4); its status and steps "
              "are unchanged and nothing was done",
              "do not rerun it until the owner has decided; `company measure --go` still saves the previous session's "
              "closes before 09:30 New York once Finviz allows requests again"]

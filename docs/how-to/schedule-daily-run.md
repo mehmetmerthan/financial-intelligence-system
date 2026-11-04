@@ -31,8 +31,8 @@ normal run (step 3 below).** Every run before that needs the owner present anywa
 - **The run takes longer:** reading adds a few seconds per page, at most 120 s per candidate, and nothing is opened
   after 08:45 New York (`analyst_cutoff` − 15 min). The 15:05 Istanbul start leaves well over an hour. The latest
   start for a full day is 08:20 New York (15:20 Istanbul until 31 October, 16:20 from 2 November): a 15-candidate
-  day took about 14 minutes in rehearsal 20261027-8d59b2 and needs about 21 on a slow day (docs/handoff.md §3).
-- **Alpaca keys** (optional; opens and missing closes): `docs/how-to/add-alpaca-keys.md`.
+  day took about 14 minutes in rehearsal 20261027-8d59b2 and needs about 21 on a slow day (docs/status.md §3).
+- **Alpaca keys** (optional; opens and missing closes): `docs/how-to/setup-env.md`.
 - **SEC EDGAR fallback** (optional): put your contact email in `.env` as `SEC_CONTACT_EMAIL=...` (never in git;
   `config/news.yaml` `sec.contact_email_env` names the variable); EDGAR requires it in the User-Agent. Without it
   this fallback is off; `company status` shows whether it is on.
@@ -67,12 +67,12 @@ Task Scheduler shows the exit code as "Last Run Result".
 | Code | Meaning | What to do |
 |---|---|---|
 | 0 (0x0) | Done, or not a trading day (then it only measured), or today's run was already done | Read the report |
-| 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out; also every later start on a day whose run is blocked (refused, nothing done) | Read the report's "Sorunlar" section and `logs\company.log`. After a block, do not rerun; the owner decides (known issue (k) in docs/handoff.md) |
+| 1 (0x1) | Something failed, a step was late, Finviz blocked, the daily fuse tripped, or the API credit ran out; also every later start on a day whose run is blocked (refused, nothing done) | Read the report's "Sorunlar" section and `logs\company.log`. After a block, do not rerun; the owner decides (known issue (k) in docs/status.md) |
 | 2 (0x2) | Refused: `--go` missing from the arguments, outside the start window (07:00–09:15 New York), or another run holds the lock | If `--go` is missing, fix the task's arguments; otherwise nothing, unless it repeats |
 
 Rerunning the same day resumes unfinished steps; finished, failed and late steps are never repeated. A blocked run is
 not resumed: `run-daily` refuses it with exit code 1 and leaves it unchanged, while `company measure --go` still saves
-the previous session's closes before 09:30 New York (known issue (k) in docs/handoff.md). A start after
+the previous session's closes before 09:30 New York (known issue (k) in docs/status.md). A start after
 09:30 New York (for example after the PC was off) only captures prices and measures.
 
 ## Where to look

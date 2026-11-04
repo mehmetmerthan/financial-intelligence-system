@@ -16,8 +16,8 @@ transaction.
 
 | Agent | Config | Prompt | Profile | Output |
 |---|---|---|---|---|
-| Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v2.md` | `strong` (Opus 5.5, effort medium) | `CandidateList` |
-| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v4.md` (v3 in cohort c1; v4 with the full texts, branch 2026-10-16) | `deep` (Fable 5.1, effort high) | `Assessment` |
+| Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v3.md` (v2 in cohort c1; v3 fills the list from usable rows, D49) | `strong` (Opus 5.5, effort medium) | `CandidateList` |
+| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v4.md` (v3 in cohort c1; v4 with the full texts, D46) | `deep` (Fable 5.1, effort high) | `Assessment` |
 
 Output contracts live in `src/company/core/contracts.py` (every field required). Validators in `schemas.py`: the
 hard rules are exact (count, tickers, screen references); word and item limits are nominal and rejected only above
@@ -70,7 +70,7 @@ hard rules are exact (count, tickers, screen references); word and item limits a
   article's headline and date, and the quote must appear in the stored text (typographic quote marks, dashes, spacing
   and case aside; a changed or shortened passage fails).
 
-## Step 4 with full news texts (built 2026-10-16 on branch `feat/news-fulltext-alpaca`, decisions D45 and D46)
+## Step 4 with full news texts (decisions D45 and D46; from the cohort after c1)
 
 - **The news reader** (`src/company/services/news/`, `config/news.yaml`) runs per candidate after its quote page loads
   (`get_news` now loads every headline on the page). It reads the full text of every headline dated within the 7 days

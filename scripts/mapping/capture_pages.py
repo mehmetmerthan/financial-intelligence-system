@@ -5,7 +5,7 @@ Usage:
                                                         [--priority P1,P2,P3] [--dry-run] [--headed]
                                                         [--force]
   --force  re-capture the selected targets even if cached (replaces their fixtures). Requires --only;
-           only for exceptions approved by the owner (cache-by-URL rule), recorded in PROGRESS.md.
+           only for exceptions approved by the owner (cache-by-URL rule), recorded in docs/finviz/README.md §7.
   Exit code: 0 = all steps succeeded; 1 = at least one failed step (listed in the summary);
              2 = usage error; 3 = stopped on 403/429/CAPTCHA or budget.
 
@@ -233,7 +233,7 @@ def main() -> int:
                 if r != "cached":
                     print(f"{t['section_id']}:{t['name']}: {r}")
                 if r.startswith("STOP") or r == "BUDGET":
-                    print("STOPPING - record in PROGRESS.md and ask the owner.")
+                    print("STOPPING - record in docs/finviz/README.md §7 and ask the owner.")
                     return 3
         finally:
             browser.close()

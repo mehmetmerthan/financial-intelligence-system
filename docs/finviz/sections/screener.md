@@ -7,9 +7,10 @@
 
 ## 2. How to reach it and URL pattern
 - **UI path:** Top bar → Screener
-- **URL pattern:** `/screener?v={view}&f={filters}&ft={tab}&o={sort}&s={signal}&t={tickers}&r={row}`
+- **URL pattern:** `/screener?v={view}&f={filters}&ft={tab}&o={sort}&s={signal}&t={tickers}&r={row}` (captured
+  2026-10-05); since 2026-10-21 `/screener/stocks?...` (ETFs `/screener/etf?...`) with the same parameters
 - **Parameters:** see url-grammar.md §4
-- **Redirects / alternate forms:** —
+- **Redirects / alternate forms:** `/screener?...` answers 302 to `/screener/stocks?...` since 2026-10-21 (decision D48)
 
 ## 3. Rendering and fetchability
 - **Class:** `static_html`

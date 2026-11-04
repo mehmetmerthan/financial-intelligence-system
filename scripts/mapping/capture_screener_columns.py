@@ -359,7 +359,7 @@ def main() -> int:
             title = page.title()
             head = page.content()[:30000]
             if status in (403, 429) or any(c in title or c in head for c in CHALLENGE):
-                print(f"STOP: status {status}, title {title!r}: record in PROGRESS.md and ask the owner")
+                print(f"STOP: status {status}, title {title!r}: record in docs/finviz/README.md §7 and ask the owner")
                 return 3
             page.wait_for_function("document.querySelectorAll('[role=row]').length > 2", timeout=30000)
             page.wait_for_timeout(2500)

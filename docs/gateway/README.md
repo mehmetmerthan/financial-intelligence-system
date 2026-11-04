@@ -11,8 +11,9 @@ three ways:
 | MCP server (stdio) | interactive and external AI clients (owner, Claude Desktop/Code) | `.venv/Scripts/python -m company.services.finviz.mcp_server` ([connect](../how-to/connect-finviz-mcp.md)) |
 
 **Rule:** all Finviz access goes through `FinvizGateway`; no other module may call Finviz. An architecture test
-enforces it: `finviz.com` appears only in `fetcher.py`, and only the network modules on its allowlist (`fetcher.py`;
-later the LLM provider adapters) import an HTTP client. The mapping toolchain in `scripts/mapping/` is the
+enforces it: `finviz.com` appears only in `fetcher.py`, and only the network modules on its allowlist (`fetcher.py`,
+the LLM provider adapters, and for news and prices `services/news/browser.py`, `services/news/edgar.py` and
+`services/prices/alpaca.py`; 0002 D32) import an HTTP client. The mapping toolchain in `scripts/mapping/` is the
 exception: it belongs to the closed mapping phase, and new page loads there need the owner's approval.
 
 Contracts come from `catalog/capabilities.json`, which is generated from `config/capabilities.yaml`. Decisions are

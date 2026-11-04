@@ -137,7 +137,7 @@ def main() -> int:
             print(f"  {code:<34} {r.status_code} total={total}")
             RAW.write_text(json.dumps(prev, indent=1, ensure_ascii=False), encoding="utf-8")
             if challenge:
-                print("STOP: 403/429/CAPTCHA encountered - record in PROGRESS.md and ask the owner.")
+                print("STOP: 403/429/CAPTCHA encountered - record in docs/finviz/README.md §7 and ask the owner.")
                 failures.append(f"{code}: STOP (HTTP {r.status_code}, challenge/block)")
                 stopped = True
                 break

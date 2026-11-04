@@ -73,6 +73,11 @@ usable; see `catalog/endpoints.json` for locked parts.)
 
 ## 4. Screener — `/screener`
 
+> **Since 2026-10-21** the stock screener is `/screener/stocks` and the ETF screener `/screener/etf`; `/screener`
+> answers 302 to the new address, and the page draws its table from a JSON block. The parameters below are unchanged;
+> the filter `ind_stocksonlyspac` is now `industry_stocksexshell` and the columns are mapped in
+> `catalog/screener/page_columns.json` (decision D48, `README.md` §7).
+
 | Param | Values observed | Meaning | Status |
 |---|---|---|---|
 | `v` | 110 (Filters button), 111 Overview, 121 Valuation, 161 Financial, 131 Ownership, 141 Performance, 171 Technical, 181 ETF, 191 ETF Perf, 151 Custom, 211 Charts, 411 Tickers, 311 Basic, 351 TA, 321 News, 341 Snapshot, 711 Maps; also 130, 320, 340, … in links | view | labels verified; non-tab codes unverified |

@@ -10,12 +10,13 @@
 | Capability catalog | 28 capability contracts, role views, site and screener trees |
 | Finviz gateway | One gate to Finviz: library, CLI, MCP server; 13 capabilities live and tested |
 | Repository cleanup | Git, clean layout, frozen mapping logs, clean-clone test |
-| v0 build | Agents, LLM gateway, storage, audit, daily run and reports (offline, 2026-10-09); three live rehearsals; the first normal run on 2026-10-13 (`versions/v0.md` §15) |
+| v0 build | Agents, LLM gateway, storage, audit, daily run and reports (offline, 2026-10-09); three live rehearsals; the first normal run on 2026-10-13 (`history/v0-build-log.md`) |
 
-## v0 — Prediction lab (built offline 2026-10-09; measurement running since 2026-10-13)
+## v0 — Prediction lab (built offline 2026-10-09)
 
-**Status:** daily runs since 2026-10-13 in cohort `55154a9d7325192f`, live forward measurement only (D44), under a
-measurement freeze until the decision meeting (about 17–20 November 2026). State and daily routine: `handoff.md`.
+**Status:** cohort c1 (`55154a9d7325192f`) ran from 2026-10-13 and ended on 2026-10-22 when Finviz moved its screener
+(D48): 5 CEO picks, too few for a verdict. The branch below is on `main` since 2026-11-04 (D50); the next live run opens
+a new cohort. The measurement freeze is lifted (D50). State, routine and the detailed plan: `status.md`.
 
 **Question:** can AI, reading news and company data, pick small stocks that rise in the following days better than random picks from the same screens?
 
@@ -26,7 +27,13 @@ measurement freeze until the decision meeting (about 17–20 November 2026). Sta
 
 **Gate to v1:** at least 4 weeks and about 60 CEO predictions; the owner reviews the scorecard. The CEO's picks should beat the random baseline and SPY on average excess return, and confidence should be calibrated. If not, improve prompts, screens or data before adding complexity.
 
-**Built ahead, on a branch (owner decision 2026-10-16; decisions D45-D47):** full news texts for the analyst and Alpaca daily open and close with open-based measures. They start a new cohort, so they go live only when the owner switches (after a dry run and a rehearsal with the real models); cohort c1 keeps running unchanged on `main` meanwhile. Details: `versions/v0.md` §15 "Built 2026-10-16".
+**Built ahead (owner decision 2026-10-16; decisions D45-D47; on `main` since 2026-11-04):** full news texts for the analyst and Alpaca daily open and close with open-based measures; rehearsed on 2026-10-26/27. Details: `history/v0-build-log.md` "Built 2026-10-16".
+
+**Next (D50, `status.md` §5):** measurement that matches the goal (open entry, costs, exits, a monthly budget cap),
+Alpaca as the primary price and news source, on-demand requests to the firm (`company ask`, an MCP tool), an
+independent Risk department, a backtest Lab (revises D44), then the Discovery restructure. These pull parts of v0.5,
+v1 (risk, realism) and v3 (strategy, backtests) forward because live forward measurement alone produced too little
+evidence (5 picks in 3 weeks).
 
 ## v0.5 — Sharper inputs (only what v0's data asks for)
 

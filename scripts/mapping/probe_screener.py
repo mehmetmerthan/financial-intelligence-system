@@ -82,7 +82,7 @@ def main() -> int:
     OUT.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(rec, ensure_ascii=False))
     if challenge:
-        failures.append(f"STOP: HTTP {r.status_code} / challenge - record in PROGRESS.md and ask the owner")
+        failures.append(f"STOP: HTTP {r.status_code} / challenge - record in docs/finviz/README.md §7 and ask the owner")
     if r.status_code != 200:
         failures.append(f"HTTP {r.status_code}")
     for f in failures:

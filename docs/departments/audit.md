@@ -29,7 +29,7 @@ Finviz block is the exception: the runtime stops the run.
   `ticker_missing` (a capture that worked did not return the ticker). Flags: `move_over_60pct` between consecutive
   stored closes, `closes_incomplete`. A final outcome never changes (`measured_at`).
 
-## Alpaca: opens, missing closes, the cross-check, open-based measures (branch 2026-10-16, D47)
+## Alpaca: opens, missing closes, the cross-check, open-based measures (D47; from the cohort after c1)
 
 - **Step 1, Alpaca part** (`bars.py`; only when `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` are in `.env`): after the
   Finviz capture, also outside the pre-market window, one request (per 50 tickers) for the daily bars of every session
@@ -66,7 +66,7 @@ Finviz block is the exception: the runtime stops the run.
   previous 10 runs (at least 3 needed); the header lists the anthropic, pydantic and sqlalchemy versions of the run.
 - Dry runs write to `data/reports/dryrun/`. A rehearsal (`company rehearsal`) writes its daily report and a review
   (`review.py`: hand-offs, tool calls, inputs, outputs and every LLM call) to `data/reports/rehearsal/`.
-- With the branch of 2026-10-16: a "Haber kapsamı" section (news coverage: fresh headlines, events, texts read by
+- Since D46: a "Haber kapsamı" section (news coverage: fresh headlines, events, texts read by
   source, same event, over the limit, failures by reason, reading time, page opens, Finviz loads, EDGAR requests;
   since 2026-10-27 a "Tarayıcı" line: Chrome starts, restarts after a crash, pages retried, texts lost to a crash), an
   Alpaca line under the prices (opens, filled closes, the cross-check and differing closes, splits, errors) and a table

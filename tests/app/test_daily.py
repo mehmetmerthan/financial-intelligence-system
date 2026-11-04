@@ -217,7 +217,7 @@ def test_a_finviz_block_stops_the_run(tmp_path):
     assert st[3] == "blocked" and st[4] == "skipped" and st[5] == "skipped"
 
 
-# a blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/handoff.md)
+# a blocked run is not resumed in v0 (owner decision 2026-10-14; known issue (k) in docs/status.md)
 def blocked_day(tmp_path):
     """A run blocked by Finviz in step 3 (the health check passes, then HTTP 403); afterwards Finviz answers again and
     the gateway's breaker (30 min) is closed. Returns the company, the run id and the transport call counter."""

@@ -199,7 +199,7 @@ def main() -> int:
             print(f"{page_type}: {resp.status_code} {len(resp.content)}B hops={len(hops)} "
                   f"{'CHALLENGE/BLOCK' if challenge else ''}")
             if challenge:
-                print("STOP: 403/429/CAPTCHA encountered — record in PROGRESS.md and ask the owner.")
+                print("STOP: 403/429/CAPTCHA encountered — record in docs/finviz/README.md §7 and ask the owner.")
                 return 3
     print(f"done; loads used={common.loads_used()} remaining={common.loads_remaining()}; FAILED: {len(failures)}")
     for f in failures:

@@ -161,7 +161,7 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 - Finviz-hosted article pages are read through the gateway's library-only `news_article()` (not a capability), with their own block rule (D46).
 - Details: `docs/gateway/README.md`, `docs/finviz/README.md`, `docs/decisions/0001-finviz-gateway.md`.
 
-### 6.5a News reader and price sources (built 2026-10-16, branch; D45-D47)
+### 6.5a News reader and price sources (D45-D47)
 
 - `services/news/`: the full text of each candidate's recent news, read by code for the news analyst (selection, a real browser, SEC exhibits, extraction and limits). Agents still never browse.
 - `services/prices/alpaca.py`: Alpaca's daily bars (opens, closes Finviz missed, a cross-check, splits); market data only.
@@ -201,6 +201,6 @@ profiles:   # effort = how much the model thinks; max_tokens = hard limit on thi
 |---|---|
 | Finviz map (`catalog/`, `docs/finviz/`) | done |
 | Finviz gateway: library, CLI, MCP server, 13 v0 capabilities | done |
-| core / llm / database / memory / prices / departments (research, executive, audit) | built in v0 (offline, 2026-10-09); live since 2026-10-13: daily runs measured in cohort `55154a9d7325192f` (`versions/v0.md` §15) |
-| News reader (full news texts), Alpaca daily bars (market data), SEC EDGAR exhibits | built 2026-10-16 on branch `feat/news-fulltext-alpaca`, offline-tested; live with the next cohort (D45-D47) |
-| Alpaca trading, FRED | not started |
+| core / llm / database / memory / prices / departments (research, executive, audit) | built in v0 (offline, 2026-10-09); cohort c1 ran 2026-10-13 to 2026-10-22 (`history/v0-build-log.md`) |
+| News reader (full news texts), Alpaca daily bars (market data), SEC EDGAR exhibits | built 2026-10-16 (D45-D47), on `main` since 2026-11-04; rehearsed, live with the next cohort |
+| Request intake, Risk department, backtest Lab, Alpaca trading, FRED | planned (`status.md` §5) |
