@@ -71,10 +71,10 @@ Table located by its "Settlement Date" header (`table.financials-table`). Values
 | `quote.short_interest` | `table.financials-table` with header cells `Settlement Date` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.short_interest/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/koss__2026-10-05.png`
-- `fixtures/finviz/quote.short_interest/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/msft__2026-10-05.png`
+- `fixtures/finviz/quote.short_interest/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.short_interest/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.short_interest/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.short_interest/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.short_interest/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

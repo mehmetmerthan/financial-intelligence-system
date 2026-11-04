@@ -67,7 +67,7 @@ None besides ads and logos.
 | `calendar.economic` | `table` with header cells `Release`, `Impact` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/calendar.economic/economic__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.economic/economic__2026-10-05.png`
+- `fixtures/finviz/calendar.economic/economic__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/calendar.economic/economic__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

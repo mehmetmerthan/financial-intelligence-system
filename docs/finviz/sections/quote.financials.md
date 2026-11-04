@@ -275,10 +275,10 @@ Statement rows are read from `table.quote_statements-table`; the first value col
 | `quote.financials.latest_revisions` | custom extractor `latest_revisions` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.financials/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/koss__2026-10-05.png`
-- `fixtures/finviz/quote.financials/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/msft__2026-10-05.png`
+- `fixtures/finviz/quote.financials/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.financials/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.financials/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.financials/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.financials/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - `quote.financials.price_reaction` · `pr_rsi` is unverified: Caption "RSI 50 SPY %"; which day the RSI refers to is not stated on the page

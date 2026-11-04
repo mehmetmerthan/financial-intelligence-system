@@ -14,7 +14,8 @@ Checks per fixture (only saved files, the manifest and logs are read):
   4. no CAPTCHA / block / error wording in the title or visible text
   5. the section's key element exists (e.g. snapshot table on quote pages, result rows on screener
      pages); raw_http pages are checked for their static content or their embedded JSON block
-  6. every rendered_dom HTML has its PNG screenshot (>= 5 KB)
+  6. (retired 2026-11-04, D50: the screenshots were removed from the repository; the manifest keeps "png": null.
+     A fixture that still lists a screenshot must have it on disk.)
   7. every section of docs/finviz/site-inventory.md has at least one fixture or a recorded skip reason
 Severity: FAIL = defect or missing artefact; NOTE = expected, documented outcome (shown, not a problem).
 """
@@ -33,7 +34,6 @@ import common  # noqa: E402
 
 OUT = common.DOCS_DIR / "fixture-health.md"
 MIN_HTML = 20_000
-MIN_PNG = 5_000
 ERROR_PHRASES = ["access denied", "captcha", "attention required", "just a moment", "too many requests",
                  "rate limit exceeded", "403 forbidden", "error 1020", "internal server error",
                  "page not found", "service unavailable", "bad gateway", "request blocked",
@@ -208,6 +208,16 @@ def key_check(e: dict, s: BeautifulSoup, text: str) -> tuple[bool, str, str]:
     return (True, "no specific key element defined", "NOTE")
 
 
+def png_state(e: dict, issues: list[str]) -> str:
+    """Screenshots were removed on 2026-11-04 (D50). One that the manifest still lists must exist."""
+    if not e.get("png"):
+        return "removed (D50)"
+    if not (common.ROOT / e["png"]).exists():
+        issues.append("listed PNG screenshot missing")
+        return "missing"
+    return "ok"
+
+
 def recorded_status(e: dict, log_rows: list[dict], net_lines: list[str]):
     if e.get("http_status") is not None:
         return e["http_status"], "manifest"
@@ -258,10 +268,7 @@ def main() -> int:
                     nts.append(f"expected response: {note}")
                 else:
                     issues.append(f"unexpected body for {e['section_id']} ({len(text)} chars)")
-                png = common.ROOT / e["png"] if e.get("png") else None
-                png_desc = "ok" if png and png.exists() and png.stat().st_size >= 1000 else "missing"
-                if png_desc != "ok":
-                    issues.append("PNG screenshot missing")
+                png_desc = png_state(e, issues)
                 rows.append((e, status, size, title, "documented JSON body", png_desc, src, issues, nts))
                 if issues:
                     problems.append((e, issues))
@@ -292,18 +299,7 @@ def main() -> int:
             if not ok:
                 (issues if sev == "FAIL" else nts).append(f"key element: {key_desc}")
             if e["kind"] == "rendered_dom":
-                png = common.ROOT / e["png"] if e.get("png") else None
-                if (not png or not png.exists()) and e.get("png_note"):
-                    nts.append(f"no screenshot: {e['png_note']}")          # a documented exception (manifest)
-                    png_desc = "none (documented)"
-                elif not png or not png.exists():
-                    issues.append("PNG screenshot missing")
-                    png_desc = "missing"
-                elif png.stat().st_size < MIN_PNG:
-                    issues.append(f"PNG too small ({png.stat().st_size} bytes)")
-                    png_desc = "too small"
-                else:
-                    png_desc = "ok"
+                png_desc = png_state(e, issues)
         rows.append((e, status, size, title, key_desc, png_desc, src, issues, nts))
         if issues:
             problems.append((e, issues))

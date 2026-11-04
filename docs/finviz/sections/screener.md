@@ -56,46 +56,46 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 The filter selects are in the server HTML (`select[data-filter]`), as are the result table and the total count; no JavaScript is needed (Phase 2). Column ids for `c=` come from the Custom view (`v=151`).
 
 ## 11. Fixture paths
-- `fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.png`
-- `fixtures/finviz/screener.export_csv/export_csv__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.export_csv/export_csv__2026-10-05.png`
-- `fixtures/finviz/screener.filters/all_ft4__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/all_ft4__2026-10-05.png`
+- `fixtures/finviz/screener.custom_columns/all_columns_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.export_csv/export_csv__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.filters/all_ft4__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/screener.filters/all_ft4__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/screener.filters/etf_ft5__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/etf_ft5__2026-10-05.png`
-- `fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.png`
-- `fixtures/finviz/screener.filters/news_ft6__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/news_ft6__2026-10-05.png`
+- `fixtures/finviz/screener.filters/etf_ft5__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.filters/fundamental_ft2__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.filters/news_ft6__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/screener.filters/stocks_all_ft4__raw_http__2026-10-22.html` [raw_http]
-- `fixtures/finviz/screener.filters/technical_ft3__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.filters/technical_ft3__2026-10-05.png`
+- `fixtures/finviz/screener.filters/technical_ft3__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/screener.views/etf_prices_spy__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.views/stocks_all_columns__2026-10-22.html` [rendered_dom]
 - `fixtures/finviz/screener.views/stocks_c1_exshell__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.views/stocks_c1_no_industry__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.views/stocks_c1_rules__raw_http__2026-10-22.html` [raw_http]
 - `fixtures/finviz/screener.views/stocks_c1_shell__raw_http__2026-10-22.html` [raw_http]
-- `fixtures/finviz/screener.views/stocks_prices_c1__2026-10-22.html` [rendered_dom] + `fixtures/finviz/screener.views/stocks_prices_c1__2026-10-22.png`
+- `fixtures/finviz/screener.views/stocks_prices_c1__2026-10-22.html` [rendered_dom]
 - `fixtures/finviz/screener.views/stocks_prices_c1__raw_http__2026-10-22.html` [raw_http]
-- `fixtures/finviz/screener.views/v110_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v110_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v111_default__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v111_default__2026-10-05.png`
+- `fixtures/finviz/screener.views/v110_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v111_default__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/screener.views/v111_default__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/screener.views/v111_nanocap_selection__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v111_nanocap_selection__2026-10-05.png`
-- `fixtures/finviz/screener.views/v111_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v111_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v121_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v121_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v131_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v131_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v131_smallcap_selection__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v131_smallcap_selection__2026-10-05.png`
-- `fixtures/finviz/screener.views/v141_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v141_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v151_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v151_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.png` — state `column_picker`
-- `fixtures/finviz/screener.views/v161_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v161_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v171_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v171_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v181_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v181_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v191_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v191_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v211_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v211_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v311_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v311_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v321_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v321_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v341_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v341_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v351_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v351_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v411_nanocap_base__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v411_nanocap_base__2026-10-05.png`
-- `fixtures/finviz/screener.views/v411_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v411_samples__2026-10-05.png`
-- `fixtures/finviz/screener.views/v711_samples__2026-10-05.html` [rendered_dom] + `fixtures/finviz/screener.views/v711_samples__2026-10-05.png`
+- `fixtures/finviz/screener.views/v111_nanocap_selection__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v111_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v121_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v131_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v131_smallcap_selection__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v141_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v151_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v151_samples__column_picker__2026-10-05.html` [rendered_dom] — state `column_picker`
+- `fixtures/finviz/screener.views/v161_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v171_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v181_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v191_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v211_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v311_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v321_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v341_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v351_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v411_nanocap_base__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v411_samples__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/screener.views/v711_samples__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - Column ids that are not offered to free users (71-72, 89-99, 101-102, 104, 106, 110-111, 118-119, 123-124, 141) are unexplained.

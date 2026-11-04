@@ -148,14 +148,14 @@ Call and put columns share labels; the extractor names the put side "<label> (2)
 | `quote.options.by_strike` | `table` with header cells `Expiry`, `Bid` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.options/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/koss__2026-10-05.png`
-- `fixtures/finviz/quote.options/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft__2026-10-05.png`
+- `fixtures/finviz/quote.options/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.options/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.png`
-- `fixtures/finviz/quote.options/msft_list__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft_list__2026-10-05.png`
-- `fixtures/finviz/quote.options/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.png` — state `second_expiry e=2026-11-20 (via expiry combobox)`
-- `fixtures/finviz/quote.options_volatility/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options_volatility/msft__2026-10-05.png`
+- `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/msft_list__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html` [rendered_dom] — state `second_expiry e=2026-11-20 (via expiry combobox)`
+- `fixtures/finviz/quote.options_volatility/msft__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

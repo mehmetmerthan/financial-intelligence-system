@@ -75,11 +75,11 @@ Static HTML; ticker cells contain the logo letter. Dates are "Oct 01 '26"; the S
 | `insider.latest` | `table` with header cells `Owner`, `SEC Form 4` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/insider.latest/buys_tc1__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.latest/buys_tc1__2026-10-05.png`
-- `fixtures/finviz/insider.latest/insidertrading__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.latest/insidertrading__2026-10-05.png`
+- `fixtures/finviz/insider.latest/buys_tc1__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/insider.latest/insidertrading__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/insider.latest/insidertrading__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/insider.latest/top_insider_week__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.latest/top_insider_week__2026-10-05.png`
-- `fixtures/finviz/insider.person/sample__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.person/sample__2026-10-05.png`
+- `fixtures/finviz/insider.latest/top_insider_week__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/insider.person/sample__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

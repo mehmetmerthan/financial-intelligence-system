@@ -68,10 +68,10 @@ The "Filing" and "Document" cells are icon links; the extractor reports the link
 | `quote.filings` | `table` with header cells `Filing Date`, `Form` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.filings/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/koss__2026-10-05.png`
-- `fixtures/finviz/quote.filings/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/msft__2026-10-05.png`
+- `fixtures/finviz/quote.filings/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.filings/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.filings/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.filings/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.filings/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

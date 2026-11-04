@@ -54,7 +54,7 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 Not extracted as a field block (cards, no table). Detail pages: `insider.manager_detail.md`.
 
 ## 11. Fixture paths
-- `fixtures/finviz/insider.managers/managers__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.managers/managers__2026-10-05.png`
+- `fixtures/finviz/insider.managers/managers__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/insider.managers/managers__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

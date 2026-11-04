@@ -19,6 +19,9 @@ logs/
 # Tool leftovers
 .playwright-mcp/
 
+# Fixture screenshots: removed from the repository on 2026-11-04 (D50); a new capture keeps its PNG on disk only
+fixtures/**/*.png
+
 # OS / editor
 .DS_Store
 Thumbs.db

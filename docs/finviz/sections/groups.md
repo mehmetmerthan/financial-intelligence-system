@@ -159,19 +159,19 @@ Table views are static HTML; the chart views draw `window.FinvizInitGroupsPerfor
 | `groups.custom` | `table` with header cells `Name`, `Avg Volume` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/groups/capitalization_v110__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/capitalization_v110__2026-10-05.png`
-- `fixtures/finviz/groups/country_v110__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/country_v110__2026-10-05.png`
-- `fixtures/finviz/groups/groups_default__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/groups_default__2026-10-05.png`
+- `fixtures/finviz/groups/capitalization_v110__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/country_v110__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/groups_default__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/groups/groups_default__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/groups/industry_v110__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/industry_v110__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v110__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v110__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v120__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v120__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v140__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v140__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v150__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v150__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v160__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v160__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v310__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v310__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v410__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v410__2026-10-05.png`
-- `fixtures/finviz/groups/sector_v510__2026-10-05.html` [rendered_dom] + `fixtures/finviz/groups/sector_v510__2026-10-05.png`
+- `fixtures/finviz/groups/industry_v110__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v110__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v120__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v140__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v150__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v160__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v310__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v410__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/groups/sector_v510__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

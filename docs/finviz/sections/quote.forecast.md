@@ -78,10 +78,10 @@ KOSS shows "Forecast data are not available for this stock".
 | `quote.forecast.estimates` | custom extractor `estimate_tables` | `—` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.forecast/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/koss__2026-10-05.png`
-- `fixtures/finviz/quote.forecast/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/msft__2026-10-05.png`
+- `fixtures/finviz/quote.forecast/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.forecast/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.forecast/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.forecast/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.forecast/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

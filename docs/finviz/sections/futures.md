@@ -77,9 +77,9 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 | `futures.performance` | `table` with header cells `Perf Day`, `Perf Week` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/futures.performance/performance__2026-10-05.html` [rendered_dom] + `fixtures/finviz/futures.performance/performance__2026-10-05.png`
-- `fixtures/finviz/futures/contract_es__2026-10-05.html` [rendered_dom] + `fixtures/finviz/futures/contract_es__2026-10-05.png`
-- `fixtures/finviz/futures/futures__2026-10-05.html` [rendered_dom] + `fixtures/finviz/futures/futures__2026-10-05.png`
+- `fixtures/finviz/futures.performance/performance__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/futures/contract_es__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/futures/futures__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/futures/futures__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

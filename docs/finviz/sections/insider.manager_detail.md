@@ -69,7 +69,7 @@ None besides ads and logos.
 | `insider.manager_detail.top_changes` | `table` with header cells `Ticker`, `Type`, `Change` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.png`
+- `fixtures/finviz/insider.manager_detail/blackrock__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - The $ / % toggle state of the Top Buys table is not recorded; "+86.15B" may be a dollar change.

@@ -67,14 +67,14 @@ Static HTML (`table.styled-table-new`). Today's rows show a time, older rows a d
 | `news.market` | custom extractor `news_page` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/news.article/sample__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.article/sample__2026-10-05.png`
-- `fixtures/finviz/news.by_source/v2__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.by_source/v2__2026-10-05.png`
-- `fixtures/finviz/news.crypto/v5__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.crypto/v5__2026-10-05.png`
-- `fixtures/finviz/news.etf/v4__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.etf/v4__2026-10-05.png`
-- `fixtures/finviz/news.market/news__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.market/news__2026-10-05.png`
+- `fixtures/finviz/news.article/sample__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/news.by_source/v2__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/news.crypto/v5__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/news.etf/v4__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/news.market/news__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/news.market/news__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/news.market_pulse/v6__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.market_pulse/v6__2026-10-05.png`
-- `fixtures/finviz/news.stocks/v3__2026-10-05.html` [rendered_dom] + `fixtures/finviz/news.stocks/v3__2026-10-05.png`
+- `fixtures/finviz/news.market_pulse/v6__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/news.stocks/v3__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

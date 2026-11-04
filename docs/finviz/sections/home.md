@@ -191,7 +191,7 @@ Tables have no ids; they are found by their header cells. The economic-releases 
 | `home.forex_bonds` | `table` with header cells `Forex & Bonds` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/home/home__2026-10-05.html` [rendered_dom] + `fixtures/finviz/home/home__2026-10-05.png`
+- `fixtures/finviz/home/home__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/home/home__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

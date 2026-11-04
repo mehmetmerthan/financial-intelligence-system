@@ -50,7 +50,7 @@ None besides ads and logos.
 Not extracted as a field block (tiles).
 
 ## 11. Fixture paths
-- `fixtures/finviz/calendar.earnings_season_preview/season_preview__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.earnings_season_preview/season_preview__2026-10-05.png`
+- `fixtures/finviz/calendar.earnings_season_preview/season_preview__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/calendar.earnings_season_preview/season_preview__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

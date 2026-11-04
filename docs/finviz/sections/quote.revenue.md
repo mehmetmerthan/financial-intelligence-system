@@ -71,10 +71,10 @@ Each table is a `table.financials-table` whose first header cell starts with "Cu
 | `quote.revenue` | custom extractor `revenue_tables` | `—` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.revenue/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/koss__2026-10-05.png`
-- `fixtures/finviz/quote.revenue/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/msft__2026-10-05.png`
+- `fixtures/finviz/quote.revenue/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.revenue/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.revenue/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.revenue/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.revenue/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

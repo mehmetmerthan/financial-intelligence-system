@@ -54,8 +54,8 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 Not extracted as a field block (cards, no table).
 
 ## 11. Fixture paths
-- `fixtures/finviz/insider.fund_detail/fidelity_blue_chip_growth__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.fund_detail/fidelity_blue_chip_growth__2026-10-05.png`
-- `fixtures/finviz/insider.funds/funds__2026-10-05.html` [rendered_dom] + `fixtures/finviz/insider.funds/funds__2026-10-05.png`
+- `fixtures/finviz/insider.fund_detail/fidelity_blue_chip_growth__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/insider.funds/funds__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/insider.funds/funds__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

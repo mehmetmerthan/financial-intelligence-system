@@ -82,10 +82,10 @@ TDUP and KOSS pay no dividends: the page shows "Dividends are not available for 
 | `quote.dividends.history` | `table.financials-table` with header cells `Ex-date` | `—` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.dividends/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/koss__2026-10-05.png`
-- `fixtures/finviz/quote.dividends/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/msft__2026-10-05.png`
+- `fixtures/finviz/quote.dividends/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.dividends/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.dividends/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.dividends/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.dividends/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

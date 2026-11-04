@@ -53,10 +53,10 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 
 ## 10. Parsing notes
 ## 11. Fixture paths
-- `fixtures/finviz/maps.bubbles/sp500__2026-10-05.html` [rendered_dom] + `fixtures/finviz/maps.bubbles/sp500__2026-10-05.png`
-- `fixtures/finviz/maps/map_default__2026-10-05.html` [rendered_dom] + `fixtures/finviz/maps/map_default__2026-10-05.png`
+- `fixtures/finviz/maps.bubbles/sp500__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/maps/map_default__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/maps/map_default__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/maps/matrix__2026-10-05.html` [rendered_dom] + `fixtures/finviz/maps/matrix__2026-10-05.png`
+- `fixtures/finviz/maps/matrix__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - none

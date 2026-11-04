@@ -138,8 +138,8 @@ The holdings table ends with a summary row (top-10 weight), not a holding. Locke
 | `quote.etf.holdings` | `table` with header cells `% Holdings` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.etf/spy__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.etf/spy__2026-10-05.png`
-- `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.png`
+- `fixtures/finviz/quote.etf/spy__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - `quote.etf.snapshot` · `trades` is unverified: Finviz tooltip is just "Trades"; meaning not verifiable without Elite; free users see a lock icon linking to /elite instead of the value (etf)

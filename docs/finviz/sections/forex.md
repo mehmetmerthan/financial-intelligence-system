@@ -52,7 +52,7 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 
 ## 10. Parsing notes
 ## 11. Fixture paths
-- `fixtures/finviz/forex/forex__2026-10-05.html` [rendered_dom] + `fixtures/finviz/forex/forex__2026-10-05.png`
+- `fixtures/finviz/forex/forex__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/forex/forex__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

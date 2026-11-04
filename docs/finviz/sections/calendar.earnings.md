@@ -77,10 +77,10 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 | `calendar.earnings` | `table` with header cells `EPS Est`, `Revenue Est` | `—` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/calendar.earnings/day_2026-10-06__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.earnings/day_2026-10-06__2026-10-05.png`
-- `fixtures/finviz/calendar.earnings/earnings__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.earnings/earnings__2026-10-05.png`
+- `fixtures/finviz/calendar.earnings/day_2026-10-06__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/calendar.earnings/earnings__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/calendar.earnings/earnings__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/calendar.earnings/last_week__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.earnings/last_week__2026-10-05.png`
+- `fixtures/finviz/calendar.earnings/last_week__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - `calendar.earnings` · `cal_eps_surprise` is unverified: Empty ("—") in the sample (reports not yet out); format not observed

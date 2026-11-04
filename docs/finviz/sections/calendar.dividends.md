@@ -69,7 +69,7 @@ Documented only, never parsed (status `not_used`). Details: `docs/finviz/visual-
 | `calendar.dividends` | `table` with header cells `Ex-Date`, `Amount` | `—` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/calendar.dividends/dividends__2026-10-05.html` [rendered_dom] + `fixtures/finviz/calendar.dividends/dividends__2026-10-05.png`
+- `fixtures/finviz/calendar.dividends/dividends__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/calendar.dividends/dividends__raw_http__2026-10-05.html` [raw_http]
 
 ## 12. Open questions

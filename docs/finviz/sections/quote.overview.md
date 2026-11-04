@@ -265,65 +265,65 @@ The snapshot is six `table.snapshot-table2` tables of alternating label/value ce
 | `quote.overview.fundamental_charts` | custom extractor `fundamental_charts` | `-` |
 
 ## 11. Fixture paths
-- `fixtures/finviz/quote.chart_variant/msft_ty_c__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.chart_variant/msft_ty_c__2026-10-05.png`
-- `fixtures/finviz/quote.dividends/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/koss__2026-10-05.png`
-- `fixtures/finviz/quote.dividends/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/msft__2026-10-05.png`
+- `fixtures/finviz/quote.chart_variant/msft_ty_c__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.dividends/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.dividends/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.dividends/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.dividends/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.dividends/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.etf/spy__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.etf/spy__2026-10-05.png`
-- `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.png`
-- `fixtures/finviz/quote.filings/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/koss__2026-10-05.png`
-- `fixtures/finviz/quote.filings/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/msft__2026-10-05.png`
+- `fixtures/finviz/quote.dividends/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.etf/spy__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.etf/spy_dividends__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.filings/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.filings/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.filings/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.filings/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.filings/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.financials/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/koss__2026-10-05.png`
-- `fixtures/finviz/quote.financials/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/msft__2026-10-05.png`
+- `fixtures/finviz/quote.filings/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.financials/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.financials/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.financials/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.financials/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.financials/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.forecast/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/koss__2026-10-05.png`
-- `fixtures/finviz/quote.forecast/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/msft__2026-10-05.png`
+- `fixtures/finviz/quote.financials/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.forecast/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.forecast/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.forecast/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.forecast/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.forecast/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.options/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/koss__2026-10-05.png`
-- `fixtures/finviz/quote.options/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft__2026-10-05.png`
+- `fixtures/finviz/quote.forecast/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.options/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.png`
-- `fixtures/finviz/quote.options/msft_list__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/msft_list__2026-10-05.png`
-- `fixtures/finviz/quote.options/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.png` — state `second_expiry e=2026-11-20 (via expiry combobox)`
-- `fixtures/finviz/quote.options_volatility/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.options_volatility/msft__2026-10-05.png`
-- `fixtures/finviz/quote.overview/clro__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/clro__2026-10-05.png`
-- `fixtures/finviz/quote.overview/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/koss__2026-10-05.png`
-- `fixtures/finviz/quote.overview/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__2026-10-05.png`
-- `fixtures/finviz/quote.overview/msft__analyst_ratings_show_previous__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__analyst_ratings_show_previous__2026-10-05.png` — state `analyst_ratings_show_previous`
-- `fixtures/finviz/quote.overview/msft__fundamental_charts_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__fundamental_charts_quarterly__2026-10-05.png` — state `fundamental_charts_quarterly`
-- `fixtures/finviz/quote.overview/msft__institutional_funds__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__institutional_funds__2026-10-05.png` — state `institutional_funds`
+- `fixtures/finviz/quote.options/msft_by_strike__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/msft_list__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.options/tdup__second_expiry__2026-10-05.html` [rendered_dom] — state `second_expiry e=2026-11-20 (via expiry combobox)`
+- `fixtures/finviz/quote.options_volatility/msft__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.overview/clro__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.overview/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.overview/msft__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.overview/msft__analyst_ratings_show_previous__2026-10-05.html` [rendered_dom] — state `analyst_ratings_show_previous`
+- `fixtures/finviz/quote.overview/msft__fundamental_charts_quarterly__2026-10-05.html` [rendered_dom] — state `fundamental_charts_quarterly`
+- `fixtures/finviz/quote.overview/msft__institutional_funds__2026-10-05.html` [rendered_dom] — state `institutional_funds`
 - `fixtures/finviz/quote.overview/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.png` — state `statements_balance_annual`
-- `fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.png` — state `statements_balance_quarterly`
-- `fixtures/finviz/quote.overview/msft__statements_cashflow_annual__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_cashflow_annual__2026-10-05.png` — state `statements_cashflow_annual`
-- `fixtures/finviz/quote.overview/msft__statements_cashflow_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_cashflow_quarterly__2026-10-05.png` — state `statements_cashflow_quarterly`
-- `fixtures/finviz/quote.overview/msft__statements_income_annual_yoy_pct__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_income_annual_yoy_pct__2026-10-05.png` — state `statements_income_annual_yoy_pct`
-- `fixtures/finviz/quote.overview/msft__statements_income_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/msft__statements_income_quarterly__2026-10-05.png` — state `statements_income_quarterly`
+- `fixtures/finviz/quote.overview/msft__statements_balance_annual__2026-10-05.html` [rendered_dom] — state `statements_balance_annual`
+- `fixtures/finviz/quote.overview/msft__statements_balance_quarterly__2026-10-05.html` [rendered_dom] — state `statements_balance_quarterly`
+- `fixtures/finviz/quote.overview/msft__statements_cashflow_annual__2026-10-05.html` [rendered_dom] — state `statements_cashflow_annual`
+- `fixtures/finviz/quote.overview/msft__statements_cashflow_quarterly__2026-10-05.html` [rendered_dom] — state `statements_cashflow_quarterly`
+- `fixtures/finviz/quote.overview/msft__statements_income_annual_yoy_pct__2026-10-05.html` [rendered_dom] — state `statements_income_annual_yoy_pct`
+- `fixtures/finviz/quote.overview/msft__statements_income_quarterly__2026-10-05.html` [rendered_dom] — state `statements_income_quarterly`
 - `fixtures/finviz/quote.overview/msft_quote_ashx__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.overview/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.overview/tdup__analyst_ratings_show_previous__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__analyst_ratings_show_previous__2026-10-05.png` — state `analyst_ratings_show_previous`
-- `fixtures/finviz/quote.overview/tdup__fundamental_charts_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__fundamental_charts_quarterly__2026-10-05.png` — state `fundamental_charts_quarterly`
-- `fixtures/finviz/quote.overview/tdup__institutional_funds__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__institutional_funds__2026-10-05.png` — state `institutional_funds`
-- `fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.png` — state `statements_balance_annual`
-- `fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.png` — state `statements_balance_quarterly`
-- `fixtures/finviz/quote.overview/tdup__statements_cashflow_annual__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_cashflow_annual__2026-10-05.png` — state `statements_cashflow_annual`
-- `fixtures/finviz/quote.overview/tdup__statements_cashflow_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_cashflow_quarterly__2026-10-05.png` — state `statements_cashflow_quarterly`
-- `fixtures/finviz/quote.overview/tdup__statements_income_annual_yoy_pct__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_income_annual_yoy_pct__2026-10-05.png` — state `statements_income_annual_yoy_pct`
-- `fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.png` — state `statements_income_quarterly`
-- `fixtures/finviz/quote.revenue/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/koss__2026-10-05.png`
-- `fixtures/finviz/quote.revenue/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/msft__2026-10-05.png`
+- `fixtures/finviz/quote.overview/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.overview/tdup__analyst_ratings_show_previous__2026-10-05.html` [rendered_dom] — state `analyst_ratings_show_previous`
+- `fixtures/finviz/quote.overview/tdup__fundamental_charts_quarterly__2026-10-05.html` [rendered_dom] — state `fundamental_charts_quarterly`
+- `fixtures/finviz/quote.overview/tdup__institutional_funds__2026-10-05.html` [rendered_dom] — state `institutional_funds`
+- `fixtures/finviz/quote.overview/tdup__statements_balance_annual__2026-10-05.html` [rendered_dom] — state `statements_balance_annual`
+- `fixtures/finviz/quote.overview/tdup__statements_balance_quarterly__2026-10-05.html` [rendered_dom] — state `statements_balance_quarterly`
+- `fixtures/finviz/quote.overview/tdup__statements_cashflow_annual__2026-10-05.html` [rendered_dom] — state `statements_cashflow_annual`
+- `fixtures/finviz/quote.overview/tdup__statements_cashflow_quarterly__2026-10-05.html` [rendered_dom] — state `statements_cashflow_quarterly`
+- `fixtures/finviz/quote.overview/tdup__statements_income_annual_yoy_pct__2026-10-05.html` [rendered_dom] — state `statements_income_annual_yoy_pct`
+- `fixtures/finviz/quote.overview/tdup__statements_income_quarterly__2026-10-05.html` [rendered_dom] — state `statements_income_quarterly`
+- `fixtures/finviz/quote.revenue/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.revenue/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.revenue/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.revenue/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.revenue/tdup__2026-10-05.png`
-- `fixtures/finviz/quote.short_interest/koss__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/koss__2026-10-05.png`
-- `fixtures/finviz/quote.short_interest/msft__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/msft__2026-10-05.png`
+- `fixtures/finviz/quote.revenue/tdup__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.short_interest/koss__2026-10-05.html` [rendered_dom]
+- `fixtures/finviz/quote.short_interest/msft__2026-10-05.html` [rendered_dom]
 - `fixtures/finviz/quote.short_interest/msft__raw_http__2026-10-05.html` [raw_http]
-- `fixtures/finviz/quote.short_interest/tdup__2026-10-05.html` [rendered_dom] + `fixtures/finviz/quote.short_interest/tdup__2026-10-05.png`
+- `fixtures/finviz/quote.short_interest/tdup__2026-10-05.html` [rendered_dom]
 
 ## 12. Open questions
 - `quote.overview.snapshot` · `trades` is unverified: Finviz tooltip is just "Trades"; meaning not verifiable without Elite; free users see a lock icon linking to /elite instead of the value (large, nano, small)
