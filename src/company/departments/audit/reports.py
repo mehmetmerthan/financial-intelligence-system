@@ -137,8 +137,8 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
         quality = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                              MessageRow.type == "assessments.completed")).first()
-        previous = [r.cost_usd for r in s.scalars(
-            select(RunRow).where(RunRow.kind.in_(("daily", "dryrun")), RunRow.id != run_id,
+        previous = [r.cost_usd for r in s.scalars(      # runs of the same kind that paid (not a $0 failure or dry run)
+            select(RunRow).where(RunRow.kind == run.kind, RunRow.cost_usd > 0, RunRow.id != run_id,
                                  RunRow.started_at < run.started_at).order_by(RunRow.started_at.desc())
             .limit(DRIFT_RUNS))]
         drift = cost_drift(run.cost_usd, previous)
@@ -149,7 +149,8 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _quality(quality)
         lines += _news(quality)
         lines += _baseline(baseline)
-        lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded)
+        lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded,
+                               skipped=(price_msg or {}).get("status") == "skipped")
         lines += _problems(run, steps, cands, calls, drift, decision)
         spend = BudgetGuard(db, fuse_usd or 0.0, monthly_cap_usd, budget_shared).spend(run.ended_at or run.started_at,
                                                                                      run_id)
@@ -383,7 +384,8 @@ def _trades(traded: list[TradeOutcomeRow]) -> list[str]:
 
 
 def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], alpaca: dict | None = None,
-                  opened: list[OpenOutcomeRow] | None = None, traded: list[TradeOutcomeRow] | None = None) -> list[str]:
+                  opened: list[OpenOutcomeRow] | None = None, traded: list[TradeOutcomeRow] | None = None,
+                  skipped: bool = False) -> list[str]:
     out = ["## Fiyatlar ve ölçümler", ""]
     for c in captures:
         missing = sorted(set(c.requested) - set(c.returned) - set(c.failed_chunks))
@@ -392,7 +394,8 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], a
                    + (f"; **yüklenemeyen: {', '.join(c.failed_chunks)}**" if c.failed_chunks else ""))
     if not captures:
         out.append("- Bu çalıştırmada fiyat yakalanmadı.")
-    out += _alpaca_line(alpaca)
+    if not skipped:                                  # a rehearsal skips the step: Alpaca was not asked
+        out += _alpaca_line(alpaca)
     done = [o for o in measured if o.status == "measured"]
     gaps = [o for o in measured if o.status in ("missing_data", "ticker_missing")]
     out.append(f"- Bu çalıştırmada ölçülen sonuç: {len(done)}; veri eksik: "

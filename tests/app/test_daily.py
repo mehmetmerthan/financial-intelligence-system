@@ -427,6 +427,24 @@ def test_cost_drift_flags_twice_the_median_of_previous_runs():
     assert cost_drift(9.0, [1.0, 1.0]) == ""                           # not enough history
 
 
+def test_cost_drift_compares_runs_of_the_same_kind_that_paid(tmp_path):
+    """Rehearsal 20261105-291152 was flagged against three $0 dry runs; a $0 failure is no cost baseline either."""
+    from company.departments.audit.reports import daily_report
+    c = make(tmp_path)
+    out = daily(c, calibration=True)
+    with c.db.session() as s:
+        run = s.get(RunRow, out.run_id)
+        for i, (kind, cost) in enumerate([("dryrun", 0.0), ("rehearsal", 0.0), ("daily", 0.0), ("measure", 0.0)] * 3):
+            s.add(RunRow(id=f"old-{i}", kind=kind, trading_date=run.trading_date, status="completed",
+                         started_at=run.started_at - dt.timedelta(days=i + 1), cost_usd=cost))
+    assert "Maliyet sapması:" not in daily_report(c.db, out.run_id, c.calendar)
+    with c.db.session() as s:
+        for i in range(3):
+            s.add(RunRow(id=f"paid-{i}", kind="daily", trading_date=run.trading_date, status="completed",
+                         started_at=run.started_at - dt.timedelta(days=20 + i), cost_usd=run.cost_usd / 3))
+    assert "Maliyet sapması:" in daily_report(c.db, out.run_id, c.calendar)
+
+
 def test_a_daily_run_review_says_it_is_measured_and_not_a_rehearsal(tmp_path):
     from company.departments.audit.review import write_review
     c = make(tmp_path)

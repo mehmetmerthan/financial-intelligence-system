@@ -67,7 +67,9 @@ def test_a_rehearsal_runs_every_agent_with_the_real_models_and_writes_the_review
 
     folder = tmp_path / "data" / "reports" / "rehearsal"
     assert sorted(p.name for p in folder.iterdir()) == [f"daily-{run.id}.md", f"review-{run.id}.md"]
-    assert "prova: gerçek modeller" in (folder / f"daily-{run.id}.md").read_text(encoding="utf-8")
+    daily_text = (folder / f"daily-{run.id}.md").read_text(encoding="utf-8")
+    assert "prova: gerçek modeller" in daily_text
+    assert "Bu çalıştırmada fiyat yakalanmadı." in daily_text and "Alpaca:" not in daily_text   # the step is skipped
     text = (folder / f"review-{run.id}.md").read_text(encoding="utf-8")
     heads = ["## 1. Board messages", "## 2. Screener specialist", "## 3. Candidates", "## 4. CEO", "## 5. LLM calls"]
     assert [text.index(h) for h in heads] == sorted(text.index(h) for h in heads)
