@@ -46,6 +46,8 @@ CREDIT_TR = ("**API kredisi bitti.** Anthropic Console'da (platform.claude.com �
              "adımları durdu; kredi yüklendikten sonraki çalıştırmalar normal devam eder.")
 FUSE_TR = ("**Günlük sigorta devreye girdi** (`budget.daily_fuse_usd`): bu, olağan dışı bir harcamaya işaret eder; "
            "`logs/company.log` dosyasını inceleyin.")
+MONTH_TR = ("**Aylık bütçe sınırı devreye girdi** (`budget.monthly_cap_usd`): bu ayın kalan bütçesi tam bir güne "
+            "yetmedi; LLM adımları çalışmadı ya da daha az adayla bitti. Sınır, yeni ayın ilk günü (New York) yenilenir.")
 PLANNING_CHARS = {"screener_specialist": 40_000, "news_analyst": 73_000, "ceo": 50_000}   # as in app.py (D46)
 SUBJECT_TR = {"prediction": "CEO", "candidate": "aday", "baseline": "rastgele"}
 # News reading (D46): where texts came from and why some were not found
@@ -87,8 +89,9 @@ def percentile(values: Sequence[float], q: float) -> float | None:
 
 def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
                 prices: dict[str, Price] | None = None, chars_per_token: float = 2.5,
-                fuse_usd: float | None = None, name: str | None = None) -> Path:
-    text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd)
+                fuse_usd: float | None = None, name: str | None = None,
+                monthly_cap_usd: float | None = None) -> Path:
+    text = daily_report(db, run_id, calendar, prices, chars_per_token, fuse_usd, monthly_cap_usd)
     with db.session() as s:
         day = s.get(RunRow, run_id).trading_date
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -98,7 +101,8 @@ def write_daily(db: Database, reports_dir: Path, run_id: str, calendar: Any,
 
 
 def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Price] | None = None,
-                 chars_per_token: float = 2.5, fuse_usd: float | None = None) -> str:
+                 chars_per_token: float = 2.5, fuse_usd: float | None = None,
+                 monthly_cap_usd: float | None = None) -> str:
     with db.session() as s:
         run = s.get(RunRow, run_id)
         steps = {r.step: r for r in s.scalars(select(RunStepRow).where(RunStepRow.run_id == run_id))}
@@ -137,8 +141,8 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _baseline(baseline)
         lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened)
         lines += _problems(run, steps, cands, calls, drift, decision)
-        spend = BudgetGuard(db, fuse_usd or 0.0).spend(run.ended_at or run.started_at, run_id)
-        lines += _spend(run, calls, spend, fuse_usd, drift, len(previous))
+        spend = BudgetGuard(db, fuse_usd or 0.0, monthly_cap_usd).spend(run.ended_at or run.started_at, run_id)
+        lines += _spend(run, calls, spend, fuse_usd, drift, len(previous), monthly_cap_usd)
         if run.calibration:
             lines += _calibration(run, steps, calls, calendar, prices or {}, chars_per_token, fuse_usd)
     return "\n".join(lines) + "\n"
@@ -399,7 +403,10 @@ def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRo
         items.append(f"CEO kararı yok: {what}" + (f" — {why}" if why else ""))
     if "ProviderBudgetExhausted" in texts or "credit_exhausted" in texts:
         items.append(CREDIT_TR)
-    if "daily fuse" in texts or any(c.status == "budget_blocked" for c in calls):
+    blocked = [c.error or "" for c in calls if c.status == "budget_blocked"]
+    if "monthly cap" in texts or any("monthly cap" in e for e in blocked):
+        items.append(MONTH_TR)
+    if "daily fuse" in texts or any("monthly cap" not in e for e in blocked):
         items.append(FUSE_TR)
     if drift:
         items.append(drift)
@@ -411,7 +418,7 @@ def _problems(run: RunRow, steps: dict[int, RunStepRow], cands: list[CandidateRo
 
 
 def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_usd: float | None,
-           drift: str = "", history: int = 0) -> list[str]:
+           drift: str = "", history: int = 0, monthly_cap_usd: float | None = None) -> list[str]:
     out = ["## Harcama ve token", "", "| Ajan | Çağrı | Girdi | Çıktı | Düşünme* | Önbellek yazma | Önbellek okuma | "
            "Maliyet | Gecikme (ort.) |", "|---|---|---|---|---|---|---|---|---|"]
     for agent in dict.fromkeys(c.agent for c in calls):
@@ -426,9 +433,13 @@ def _spend(run: RunRow, calls: list[LlmCallRow], spend: dict[str, float], fuse_u
                    f"{total('cache_read_tokens')} | {usd(cost)} | {mean} |")
     if not calls:
         out.append("| — | 0 | — | — | — | — | — | — | — |")
-    out += ["", f"Harcama: bu çalıştırma {usd(spend.get('run'))}, bugün {usd(spend['today'])}, son 30 gün "
-                f"{usd(spend['last_30_days'])}, başlangıçtan beri {usd(spend['since_start'])}. Bütçe sınırı yoktur; "
-                f"günlük sigorta ({f'${fuse_usd:.2f}' if fuse_usd else '—'}) yalnızca hatalı kaçak harcamayı durdurur.",
+    fuse = f"${fuse_usd:.2f}" if fuse_usd else "—"
+    limits = (f"Aylık bütçe sınırı ${monthly_cap_usd:.2f} kodla uygulanır; günlük sigorta ({fuse}) yalnızca hatalı "
+              "kaçak harcamayı durdurur." if monthly_cap_usd else
+              f"Aylık bütçe sınırı yoktur; günlük sigorta ({fuse}) yalnızca hatalı kaçak harcamayı durdurur.")
+    out += ["", f"Harcama: bu çalıştırma {usd(spend.get('run'))}, bugün {usd(spend['today'])}, bu ay "
+                f"{usd(spend.get('month'))}, son 30 gün {usd(spend['last_30_days'])}, başlangıçtan beri "
+                f"{usd(spend['since_start'])}. " + limits,
             drift or (f"Maliyet sapması yok (önceki {history} çalıştırmaya göre)." if history >= DRIFT_MIN_RUNS
                       else f"Maliyet sapması için en az {DRIFT_MIN_RUNS} önceki çalıştırma gerekir (şimdilik "
                            f"{history})."),

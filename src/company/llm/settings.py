@@ -38,6 +38,7 @@ class RetrySettings(_Model):
 
 class BudgetSettings(_Model):
     daily_fuse_usd: float = Field(gt=0)         # a fuse against runaway bugs, never a budget (D36)
+    monthly_cap_usd: float | None = Field(default=None, gt=0)    # the budget, per New York month (D51); None = none
 
 
 class CalibrationSettings(_Model):

@@ -30,7 +30,7 @@ from company.core.config import CompanyConfig, Mandate, Paths, StepConfig, read_
 from company.core.contracts import OutcomesMeasured, PricesCaptured, RunCompleted, RunStarted
 from company.core.department import Department, RunContext, RunPlan
 from company.core.runtime import PROBLEMS, Runtime
-from company.llm.budget import BudgetGuard, day_window, full_day_worst_case
+from company.llm.budget import BudgetGuard, day_window, full_day_worst_case, month_window
 from company.llm.gateway import CallSpec, LLMGateway
 from company.llm.providers.base import Provider, ProviderError, canonical_json
 from company.llm.schema import api_schema
@@ -51,6 +51,7 @@ from company.services.web_log import WebLog
 log = logging.getLogger("company.app")
 EXIT_OK, EXIT_FAILED, EXIT_REFUSED = 0, 1, 2
 AGENTS = (("research", "screener_specialist"), ("research", "news_analyst"), ("executive", "ceo"))
+MIN_DAY_ASSESSMENTS = 3        # a minimal day under the monthly cap: the CEO decides from at least 3 assessments
 TREE_FILE = Path("docs") / "finviz" / "screener-tree.stock.md"
 DRIVER_LOG_NOTE = "ChromeDriver log: "       # a run note that informs (reports.py INFO_NOTES), not a problem
 # Input sizes (characters) used to plan worst cases before a run; each call reserves on its real size (D36).
@@ -179,7 +180,7 @@ class Company:
         return _sha(canonical_json(key_json))[:16], key_json
 
     def llm_gateway(self, calibration: bool) -> LLMGateway:
-        guard = BudgetGuard(self.db, self.settings.budget.daily_fuse_usd)
+        guard = BudgetGuard(self.db, self.settings.budget.daily_fuse_usd, self.settings.budget.monthly_cap_usd)
         return LLMGateway(providers={name: self.provider for name in self.settings.providers},
                           prices=self.settings.price_table(), budget=guard, db=self.db, clock=self.clock,
                           chars_per_token=self.settings.chars_per_token,
@@ -399,6 +400,17 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
             with company.db.session() as s:
                 Runs.add_note(s, ctx.run_id, f"daily fuse: other calls already booked ${others:.2f} today, so a full "
                                              f"day (${full_day:.2f}) no longer fits under ${fuse:.2f}; no LLM step runs")
+        cap = company.settings.budget.monthly_cap_usd
+        if not problems and llm_stop is None and cap is not None:          # the monthly budget (D51)
+            month = month_window(now)
+            spent = gateway.budget.booked(*month) - gateway.budget.booked(*month, run_id=ctx.run_id)
+            minimal = worst_full_day(agents, MIN_DAY_ASSESSMENTS, ctx.config.tool_step_limit)
+            if cap - spent < minimal:
+                llm_stop = "budget_reached"
+                with company.db.session() as s:
+                    Runs.add_note(s, ctx.run_id, f"monthly cap: ${spent:.2f} of ${cap:.2f} is spent this month, and a "
+                                                 f"minimal day (the screener, {MIN_DAY_ASSESSMENTS} analysts and the CEO "
+                                                 f"at worst case) may cost ${minimal:.2f}; no LLM step runs")
     status = company.finviz.fetcher.status()
     if status["breaker_open"]:
         problems.append(f"Finviz circuit breaker open until {status['breaker_until']} ({status['breaker_reason']})")
@@ -525,7 +537,8 @@ def _close(company: Company, ctx: RunContext, status: str, problems: list[str],
         path = write_daily(company.db, reports_dir or company.paths.reports_dir, ctx.run_id, company.calendar,
                            prices=company.settings.price_table().prices,
                            chars_per_token=company.settings.chars_per_token,
-                           fuse_usd=company.settings.budget.daily_fuse_usd, name=report_name)
+                           fuse_usd=company.settings.budget.daily_fuse_usd, name=report_name,
+                           monthly_cap_usd=company.settings.budget.monthly_cap_usd)
     if statuses is not None and ctx.board.latest(ctx.run_id, "run.completed") is None:
         with ctx.transaction("runtime") as tx:
             tx.publish(RunCompleted(status=status, steps={str(k): v for k, v in statuses.items()},
@@ -618,14 +631,15 @@ def report_daily(company: Company, day: dt.date | None = None) -> Outcome:
         return Outcome(EXIT_FAILED, "no_run", lines=[f"no daily run{f' for {day}' if day else ''} in {company.db.url}"])
     path = write_daily(company.db, company.paths.reports_dir, run.id, company.calendar,
                        prices=company.settings.price_table().prices, chars_per_token=company.settings.chars_per_token,
-                       fuse_usd=company.settings.budget.daily_fuse_usd)
+                       fuse_usd=company.settings.budget.daily_fuse_usd,
+                       monthly_cap_usd=company.settings.budget.monthly_cap_usd)
     return Outcome(EXIT_OK, "written", run.id, [str(path)], path)
 
 
 def status(company: Company) -> Outcome:
     from company.services.database.repositories import cohort_labels
     now = company.clock.now()
-    guard = BudgetGuard(company.db, company.settings.budget.daily_fuse_usd)
+    guard = BudgetGuard(company.db, company.settings.budget.daily_fuse_usd, company.settings.budget.monthly_cap_usd)
     lines = ["Last runs:"]
     with company.db.session() as s:
         labels = cohort_labels(s)
@@ -638,9 +652,11 @@ def status(company: Company) -> Outcome:
     if len(lines) == 1:
         lines.append("  (none)")
     spend = guard.spend(now, latest_any.id if latest_any else None)
-    lines += [f"Spend: last run ${spend.get('run', 0.0):.4f}, today ${spend['today']:.4f}, last 30 days "
-              f"${spend['last_30_days']:.4f}, since start ${spend['since_start']:.4f} (daily fuse "
-              f"${guard.daily_fuse_usd:.2f} against runaway bugs; no budget limit)",
+    cap = guard.monthly_cap_usd
+    lines += [f"Spend: last run ${spend.get('run', 0.0):.4f}, today ${spend['today']:.4f}, this month "
+              f"${spend['month']:.4f}" + (f" of the ${cap:.2f} monthly cap" if cap else " (no monthly cap)") +
+              f", last 30 days ${spend['last_30_days']:.4f}, since start ${spend['since_start']:.4f} (daily fuse "
+              f"${guard.daily_fuse_usd:.2f} against runaway bugs)",
               f"Open measurements: {open_outcomes}",
               f"Current cohort: {labels.get(latest.cohort_key, '-') if latest else '-'}"
               f"{f' ({latest.cohort_key})' if latest else ''}",

@@ -31,12 +31,16 @@ retries:                                # only 429, 5xx and connection errors; n
 
 chars_per_token: 2.5                    # fixed, conservative input estimate for reservations (D36)
 
-# Owner decision 2026-10-09 (D26, D36): no budget-based self-limitation; the owner adds API credit when needed.
-# The daily fuse only stops runaway bugs. Preflight refuses a run whose worst-case full day (max_candidates analysts
-# and the CEO with one repair each, plus the screener's tool loop at its step limit, at reservation values) exceeds
-# the fuse, so the fuse never cuts a normal run. Value set by the owner 2026-10-16 (was $45, approved 2026-10-09).
+# The daily fuse only stops runaway bugs (D36). Preflight refuses a run whose worst-case full day (max_candidates
+# analysts and the CEO with one repair each, plus the screener's tool loop at its step limit, at reservation values)
+# exceeds the fuse, so the fuse never cuts a normal run. Value set by the owner 2026-10-16 (was $45, approved
+# 2026-10-09).
+# The monthly cap is the budget (owner 2026-11-04, D50, D51; it replaces the 2026-10-09 "no self-limitation" rule of
+# D26 and D36): every LLM call of daily runs, rehearsals and requests counts; a call that does not fit is not made, and
+# the LLM steps are skipped when what is left cannot pay for a minimal day (the screener, 3 analysts and the CEO).
 budget:
   daily_fuse_usd: 60.0                  # per America/New_York day
+  monthly_cap_usd: 100.0                # per America/New_York calendar month
 
 calibration:                            # `run-daily --calibration`: available, unused (owner decision 2026-10-11)
   max_tokens: {screener_specialist: 16000, news_analyst: 32000, ceo: 32000}

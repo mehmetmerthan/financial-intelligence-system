@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from company.core.clock import NY, UTC
-from company.llm.budget import BudgetExceeded, BudgetGuard, day_window, full_day_worst_case
+from company.llm.budget import BudgetExceeded, BudgetGuard, day_window, full_day_worst_case, month_window
 from company.llm.pricing import Price, PricingError, PriceTable, cost_usd, estimate_tokens, worst_case_usd
 from company.llm.providers.base import Usage
 from company.llm.settings import LLMSettings
@@ -49,7 +49,8 @@ def test_config_holds_the_verified_prices_incl_cache_rates():
     assert s.profiles["fast"].model == "claude-haiku-5-5"
     assert s.spec("ceo", "deep", max_tokens=24000).max_tokens == 24000
     assert s.spec("ceo", "deep", max_tokens=24000, calibration=True).max_tokens == 32000
-    assert s.budget.daily_fuse_usd > 0 and not hasattr(s.budget, "billing_cycle_day")   # D36: daily fuse only
+    assert s.budget.daily_fuse_usd > 0 and not hasattr(s.budget, "billing_cycle_day")   # D36: a New York day
+    assert s.budget.monthly_cap_usd == 100.0                       # the owner's budget (2026-11-04, D51)
 
 
 def test_settings_reject_broken_references(tmp_path):
@@ -64,6 +65,13 @@ def test_settings_reject_broken_references(tmp_path):
 def test_daily_window_is_the_new_york_day():
     s, e = day_window(dt.datetime(2026, 10, 6, 2, 0, tzinfo=UTC))        # 22:00 New York, Oct 5
     assert s == dt.datetime(2026, 10, 5, 0, 0, tzinfo=NY) and e == dt.datetime(2026, 10, 6, 0, 0, tzinfo=NY)
+
+
+def test_monthly_window_is_the_new_york_calendar_month():
+    s, e = month_window(dt.datetime(2026, 12, 1, 3, 0, tzinfo=UTC))        # 22:00 New York, Nov 30
+    assert s == dt.datetime(2026, 11, 1, 0, 0, tzinfo=NY) and e == dt.datetime(2026, 12, 1, 0, 0, tzinfo=NY)
+    s, e = month_window(dt.datetime(2026, 12, 31, 12, 0, tzinfo=NY))
+    assert s == dt.datetime(2026, 12, 1, 0, 0, tzinfo=NY) and e == dt.datetime(2027, 1, 1, 0, 0, tzinfo=NY)
 
 
 def _row(**kw):
@@ -83,13 +91,28 @@ def test_the_fuse_counts_settled_cost_and_open_reservations_of_today(db):
         g.check(1.5, T0, hold_back_usd=1.5)
 
 
-def test_spend_is_shown_for_today_30_days_and_since_start(db):
+def test_the_monthly_cap_counts_this_month_and_limits_every_call(db):
+    with db.session() as s:
+        s.add(_row(cost_usd=90.0, started_at=T0 - dt.timedelta(days=4)))           # 2026-10-01, this month
+        s.add(_row(cost_usd=50.0, started_at=T0 - dt.timedelta(days=10)))          # September: not counted
+        s.add(_row(reserved_usd=0.5, cost_usd=None, started_at=T0))                # an open call today
+    g = BudgetGuard(db, 60.0, monthly_cap_usd=100.0)
+    assert g.month_left(T0) == pytest.approx(9.5) and g.day_left(T0) == pytest.approx(59.5)
+    assert g.remaining(T0) == pytest.approx(9.5)                                   # the smaller of the two
+    g.check(4.0, T0, hold_back_usd=5.0)
+    with pytest.raises(BudgetExceeded, match="monthly cap: .* left this month") as e:
+        g.check(5.0, T0, hold_back_usd=5.0)
+    assert e.value.limit == "monthly cap"
+    assert BudgetGuard(db, 60.0).month_left(T0) is None and BudgetGuard(db, 60.0).remaining(T0) == pytest.approx(59.5)
+
+
+def test_spend_is_shown_for_today_the_month_30_days_and_since_start(db):
     with db.session() as s:
         s.add(_row(cost_usd=1.0, started_at=T0))
         s.add(_row(cost_usd=2.0, started_at=T0 - dt.timedelta(days=10)))
         s.add(_row(cost_usd=4.0, started_at=T0 - dt.timedelta(days=40)))
     sp = BudgetGuard(db, 45.0).spend(T0)
-    assert (sp["today"], sp["last_30_days"], sp["since_start"]) == (1.0, 3.0, 7.0)
+    assert (sp["today"], sp["month"], sp["last_30_days"], sp["since_start"]) == (1.0, 1.0, 3.0, 7.0)
 
 
 def test_full_day_worst_case_counts_the_tool_loop_repairs_and_every_candidate():

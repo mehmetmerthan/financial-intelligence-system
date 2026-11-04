@@ -130,6 +130,36 @@ def test_a_normal_run_is_never_cut_by_the_fuse_and_a_too_low_fuse_is_refused_at_
     assert retry.run_id == out.run_id and not run_row(c, out.run_id).calibration
 
 
+def test_the_monthly_cap_skips_the_llm_steps_when_a_minimal_day_no_longer_fits(tmp_path):
+    c = make(tmp_path)
+    c.settings.budget.monthly_cap_usd = 100.0
+    with c.db.session() as s:                          # earlier this month (Oct 1, New York)
+        s.add(LlmCallRow(agent="x", provider="anthropic", model="claude-fable-5-1", max_tokens=1, timeout_s=1,
+                         reserved_usd=95.0, cost_usd=95.0, cost_status="settled",
+                         started_at=dt.datetime(2026, 10, 1, 8, 0, tzinfo=NY)))
+    out = daily(c)
+    assert out.status == "completed_with_issues", out.lines
+    st = steps(c, out.run_id)
+    assert (st[1], st[2], st[3], st[4], st[5]) == ("done", "done", "budget_reached", "budget_reached", "budget_reached")
+    notes = run_row(c, out.run_id).notes
+    assert any(n.startswith("monthly cap: $95.00 of $100.00 is spent this month") for n in notes)
+    assert "Aylık bütçe sınırı devreye girdi" in out.report.read_text(encoding="utf-8")
+    with c.db.session() as s:
+        assert s.scalar(select(func.count()).select_from(LlmCallRow).where(LlmCallRow.run_id == out.run_id)) == 0
+
+
+def test_a_new_month_resets_the_cap(tmp_path):
+    c = make(tmp_path)
+    c.settings.budget.monthly_cap_usd = 100.0
+    with c.db.session() as s:                          # September's spend does not count in October
+        s.add(LlmCallRow(agent="x", provider="anthropic", model="claude-fable-5-1", max_tokens=1, timeout_s=1,
+                         reserved_usd=95.0, cost_usd=95.0, cost_status="settled",
+                         started_at=dt.datetime(2026, 9, 30, 8, 0, tzinfo=NY)))
+    out = daily(c)
+    assert out.exit_code == EXIT_OK, out.lines
+    assert "bu ay $" in out.report.read_text(encoding="utf-8")
+
+
 # ---------------------------------------------------------------------------------------------- time rules
 def test_start_window_and_force(tmp_path):
     assert daily(make(tmp_path / "a", at=MONDAY.replace(hour=6, minute=30))).exit_code == EXIT_REFUSED

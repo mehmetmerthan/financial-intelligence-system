@@ -35,3 +35,17 @@ def test_the_chromedriver_log_note_informs_and_is_no_problem():
     run = SimpleNamespace(notes=["ChromeDriver log: logs/chromedriver/20261027-abc123.log"])
     made = SimpleNamespace(status="made", no_pick_reason="")
     assert _problems(run, {5: step("done")}, [], [], "", made) == ["## Sorunlar", "", "Sorun yok.", ""]
+
+
+def test_a_blocked_call_names_the_limit_that_stopped_it():
+    made = SimpleNamespace(status="made", no_pick_reason="")
+    monthly = SimpleNamespace(status="budget_blocked", error="monthly cap: this call may cost up to $1.2000, $0.5000 "
+                                                              "left this month")
+    fuse = SimpleNamespace(status="budget_blocked", error="daily fuse: this call may cost up to $1.2000, $0.5000 "
+                                                           "left today")
+    out = _problems(RUN, {5: step("done")}, [], [monthly], "", made)
+    assert any("Aylık bütçe sınırı devreye girdi" in line for line in out)
+    assert not any("Günlük sigorta" in line for line in out)
+    out = _problems(RUN, {5: step("done")}, [], [fuse], "", made)
+    assert any("Günlük sigorta devreye girdi" in line for line in out)
+    assert not any("Aylık bütçe" in line for line in out)
