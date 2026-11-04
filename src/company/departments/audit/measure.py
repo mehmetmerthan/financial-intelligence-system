@@ -33,10 +33,11 @@ from sqlalchemy.orm import Session
 
 from company.services.database.tables import (AssessmentRow, BaselineRow, CorporateActionRow, DecisionRow,
                                               OpenOutcomeRow, OutcomeRow, PredictionRow, PriceBarRow,
-                                              PriceCaptureRow, RunRow)
+                                              PriceCaptureRow, RunRow, TradeOutcomeRow)
 
 BENCHMARK = "SPY"
 FINAL = frozenset({"measured", "missing_data", "ticker_missing"})
+TRADE_FINAL = frozenset({"measured", "no_entry", "missing_data"})          # trade outcomes (trades.py, D51)
 MOVE_LIMIT = 0.60
 ALPACA_PREFIX = "alpaca"                 # price_captures.source of Alpaca's capture records
 
@@ -100,15 +101,26 @@ def final_open_keys(s: Session) -> set[tuple[str, int, str, int]]:
 
 
 def open_subjects(s: Session, horizons: list[int], with_opens: bool = False) -> list[Subject]:
-    """Subjects with a close-based outcome still open (and, `with_opens`, an open-based one; never for c1)."""
+    """Subjects with a close-based outcome still open (and, `with_opens`, an open-based or trade outcome still open or
+    not yet created; never for c1)."""
     done = final_keys(s)
     done_open = final_open_keys(s) if with_opens else set()
     excluded = no_open_runs(s) if with_opens else set()
+    trades_seen: set[tuple[str, int, str]] = set()
+    trades_open: set[tuple[str, int, str]] = set()
+    if with_opens:
+        for o in s.scalars(select(TradeOutcomeRow)):
+            key = (o.subject_type, o.subject_id, o.ticker)
+            trades_seen.add(key)
+            if o.status not in TRADE_FINAL:
+                trades_open.add(key)
     out = []
     for x in subjects(s):
+        key = (x.type, x.id, x.ticker)
         if any((x.type, x.id, x.ticker, h) not in done for h in horizons) or \
                 (with_opens and x.run_id not in excluded and
-                 any((x.type, x.id, x.ticker, h) not in done_open for h in [0, *horizons])):
+                 (any((x.type, x.id, x.ticker, h) not in done_open for h in [0, *horizons])
+                  or key not in trades_seen or key in trades_open)):
             out.append(x)
     return out
 
@@ -133,8 +145,9 @@ def sessions_between(calendar: Any, first: dt.date, last: dt.date) -> list[dt.da
 
 def bar_needs(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
               settle: dt.timedelta = SETTLE) -> dict[str, set[dt.date]]:
-    """Alpaca (D47): every settled session whose bar an open subject needs (its whole window, for the flags), plus the
-    last settled session for every tracked ticker and SPY."""
+    """Alpaca (D47): every settled session whose bar an open subject needs (its whole window, for the flags and the exit
+    rules, and the session before it, for the cost's dollar volume, D51), plus the last settled session for every
+    tracked ticker and SPY."""
     last = settled_session(calendar, now, settle)
     out: dict[str, set[dt.date]] = {BENCHMARK: {last}}
     for x in open_subjects(s, horizons, with_opens=True):
@@ -142,6 +155,7 @@ def bar_needs(s: Session, calendar: Any, now: dt.datetime, horizons: list[int],
         if entry > last:
             continue
         days = set(sessions_between(calendar, entry, min(max(exits.values()), last)))
+        days.add(calendar.previous_trading_day(entry))
         out.setdefault(x.ticker, set()).update(days)
         out[BENCHMARK].update(days)
     for t in capture_targets(s, calendar, last, horizons):

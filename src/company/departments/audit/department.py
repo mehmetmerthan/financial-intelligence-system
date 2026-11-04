@@ -5,9 +5,10 @@ and recorded in the message), so a gap in price capture or measurement never sto
 A Finviz block is the exception: it is raised, and the runtime stops the run.
 
 Prices (D30, owner decision 2026-10-09): each pre-market run stores Prev Close as the close of the last completed
-session for every tracked ticker and SPY (v0 §6.2). With Alpaca keys (D47, owner decision 2026-10-16) step 1 also
-stores each session's open from Alpaca's daily bars, fills a close Finviz did not capture and cross-checks the closes
-both have; step 2 then measures the open-based outcomes next to the close-to-close ones.
+session for every tracked ticker and SPY (v0 §6.2). With Alpaca keys (D47, owner decision 2026-10-16; D51) step 1 also
+stores each session's open, high, low and volume from Alpaca's daily bars, fills a close Finviz did not capture and
+cross-checks the closes both have; step 2 then measures the open-based outcomes and the trade outcomes (the primary
+measure, `trades.py`) next to the close-to-close ones.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from company.services.finviz.errors import BlockedError, CapExceededError
 
 from .bars import capture_alpaca
 from .measure import Backfill, capture_targets, measure, measure_open
+from .trades import measure_trades
 
 log = logging.getLogger("company.audit")
 CAPTURE_WINDOW = (dt.time(7, 0), dt.time(9, 30))     # pre-market on a trading day: Prev Close = last session's close
@@ -127,9 +129,14 @@ class Audit(Department):
             horizons = list(ctx.config.horizons)
             counts = measure(tx.session, ctx.calendar, ctx.now(), horizons, backfill)
             opens = measure_open(tx.session, ctx.calendar, ctx.now(), horizons, backfill) if backfill else {}
+            settings = ctx.services.get("trades")
+            trades = measure_trades(tx.session, ctx.calendar, ctx.now(), settings) if backfill and settings else {}
             tx.publish(OutcomesMeasured(status="done", **counts, open_measured=opens.get("measured", 0),
                                         open_pending=opens.get("pending", 0),
-                                        open_missing_data=opens.get("missing_data", 0) + opens.get("ticker_missing", 0)))
+                                        open_missing_data=opens.get("missing_data", 0) + opens.get("ticker_missing", 0),
+                                        trade_measured=trades.get("measured", 0), trade_pending=trades.get("pending", 0),
+                                        trade_no_entry=trades.get("no_entry", 0),
+                                        trade_missing_data=trades.get("missing_data", 0)))
 
     # ------------------------------------------------------------------ step 6
     def baseline(self, message: Message, ctx: RunContext) -> None:

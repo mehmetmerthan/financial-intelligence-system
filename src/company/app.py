@@ -37,7 +37,7 @@ from company.llm.schema import api_schema
 from company.llm.settings import LLMSettings
 from company.services.database.engine import Database, backup_daily
 from company.services.database.repositories import Runs
-from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow
+from company.services.database.tables import LlmCallRow, OutcomeRow, RunRow, TradeOutcomeRow
 from company.services.finviz.errors import FinvizGatewayError
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.memory.briefs import MemoryService
@@ -114,6 +114,11 @@ class Company:
         mandate = Mandate.load(paths.root / "config" / "mandate.yaml")
         news_settings = NewsSettings.load(paths.root / "config" / "news.yaml")
         prices_config = PricesConfig.load(paths.root / "config" / "prices.yaml")
+        from company.departments.audit.trades import TradeSettings          # the audit's own settings (D51)
+        trades = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+        if bad := sorted({r.horizon for r in trades.rules} - set(config.horizons)):
+            raise ValueError(f"config/measurement.yaml: rule horizons {bad} are not in config/company.yaml horizons "
+                             f"{config.horizons} (their bars would never be fetched)")
         db = (Database(config.database_url) if config.database_url and not paths.dryrun
               else Database.for_file(paths.db_file))
         db.create_schema()
@@ -136,7 +141,7 @@ class Company:
             bars = AlpacaBars.from_env(prices_config.alpaca, env, web_log=web_log)
         prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
         services = {"caller_prefix": prefix + "research.screen", "news": news, "bars": bars,
-                    "prices_config": prices_config}
+                    "prices_config": prices_config, "trades": trades}
         return cls(paths, config, settings, mandate, db, clk, load_calendar(paths.root), finviz,
                    provider, departments, services, rehearsal, news_settings)
 
@@ -647,6 +652,8 @@ def status(company: Company) -> Outcome:
             lines.append(f"  {r.id}  {r.kind:<7} {r.trading_date}  {r.status:<22} ${r.cost_usd:.4f}  "
                          f"finviz {r.finviz_requests}  cohort {labels.get(r.cohort_key, '-')}")
         open_outcomes = s.scalar(select(func.count()).select_from(OutcomeRow).where(OutcomeRow.status == "pending"))
+        open_trades = s.scalar(select(func.count()).select_from(TradeOutcomeRow)
+                               .where(TradeOutcomeRow.status == "pending"))
         latest = s.scalars(select(RunRow).where(RunRow.kind == "daily").order_by(RunRow.started_at.desc())).first()
         latest_any = s.scalars(select(RunRow).order_by(RunRow.started_at.desc())).first()
     if len(lines) == 1:
@@ -657,7 +664,7 @@ def status(company: Company) -> Outcome:
               f"${spend['month']:.4f}" + (f" of the ${cap:.2f} monthly cap" if cap else " (no monthly cap)") +
               f", last 30 days ${spend['last_30_days']:.4f}, since start ${spend['since_start']:.4f} (daily fuse "
               f"${guard.daily_fuse_usd:.2f} against runaway bugs)",
-              f"Open measurements: {open_outcomes}",
+              f"Open measurements: {open_outcomes} close-to-close, {open_trades} trade outcomes (D51)",
               f"Current cohort: {labels.get(latest.cohort_key, '-') if latest else '-'}"
               f"{f' ({latest.cohort_key})' if latest else ''}",
               f"Finviz gateway: {company.finviz.fetcher.status()}"]
@@ -677,5 +684,6 @@ def report_weekly(company: Company) -> Outcome:
     from company.departments.audit.reports import write_weekly
     cfg, b = company.config, company.config.bootstrap
     path = write_weekly(company.db, company.paths.reports_dir, company.clock.now(), list(cfg.horizons),
-                        cfg.primary_horizon, b.resamples, b.level, b.seed)
+                        cfg.primary_horizon, b.resamples, b.level, b.seed,
+                        company.services["trades"].primary_rule)
     return Outcome(EXIT_OK, "written", lines=[str(path)], report=path)

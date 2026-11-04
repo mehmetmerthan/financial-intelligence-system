@@ -156,6 +156,10 @@ class OutcomesMeasured(StepResult):
     open_measured: int = 0                   # open-based measures (D47), next to the close-to-close ones
     open_pending: int = 0
     open_missing_data: int = 0
+    trade_measured: int = 0                  # trade outcomes (D51), the primary measure
+    trade_pending: int = 0
+    trade_no_entry: int = 0
+    trade_missing_data: int = 0
 
 
 class ScreenInfo(Contract):

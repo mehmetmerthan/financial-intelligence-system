@@ -90,9 +90,11 @@ def test_a_full_day_then_eleven_mornings_of_closes_give_every_outcome_and_a_week
     w = report_weekly(c)
     text = w.report.read_text(encoding="utf-8")
     assert w.exit_code == EXIT_OK and w.report.name == "weekly-2026-W43.md"
-    for part in ("# Haftalık karne", "Kohort c1", "Henüz hüküm yok", "Ana karşılaştırma (5 seans)", "CEO tahminleri",
-                 "Rastgele kıyas grubu", "Analist kalibrasyonu", "Taramalar", "Maliyet", "| 3 / 3 |",
-                 "### CEO tahminleri kanaate göre (5 seans)", "| 2 | 3 |", "### Fiyatlama durumuna göre (5 seans)",
+    # without Alpaca there are no trade outcomes: the cohort's primary measure is close to close (D51)
+    for part in ("# Haftalık karne", "Kohort c1", "Henüz hüküm yok", "Ana karşılaştırma (5 seans, kapanıştan kapanışa)",
+                 "CEO tahminleri", "Rastgele kıyas grubu", "Analist kalibrasyonu", "Taramalar", "Maliyet", "| 3 / 3 |",
+                 "### CEO tahminleri kanaate göre (5 seans, kapanıştan kapanışa)", "| 2 | 3 |",
+                 "### Fiyatlama durumuna göre (5 seans, kapanıştan kapanışa)",
                  "| katalizör yok | yukarı | 3 |", "| CEO tahmini, fiyatlama |"):
         assert part in text, part
     from company.departments.audit.scorecard import build
@@ -126,7 +128,7 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     articles), the review shows them, the report has the coverage and Alpaca lines; Alpaca fills a close Finviz missed,
     flags a close that differs, and the open-based measures come out next to the close-to-close ones."""
     from company.departments.audit.review import write_review
-    from company.services.database.tables import NewsArticleRow, OpenOutcomeRow, PriceBarRow
+    from company.services.database.tables import NewsArticleRow, OpenOutcomeRow, PriceBarRow, TradeOutcomeRow
     from tests.support.alpaca import FakeAlpaca, alpaca_client
 
     finviz_closes = synthetic_closes(dt.date(2026, 10, 5), 12)
@@ -173,6 +175,10 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
         koss0 = s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.subject_type == "prediction",
                                                        OpenOutcomeRow.ticker == "KOSS",
                                                        OpenOutcomeRow.horizon == 0)).one()
+        trades = list(s.scalars(select(TradeOutcomeRow)))
+        koss_trade = s.scalars(select(TradeOutcomeRow).where(TradeOutcomeRow.subject_type == "prediction",
+                                                             TradeOutcomeRow.ticker == "KOSS",
+                                                             TradeOutcomeRow.rule == "stop10_target20_5")).one()
     assert {o.status for o in closes} == {"measured"} and len(closes) == (3 + 3 + 4) * 4
     assert {o.status for o in opens} == {"measured"} and len(opens) == (3 + 3 + 4) * 5   # day 1 and 4 horizons
     assert tdup.close_source == "alpaca.sip.daily_bar"                  # filled, so TDUP's outcomes are measured
@@ -180,9 +186,17 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     assert koss0.ret == pytest.approx(0.01) and koss0.excess == pytest.approx(0.0)
     assert koss5.ret == pytest.approx(1.01 * 1.02 ** 5 - 1)
     assert koss5.excess == pytest.approx(1.01 * (1.02 ** 5 - 1.002 ** 5))
+    # D51: every subject under every rule of config/measurement.yaml; KOSS rises 2 % a day, never to its +20 % target
+    assert {o.status for o in trades} == {"measured"} and len(trades) == (3 + 3 + 4) * 3
+    assert (koss_trade.exit_reason, koss_trade.exit_at) == ("time", dt.date(2026, 10, 12))
+    assert koss_trade.gross_ret == pytest.approx(koss5.ret)                 # the open-based return to the same close
+    assert koss_trade.cost == pytest.approx(2 * (0.50 + 0.50) / 100)        # under $5; about $3,000 traded on Friday
+    assert koss_trade.ret == pytest.approx(koss5.ret - koss_trade.cost)
     c.clock.set(dt.datetime(2026, 10, 21, 8, 0, tzinfo=NY))
     weekly = report_weekly(c).report.read_text(encoding="utf-8")
     assert "### Açılış bazlı ölçüler (ek ölçü, D47)" in weekly and "| 1. gün |" in weekly
+    assert "### Ana karşılaştırma (işlem kuralı stop10_target20_5, net)" in weekly
+    assert "### İşlem kuralları (net, maliyet düşülmüş)" in weekly and "| stop10_target20_5 (ana) |" in weekly
     assert "## Haber siteleri: gözlenen sonuç (tüm çalıştırmalar)" in weekly and "| Site | Deneme |" in weekly
 
 

@@ -21,9 +21,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .tables import Base
 
-SCHEMA_VERSION = 5          # 2 (2026-10-10): rejected_note on decisions; screens' row counts. 3: pricing_case.
+SCHEMA_VERSION = 6          # 2 (2026-10-10): rejected_note on decisions; screens' row counts. 3: pricing_case.
                             # 4 (2026-10-16, D46/D47): news texts, open-based outcomes, price sources
                             # 5 (2026-10-26): candidates added by the candidate rule
+                            # 6 (2026-11-04, D51): trade outcomes (a new table only)
 # version -> SQL that brings it to version + 1, additive only (new columns; the new tables come from create_all)
 MIGRATIONS = {
     2: ["ALTER TABLE assessments ADD COLUMN pricing_case VARCHAR(16) NOT NULL DEFAULT ''"],
@@ -38,6 +39,7 @@ MIGRATIONS = {
         "price_bars.capture_id) = 'alpaca.sip.daily_bar' THEN 'alpaca.sip.daily_bar' ELSE 'finviz.prev_close' END "
         "WHERE close IS NOT NULL"],
     4: ["ALTER TABLE candidates ADD COLUMN added_by_code BOOLEAN NOT NULL DEFAULT 0"],
+    5: [],                  # the trade_outcomes table comes from create_all; the backup is still made first
 }
 BACKUP_NAME = re.compile(r"^company-(\d{4}-\d{2}-\d{2})\.db$")
 

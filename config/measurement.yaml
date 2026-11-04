@@ -1,0 +1,27 @@
+# Trade outcomes, the primary measure (decision D51; src/company/departments/audit/trades.py and exits.py).
+# Not seen by any agent (not in the cohort key). Every prediction, assessed candidate and random-baseline ticker is
+# scored as the long trade a reader could have made: entry at the open of the entry session, exit at the rule's stop
+# or target (in percent of that open) or at the close `horizon` sessions after the entry session, minus the round-trip
+# cost below. The weekly scorecard's main comparison uses `primary_rule`; the other rules are shown next to it.
+# A rule's horizon must be one of config/company.yaml `horizons` (the bars of those windows are fetched).
+
+trades:
+  primary_rule: stop10_target20_5
+  rules:
+    - {name: time_5, horizon: 5}                                          # hold to the 5-session close
+    - {name: stop10_target20_5, horizon: 5, stop_pct: 10, target_pct: 20}
+    - {name: stop15_target30_10, horizon: 10, stop_pct: 15, target_pct: 30}
+  # Per side, in percent of the price; assumed rules of thumb for US small caps (not measured, D51). The round trip is
+  # twice the sum of the two buckets. An unknown dollar volume takes the dearest slippage bucket.
+  costs:
+    spread_by_price:                  # half the bid-ask spread, by the entry open
+      - {below: 2, pct: 1.00}
+      - {below: 5, pct: 0.50}
+      - {below: 10, pct: 0.30}
+      - {below: 20, pct: 0.15}
+      - {pct: 0.08}
+    slippage_by_dollar_volume:        # by the dollar volume (close x volume) of the session before entry
+      - {below: 1000000, pct: 0.50}
+      - {below: 5000000, pct: 0.25}
+      - {below: 20000000, pct: 0.10}
+      - {pct: 0.05}

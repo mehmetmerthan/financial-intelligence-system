@@ -266,6 +266,36 @@ class OpenOutcomeRow(Base):
     __table_args__ = (UniqueConstraint("subject_type", "subject_id", "ticker", "horizon"),)
 
 
+class TradeOutcomeRow(Base):
+    """Trade outcomes (schema 6, D51), the primary measure: each subject as the long trade from its entry session's
+    open, under one exit rule (config/measurement.yaml), after an assumed round-trip cost. `ret` and `excess` are net
+    of the cost; `gross_ret` is before it."""
+    __tablename__ = "trade_outcomes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    subject_type: Mapped[str] = mapped_column(String(16))     # prediction | candidate | baseline
+    subject_id: Mapped[int] = mapped_column(Integer)
+    ticker: Mapped[str] = mapped_column(String(16))
+    subject_at: Mapped[dt.datetime]
+    rule: Mapped[str] = mapped_column(String(32))
+    horizon: Mapped[int] = mapped_column(Integer)             # the rule's horizon in sessions after the entry session
+    entry_session: Mapped[dt.date] = mapped_column(Date)
+    exit_session: Mapped[dt.date] = mapped_column(Date)       # the rule's time exit
+    entry_open: Mapped[Optional[float]] = mapped_column(Float)
+    exit_at: Mapped[Optional[dt.date]] = mapped_column(Date)  # the session the trade left on
+    exit_price: Mapped[Optional[float]] = mapped_column(Float)   # on the entry session's price basis (splits)
+    exit_reason: Mapped[str] = mapped_column(String(16), default="")    # stop | target | time | last_close
+    gross_ret: Mapped[Optional[float]] = mapped_column(Float)
+    cost: Mapped[Optional[float]] = mapped_column(Float)      # round trip, as a fraction of the entry
+    ret: Mapped[Optional[float]] = mapped_column(Float)       # net: gross_ret - cost
+    spy_return: Mapped[Optional[float]] = mapped_column(Float)   # SPY from the entry open to the exit session's close
+    excess: Mapped[Optional[float]] = mapped_column(Float)    # ret - spy_return
+    status: Mapped[str] = mapped_column(String(16))           # pending | measured | no_entry | missing_data
+    flags: Mapped[list[Any]] = mapped_column(default=list)
+    measured_at: Mapped[Optional[dt.datetime]]
+    __table_args__ = (UniqueConstraint("subject_type", "subject_id", "ticker", "rule"),)
+
+
 class CorporateActionRow(Base):
     """Stock splits from Alpaca's corporate actions (D47). A split whose ex-date falls after an outcome's entry
     session and on or before its exit flags the close-to-close outcome and adjusts the open-based one."""

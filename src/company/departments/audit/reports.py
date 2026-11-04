@@ -19,7 +19,7 @@ from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
 from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
                                               MessageRow, NewsItemRow, OpenOutcomeRow, OutcomeRow, PredictionRow,
-                                              PriceCaptureRow, RunRow, RunStepRow, ScreenRow)
+                                              PriceCaptureRow, RunRow, RunStepRow, ScreenRow, TradeOutcomeRow)
 
 IST = ZoneInfo("Europe/Istanbul")
 GROUPS = ("ceo", "candidates", "baseline")
@@ -33,7 +33,9 @@ STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "
              "preflight_failed": "ön kontrolde durdu", "assessed": "değerlendirildi", "refused": "model reddetti",
              "truncated": "çıktı kesildi", "budget_skipped": "bütçe nedeniyle atlandı", "proposed": "önerildi",
              "made": "karar verildi", "insufficient_input": "yetersiz girdi (3'ten az değerlendirme)",
-             "measured": "ölçüldü", "missing_data": "veri eksik", "ticker_missing": "hisse bulunamadı"}
+             "measured": "ölçüldü", "missing_data": "veri eksik", "ticker_missing": "hisse bulunamadı",
+             "no_entry": "giriş yok"}
+EXIT_TR = {"stop": "zarar kes", "target": "kâr al", "time": "süre doldu", "last_close": "son kapanış"}
 VERDICT_TR = {"genuine": "gerçek", "promotional": "promosyon", "mixed": "karışık", "no_recent_news": "yeni haber yok"}
 DIRECTION_TR = {"up": "yukarı", "down": "aşağı", "unclear": "belirsiz"}
 KIND_TR = {"dryrun": "deneme / dry run", "rehearsal": "prova: gerçek modeller, ölçülmez ve karneye girmez"}
@@ -69,6 +71,11 @@ def tr(value: Any) -> str:
 
 def pct(x: float | None) -> str:
     return "—" if x is None else f"%{x * 100:+.2f}"
+
+
+def cost_pct(x: float | None) -> str:
+    """A cost: no sign."""
+    return "—" if x is None else f"%{x * 100:.2f}"
 
 
 def usd(x: float | None) -> str:
@@ -122,6 +129,9 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         opened = list(s.scalars(select(OpenOutcomeRow).where(OpenOutcomeRow.measured_at >= run.started_at,
                                                              OpenOutcomeRow.measured_at <= until)
                                 .order_by(OpenOutcomeRow.subject_type, OpenOutcomeRow.ticker, OpenOutcomeRow.horizon)))
+        traded = list(s.scalars(select(TradeOutcomeRow).where(TradeOutcomeRow.measured_at >= run.started_at,
+                                                              TradeOutcomeRow.measured_at <= until)
+                                .order_by(TradeOutcomeRow.subject_type, TradeOutcomeRow.ticker, TradeOutcomeRow.rule)))
         price_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                                MessageRow.type == "prices.captured")).first()
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
@@ -139,7 +149,7 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _quality(quality)
         lines += _news(quality)
         lines += _baseline(baseline)
-        lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened)
+        lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded)
         lines += _problems(run, steps, cands, calls, drift, decision)
         spend = BudgetGuard(db, fuse_usd or 0.0, monthly_cap_usd).spend(run.ended_at or run.started_at, run_id)
         lines += _spend(run, calls, spend, fuse_usd, drift, len(previous), monthly_cap_usd)
@@ -353,8 +363,26 @@ def _alpaca_line(a: dict | None) -> list[str]:
     return out
 
 
+def _trades(traded: list[TradeOutcomeRow]) -> list[str]:
+    """D51: the trade outcomes this run finished (the primary measure)."""
+    if not traded:
+        return []
+    done = [o for o in traded if o.status == "measured"]
+    out = ["", f"İşlem sonuçları (ana ölçü, D51): bu çalıştırmada {len(done)} işlem bitti; giriş yapılamayan "
+               f"{sum(o.status == 'no_entry' for o in traded)}, veri eksik {sum(o.status == 'missing_data' for o in traded)}. "
+               "Giriş: giriş seansının açılışı; çıkış: kuralın zarar-kes / kâr-al seviyesi ya da süre sonu kapanışı; "
+               "net = brüt − varsayılan alım-satım maliyeti (config/measurement.yaml)."]
+    if done:
+        out += ["", "| Grup | Hisse | Kural | Giriş | Çıkış (seans) | Neden | Brüt | Maliyet | Net | SPY | Net fazla | "
+                "İşaret |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        out += [f"| {SUBJECT_TR[o.subject_type]} | {o.ticker} | {o.rule} | {o.entry_open:g} | {o.exit_price:.4g} "
+                f"({o.exit_at}) | {EXIT_TR.get(o.exit_reason, o.exit_reason)} | {pct(o.gross_ret)} | {cost_pct(o.cost)} | "
+                f"{pct(o.ret)} | {pct(o.spy_return)} | {pct(o.excess)} | {', '.join(o.flags) or ''} |" for o in done]
+    return out
+
+
 def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], alpaca: dict | None = None,
-                  opened: list[OpenOutcomeRow] | None = None) -> list[str]:
+                  opened: list[OpenOutcomeRow] | None = None, traded: list[TradeOutcomeRow] | None = None) -> list[str]:
     out = ["## Fiyatlar ve ölçümler", ""]
     for c in captures:
         missing = sorted(set(c.requested) - set(c.returned) - set(c.failed_chunks))
@@ -375,7 +403,7 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], a
                 f"{pct(o.excess)} | {', '.join(o.flags) or ''} |" for o in done]
     opened_done = [o for o in opened or [] if o.status == "measured"]
     if opened:
-        out += ["", f"Açılış bazlı ölçümler (ek ölçü, D47; ana ölçü kapanıştan kapanışadır): bu çalıştırmada "
+        out += ["", f"Açılış bazlı ölçümler (ek ölçü, D47): bu çalıştırmada "
                     f"{len(opened_done)} ölçüldü, {sum(o.status != 'measured' for o in opened)} veri eksik. Ufuk 0 = "
                     "giriş seansının açılıştan kapanışa hareketi (1. gün); ufuk N = o açılıştan N seans sonraki "
                     "kapanışa."]
@@ -385,6 +413,7 @@ def _measurements(measured: list[OutcomeRow], captures: list[PriceCaptureRow], a
         out += [f"| {SUBJECT_TR[o.subject_type]} | {o.ticker} | {'1. gün' if o.horizon == 0 else o.horizon} | "
                 f"{o.entry_open:g} | {o.exit_close:g} | {pct(o.ret)} | {pct(o.spy_return)} | {pct(o.excess)} | "
                 f"{', '.join(o.flags) or ''} |" for o in opened_done]
+    out += _trades(traded or [])
     return out + [""]
 
 
@@ -521,17 +550,21 @@ def _share(x: float | None) -> str:
 
 
 def write_weekly(db: Database, reports_dir: Path, now: dt.datetime, horizons: list[int], primary: int,
-                 resamples: int, level: float, seed: int) -> Path:
+                 resamples: int, level: float, seed: int, primary_rule: str | None = None) -> Path:
     from .scorecard import build, current_cohort
     with db.session() as s:
-        cards = build(s, horizons, primary, resamples, level, seed)
+        cards = build(s, horizons, primary, resamples, level, seed, primary_rule)
         current = current_cohort(s)
     year, week, _ = now.astimezone(NY).date().isocalendar()
     lines = [f"# Haftalık karne — {year}-W{week:02d}", "",
              f"Hazırlanma: {now.astimezone(NY):%Y-%m-%d %H:%M} New York. v0 işlem yapmaz; bu karne tahminlerin "
              "ölçülen sonuçlarını gösterir.", "",
-             "**Nasıl okunur:** getiriler kapanıştan kapanışadır (giriş: karar anından sonraki ilk normal seansın "
-             "kapanışı). *Fazla getiri* = hissenin getirisi − aynı seanslarda SPY'nin getirisi. Asıl soru: CEO'nun "
+             "**Nasıl okunur:** ana ölçü *işlem sonucu*dur (D51): her hisse, karar anından sonraki ilk normal seansın "
+             "açılışında alınmış sayılır; işlem kuralın zarar-kes ya da kâr-al seviyesinde, yoksa süre sonundaki "
+             "kapanışta kapanır; varsayılan alım-satım maliyeti düşülür (*net*). Günlük çubuklarla: aynı gün iki "
+             "seviye de görülürse zarar-kes sayılır; seviyenin ötesinde açılan gün açılıştan kapanır; tahtadan çıkan "
+             "hisse son kapanışıyla hesapta kalır. İşlem sonucu olmayan kohortlarda (c1) ana ölçü kapanıştan "
+             "kapanışadır. *Fazla getiri* = getiri − aynı dönemde SPY'nin getirisi. Asıl soru: CEO'nun "
              "seçimleri, aynı taramalardan rastgele seçilen hisseleri ve tüm değerlendirilen adayları geçiyor mu? "
              f"Belirsizlik aralıkları (%{level * 100:.0f}) çalıştırma günlerini yeniden örnekler (aynı günün "
              "seçimleri aynı piyasa hareketini paylaşır). Ardışık günlerin 5 ve 10 seanslık pencereleri örtüşür; "
@@ -552,7 +585,7 @@ def _open_section(card: Any, horizons: list[int]) -> list[str]:
     out = ["", "### Açılış bazlı ölçüler (ek ölçü, D47)", "",
            "Giriş: kapanış bazlı ölçüyle aynı giriş seansının açılışı (Alpaca). 1. gün: o seansın açılıştan kapanışa "
            "hareketi; N seans: o açılıştan, kapanış bazlı ölçünün çıkış kapanışına. Böylece (1 + açılış bazlı getiri) "
-           "= (1 + 1. gün) × (1 + kapanıştan kapanışa getiri). Ana ölçü kapanıştan kapanışadır.", ""]
+           "= (1 + 1. gün) × (1 + kapanıştan kapanışa getiri). Maliyet ve çıkış kuralı yoktur.", ""]
     if not measured:
         return out + ["Henüz açılış bazlı ölçüm yok (Alpaca anahtarları ya da açılış verisi bekleniyor).", ""]
     out += ["| Ufuk | " + " | ".join(GROUP_TR[g] for g in GROUPS) + " | SPY |", "|---|---|---|---|---|"]
@@ -572,6 +605,35 @@ def _write(reports_dir: Path, year: int, week: int, lines: list[str]) -> Path:
     return path
 
 
+def _measure_label(card: Any, primary: int) -> str:
+    if getattr(card, "measure", "close") == "trade":
+        return f"işlem kuralı {card.primary_rule}, net"
+    return f"{primary} seans, kapanıştan kapanışa"
+
+
+def _trade_section(card: Any) -> list[str]:
+    """D51: every exit rule, net of costs, with the exits and the average cost of the primary rule."""
+    rules = getattr(card, "trade_rules", []) or []
+    if not rules:
+        return []
+    out = ["", "### İşlem kuralları (net, maliyet düşülmüş)", "",
+           "| Kural | " + " | ".join(GROUP_TR[g] for g in GROUPS) + " |", "|---|---|---|---|"]
+    for r in rules:
+        out.append(f"| {r}{' (ana)' if r == card.primary_rule else ''} | " + " | ".join(
+            f"{pct(card.trade_groups[(g, r)].mean_ret)} / fazla {pct(card.trade_groups[(g, r)].mean_excess)} "
+            f"{_ci(card.trade_groups[(g, r)].ci)} (n={card.trade_groups[(g, r)].measured})" for g in GROUPS) + " |")
+    r = card.primary_rule
+    out += ["", "Hücre: ortalama net getiri / ortalama net fazla getiri (SPY'ye göre), aralık ve ölçülen sayısı.", "",
+            f"| Grup ({r}) | Zarar kes | Kâr al | Süre doldu | Son kapanış | Ort. brüt | Ort. maliyet | Giriş yok |",
+            "|---|---|---|---|---|---|---|---|"]
+    for g in GROUPS:
+        e = card.trade_exits[(g, r)]
+        out.append(f"| {GROUP_TR[g]} | {e['stop']} | {e['target']} | {e['time']} | {e['last_close']} | "
+                   f"{pct(card.trade_gross[(g, r)])} | {cost_pct(card.trade_cost[(g, r)])} | "
+                   f"{card.trade_groups[(g, r)].no_entry} |")
+    return out + [""]
+
+
 def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> list[str]:
     out = [f"## Kohort {card.label} (`{card.key}`){' — güncel' if is_current else ''}", "",
            f"{card.first_day} – {card.last_day}, {card.runs} çalıştırma, {card.picks} CEO tahmini.", ""]
@@ -582,42 +644,47 @@ def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> l
         else:
             out += [f"> **Henüz hüküm yok.** Karar için en az 4 hafta ve yaklaşık 60 CEO tahmini gerekir (bu kohort: "
                     f"{card.picks} tahmin). Aşağıdaki sayılar şimdilik yalnızca gidişatı gösterir.", ""]
-    st = {g: card.groups[(g, primary)] for g in GROUPS}
-    out += [f"### Ana karşılaştırma ({primary} seans)", "",
+    trade = getattr(card, "measure", "close") == "trade"
+    label = _measure_label(card, primary)
+    st = card.main if getattr(card, "main", None) else {g: card.groups[(g, primary)] for g in GROUPS}
+    out += [f"### Ana karşılaştırma ({label})", "",
             "| Grup | Ölçülen / toplam | Ort. getiri | Medyan getiri | Ort. fazla getiri | Aralık | Getirisi > 0 | "
-            "SPY'yi geçen | Veri eksik | Hisse yok | İşaretli |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+            "SPY'yi geçen | Veri eksik | " + ("Giriş yok" if trade else "Hisse yok") + " | İşaretli |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for g in GROUPS:
         s = st[g]
         out.append(f"| {GROUP_TR[g]} | {s.measured} / {s.n} | {pct(s.mean_ret)} | {pct(s.median_ret)} | "
                    f"{pct(s.mean_excess)} | {_ci(s.ci)} | {_share(s.share_up)} | {_share(s.share_beat_spy)} | "
-                   f"{s.missing_data} | {s.ticker_missing} | {s.flagged} |")
-    spy = card.spy[primary]
-    out.append(f"| SPY (aynı günler) | {spy.measured} gün | {pct(spy.mean_ret)} | {pct(spy.median_ret)} | — | — | "
-               f"{_share(spy.share_up)} | — | — | — | — |")
-    p = card.paired[primary]
+                   f"{s.missing_data} | {s.no_entry if trade else s.ticker_missing} | {s.flagged} |")
+    if not trade:
+        spy = card.spy[primary]
+        out.append(f"| SPY (aynı günler) | {spy.measured} gün | {pct(spy.mean_ret)} | {pct(spy.median_ret)} | — | — | "
+                   f"{_share(spy.share_up)} | — | — | — | — |")
+    p = card.main_paired if getattr(card, "main_paired", None) else card.paired[primary]
     out += ["", f"Aynı günlerde ({p['days']} gün, üç grubun da ölçüldüğü günler):",
             f"- CEO − rastgele: ortalama fazla getiri farkı {pct(p['baseline']['mean_diff'])}, aralık "
             f"{_ci(p['baseline']['ci'])}",
             f"- CEO − tüm adaylar: {pct(p['candidates']['mean_diff'])}, aralık {_ci(p['candidates']['ci'])}",
-            "  (Aralık sıfırı içeriyorsa fark henüz şanstan ayırt edilemiyor.)", "",
-            "### Tüm ufuklar: ortalama fazla getiri ve aralığı", "",
+            "  (Aralık sıfırı içeriyorsa fark henüz şanstan ayırt edilemiyor.)"]
+    out += _trade_section(card)
+    out += ["", "### Kapanıştan kapanışa, tüm ufuklar (maliyetsiz): ortalama fazla getiri ve aralığı", "",
             "| Ufuk | " + " | ".join(GROUP_TR[g] for g in GROUPS) + " |", "|---|---|---|---|"]
     for h in horizons:
         out.append(f"| {h} seans | " + " | ".join(
             f"{pct(card.groups[(g, h)].mean_excess)} {_ci(card.groups[(g, h)].ci)} (n={card.groups[(g, h)].measured})"
             for g in GROUPS) + " |")
     out += _open_section(card, horizons)
-    out += ["", f"### Analist kalibrasyonu ({primary} seans)", "",
+    out += ["", f"### Analist kalibrasyonu ({label})", "",
             "Güven puanı yükseldikçe isabet artıyor mu? İsabet: yön yukarı iken getiri > 0, aşağı iken getiri < 0.", "",
             "| Güven | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
     out += [f"| {r['confidence']} | {DIRECTION_TR[r['direction']]} | {r['n']} | {pct(r['mean_ret'])} | "
             f"{_share(r['hit_rate'])} |" for r in card.by_confidence] or ["| — | — | 0 | — | — |"]
-    out += ["", f"### CEO tahminleri kanaate göre ({primary} seans)", "",
+    out += ["", f"### CEO tahminleri kanaate göre ({label})", "",
             "Düşük kanaatli tahminler bir şey katıyor mu? Fazla getiri: getiri eksi SPY.", "",
             "| Kanaat | n | Ort. getiri | Ort. fazla getiri | SPY'yi geçen |", "|---|---|---|---|---|"]
     out += [f"| {r['conviction']} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} | "
             f"{_share(r['share_beat_spy'])} |" for r in card.by_conviction] or ["| — | 0 | — | — | — |"]
-    out += ["", f"### Fiyatlama durumuna göre ({primary} seans)", "",
+    out += ["", f"### Fiyatlama durumuna göre ({label})", "",
             "Analistin seçtiği durum (az tepki, aşırı tepki, tam fiyatlanmış, katalizör yok) hangi sonucu "
             "veriyor?", "",
             "| Fiyatlama | Yön | n | Ort. getiri | İsabet |", "|---|---|---|---|---|"]
@@ -630,7 +697,7 @@ def _cohort(card: Any, horizons: list[int], primary: int, is_current: bool) -> l
     out += ["", "| Haber hükmü | n | Ort. getiri | Ort. fazla getiri |", "|---|---|---|---|"]
     out += [f"| {VERDICT_TR[r['verdict']]} | {r['n']} | {pct(r['mean_ret'])} | {pct(r['mean_excess'])} |"
             for r in card.by_verdict] or ["| — | 0 | — | — |"]
-    out += ["", f"### Taramalar ({primary} seans, adaylar)", "", "| Tarama | n | Ort. fazla getiri | SPY'yi geçen |",
+    out += ["", f"### Taramalar ({label}, adaylar)", "", "| Tarama | n | Ort. fazla getiri | SPY'yi geçen |",
             "|---|---|---|---|"]
     out += [f"| {cell(r['screen'])} | {r['n']} | {pct(r['mean_excess'])} | {_share(r['share_beat_spy'])} |"
             for r in card.screens] or ["| — | 0 | — | — |"]

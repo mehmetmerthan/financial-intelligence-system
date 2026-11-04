@@ -99,8 +99,14 @@ V4_COLUMNS = ("open_source", "close_source", "alpaca_close", "close_diff_pct", "
 V4_TABLES = ("news_items", "news_articles", "open_outcomes", "corporate_actions")
 
 
+def _shape_as_version_5(c) -> None:
+    """Undo schema 6 on a fresh database: the trade outcomes table (D51)."""
+    c.execute("DROP TABLE trade_outcomes")
+
+
 def _shape_as_version_4(c) -> None:
-    """Undo schema 5 on a fresh database: the candidate rule's column."""
+    """Undo schemas 6 and 5 on a fresh database: the trade outcomes and the candidate rule's column."""
+    _shape_as_version_5(c)
     c.execute("ALTER TABLE candidates DROP COLUMN added_by_code")
 
 
@@ -132,7 +138,7 @@ def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(t
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 5
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 6
         assert c.execute("SELECT ticker, pricing_case FROM assessments").fetchall() == [("KOSS", "")]
 
 
@@ -192,8 +198,32 @@ def test_a_version_4_database_gains_the_candidate_rule_column(tmp_path):
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == 5
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         assert c.execute("SELECT ticker, added_by_code FROM candidates").fetchall() == [("ITG", 0)]
+
+
+def test_a_version_5_database_gains_the_trade_outcomes_table_after_a_backup(tmp_path):
+    """Schema 6 (2026-11-04, D51): a new, empty table; every row stays; the file is backed up first."""
+    path = tmp_path / "v5.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        _shape_as_version_5(c)
+        c.execute("PRAGMA foreign_keys = OFF")
+        c.execute("INSERT INTO candidates (run_id, ticker, reason, screen_id, status, added_by_code) VALUES "
+                  "('r', 'ITG', 'r', 1, 'assessed', 1)")
+        c.execute("PRAGMA user_version = 5")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 6
+        assert c.execute("SELECT ticker, added_by_code FROM candidates").fetchall() == [("ITG", 1)]
+        assert c.execute("SELECT COUNT(*) FROM trade_outcomes").fetchone()[0] == 0
+    (backup,) = (tmp_path / "backups").glob("v5-before-schema-6-*.db")
+    with sqlite3.connect(backup) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 5
 
 
 def test_version_1_is_still_refused(tmp_path):

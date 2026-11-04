@@ -42,7 +42,8 @@ def test_opens_are_stored_and_finviz_closes_cross_checked(db):
         assert spy.close_check == "ok" and spy.close_diff_pct == pytest.approx(0.0)
     assert out.status == "done" and out.opens_stored == 2 and out.closes_checked == 2 and out.closes_filled == []
     assert out.closes_differ == ["KOSS 2026-10-05 finviz 4 alpaca 4.03 (+0.75 %)"]
-    assert out.missing == ["ZZZ 2026-10-05"]                           # the baseline's second ticker has no bar
+    # the baseline's second ticker has no bar; nor has Friday, the session before entry (the cost's dollar volume)
+    assert out.missing == ["KOSS 2026-10-02", "SPY 2026-10-02", "ZZZ 2026-10-02", "ZZZ 2026-10-05"]
 
 
 def test_a_close_finviz_missed_is_filled_and_measured(db):
@@ -94,7 +95,8 @@ def test_an_alpaca_failure_keeps_every_value_pending(db):
         out = capture_alpaca(s, CAL, now, H, alpaca_client(fake, now, retries=0), 0.5)
         assert out.status == "failed"
         measure(s, CAL, now, H, GRACE)
-        assert {o.status for o in s.scalars(select(OutcomeRow).where(OutcomeRow.subject_type == "prediction"))}             == {"pending"}
+        statuses = {o.status for o in s.scalars(select(OutcomeRow).where(OutcomeRow.subject_type == "prediction"))}
+        assert statuses == {"pending"}
 
 
 def test_alpaca_is_asked_only_for_settled_sessions(db):
