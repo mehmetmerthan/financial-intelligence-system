@@ -304,3 +304,18 @@ text. In the same run the reader read 11 of 14 fresh headlines in full (Finviz c
   record.
 - *Reason:* the analyst's edge rests on the full texts (D46); another model's summary is a weaker input that no one
   has checked, and it would replace texts the reader already gets.
+
+**D54. `company ask`: the firm on the owner's request (Phase 4, 2026-11-04).** `company ask "<request>" --go`
+(`how-to/ask-the-firm.md`) runs the screener, the analysts and the CEO with the real models; every agent reads the
+request in its task message (`ASK_NOTE` in `app.py`), and the mandate's universe, long-only picks, pick limit (5) and
+trade plan still apply. The run (kind `ask`) is in the production database, outside the daily slot, scorecard, cohort
+and memory brief; its picks, candidates and baseline are measured like a daily run's (trade outcomes from the next
+open). It shares the rehearsal's path (`_adhoc`: no run window or cutoffs, no price capture step) and is refused
+06:30–09:30 New York on trading days, so it never takes the scheduled run's lock. Requests of 1 to 1,500 characters.
+- *Simpler than planned:* no separate intake call turning the request into a validated brief, and no new prompt. The
+  agents read the owner's words, and the code limits they already enforce stay the only hard bounds. *Reason:* a
+  brief schema would add an agent and a prompt to maintain and would not change what the code can enforce (the
+  screener cannot narrow the mandatory filters, known issue (e)). Horizons other than the trade plan's 5 sessions
+  wait for Phase 7.
+- *Left for later:* an MCP tool (`ask_firm`, `run_status`, `get_report`) so the request can come from a Claude chat,
+  and an "asks" section in the weekly scorecard.

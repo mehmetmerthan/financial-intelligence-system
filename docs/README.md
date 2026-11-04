@@ -25,6 +25,7 @@ Start with [`status.md`](status.md) (current state, how to run it, open issues, 
 | [departments/audit.md](departments/audit.md) | Audit: prices, outcomes, random baseline, reports |
 | [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md) | Windows Task Scheduler for `company run-daily` (15:05 Istanbul), exit codes |
 | [how-to/setup-env.md](how-to/setup-env.md) | Owner guide: `.env` (Anthropic key, Alpaca market-data keys, SEC contact) |
+| [how-to/ask-the-firm.md](how-to/ask-the-firm.md) | `company ask "<request>" --go`: the firm on your request (D54) |
 
 ## Finviz map (`finviz/`)
 

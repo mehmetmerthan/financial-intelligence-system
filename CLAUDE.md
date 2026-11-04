@@ -6,12 +6,12 @@ An AI-agent firm that looks for US small caps likely to move sharply on real cat
 2026-11-04 (D50): one repository, one branch (`main`); cohort c1 has ended (D48); the measurement freeze is lifted.
 Phase 2 (D51) is built: a $100 monthly LLM cap in code, prices no clock can lose, and the trade (open entry, exit rule,
 costs) as the primary measure. Since 2026-11-04 (D52) the daily run is scheduled (15:05 Istanbul) under the owner's
-standing go; its first run (2026-11-05) opens cohort `78a0443ad95724e5`. Phase 3 closed without a switch (D53); next:
-Phase 4 (`company ask`).
+standing go; its first run (2026-11-05) opens cohort `78a0443ad95724e5`. Phase 3 closed without a switch (D53); Phase
+4 built (`company ask`, D54); next: Phase 5 (Risk department).
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D53).
+   versions/v0 → decisions/ (0002: D1–D54).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)
@@ -50,8 +50,8 @@ Phase 4 (`company ask`).
   what ran. Still ask first, in one line, and wait: deleting data or a database, rewriting git history or a force
   push, raising the budget or changing a value or decision the owner set, any trading (paper or live), a new paid
   service or account. No go needed: offline work (code, tests, docs, commits) and reading local files. Never run a
-  live command to test wiring: use fixtures or `--help`. `run-daily`, `measure` and `rehearsal` refuse without `--go`
-  (D41).
+  live command to test wiring: use fixtures or `--help`. `run-daily`, `measure`, `rehearsal` and `ask` refuse
+  without `--go` (D41).
 - **Scripts never swallow errors (2026-10-05):** every failed step is logged, appears in the end-of-run summary, and
   the script exits non-zero (also in Playwright snippets: no `.catch(() => {})`).
 - **Tests, then commit (2026-10-09):** chain with `&&`, never `;`; never commit while tests are red. Before a commit:

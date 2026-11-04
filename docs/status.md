@@ -30,7 +30,8 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 595 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 606 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
 
 ## 2. Where it stands
 
@@ -68,6 +69,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company run-daily --go` | The daily run (`--dry-run`: fake LLM, `data/dryrun.db`; `--force`: start outside the window) | Finviz, news sites, Alpaca, SEC, Anthropic |
 | `company measure --go` | Prices and measurement only; any time of day (Alpaca reads sessions settled 4 h after the close) | Finviz (07:00–09:30 only), Alpaca |
 | `company rehearsal --go [--max-candidates N]` | Real models on today's data, `data/dryrun.db`, never measured | all |
+| `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
 
@@ -132,7 +134,7 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 |---|---|
 | 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
-| 4 Requests | `company ask "<requirements>"` and an MCP tool: the CEO turns the request into a validated brief, the firm runs on it, the answer is measured |
+| 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
 | 5 Risk department | Independent, code first: dilution (EDGAR S-1 / S-3 / 424B / 8-K), reverse splits, promotion, liquidity; a veto the CEO's validator enforces |
 | 6 Lab | Point-in-time backtests and event studies on Alpaca bars and news, then the agents' added value on post-cutoff windows; output `config/playbook.yaml` (revises D44) |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
