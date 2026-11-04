@@ -445,6 +445,9 @@ def _preflight(company: Company, ctx: RunContext, specs: dict[str, CallSpec], ga
         return [f"Finviz health check: {type(e).__name__}: {e}"], llm_stop
     if not health["ok"]:
         return [f"Finviz health check failed: {health['problems']}"], llm_stop
+    if health.get("warnings"):                           # a few empty MSFT fields: Finviz shows no value
+        with company.db.session() as s:
+            Runs.add_note(s, ctx.run_id, "Finviz health check, the run continues: " + "; ".join(health["warnings"]))
     browser = getattr(ctx.services.get("news"), "browser", None)
     if browser is not None:                              # a driver for the installed Chrome, before any news page
         ready = browser.prepare()                        # a failure: the browser is off with its reason, which the

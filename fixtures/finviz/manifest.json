@@ -3076,6 +3076,66 @@
       }
     ]
   },
+  "https://finviz.com/stock?t=MSFT&p=d#page_2026-11-04#raw_http": {
+    "url": "https://finviz.com/stock?t=MSFT&p=d",
+    "state": "page_2026-11-04",
+    "kind": "raw_http",
+    "section_id": "quote.overview",
+    "name": "msft__raw_http",
+    "html": "fixtures/finviz/quote.overview/msft__raw_http__2026-11-04.html",
+    "png": null,
+    "source": "gateway",
+    "captured_at": "2026-11-04T23:01:37+03:00",
+    "http_status": 200,
+    "final_url": "https://finviz.com/stock?t=MSFT&p=d",
+    "note": "the gateway's health check, rehearsal 20261105-1d98a4 (logs/requests.log 2026-11-04T23:01:37+03:00); saved by the gateway after a ParseError",
+    "masked": true,
+    "mask_version": 4,
+    "mask_report": [
+      {
+        "block": "why-stock-moving-init-data-0",
+        "rule": "why_moving",
+        "kept": 3,
+        "masked": 8
+      },
+      {
+        "block": "inline:chart_data",
+        "rule": "chart.inline",
+        "kept": 8,
+        "masked": 3425
+      },
+      {
+        "block": "fa-init-data-0",
+        "rule": "quote.fa_charts",
+        "kept": 0,
+        "masked": 117
+      },
+      {
+        "block": "__unnamed__",
+        "rule": null,
+        "kept": 0,
+        "masked": 119
+      },
+      {
+        "block": "income-breakdown-init-data-0",
+        "rule": null,
+        "kept": 0,
+        "masked": 89
+      },
+      {
+        "block": "insider-init-data-0",
+        "rule": "quote.insider_chart",
+        "kept": 13,
+        "masked": 52
+      },
+      {
+        "block": "institutional-ownership-init-data-0",
+        "rule": "quote.institutional",
+        "kept": 0,
+        "masked": 80
+      }
+    ]
+  },
   "https://finviz.com/stock?t=MSFT&p=d#raw_http": {
     "url": "https://finviz.com/stock?t=MSFT&p=d",
     "state": "",

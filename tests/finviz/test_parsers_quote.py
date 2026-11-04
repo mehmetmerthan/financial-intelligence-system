@@ -8,6 +8,7 @@ from company.services.finviz.parsers.quote import ETF, STOCK, parse_quote_page
 
 from .conftest import QUOTE_FIXTURES, RAW_MSFT, html
 
+NEW_MSFT = "quote.overview/msft__raw_http__2026-11-04.html"     # the page as seen on 2026-11-04 (gateway, masked)
 TRUNCATED = {"company_description": 100, "news_headline": 120, "news_link": 120, "why_moving_headline": 120}
 
 
@@ -94,6 +95,32 @@ def test_locked_free_cell_raises(catalog):
     assert page != html(QUOTE_FIXTURES["MSFT"][0])
     with pytest.raises(ParseError, match="locked"):
         parse_quote_page(page, catalog)
+
+
+def test_the_page_of_2026_11_04_parses(catalog):
+    """The page as the gateway saw it on 2026-11-04: header links to /screener/stocks with `industry_`, the ratings in a
+    server-rendered island with the firm's initial as a badge and an extra column, Insider Own and Trans shown as "-"."""
+    raw = parse_quote_page(html(NEW_MSFT), catalog)
+    assert raw["ticker"] == "MSFT" and raw["snapshot_section"] == STOCK
+    assert raw["header"]["industry"] == "Software - Infrastructure" and raw["header"]["sector"] == "Technology"
+    assert raw["snapshot"]["insider_own"] == "-" and raw["snapshot"]["insider_trans"] == "-"
+    assert raw["snapshot"]["inst_own"] == "84.20%"
+    rows = raw["analyst_ratings"]["rows"]
+    assert len(rows) == 20 and not raw["analyst_ratings"]["absent"]
+    assert set(rows[0]) == {f["key"] for f in catalog.free_fields("quote.overview.analyst_ratings")}
+    assert rows[0] == {"rating_date": "Oct 29, 2026", "rating_action": "Downgrade",
+                       "rating_analyst": "Griffin Securities", "rating_change": "Buy → Neutral",
+                       "rating_price_target_change": ""}
+    assert rows[1]["rating_analyst"] == "Melius" and rows[1]["rating_price_target_change"] == "$665"
+    assert rows[2] == {"rating_date": "Sep 30, 2026", "rating_action": "Reiterated", "rating_analyst": "Piper Sandler",
+                       "rating_change": "Overweight", "rating_price_target_change": "$550 → $610"}
+    assert len(raw["insider_trading"]["rows"]) > 0
+
+
+def test_a_new_ratings_column_is_refused(catalog):
+    page = html(NEW_MSFT).replace(">Implied Upside</th>", ">Upside (new)</th>", 1)
+    assert page != html(NEW_MSFT)
+    assert "differs from the catalog" in parse_quote_page(page, catalog)["analyst_ratings"]["error"]
 
 
 def test_header_reads_the_new_screener_links(catalog):

@@ -35,6 +35,10 @@ ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_pag
 TICKERS_PER_REQUEST = 20
 PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 66, 67)   # ticker, open, high, low, price, prev close, change, volume
 COLUMN_REF = "screener.custom_column"
+# Finviz itself shows "-" for a few of MSFT's snapshot fields at times (Insider Own and Insider Trans on 2026-11-04,
+# rehearsal 20261105-0b9ac8); a parser that broke empties many fields at once or raises. Up to this many empty fields
+# are warnings (the run continues and notes them), more are problems (the run stops).
+HEALTH_EMPTY_TOLERANCE = 3
 HEALTH_CORE_HEADER = ("ticker", "company", "price", "price_session", "price_datetime", "change_pct", "sector", "industry",
                       "country", "exchange")
 ROW_BLOCKS = {"get_analyst_ratings": (RATINGS, "analyst_ratings"), "get_insider": (INSIDER, "insider_trading")}
@@ -339,6 +343,8 @@ class FinvizGateway:
         The screen sets no filter of its own, so it can never conflict with the mandatory filters
         (config/finviz_rules.yaml): it returns the first page of the configured universe."""
         problems: list[str] = []
+        warnings: list[str] = []
+        empty: list[str] = []
         used = 0
         q = self.get_quote("MSFT")
         used += q.meta.requests_used
@@ -353,7 +359,8 @@ class FinvizGateway:
                 if k not in snap:
                     problems.append(f"get_quote snapshot.{k} missing")
                 elif snap[k] is None:
-                    problems.append(f"get_quote snapshot.{k} is empty (catalog example {ex!r})")
+                    empty.append(f"get_quote snapshot.{k} is empty (catalog example {ex!r})")
+        (problems if len(empty) > HEALTH_EMPTY_TOLERANCE else warnings).extend(empty)
         n = self.get_news("MSFT", limit=100)
         used += n.meta.requests_used
         ratings, insider = self.get_analyst_ratings("MSFT"), self.get_insider("MSFT")  # same page: 0 requests
@@ -369,7 +376,7 @@ class FinvizGateway:
         if s.total <= 0 or not s.rows:
             problems.append(f"run_screen returned total {s.total} and {len(s.rows)} rows")
         problems += [f"run_screen row {i} has no ticker" for i, r in enumerate(s.rows) if not r.get("ticker")]
-        return {"ok": not problems, "problems": problems, "requests_used": used,
+        return {"ok": not problems, "problems": problems, "warnings": warnings, "requests_used": used,
                 "checked": {"quote_keys": len(header) + len(snap), "news_rows": len(n.news),
                             "rating_rows": len(ratings.analyst_ratings), "insider_rows": len(insider.insider_trading),
                             "screen_rows": len(s.rows), "screen_total": s.total}, "fetcher": self.fetcher.status()}

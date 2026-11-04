@@ -78,6 +78,37 @@ def test_a_screen_and_the_health_check_on_the_new_page(tmp_path):
     assert h["ok"], h["problems"]
 
 
+NEW_MSFT = FIX / "quote.overview" / "msft__raw_http__2026-11-04.html"   # the quote page as seen on 2026-11-04
+
+
+def blank_snapshot(page: str, labels: set[str]) -> str:
+    """The page with Finviz's "-" in the snapshot cells of `labels`."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(page, "lxml")
+    tds = [td for t in soup.select("table.snapshot-table2") for td in t.find_all("td")]
+    for lab, val in zip(tds[::2], tds[1::2]):
+        if lab.get_text(" ", strip=True) in labels:
+            val.find("b").string = "-"
+    return str(soup)
+
+
+def test_the_health_check_warns_on_a_few_empty_fields_and_fails_on_many(tmp_path):
+    """2026-11-04: MSFT's Insider Own and Insider Trans showed "-" and stopped the rehearsal. A few empty fields are
+    warnings now; a parser that broke (many empty fields) still fails the check."""
+    page = NEW_MSFT.read_text(encoding="utf-8")
+    gw, site = gateway(tmp_path, {"/screener/stocks": with_prev_close(C1_PAGE.read_text(encoding="utf-8"))})
+    site.quote_override["MSFT"] = page
+    h = gw.health()
+    assert h["ok"], h["problems"]
+    assert [w.split(" is empty")[0] for w in h["warnings"]] == ["get_quote snapshot.insider_own",
+                                                                "get_quote snapshot.insider_trans"]
+    assert h["checked"]["rating_rows"] == 20
+    many = gateway(tmp_path / "many", {"/screener/stocks": with_prev_close(C1_PAGE.read_text(encoding="utf-8"))})
+    many[1].quote_override["MSFT"] = blank_snapshot(page, {"Inst Own", "Inst Trans", "Short Float"})
+    h = many[0].health()
+    assert not h["ok"] and len(h["problems"]) == 5 and h["warnings"] == []
+
+
 def test_an_unmapped_column_is_refused(tmp_path):                  # since 2026-10-23: test_screener_page_columns
     gw, _ = gateway(tmp_path, {})
     with pytest.raises(ValidationError, match="not available on Finviz's screener page since 2026-10-21"):

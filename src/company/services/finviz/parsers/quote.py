@@ -26,6 +26,9 @@ WHY_SCRIPT_IDS = ("why-stock-moving-init-data-0", "why-stock-moving-init-data")
 CATEGORY_BY_PREFIX = {"sec": "Sector", "ind": "Industry", "industry": "Industry", "geo": "Country",
                       "cap": "Market cap group", "exch": "Exchange"}
 MASK = "__ELITE_MASKED__"
+# The analyst ratings table of the page as seen on 2026-11-04 (a server-rendered island, table `styled-table-new`) adds
+# the column "Implied Upside" (the price target against the price); it is not in the catalog and is not read.
+RATINGS_EXTRA_COLUMNS = frozenset({"Implied Upside"})
 
 
 def txt(el) -> str:
@@ -83,29 +86,37 @@ def isolated(fn, soup, catalog: Catalog) -> dict:
         return {"rows": [], "absent": False, "error": e.problem}
 
 
-def table_rows(table, section_id: str, catalog: Catalog) -> list[dict]:
-    """Header row must carry exactly the catalog labels; every data row maps cell -> catalog key by header position."""
+def table_rows(table, section_id: str, catalog: Catalog, ignore: frozenset[str] = frozenset()) -> list[dict]:
+    """Header row must carry exactly the catalog labels (plus the named columns that are not read); every data row maps
+    cell -> catalog key by header position."""
     trs = table.find_all("tr")
     header = [txt(c) for c in trs[0].find_all(["th", "td"])] if trs else []
     labels = catalog.label_map(section_id)
-    if sorted(header) != sorted(labels):
+    if sorted(h for h in header if h not in ignore) != sorted(labels):
         raise ParseError(f"{section_id} header {header} differs from the catalog labels {list(labels)}")
     rows = []
     for tr in trs[1:]:
         tds = tr.find_all("td")
         if len(tds) != len(header):
             raise ParseError(f"{section_id} row with {len(tds)} cells, header has {len(header)}")
-        rows.append({labels[h]["key"]: txt(td) for h, td in zip(header, tds)})
+        rows.append({labels[h]["key"]: txt(td) for h, td in zip(header, tds) if h not in ignore})
     return rows
 
 
 def parse_ratings(soup, catalog: Catalog) -> dict:
     """Analyst ratings: all rows in the page, incl. those behind the free "Show Previous Ratings" link (class hidden).
-    No table = documented empty state (uncovered stocks, ETFs)."""
+    No table = documented empty state (uncovered stocks, ETFs). Two layouts: `table.js-table-ratings` (the 2026-10
+    captures) and, since 2026-11-04, the table in the island `ssr-island-analyst-ratings-*`, whose analyst cell starts
+    with a badge of the firm's initial (`span.company-ticker`, not read) and which adds RATINGS_EXTRA_COLUMNS."""
     t = soup.select_one("table.js-table-ratings")
+    if t is not None:
+        return {"rows": table_rows(t, RATINGS, catalog), "absent": False}
+    t = soup.select_one('[id^="ssr-island-analyst-ratings"] table')
     if t is None:
         return {"rows": [], "absent": True}
-    return {"rows": table_rows(t, RATINGS, catalog), "absent": False}
+    for badge in t.select("span.company-ticker"):
+        badge.decompose()
+    return {"rows": table_rows(t, RATINGS, catalog, ignore=RATINGS_EXTRA_COLUMNS), "absent": False}
 
 
 def parse_insider(soup, catalog: Catalog) -> dict:
