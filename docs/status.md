@@ -131,7 +131,7 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | Phase | Content |
 |---|---|
 | 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
-| 3 News by API | Alpaca's news API (Benzinga, with article content) as the first text source; the browser reader off by default after a coverage probe |
+| 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | `company ask "<requirements>"` and an MCP tool: the CEO turns the request into a validated brief, the firm runs on it, the answer is measured |
 | 5 Risk department | Independent, code first: dilution (EDGAR S-1 / S-3 / 424B / 8-K), reverse splits, promotion, liquidity; a veto the CEO's validator enforces |
 | 6 Lab | Point-in-time backtests and event studies on Alpaca bars and news, then the agents' added value on post-cutoff windows; output `config/playbook.yaml` (revises D44) |

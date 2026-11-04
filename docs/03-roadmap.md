@@ -34,7 +34,7 @@ the primary measure; no survivorship bias), prices no clock can lose, and a $100
 
 **Scheduled since 2026-11-04 (D52):** the daily scan, under the owner's standing go.
 
-**Next (D50, `status.md` §5):** Alpaca's news API as the first text source, on-demand requests to the firm (`company ask`, an MCP tool), an
+**Next (D50, `status.md` §5):** on-demand requests to the firm (`company ask`, an MCP tool), an
 independent Risk department, a backtest Lab (revises D44), then the Discovery restructure. These pull parts of v0.5,
 v1 (risk, realism) and v3 (strategy, backtests) forward because live forward measurement alone produced too little
 evidence (5 picks in 3 weeks).

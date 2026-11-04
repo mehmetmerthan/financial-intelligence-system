@@ -171,8 +171,8 @@ its automation giveaways removed (owner 2026-10-17). Still never: solving a CAPT
 archive copies; pop-ups only through their own buttons; robots.txt is not read. A page is a bot check only when it is
 a challenge page, answers 401 / 403 / 429, or is short with a protection vendor's script (walls are checked first); a
 site that shows one or refuses the connection is skipped for the rest of the run. Finviz quote and screener pages keep
-the gateway's rules, and agents still never browse (D16). *Under review (D50): Alpaca's news API may replace the
-browser.*
+the gateway's rules, and agents still never browse (D16). *(Reviewed in D53: Alpaca's news API gives summaries, not
+full texts; the browser reader stays.)*
 
 **D46. The news analyst receives the full text of each candidate's recent news (owner 2026-10-16).** Every headline of
 the 7 days before the run, plus the catalyst story behind `why_moving`. Headlines of one event are grouped (word
@@ -290,3 +290,17 @@ ahead and develop and run the system as you wish; I give my approval."
   (the analysts: the entry open would be a bet on an unseen report). Two earlier attempts stopped in preflight on
   Finviz's quote page of 2026-11-04 (new industry link, ratings island, MSFT's insider fields blank), repaired the same
   day (`docs/finviz/README.md` §7). The monthly cap now counts rehearsal spend too (it is in `data/dryrun.db`).
+
+**D53. Alpaca's news API is not a full-text source; the browser reader stays (Phase 3, 2026-11-04).** The coverage
+probe (D52; 8 requests to `/v1beta1/news` with `include_content`, logged in `logs/web_requests.log`) on the 8
+candidates of rehearsal `20261105-291152`, 2026-10-28 to 2026-11-04: 16 articles for 18 fresh Finviz headlines; 14 from
+fiscal.ai, whose `content` is an AI-written summary of the release (median 433 characters, at most 766), and 2 from
+Benzinga without content; 6 of the 18 headlines matched by title (the Yahoo rule, similarity 0.6), none with a full
+text. In the same run the reader read 11 of 14 fresh headlines in full (Finviz copies, free copies, an SEC exhibit).
+- *Decision:* the text sources stay as they are (Finviz-hosted copies, the browser, the Yahoo copy, the SEC exhibit);
+  the browser stays on. No Alpaca news code is built for the analyst.
+- *Later use:* Alpaca's headlines can flag events Finviz's page did not list (on NAVI two Benzinga items "files shelf
+  prospectus for offering"); the Risk department (Phase 5) may read them as signals, with SEC filings as the source of
+  record.
+- *Reason:* the analyst's edge rests on the full texts (D46); another model's summary is a weaker input that no one
+  has checked, and it would replace texts the reader already gets.
