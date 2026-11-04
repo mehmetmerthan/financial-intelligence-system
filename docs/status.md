@@ -30,8 +30,10 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 606 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 618 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
+- **Risk department (D55):** step 8, code only, shadow mode: SEC offerings and 8-K items 3.02 / 3.01, reverse splits,
+  dollar volume for every candidate and baseline name; flags in the report, nothing reaches the CEO yet.
 
 ## 2. Where it stands
 
@@ -135,7 +137,7 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
-| 5 Risk department | Independent, code first: dilution (EDGAR S-1 / S-3 / 424B / 8-K), reverse splits, promotion, liquidity; a veto the CEO's validator enforces |
+| 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. Left: the veto in the CEO's input and validator once the measured trades show it helps (a new cohort); promotion signals |
 | 6 Lab | Point-in-time backtests and event studies on Alpaca bars and news, then the agents' added value on post-cutoff windows; output `config/playbook.yaml` (revises D44) |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
 | later | Alpaca paper trading with a risk engine and a realism ledger, only after positive expectancy after costs |

@@ -23,6 +23,7 @@ Start with [`status.md`](status.md) (current state, how to run it, open issues, 
 | [departments/research.md](departments/research.md) | Research: screener specialist (step 3) and news analyst (step 4) |
 | [departments/executive.md](departments/executive.md) | Executive: the CEO's decision (step 5) |
 | [departments/audit.md](departments/audit.md) | Audit: prices, outcomes, random baseline, reports |
+| [departments/risk.md](departments/risk.md) | Risk: dilution, delisting, reverse-split and liquidity flags (step 8, shadow mode, D55) |
 | [how-to/schedule-daily-run.md](how-to/schedule-daily-run.md) | Windows Task Scheduler for `company run-daily` (15:05 Istanbul), exit codes |
 | [how-to/setup-env.md](how-to/setup-env.md) | Owner guide: `.env` (Anthropic key, Alpaca market-data keys, SEC contact) |
 | [how-to/ask-the-firm.md](how-to/ask-the-firm.md) | `company ask "<request>" --go`: the firm on your request (D54) |

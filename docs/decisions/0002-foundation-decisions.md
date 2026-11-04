@@ -319,3 +319,18 @@ open). It shares the rehearsal's path (`_adhoc`: no run window or cutoffs, no pr
   wait for Phase 7.
 - *Left for later:* an MCP tool (`ask_firm`, `run_status`, `get_report`) so the request can come from a Claude chat,
   and an "asks" section in the weekly scorecard.
+
+**D55. The Risk department, in shadow mode first (Phase 5, 2026-11-04).** A fourth department, independent and code
+only (`departments/risk/`, `config/risk.yaml`, `docs/departments/risk.md`), step 8 on `candidates.proposed`. For every
+candidate and random-baseline ticker it reads the SEC's recent-filings list (`Edgar.filings`: offerings S-1, S-3, F-1,
+F-3 and their amendments, 424B prospectuses; 8-K items 3.02 and 3.01), Alpaca's reverse splits and the average dollar
+volume of the last 20 sessions, and publishes `risk.assessed`: each flag (veto or warning, with its evidence), whether a
+veto rule matched, and every source that did not answer (never read as "no risk").
+- *Shadow mode:* the step runs after the CEO's decision; nothing reaches the CEO and nothing is vetoed, so the cohort
+  key stays `78a0443ad95724e5`. The daily report shows the flags ("Risk kontrolü (gölge mod)").
+- *Switching the veto on* (the CEO's input and validator, a new cohort) waits for evidence: the measured trades of the
+  names a veto would have removed against the rest. *Reason:* the thresholds are rules of thumb; dilution is the
+  common small-cap killer, but a veto that removes winners would cost money, and shadow mode measures it for free.
+- *Live check (D52) before the first scheduled run:* the department's code on a scratch database for the 13 tickers of
+  rehearsal `20261105-291152`: 14 SEC and 2 Alpaca requests, every source answered; flags: VIR 8-K item 3.02 (a veto),
+  NAVI S-3ASR (a warning), TKNO two 424B5 filed 14–15 days before (warnings).
