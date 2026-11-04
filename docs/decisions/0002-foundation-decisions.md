@@ -90,7 +90,7 @@ Pump-and-dump profits go to promoters. The system must detect promotion and stay
 
 **D35. Frozen setup and cohorts.** Prompts, models and effort stay frozen during the measurement period. Every run stores a cohort key: per agent the prompt version and file hash, model, effort, max_tokens, output-schema hash and tool-spec hash; plus the mandate hash, `max_candidates`, the input limits and the memory flags. Any change starts a new cohort, and the scorecard reports per cohort. Editing a prompt file without bumping its version is refused at preflight, so a change can never hide inside an old version number.
 
-**D36. A daily fuse, no budget-based self-limitation (owner decision 2026-10-09).** Before each LLM call the guard reserves the worst case (estimated input at a fixed, conservative 2.5 characters per token × the higher of the input and cache-write price, plus `max_tokens` × the output price) and settles with the actual usage afterwards. The only cap is a daily fuse against runaway bugs: preflight computes the worst case of a full normal day (`max_candidates` analysts and the CEO with one repair each, plus the screener's tool loop at its step limit) and refuses only if the fuse is below it, so the fuse never cuts a normal run; the calibration run uses the same fuse. There is no monthly or billing-cycle cap (a monthly cap is planned, D50). Thinking tokens are billed as output; the rehearsals of 2026-10-10 measured tokens and latency per agent, so no separate calibration run was made (owner decision 2026-10-11). `max_tokens` keeps truncation near zero and timeouts follow the measured latency; effort stays at the profile default unless replay evidence (D38) shows a better setting. Cost levers are no longer defaults. Reports show the spend instead (run, today, last 30 days, since start). *(Replaces the 2026-10-08 version: daily cap $4, billing-cycle cap $95, levers.)* *(Fuse value: $45, approved by the owner 2026-10-09; raised to $60 by the owner on 2026-10-16, because the full news texts (D46) raise the worst-case full day to $43.05; in force on `main` since the merge of 2026-11-04.)*
+**D36. A daily fuse, no budget-based self-limitation (owner decision 2026-10-09; the "no self-limitation" part is replaced by D51's monthly cap).** Before each LLM call the guard reserves the worst case (estimated input at a fixed, conservative 2.5 characters per token × the higher of the input and cache-write price, plus `max_tokens` × the output price) and settles with the actual usage afterwards. The only cap is a daily fuse against runaway bugs: preflight computes the worst case of a full normal day (`max_candidates` analysts and the CEO with one repair each, plus the screener's tool loop at its step limit) and refuses only if the fuse is below it, so the fuse never cuts a normal run; the calibration run uses the same fuse. There is no monthly or billing-cycle cap (a monthly cap is planned, D50). Thinking tokens are billed as output; the rehearsals of 2026-10-10 measured tokens and latency per agent, so no separate calibration run was made (owner decision 2026-10-11). `max_tokens` keeps truncation near zero and timeouts follow the measured latency; effort stays at the profile default unless replay evidence (D38) shows a better setting. Cost levers are no longer defaults. Reports show the spend instead (run, today, last 30 days, since start). *(Replaces the 2026-10-08 version: daily cap $4, billing-cycle cap $95, levers.)* *(Fuse value: $45, approved by the owner 2026-10-09; raised to $60 by the owner on 2026-10-16, because the full news texts (D46) raise the worst-case full day to $43.05; in force on `main` since the merge of 2026-11-04.)*
 
 **D37. Measurement timing and gaps.** The entry session is the first regular session that opens strictly after the subject's stored timestamp, never derived from the run date; prices are closes (D30). Cutoffs limit starts (screens and analysts: 09:00 New York; CEO: 09:15) and deadlines limit ends (09:15 for analysts, the open − 60 s for the CEO), so an analyst overrun never costs the day's decision; work not started in time is `late`. The random baseline is drawn right after the screens, so it exists whenever screens do. Intervals use a bootstrap that resamples run days, because picks from the same day share market moves. A session's close comes only from the next morning's Prev Close; a missed morning run makes that close `missing_data` (never interpolated). A close-to-close move beyond ±60% between consecutive stored closes is flagged for review. *(Revised 2026-10-09: the rule that took a missed exit close from the next bar's prev close is superseded.)*
 
@@ -240,3 +240,35 @@ restarts and texts lost to a crash. Cohort key after these: `e163fe40127eccee`.
   Alpaca as the primary price and news source, the request intake, an independent Risk department, a backtest Lab
   (which will revise D44), then the Discovery restructure. Each phase ships with tests; anything live keeps the go
   rule (D41).
+
+**D51. Phase 2: a monthly budget, prices no clock can lose, and the trade as the primary measure (2026-11-04).**
+Built under the owner's go for Phase 2; nothing here needed a live request except the c1 close-out.
+- *Monthly cap:* `budget.monthly_cap_usd: 100` (per New York calendar month) in `config/llm.yaml`. Every LLM call of
+  daily runs, rehearsals and requests counts; a call that does not fit is not made, and the analysts keep the CEO's
+  share free, so a day at the cap ends with fewer assessments. Preflight skips the LLM steps when what is left this
+  month cannot pay for a minimal day (the screener loop, 3 analysts and the CEO at worst case). The daily fuse of D36
+  stays as the guard against runaway bugs. *Reason:* the owner's budget (D50) must hold without anyone watching.
+- *Prices:* with Alpaca, a close or open is lost only when Alpaca answered without that bar (for a close, also after
+  Finviz's next morning); time alone never loses a value, so an outage or a late run leaves outcomes pending instead of
+  `missing_data`. Alpaca is asked only for sessions that closed at least 4 hours ago. It also stores each session's
+  high, low and volume. Finviz's Prev Close stays the first close (it is the official close); Alpaca fills every gap
+  and cross-checks the rest. *Reason:* the c1 close-out needed a manual backup because a failed Alpaca pass would have
+  finalised 47 outcomes as `missing_data`; a measure must not depend on when it runs. `company verify-prices` is removed
+  (the daily cross-check does its job).
+- *The primary measure is the trade* (`trade_outcomes`, schema 6; `config/measurement.yaml`): each prediction,
+  assessed candidate and baseline ticker is a long trade from the open of its entry session, sold at the rule's stop or
+  target or at the close `horizon` sessions after the entry session, minus an assumed round-trip cost (half spread by
+  price plus slippage by the previous session's dollar volume, per side; rules of thumb, labelled as assumptions).
+  Daily bars only: a gap through a level fills at the open; both levels in one bar count as the stop. A name without
+  bars at the end exits at its last close and stays in the averages (no survivorship bias); no bar on the entry session
+  is `no_entry` (counted, outside the averages). Rules: `time_5`, `stop10_target20_5` (primary), `stop15_target30_10`.
+  The weekly scorecard's main comparison, its paired test and its breakdowns use the primary rule, net of costs; close
+  to close and the open-based measures stay as secondary tables, and c1 keeps close to close (no trade outcomes, D49).
+  *Reason:* the goal is profit from moves a reader can trade; the old entry at the next close skipped the day-1 move,
+  ignored costs and dropped delisted names.
+- *The agents judge that trade:* the mandate has a `trade_plan` (stop 10 %, target 20 %, horizon 5) that must equal the
+  primary rule (checked at start), and every agent reads it. New prompt versions `ceo.v4` and `news_analyst.v5`
+  change only the sentences about the entry and the measurement. This starts the cohort `78a0443ad95724e5` (replacing
+  the never-run `e163fe40127eccee`). The memory brief still shows close-to-close outcomes.
+- *Still open in Phase 2:* the scheduled daily run with a standing go (the owner decides), and a rehearsal of the new
+  prompts with the real models (needs a go).

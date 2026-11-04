@@ -14,7 +14,7 @@ from the board.
 
 | Agent | Config | Prompt | Profile | Output |
 |---|---|---|---|---|
-| CEO | `agents/ceo.yaml` (`max_tokens: 24000` override) | `prompts/executive/ceo.v3.md` | `deep` (Fable 5.1, effort high) | `PredictionSet` |
+| CEO | `agents/ceo.yaml` (`max_tokens: 24000` override) | `prompts/executive/ceo.v4.md` (v3 in cohort c1; v4: the trade plan's open entry, D51) | `deep` (Fable 5.1, effort high) | `PredictionSet` |
 
 - **Input:** the day's assessments, the mandate, and each ticker's history (earlier assessments and picks and their
   outcomes as measured at decision time). No aggregate scorecard numbers in v0

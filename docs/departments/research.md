@@ -17,7 +17,7 @@ transaction.
 | Agent | Config | Prompt | Profile | Output |
 |---|---|---|---|---|
 | Screener specialist | `agents/screener_specialist.yaml` | `prompts/research/screener_specialist.v3.md` (v2 in cohort c1; v3 fills the list from usable rows, D49) | `strong` (Opus 5.5, effort medium) | `CandidateList` |
-| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v4.md` (v3 in cohort c1; v4 with the full texts, D46) | `deep` (Fable 5.1, effort high) | `Assessment` |
+| News analyst | `agents/news_analyst.yaml` | `prompts/research/news_analyst.v5.md` (v3 in cohort c1; v4 with the full texts, D46; v5: the trade plan's open entry, D51) | `deep` (Fable 5.1, effort high) | `Assessment` |
 
 Output contracts live in `src/company/core/contracts.py` (every field required). Validators in `schemas.py`: the
 hard rules are exact (count, tickers, screen references); word and item limits are nominal and rejected only above

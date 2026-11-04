@@ -19,6 +19,8 @@
 | Prediction | `Prediction` | A CEO pick with direction, conviction and horizon | Tahmin |
 | Baseline | `Baseline` | A comparison group (random picks, all candidates, SPY) | Kıyas grubu |
 | Outcome | `Outcome` | The measured result of a prediction after N sessions | Sonuç |
+| Trade outcome | `trade_outcomes` | The primary measure (D51): a pick as the long trade from the next session's open, sold at the trade plan's stop, target or horizon close, after costs | İşlem sonucu |
+| Trade plan / exit rule | `config/mandate.yaml` `trade_plan`, `config/measurement.yaml` | When a measured trade is sold: a stop and a target in percent of the entry open, else the close after the horizon | İşlem planı / çıkış kuralı |
 | Scorecard | weekly report | Measured performance of the system and each agent | Karne |
 | Memory brief | `services/memory` | Short summary of relevant history prepared before a decision | Hafıza brifi |
 | Thesis file | later versions | Full case for a position: catalyst, entry, stop, target, invalidation | Tez dosyası |
@@ -66,6 +68,9 @@
 | Expectancy | Average result per trade (win rate × average win − loss rate × average loss) | Beklenen getiri |
 | Drawdown | Fall from a peak in account value | Tepeden düşüş |
 | Excess return | Return minus the benchmark's return over the same period | Kıyasa göre fazla getiri |
+| Gross / net return | Before / after trading costs (spread and slippage, both ways) | Brüt / net getiri |
+| Survivorship bias | Results look better when names that collapsed or were delisted drop out of the averages | Hayatta kalma yanılgısı |
+| Take-profit (target) | Order that exits automatically at a set gain level | Kâr al (hedef) |
 | Open-based return | Return from the open of the entry session (instead of its close) to the same exit close (D47) | Açılış bazlı getiri |
 | Day-1 move | The entry session's move from its open to its close; open-based return = day-1 move combined with the close-to-close return | 1. gün hareketi |
 | Press release / wire | The company's own announcement, distributed through a press-release wire (GlobeNewswire, Business Wire, PR Newswire, …) | Basın bülteni / bülten servisi |

@@ -6,7 +6,7 @@ writes the reports. Code: `src/company/departments/audit/`. Spec: [v0 §6](../ve
 | Step | Trigger → output | What happens |
 |---|---|---|
 | 1 Capture prices | `run.started` → `prices.captured` | Bars of the last completed session for every tracked ticker and SPY |
-| 2 Measure outcomes | `prices.captured` → `outcomes.measured` | Outcomes whose windows have closed |
+| 2 Measure outcomes | `prices.captured` → `outcomes.measured` | Close-to-close, open-based and trade outcomes whose bars are in |
 | 6 Random baseline | `candidates.proposed` → `baseline.drawn` | `baseline_size` tickers drawn uniformly from the accepted screens' rows |
 
 Step 6 runs right after step 3, so the baseline exists whenever screens do and shares the picks' entry session
@@ -32,18 +32,33 @@ Finviz block is the exception: the runtime stops the run.
 ## Alpaca: opens, missing closes, the cross-check, open-based measures (D47; from the cohort after c1)
 
 - **Step 1, Alpaca part** (`bars.py`; only when `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` are in `.env`): after the
-  Finviz capture, also outside the pre-market window, one request (per 50 tickers) for the daily bars of every session
-  an open subject needs, plus the last completed session for every tracked ticker and SPY. It stores each open
-  (`price_bars.open`, `open_source` = `alpaca.sip.daily_bar`), fills a close Finviz did not capture (`close_source`),
+  Finviz capture, at any time of day, one request (per 50 tickers) for the daily bars of every settled session (closed
+  at least 4 hours ago, D51) an open subject needs, with the session before its entry, plus the last settled session
+  for every tracked ticker and SPY. It stores each open (`price_bars.open`, `open_source` = `alpaca.sip.daily_bar`),
+  high, low and volume, fills a close Finviz did not capture (`close_source`),
   and next to a Finviz close stores Alpaca's (`alpaca_close`, `close_diff_pct`, `close_check` = `differs` above the
   0.5 % threshold of `config/prices.yaml`). A stored value is never replaced. Splits from Alpaca's corporate actions
   go to `corporate_actions`. Every request is recorded (`price_captures` with the Alpaca source, `logs/web_requests.log`);
   a failure is reported and the run continues.
-- **Step 2 with Alpaca:** a close is lost only if neither source has it (Alpaca answered without the bar, or 5 more
-  sessions have opened); a split inside an outcome's window flags it `split_in_window` (not adjusted). Then the
+- **Step 2 with Alpaca:** a close is lost only when neither source has it: Alpaca answered without the bar (and
+  Finviz's next morning has passed). Time alone never loses a value (D51): during an outage the outcome stays pending.
+  A split inside an outcome's window flags it `split_in_window` (not adjusted). Then the
   open-based measures (`open_outcomes`): entry = the open of the same entry session; horizon 0 = the day-1 move (open to
   close); horizon N = from that open to the close-based exit. Split-adjusted (`split_adjusted`). Without Alpaca keys no
   open-based outcome is created and the v0 rules apply unchanged.
+
+## Trade outcomes, the primary measure (D51; from the cohort after c1)
+
+- `trades.py` and `exits.py`, settings in `config/measurement.yaml` (the primary rule must equal the mandate's
+  `trade_plan`). Every subject is a long trade from the open of its entry session under each rule: sold at the stop or
+  target (percent of the entry open), else at the close `horizon` sessions after the entry session. Daily bars: a gap
+  through a level fills at the open; both levels in one bar count as the stop. A stop or target makes the trade final
+  early.
+- Cost: 2 × (half spread by entry price + slippage by the previous session's dollar volume), assumed buckets; `gross_ret`,
+  `cost`, net `ret`, SPY from its entry-session open to the exit session's close, net `excess`.
+- No survivorship bias: a halted session is skipped (`halted_days`); a name without bars at the end exits at its last
+  close (`exit_at_last_close`); no bar on the entry session is `no_entry` (counted, outside the averages). Splits are
+  adjusted (`split_adjusted`). Final rows never change. Not for c1.
 
 ## Random baseline
 
@@ -73,13 +88,18 @@ Finviz block is the exception: the runtime stops the run.
   of the open-based measures taken in the run; the weekly scorecard shows the open-based measures by group and horizon
   next to the close-to-close ones; the review file shows each candidate's news reading and the complete texts, and
   the run's news line ends with the same browser counts (a page read after a Chrome restart shows the crash note).
+- Since D51: the daily report lists the trade outcomes a run finished (entry, exit and reason, gross, cost, net, SPY)
+  and shows this month's spend against the monthly cap, naming the limit (monthly cap or daily fuse) that stopped a
+  call; the weekly scorecard's main comparison, paired test and breakdowns use the primary rule net of costs (close to
+  close for c1), with a table of every rule, the exit reasons and the average cost.
 
 ## Tables written
 
 `baselines`; with steps 1–2: `price_captures`, `price_bars`, `outcomes`; with Alpaca: `open_outcomes`,
-`corporate_actions`.
+`trade_outcomes`, `corporate_actions`.
 
 ## Tests
 
 `tests/audit/test_price_bars.py`, `tests/audit/test_measure.py`, `tests/audit/test_alpaca_measures.py`,
+`tests/audit/test_trades.py`,
 `tests/prices/test_alpaca.py`, `tests/app/test_daily.py`, `tests/e2e/test_daily_run.py`.

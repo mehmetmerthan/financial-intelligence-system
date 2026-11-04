@@ -67,7 +67,7 @@ Moving to the next stage always requires the **owner's approval based on measure
 | Finviz (free, via the Finviz gateway) | Discovery: screener, quote data, news headlines and links, analyst ratings, insider tables | in use |
 | Article pages behind the headlines (press-release wires, Finviz-hosted copies, free copies such as Yahoo) | The full text of each candidate's recent news, read by code (decisions D45, D46) | built 2026-10-16; live with the next cohort |
 | Anthropic (Claude API) | The agents' language models | v0 |
-| Alpaca | Market data: the daily open of every session, closes Finviz missed, a cross-check of closes (D47); planned: the primary price source and its news API (Benzinga) as the first news-text source (D50); later paper and live trading | prices: built 2026-10-16; news API: planned; trading: v1 |
+| Alpaca | Market data: every session's open, high, low and volume, closes Finviz missed, a cross-check of closes (D47, D51); the prices of the trade outcomes; planned: its news API (Benzinga) as the first news-text source (D50); later paper and live trading | prices: built 2026-10-16; news API: planned; trading: v1 |
 | SEC EDGAR | Official filings: press releases filed as 8-K exhibits (a fallback news source, D46); planned: offerings and 8-K events for the Risk department (dilution), Form 4 insider trades | exhibits: built 2026-10-16 (contact email set 2026-10-27); the rest planned |
 | FRED | Macro data (rates, inflation, employment) | later |
 | Finviz Elite (official export) | More filters, real-time data, longer history | later, if the free version proves the idea |

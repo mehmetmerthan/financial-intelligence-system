@@ -25,12 +25,14 @@ a new cohort. The measurement freeze is lifted (D50). State, routine and the det
 - Measurement against random picks, all analysed candidates and SPY; weekly scorecard.
 - Spec: `versions/v0.md`.
 
-**Gate to v1:** at least 4 weeks and about 60 CEO predictions; the owner reviews the scorecard. The CEO's picks should beat the random baseline and SPY on average excess return, and confidence should be calibrated. If not, improve prompts, screens or data before adding complexity.
+**Gate to v1:** at least 4 weeks and about 60 CEO predictions; the owner reviews the scorecard. The CEO's picks should beat the random baseline and SPY on average excess return of the primary trade rule, net of costs (D51), and confidence should be calibrated. If not, improve prompts, screens or data before adding complexity.
 
 **Built ahead (owner decision 2026-10-16; decisions D45-D47; on `main` since 2026-11-04):** full news texts for the analyst and Alpaca daily open and close with open-based measures; rehearsed on 2026-10-26/27. Details: `history/v0-build-log.md` "Built 2026-10-16".
 
-**Next (D50, `status.md` §5):** measurement that matches the goal (open entry, costs, exits, a monthly budget cap),
-Alpaca as the primary price and news source, on-demand requests to the firm (`company ask`, an MCP tool), an
+**Built 2026-11-04 (D51):** measurement that matches the goal (the trade from the next open, with exits and costs, as
+the primary measure; no survivorship bias), prices no clock can lose, and a $100 monthly budget cap.
+
+**Next (D50, `status.md` §5):** the scheduled daily scan, Alpaca's news API as the first text source, on-demand requests to the firm (`company ask`, an MCP tool), an
 independent Risk department, a backtest Lab (revises D44), then the Discovery restructure. These pull parts of v0.5,
 v1 (risk, realism) and v3 (strategy, backtests) forward because live forward measurement alone produced too little
 evidence (5 picks in 3 weeks).

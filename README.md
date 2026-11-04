@@ -43,7 +43,7 @@ committed. Google Chrome is needed for the news reader.
 |---|---|
 | `src/company/` | The firm: `core/`, `llm/`, `services/` (finviz, news, prices, database, memory), `departments/` (research, executive, audit), `app.py`, `cli.py` |
 | `prompts/` | Versioned agent prompts |
-| `config/` | `company.yaml`, `mandate.yaml`, `llm.yaml`, `news.yaml`, `prices.yaml`; the gateway's settings, universe rules and market calendar; sources of the Finviz map |
+| `config/` | `company.yaml`, `mandate.yaml`, `llm.yaml`, `news.yaml`, `prices.yaml`, `measurement.yaml`; the gateway's settings, universe rules and market calendar; sources of the Finviz map |
 | `catalog/` | Machine-readable Finviz map (JSON) |
 | `docs/` | Documentation (index: `docs/README.md`) |
 | `fixtures/finviz/` | Masked captured pages and `manifest.json` (the test oracle) |

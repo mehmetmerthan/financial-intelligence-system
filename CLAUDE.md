@@ -3,12 +3,13 @@
 ## Purpose and current phase
 An AI-agent firm that looks for US small caps likely to move sharply on real catalysts, built in measured stages
 (docs/00-vision.md); it does not trade yet. **State, commands, open issues and the plan: docs/status.md.** Since
-2026-11-04 (D50): one repository, one branch (`main`); cohort c1 has ended (D48); the next live run opens a new cohort;
-the measurement freeze is lifted; the plan's Phase 2 (measurement and budget) is next.
+2026-11-04 (D50): one repository, one branch (`main`); cohort c1 has ended (D48); the measurement freeze is lifted.
+Phase 2 (D51) is built: a $100 monthly LLM cap in code, prices no clock can lose, and the trade (open entry, exit rule,
+costs) as the primary measure; the next live run opens cohort `78a0443ad95724e5`.
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D50).
+   versions/v0 → decisions/ (0002: D1–D51).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)
