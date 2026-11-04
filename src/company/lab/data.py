@@ -2,9 +2,12 @@
 in data/lab.db (plain sqlite3: bulk writes). The fetch is resumable: a chunk of symbols is marked done only when every
 request of it answered; a rerun skips done chunks and repeats the rest.
 
-Universe (rules of thumb, stated in the report): US equities on NYSE, NASDAQ or NYSE American, plain symbols of 1-5
-letters, and no fund, trust, warrant, right, unit, note, preferred or SPAC (by name). The price, volume and size limits
-are applied per day in the study, from the bars themselves.
+Universe (rules of thumb, stated in the report): US equities on NYSE, NASDAQ, NYSE American or OTC, plain symbols of
+1-5 letters, and no fund, trust, warrant, right, unit, note, preferred or SPAC (by name). OTC is in because the asset
+list gives each symbol's current exchange: a stock delisted from NASDAQ is listed as OTC (16,267 of 19,133 inactive
+symbols on 2026-11-05, among them former NASDAQ names), and leaving them out would be survivorship bias. The SIP feed
+has exchange trades only, so a pink-sheet-only name adds few bars, and the study's daily price and volume limits apply
+to every name.
 """
 from __future__ import annotations
 
@@ -15,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-EXCHANGES = frozenset({"NYSE", "NASDAQ", "AMEX"})
+EXCHANGES = frozenset({"NYSE", "NASDAQ", "AMEX", "OTC"})
 SYMBOL = re.compile(r"[A-Z]{1,5}")
 EXCLUDED_NAME = re.compile(r"\b(ETFs?|ETNs?|Funds?|Trust|Warrants?|Rights?|Units?|Acquisition|Notes?|Preferred|"
                            r"Debentures?|Depositary Preferred)\b", re.I)
@@ -29,8 +32,8 @@ SCHEMA = (
     "PRIMARY KEY (symbol, day)) WITHOUT ROWID",
     "CREATE TABLE IF NOT EXISTS splits (symbol TEXT, ex_date TEXT, kind TEXT, old_rate REAL, new_rate REAL, "
     "PRIMARY KEY (symbol, ex_date, kind))",
-    "CREATE TABLE IF NOT EXISTS chunks (key TEXT PRIMARY KEY, symbols INTEGER, bars INTEGER, splits INTEGER, "
-    "done_at TEXT)",
+    "CREATE TABLE IF NOT EXISTS fetched (symbol TEXT, start TEXT, end TEXT, bars INTEGER, done_at TEXT, "
+    "PRIMARY KEY (symbol, start, end))",
     "CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)",
 )
 
@@ -53,8 +56,8 @@ def eligible(asset: Any) -> bool:
 class FetchSummary:
     assets: dict[str, int] = field(default_factory=dict)       # status -> count
     eligible: int = 0
-    chunks_done: int = 0
-    chunks_skipped: int = 0
+    symbols_done: int = 0
+    symbols_skipped: int = 0                  # fetched by an earlier run for the same start..end
     chunks_failed: int = 0
     bars: int = 0
     splits: int = 0
@@ -63,7 +66,8 @@ class FetchSummary:
 
     def lines(self) -> list[str]:
         return [f"assets: {self.assets}; eligible symbols {self.eligible}",
-                f"chunks: {self.chunks_done} fetched, {self.chunks_skipped} already done, {self.chunks_failed} failed",
+                f"symbols: {self.symbols_done} fetched, {self.symbols_skipped} already done; {self.chunks_failed} "
+                f"chunks failed (fetched again by the next run)",
                 f"stored: {self.bars} bars, {self.splits} splits; Alpaca requests {self.requests}",
                 *[f"error: {e}" for e in self.errors[:20]]]
 
@@ -85,12 +89,12 @@ def fetch(conn: sqlite3.Connection, client: Any, start: dt.date, end: dt.date,
     conn.commit()
     out.eligible = len(universe)
     symbols = sorted(universe | {BENCHMARK})
-    chunks = [symbols[i:i + CHUNK] for i in range(0, len(symbols), CHUNK)]
+    done = {r[0] for r in conn.execute("SELECT symbol FROM fetched WHERE start = ? AND end = ?",
+                                       (start.isoformat(), end.isoformat()))}
+    todo = [s for s in symbols if s not in done]
+    out.symbols_skipped = len(symbols) - len(todo)
+    chunks = [todo[i:i + CHUNK] for i in range(0, len(todo), CHUNK)]
     for n, chunk in enumerate(chunks, 1):
-        key = f"{start}:{end}:{chunk[0]}-{chunk[-1]}:{len(chunk)}"
-        if conn.execute("SELECT 1 FROM chunks WHERE key = ?", (key,)).fetchone():
-            out.chunks_skipped += 1
-            continue
         got = client.daily_bars(chunk, start, end)
         splits, used, split_errors = client.splits(chunk, start, end)
         out.requests += got.requests + used
@@ -106,9 +110,13 @@ def fetch(conn: sqlite3.Connection, client: Any, start: dt.date, end: dt.date,
             out.chunks_failed += 1
             out.errors += [f"chunk {chunk[0]}-{chunk[-1]}: {e}" for e in errors]
         else:
-            conn.execute("INSERT INTO chunks VALUES (?, ?, ?, ?, ?)",
-                         (key, len(chunk), len(rows), len(splits), dt.datetime.now(dt.timezone.utc).isoformat()))
-            out.chunks_done += 1
+            per = {s: 0 for s in chunk}
+            for r in rows:
+                per[r[0]] = per.get(r[0], 0) + 1
+            stamp = dt.datetime.now(dt.timezone.utc).isoformat()
+            conn.executemany("INSERT OR REPLACE INTO fetched VALUES (?, ?, ?, ?, ?)",
+                             [(s, start.isoformat(), end.isoformat(), per[s], stamp) for s in chunk])
+            out.symbols_done += len(chunk)
         conn.commit()
         progress(f"chunk {n}/{len(chunks)} ({chunk[0]}-{chunk[-1]}): {len(rows)} bars, {len(splits)} splits"
                  + (f", {len(errors)} errors" if errors else ""))

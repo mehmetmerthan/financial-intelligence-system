@@ -53,7 +53,8 @@ def test_an_asset_answer_that_is_not_a_list_is_an_error(tmp_path):
 
 def test_the_universe_keeps_plain_common_stocks():
     assert eligible(asset("ABCD")) and eligible(asset("XYZ", "Xyz Holdings Ltd American Depositary Shares", "NYSE"))
-    for a in (asset("ABCD", exchange="OTC"), asset("AB.C"), asset("ABCDEF"), asset("SPYX", "SPDR S&P ETF Trust", "ARCA"),
+    assert eligible(asset("TBIO", "Telesis Bio Inc Common Stock", "OTC", "inactive"))     # delisted to OTC: kept
+    for a in (asset("ABCD", exchange="ARCA"), asset("AB.C"), asset("ABCDEF"), asset("SPYX", "SPDR S&P ETF Trust", "ARCA"),
               asset("SPAC", "Sky Acquisition Corp"), asset("WRNT", "Xyz Corp Warrants"), asset("BOND", "Xyz 5% Notes")):
         assert not eligible(a), a
 
@@ -99,8 +100,10 @@ def test_the_fetch_stores_the_universe_and_resumes(tmp_path):
     assert client.asked == [("ABCD", "GONE", "SPY")] and out.chunks_failed == 1 and "HTTP 500" in out.errors[0]
     client.fail = set()
     again = fetch(conn, client, DAY0, DAYS[-1])
-    assert again.chunks_done == 1 and again.bars == 3 * len(DAYS)
-    assert fetch(conn, client, DAY0, DAYS[-1]).chunks_skipped == 1                 # done chunks are not fetched again
+    assert again.symbols_done == 3 and again.bars == 3 * len(DAYS)
+    last = fetch(conn, client, DAY0, DAYS[-1])
+    assert last.symbols_skipped == 3 and last.symbols_done == 0 and len(client.asked) == 2   # done symbols: not again
+    assert conn.execute("SELECT bars FROM fetched WHERE symbol = 'GONE'").fetchone() == (len(DAYS),)
     assert conn.execute("SELECT COUNT(*) FROM assets WHERE eligible = 1").fetchone() == (2,)
     conn.close()
 
