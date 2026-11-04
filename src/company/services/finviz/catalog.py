@@ -20,17 +20,17 @@ COLUMN_REF = "screener.custom_column"
 
 
 def find_root(start: Path | None = None) -> Path:
-    """Repository root: env FINVIZ_MAP_ROOT, else the first parent of this package holding catalog/capabilities.json."""
-    env = os.environ.get("FINVIZ_MAP_ROOT")
+    """Repository root: env CATALYST_ROOT, else the first parent of this package holding catalog/capabilities.json."""
+    env = os.environ.get("CATALYST_ROOT")
     if env:
         root = Path(env).resolve()
         if not (root / ROOT_MARKER).exists():
-            raise FileNotFoundError(f"FINVIZ_MAP_ROOT={env} has no {ROOT_MARKER}")
+            raise FileNotFoundError(f"CATALYST_ROOT={env} has no {ROOT_MARKER}")
         return root
     for d in (start or Path(__file__).resolve()).parents:
         if (d / ROOT_MARKER).exists():
             return d
-    raise FileNotFoundError(f"no {ROOT_MARKER} above {start or __file__}; set FINVIZ_MAP_ROOT")
+    raise FileNotFoundError(f"no {ROOT_MARKER} above {start or __file__}; set CATALYST_ROOT")
 
 
 def nearest(value: Any, choices: list[str], n: int = 5) -> list[str]:

@@ -103,7 +103,7 @@ limits:                               # operational limits (the analyst's input 
 sec:                                  # SEC EDGAR: the filed exhibit of a press release (fallback)
   contact_email_env: SEC_CONTACT_EMAIL  # the .env variable with the owner's contact address (never in git); unset,
                                         # this source is off. EDGAR requires a User-Agent with a contact address
-  user_agent: "finvizz-map news reader {email}"
+  user_agent: "catalyst-capital news reader {email}"
   base_url: https://www.sec.gov
   data_url: https://data.sec.gov
   forms: [8-K, 6-K]

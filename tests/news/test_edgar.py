@@ -87,7 +87,7 @@ def test_the_contact_comes_from_the_environment_and_the_user_agent_names_it(tmp_
     on = Edgar.from_env(SEC, {"SEC_CONTACT_EMAIL": " owner@example.com "}, tmp_path / "edgar")
     assert not off.enabled and "(.env SEC_CONTACT_EMAIL)" in off.press_releases("OPK", D("2026-10-14"),
                                                                                   D("2026-10-16")).note
-    assert on.enabled and on._client.headers["User-Agent"] == "finvizz-map news reader owner@example.com"
+    assert on.enabled and on._client.headers["User-Agent"] == "catalyst-capital news reader owner@example.com"
     assert on._client.headers["Accept-Encoding"] == "gzip, deflate" and SEC.min_delay_s >= 0.1    # <= 10 per second
 
 

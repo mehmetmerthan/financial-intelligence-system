@@ -93,7 +93,7 @@ The AI chooses the filters itself. The flow is: `list_filters`, then `describe_f
 ```python
 from company.services.finviz import FinvizGateway, ValidationError
 
-gw = FinvizGateway()                                  # repo root found automatically (or FINVIZ_MAP_ROOT)
+gw = FinvizGateway()                                  # repo root found automatically (or CATALYST_ROOT)
 q = gw.get_quote("MSFT")                              # pydantic model; q.to_dict() for JSON
 q.snapshot.market_cap, q.snapshot.earnings_is_upcoming
 news = gw.get_news("MSFT", limit=10, since_days=2)    # same page -> served from the cache, 0 requests

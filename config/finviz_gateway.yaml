@@ -1,5 +1,5 @@
 # Finviz gateway settings (docs/history/briefs/FINVIZ_GATEWAY_PROMPT.md §4.1) - read by src/company/services/finviz/gateway.py.
-# Paths are relative to the repository root (env FINVIZ_MAP_ROOT overrides the root).
+# Paths are relative to the repository root (env CATALYST_ROOT overrides the root).
 
 base_url: https://finviz.com
 user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"

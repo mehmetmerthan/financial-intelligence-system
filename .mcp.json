@@ -5,9 +5,8 @@
       "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
     },
     "finviz": {
-      "command": "C:/Projects/Finance/finvizz-map/.venv/Scripts/python.exe",
-      "args": ["-m", "company.services.finviz.mcp_server"],
-      "env": {"FINVIZ_MAP_ROOT": "C:/Projects/Finance/finvizz-map"}
+      "command": "C:/Projects/Finance/finance company/.venv/Scripts/python.exe",
+      "args": ["-m", "company.services.finviz.mcp_server"]
     }
   }
 }

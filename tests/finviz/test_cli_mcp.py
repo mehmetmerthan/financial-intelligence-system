@@ -12,7 +12,7 @@ from .conftest import ROOT
 
 
 def cli(*args, data_dir):
-    env = {**os.environ, "FINVIZ_MAP_ROOT": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "CATALYST_ROOT": str(ROOT), "PYTHONIOENCODING": "utf-8"}
     return subprocess.run([sys.executable, "-m", "company.services.finviz.cli", *args], capture_output=True,
                           text=True, encoding="utf-8", timeout=120, cwd=data_dir, env=env)
 
@@ -48,7 +48,7 @@ def test_mcp_server_over_stdio(tmp_path):
 
     async def go():
         params = StdioServerParameters(command=sys.executable, args=["-m", "company.services.finviz.mcp_server"],
-                                       env={"FINVIZ_MAP_ROOT": str(ROOT)}, cwd=str(tmp_path))
+                                       env={"CATALYST_ROOT": str(ROOT)}, cwd=str(tmp_path))
         async with stdio_client(params) as (r, w):
             async with ClientSession(r, w) as s:
                 init = await s.initialize()

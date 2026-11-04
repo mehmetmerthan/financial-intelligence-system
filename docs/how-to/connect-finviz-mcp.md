@@ -3,7 +3,7 @@
 The gateway runs as a local MCP server on stdio:
 
 ```
-C:\Projects\Finance\finvizz-map\.venv\Scripts\python.exe -m company.services.finviz.mcp_server
+"C:\Projects\Finance\finance company\.venv\Scripts\python.exe" -m company.services.finviz.mcp_server
 ```
 
 It provides:
@@ -18,7 +18,7 @@ All calls go through `FinvizGateway`, so its delay, cache, caps and circuit brea
 ## Prerequisite (once)
 
 ```
-cd C:\Projects\Finance\finvizz-map
+cd "C:\Projects\Finance\finance company"
 .venv\Scripts\python -m pip install -e ".[test]"
 ```
 
@@ -37,19 +37,21 @@ The project file `.mcp.json` already contains the server, next to the Playwright
 
 ```json
 "finviz": {
-  "command": "C:/Projects/Finance/finvizz-map/.venv/Scripts/python.exe",
-  "args": ["-m", "company.services.finviz.mcp_server"],
-  "env": {"FINVIZ_MAP_ROOT": "C:/Projects/Finance/finvizz-map"}
+  "command": "C:/Projects/Finance/finance company/.venv/Scripts/python.exe",
+  "args": ["-m", "company.services.finviz.mcp_server"]
 }
 ```
 
-1. Start Claude Code in `C:\Projects\Finance\finvizz-map`. Approve the project MCP server `finviz` when Claude Code
-   asks.
+The server finds the project folder from its own installation; the environment variable `CATALYST_ROOT` overrides
+it (only needed for an unusual setup).
+
+1. Start Claude Code in `C:\Projects\Finance\finance company`. Approve the project MCP server `finviz` when Claude
+   Code asks.
 2. Check the connection with `/mcp` inside the session, or with `claude mcp list` in a terminal.
 3. To use the gateway from another folder, register it for your user instead:
 
    ```
-   claude mcp add finviz --scope user -e FINVIZ_MAP_ROOT=C:/Projects/Finance/finvizz-map -- C:/Projects/Finance/finvizz-map/.venv/Scripts/python.exe -m company.services.finviz.mcp_server
+   claude mcp add finviz --scope user -- "C:/Projects/Finance/finance company/.venv/Scripts/python.exe" -m company.services.finviz.mcp_server
    ```
 
 ## Claude Desktop (Windows)
@@ -62,9 +64,8 @@ The project file `.mcp.json` already contains the server, next to the Playwright
    {
      "mcpServers": {
        "finviz": {
-         "command": "C:\\Projects\\Finance\\finvizz-map\\.venv\\Scripts\\python.exe",
-         "args": ["-m", "company.services.finviz.mcp_server"],
-         "env": {"FINVIZ_MAP_ROOT": "C:\\Projects\\Finance\\finvizz-map"}
+         "command": "C:\\Projects\\Finance\\finance company\\.venv\\Scripts\\python.exe",
+         "args": ["-m", "company.services.finviz.mcp_server"]
        }
      }
    }

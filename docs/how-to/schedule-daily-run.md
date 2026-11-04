@@ -45,9 +45,9 @@ Open Task Scheduler → **Create Task…** (not "Basic Task", which hides the se
 
 | Tab | Setting |
 |---|---|
-| General | Name `finviz-map company run-daily`; "Run only when user is logged on" (or "whether user is logged on or not" with your password) |
+| General | Name `catalyst-capital company run-daily`; "Run only when user is logged on" (or "whether user is logged on or not" with your password) |
 | Triggers | New → Daily, start 15:05, recur every 1 day |
-| Actions | New → Start a program. Program: `C:\Projects\Finance\finvizz-map\.venv\Scripts\company.exe`. Arguments: `run-daily --go`. Start in: `C:\Projects\Finance\finvizz-map` |
+| Actions | New → Start a program. Program (with the quotes; the path has a space): `"C:\Projects\Finance\finance company\.venv\Scripts\company.exe"`. Arguments: `run-daily --go`. Start in (without quotes): `C:\Projects\Finance\finance company` |
 | Settings | "If the task is already running, then the following rule applies": **Do not start a new instance**. "Stop the task if it runs longer than": 3 hours |
 
 **Never add `--force` or `--calibration` to the scheduled task.** `--force` exists for manual starts outside the
