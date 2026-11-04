@@ -11,6 +11,10 @@ cross-check against Finviz's Prev Close (the official close). Splits come from /
 
 One request at a time, at least `min_delay_s` apart; retries only for 429 and 5xx. Every request is appended to the web
 log (source alpaca).
+
+The asset list (D56, owner go 2026-11-05): one read-only request, GET /v2/assets on the host `assets_base_url` (the
+paper-trading host the keys belong to), for the Lab's survivorship-safe universe (active and delisted symbols). No other
+path on that host is used: no orders, positions or account (tests/test_architecture_company.py).
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ NY = ZoneInfo("America/New_York")
 SOURCE = "alpaca.sip.daily_bar"          # the label of every value taken from Alpaca's daily bars
 SPLITS_SOURCE = "alpaca.corporate_actions"
 SIP_DELAY = dt.timedelta(minutes=16)     # Basic plan: SIP data must end at least 15 minutes ago
+ASSETS_PATH = "/v2/assets"               # D56: the only path ever requested on the trading host (read-only list)
 
 
 class _Strict(BaseModel):
@@ -49,6 +54,7 @@ class AlpacaSettings(_Strict):
     retries: int = Field(ge=0)
     backoff_s: list[float]
     page_limit: int = Field(ge=1, le=10000)
+    assets_base_url: str                     # D56: GET /v2/assets only
 
 
 class PriceMeasurement(_Strict):
@@ -93,6 +99,16 @@ class Split:
         return self.new_rate / self.old_rate
 
 
+@dataclass(frozen=True)
+class Asset:
+    symbol: str
+    name: str
+    exchange: str
+    status: str                          # active | inactive (delisted or renamed)
+    asset_class: str
+    tradable: bool
+
+
 @dataclass
 class BarsResult:
     bars: dict[tuple[str, dt.date], Bar] = field(default_factory=dict)
@@ -122,9 +138,11 @@ class AlpacaBars:
         self.clock, self.sleep = clock, sleep
         self._now = now or (lambda: dt.datetime.now(dt.timezone.utc))
         self._last = -1e9
+        headers = {"APCA-API-KEY-ID": key_id, "APCA-API-SECRET-KEY": secret, "Accept": "application/json"}
         self._client = httpx.Client(base_url=settings.base_url.rstrip("/"), timeout=settings.timeout_s,
-                                    headers={"APCA-API-KEY-ID": key_id, "APCA-API-SECRET-KEY": secret,
-                                             "Accept": "application/json"}, transport=transport)
+                                    headers=headers, transport=transport)
+        self._assets_client = httpx.Client(base_url=settings.assets_base_url.rstrip("/"), timeout=60,
+                                           headers=headers, transport=transport)
 
     @classmethod
     def from_env(cls, settings: AlpacaSettings, environ: Mapping[str, str], **kw: Any) -> "AlpacaBars | None":
@@ -180,8 +198,24 @@ class AlpacaBars:
                 errors.append(f"splits {','.join(chunk)}: {type(e).__name__}: {e}")
         return found, counter.requests, errors
 
+    def assets(self, status: str) -> tuple[list[Asset], int]:
+        """Every US equity with this status (active | inactive) from the read-only asset list (D56) -> (assets,
+        requests)."""
+        if status not in ("active", "inactive"):
+            raise ValueError(f"asset status must be active or inactive, not {status!r}")
+        counter = BarsResult()
+        rows = self._get(ASSETS_PATH, {"status": status, "asset_class": "us_equity"}, counter,
+                         client=self._assets_client, base_url=self.s.assets_base_url)
+        if not isinstance(rows, list):
+            raise AlpacaError(f"the asset list is not a list: {type(rows).__name__}")
+        return [Asset(symbol=str(r.get("symbol", "")).upper(), name=str(r.get("name") or ""),
+                      exchange=str(r.get("exchange") or ""), status=str(r.get("status") or ""),
+                      asset_class=str(r.get("class") or ""), tradable=bool(r.get("tradable")))
+                for r in rows], counter.requests
+
     def close(self) -> None:
         self._client.close()
+        self._assets_client.close()
 
     # ------------------------------------------------------------------ internals
     def _window(self, start: dt.date, end: dt.date) -> tuple[dt.datetime, dt.datetime]:
@@ -199,16 +233,18 @@ class AlpacaBars:
             if not token:
                 return
 
-    def _get(self, path: str, params: dict[str, Any], counter: BarsResult) -> dict:
+    def _get(self, path: str, params: dict[str, Any], counter: BarsResult, client: Any = None,
+             base_url: str | None = None) -> Any:
         attempt = 0
+        client = client or self._client
         while True:
             wait = self._last + self.s.min_delay_s - self.clock()
             if wait > 0:
                 self.sleep(wait)
             t0 = self.clock()
-            url = f"{self.s.base_url.rstrip('/')}{path}"
+            url = f"{(base_url or self.s.base_url).rstrip('/')}{path}"
             try:
-                r = self._client.get(path, params=params)
+                r = client.get(path, params=params)
             except httpx.HTTPError as e:
                 self._last = self.clock()
                 counter.requests += 1

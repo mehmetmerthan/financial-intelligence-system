@@ -5,6 +5,7 @@ The network allowlist and the finviz.com rule live in tests/finviz/test_architec
 from __future__ import annotations
 
 import ast
+import os
 import re
 from pathlib import Path
 
@@ -30,8 +31,9 @@ PROVIDER_SDKS = {"anthropic", "openai"}
 # "alpaca" left the list on 2026-10-16 (owner decision, D47): Alpaca is the market-data source for daily bars; its
 # trading API stays out (test_alpaca_is_market_data_only).
 BROKER_PARTS = {"broker", "brokers", "trading", "orders"}
-ALPACA_TRADING = re.compile(r"(paper-)?api\.alpaca\.markets|/v2/(orders|positions|account)\b|submit_order|"
-                            r"TradingClient", re.I)
+ALPACA_TRADING = re.compile(r"/v2/(orders|positions|account|watchlists|options)\b|submit_order|TradingClient|"
+                            r"live_trading|api\.alpaca\.markets/v2/(?!assets)", re.I)
+TRADING_HOST = re.compile(r"(paper-)?api\.alpaca\.markets")
 BROKER_MODULES = {"alpaca", "alpaca_trade_api", "ib_insync", "ibapi", "ccxt", "robin_stocks", "schwab",
                   "tda", "tdameritrade", "webull", "tastytrade", "ib_async"}
 
@@ -101,13 +103,20 @@ def test_no_broker_or_trading_code_exists():
 
 
 def test_alpaca_is_market_data_only():
-    """D47: one module talks to Alpaca, only to its market-data host; no trading endpoint, client or order appears."""
+    """D47, D56: one module talks to Alpaca: its market-data host, and on the trading host only the read-only asset
+    list (GET /v2/assets); no order, position, account, trading client or other path appears."""
     named = sorted(str(p.relative_to(ROOT)) for p in SRC.rglob("*.py") if "alpaca" in p.stem.lower())
     assert named == [str((SRC / "services" / "prices" / "alpaca.py").relative_to(ROOT))]
     texts = [(p, p.read_text(encoding="utf-8")) for p in [*SRC.rglob("*.py"), *(ROOT / "config").glob("*.yaml")]]
     assert [str(p.relative_to(ROOT)) for p, t in texts if ALPACA_TRADING.search(t)] == []
     prices = (ROOT / "config" / "prices.yaml").read_text(encoding="utf-8")
     assert re.search(r"^\s*base_url:\s*https://data\.alpaca\.markets\s*$", prices, re.M)
+    host_lines = [(str(p.relative_to(ROOT)), line.strip()) for p, t in texts for line in t.splitlines()
+                  if TRADING_HOST.search(line)]
+    assert host_lines == [("config/prices.yaml".replace("/", os.sep), "assets_base_url: https://paper-api.alpaca.markets")]
+    code = (SRC / "services" / "prices" / "alpaca.py").read_text(encoding="utf-8")
+    assert re.findall(r'"(/v\d[^"]*)"', code) == ["/v2/assets", "/v2/stocks/bars", "/v1/corporate-actions"]
+    assert code.count("self._assets_client") == 3            # created, used once (GET /v2/assets), closed
 
 
 def test_every_agent_config_points_to_existing_parts():

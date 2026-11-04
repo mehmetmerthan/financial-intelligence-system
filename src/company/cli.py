@@ -6,8 +6,10 @@
   company status [--dry-run]
   company rehearsal --go [--max-candidates N]
   company ask "<request>" --go [--max-candidates N]
+  company lab fetch --go [--start DATE] [--end DATE]
+  company lab study [--holdout-from DATE]
 
-The commands that can make live requests (run-daily, measure, rehearsal, ask) refuse without --go, before
+The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
 
 Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
@@ -47,11 +49,11 @@ def _company(args: argparse.Namespace):
     return company
 
 
-def _refused_without_go(args: argparse.Namespace) -> bool:
+def _refused_without_go(args: argparse.Namespace, what: str = "Finviz page loads, LLM API calls") -> bool:
     """The first check of every live command: without --go nothing is built, loaded, written or locked (D41)."""
     if args.go:
         return False
-    print(f"company {args.command} can make live requests (Finviz page loads, LLM API calls) and runs only with --go, "
+    print(f"company {args.command} can make live requests ({what}) and runs only with --go, "
           "the owner's go for this run (docs/decisions/0002 D41); refused, nothing was done", file=sys.stderr)
     return True
 
@@ -141,7 +143,36 @@ def parser() -> argparse.ArgumentParser:
     ak.add_argument("--max-candidates", type=int, help="candidates for this request (default 8)")
     _go(ak)
     ak.set_defaults(func=cmd_ask)
+
+    lab = sub.add_parser("lab", help="the Lab's event studies on Alpaca's daily bars (D56)")
+    lab_sub = lab.add_subparsers(dest="lab_command", required=True)
+    lf = lab_sub.add_parser("fetch", help="Alpaca's asset list and the universe's daily bars into data/lab.db "
+                                          "(Alpaca only; resumable)")
+    lf.add_argument("--start", help="first session (default 2024-01-01)")
+    lf.add_argument("--end", help="last session (default: yesterday, New York)")
+    _go(lf)
+    ls = lab_sub.add_parser("study", help="the event studies on data/lab.db (offline); report in data/reports/lab/")
+    ls.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    lab.set_defaults(func=cmd_lab)
     return p
+
+
+def cmd_lab(args: argparse.Namespace) -> int:
+    day = lambda v: dt.date.fromisoformat(v) if v else None      # noqa: E731
+    if args.lab_command == "fetch":
+        args.command = "lab fetch"
+        if _refused_without_go(args, "Alpaca market-data requests and its asset list"):
+            return 2
+    from company.lab.commands import fetch_command, study_command
+    paths = Paths.default()
+    if args.lab_command == "fetch":
+        _logging(paths)
+        code, lines = fetch_command(paths, day(args.start), day(args.end))
+    else:
+        code, lines = study_command(paths, day(args.holdout_from))
+    for line in lines:
+        print(line)
+    return code
 
 
 def cmd_ask(args: argparse.Namespace) -> int:

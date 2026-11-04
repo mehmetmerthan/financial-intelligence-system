@@ -18,6 +18,9 @@ alpaca:
   retries: 2                          # 429 and 5xx only
   backoff_s: [2, 6]
   page_limit: 10000                   # bars per response page (the documented maximum)
+  # D56 (owner go 2026-11-05): the read-only asset list, GET /v2/assets only, for the Lab's universe with delisted
+  # symbols. The keys are paper-trading keys (the live host answered 401); nothing else is requested on this host.
+  assets_base_url: https://paper-api.alpaca.markets
 
 measurement:
   close_check_threshold_pct: 0.5      # flag a Finviz close and an Alpaca close that differ by more than this

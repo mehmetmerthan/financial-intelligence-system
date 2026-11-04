@@ -27,6 +27,8 @@ LIVE = [
     ["rehearsal", "--max-candidates", "3"],
     ["ask", "biotech under $10"],
     ["ask", "biotech under $10", "--max-candidates", "3"],
+    ["lab", "fetch"],
+    ["lab", "fetch", "--start", "2024-01-01"],
 ]
 
 
@@ -62,7 +64,8 @@ def test_a_live_command_without_go_refuses_and_touches_nothing(argv, tripwires, 
     assert cli.main(argv) == 2
     assert tripwires == []
     err = capsys.readouterr().err
-    assert f"company {argv[0]} can make live requests" in err and "--go" in err and "nothing was done" in err
+    name = "lab fetch" if argv[0] == "lab" else argv[0]
+    assert f"company {name} can make live requests" in err and "--go" in err and "nothing was done" in err
 
 
 def test_max_candidates_without_dry_run_is_refused_before_anything_else(tripwires, capsys):

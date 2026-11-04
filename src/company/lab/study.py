@@ -1,0 +1,256 @@
+"""Event studies (Phase 6 step 1, D56): how the firm's trade (buy at the next open, the rules of
+config/measurement.yaml, the assumed costs) has done after simple price-and-volume events in small caps, before any
+agent looks at them. The results are the base rates the agents must beat.
+
+Per symbol and session t (a completed session whose previous session also has a bar):
+- universe on t, from the bars only: close >= $1, 20-session average volume >= 200,000 shares (the screen rules of
+  config/finviz_rules.yaml), 20-session average dollar volume <= $100 million (a stand-in for "small cap": the
+  market-cap history is not in the data);
+- events: `gainer_rvol` (close +10 % or more over the previous close on 3 x the average volume or more), `gap_up_rvol`
+  (open +10 % or more, 3 x volume), `loser_rvol` (close -10 % or less, 3 x volume), and `baseline`, a fixed 1-in-40
+  sample of all universe days (the unconditional rate);
+- the trade: entry at the open of the next session (SPY's bars give the sessions), then Audit's `first_exit` and
+  `round_trip_cost` (dollar volume of session t), SPY from the entry open to the exit close. A symbol whose bars end
+  before the time exit leaves at its last close (delisted names stay in); no bar on the entry session is `no_entry`;
+  an event whose window touches a split ex-date is left out and counted (raw prices).
+
+Statistics per setup, rule and period (all; in-sample before `holdout_from`; holdout from it): trades, days, mean and
+median net return, win rate, mean excess over SPY, average cost, exits; a 95 % interval of the mean from a bootstrap
+that resamples whole entry days (events of one day move together).
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import random
+import statistics
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from company.departments.audit.exits import DayBar, Exit, Rule, first_exit
+from company.departments.audit.trades import CostSettings, round_trip_cost
+
+from .data import BENCHMARK, bars_of, splits_by_symbol, symbols_with_bars
+
+LOOKBACK = 20
+MIN_PRICE, MIN_AVG_VOLUME, MAX_AVG_DOLLAR_VOLUME = 1.0, 200_000, 100e6
+MOVE, RVOL = 0.10, 3.0
+BASELINE_EVERY = 40
+SETUPS = ("gainer_rvol", "gap_up_rvol", "loser_rvol", "baseline")
+PRICE_BUCKETS = ((5.0, "< $5"), (20.0, "$5-20"), (float("inf"), ">= $20"))
+BOOTSTRAP = 1000
+
+
+@dataclass(frozen=True)
+class LabTrade:
+    setup: str
+    symbol: str
+    signal: dt.date
+    entry: dt.date
+    rule: str
+    entry_open: float
+    exit_at: dt.date
+    exit_reason: str
+    gross: float
+    cost: float
+    net: float
+    spy: float
+    excess: float
+
+
+@dataclass
+class StudyResult:
+    trades: list[LabTrade] = field(default_factory=list)
+    counts: Counter = field(default_factory=Counter)
+    first: dt.date | None = None
+    last: dt.date | None = None
+
+
+def sampled(symbol: str, day: dt.date) -> bool:
+    """The fixed 1-in-BASELINE_EVERY sample of universe days (the same on every run)."""
+    h = int(hashlib.sha256(f"{symbol}:{day.isoformat()}".encode()).hexdigest()[:8], 16)
+    return h % BASELINE_EVERY == 0
+
+
+def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: dict[dt.date, int],
+              splits: list[dt.date], rules: list[Rule], costs: CostSettings, spy: dict[dt.date, tuple],
+              out: StudyResult) -> None:
+    days = [dt.date.fromisoformat(r[0]) for r in rows]
+    pos = {d: k for k, d in enumerate(days)}
+    longest = max(r.horizon for r in rules)
+    for i in range(LOOKBACK, len(rows)):
+        d = days[i]
+        si = index.get(d)
+        if si is None or si == 0 or days[i - 1] != sessions[si - 1]:
+            continue
+        _, o, _h, _l, c, v = rows[i]
+        pc = rows[i - 1][4]
+        if not (o and c and pc and v is not None):
+            continue
+        window = rows[i - LOOKBACK:i]
+        avg_volume = sum(r[5] or 0 for r in window) / LOOKBACK
+        avg_dollar = sum((r[4] or 0) * (r[5] or 0) for r in window) / LOOKBACK
+        if c < MIN_PRICE or avg_volume < MIN_AVG_VOLUME or avg_dollar > MAX_AVG_DOLLAR_VOLUME:
+            continue
+        out.counts["universe_days"] += 1
+        rvol = v / avg_volume
+        setups = [name for name, hit in (("gainer_rvol", rvol >= RVOL and c / pc - 1 >= MOVE),
+                                         ("gap_up_rvol", rvol >= RVOL and o / pc - 1 >= MOVE),
+                                         ("loser_rvol", rvol >= RVOL and c / pc - 1 <= -MOVE),
+                                         ("baseline", sampled(symbol, d))) if hit]
+        if not setups:
+            continue
+        if si + 1 + longest >= len(sessions):
+            out.counts.update(f"{s}:incomplete" for s in setups)
+            continue
+        entry = sessions[si + 1]
+        last_exit = sessions[si + 1 + longest]
+        if any(days[i - LOOKBACK] < x <= last_exit for x in splits):
+            out.counts.update(f"{s}:split_excluded" for s in setups)
+            continue
+        k = pos.get(entry)
+        if k is None or not rows[k][1]:
+            out.counts.update(f"{s}:no_entry" for s in setups)
+            continue
+        entry_open = rows[k][1]
+        cost = round_trip_cost(entry_open, c * v, costs)
+        for rule in rules:
+            time_exit = sessions[si + 1 + rule.horizon]
+            path: list[DayBar] = []
+            for j in range(k, len(rows)):
+                if days[j] > time_exit:
+                    break
+                _, oj, hj, lj, cj, _vj = rows[j]
+                path.append(DayBar(days[j], entry_open if j == k else oj, hj, lj, cj))
+            ex: Exit | None = first_exit(entry_open, path, rule)
+            if ex is None:
+                last = path[-1]
+                ex = Exit(last.session, last.close, "time" if last.session == time_exit else "last_close")
+            spy_in, spy_out = spy.get(entry), spy.get(ex.session)
+            if spy_in is None or spy_out is None:
+                out.counts["spy_missing"] += 1
+                continue
+            gross = ex.price / entry_open - 1
+            net = gross - cost
+            spy_ret = spy_out[1] / spy_in[0] - 1
+            for s in setups:
+                out.trades.append(LabTrade(s, symbol, d, entry, rule.name, entry_open, ex.session, ex.reason, gross,
+                                           cost, net, spy_ret, net - spy_ret))
+        out.counts.update(f"{s}:traded" for s in setups)
+
+
+def run_study(conn: Any, rules: list[Rule], costs: CostSettings) -> StudyResult:
+    out = StudyResult()
+    spy_rows = bars_of(conn, BENCHMARK)
+    spy = {dt.date.fromisoformat(r[0]): (r[1], r[4]) for r in spy_rows if r[1] and r[4]}
+    sessions = sorted(spy)
+    if len(sessions) < LOOKBACK + 2:
+        raise ValueError(f"the Lab has {len(sessions)} SPY sessions; fetch the bars first (company lab fetch --go)")
+    out.first, out.last = sessions[0], sessions[-1]
+    index = {d: i for i, d in enumerate(sessions)}
+    splits = splits_by_symbol(conn)
+    for symbol in symbols_with_bars(conn):
+        if symbol == BENCHMARK:
+            continue
+        out.counts["symbols"] += 1
+        events_of(symbol, bars_of(conn, symbol), sessions, index, splits.get(symbol, []), rules, costs, spy, out)
+    return out
+
+
+# ----------------------------------------------------------------------------- statistics
+def day_bootstrap(trades: list[LabTrade], seed: int = 7) -> tuple[float, float]:
+    """95 % interval of the mean net return, resampling whole entry days."""
+    by_day: dict[dt.date, list[float]] = defaultdict(list)
+    for t in trades:
+        by_day[t.entry].append(t.net)
+    groups = [(sum(v), len(v)) for v in by_day.values()]
+    if len(groups) < 2:
+        return float("nan"), float("nan")
+    rng = random.Random(seed)
+    means = []
+    for _ in range(BOOTSTRAP):
+        total = n = 0
+        for _k in range(len(groups)):
+            s, c = groups[rng.randrange(len(groups))]
+            total += s
+            n += c
+        means.append(total / n)
+    means.sort()
+    return means[int(0.025 * BOOTSTRAP)], means[int(0.975 * BOOTSTRAP) - 1]
+
+
+def summary(trades: list[LabTrade]) -> dict[str, Any]:
+    if not trades:
+        return {"n": 0}
+    nets = [t.net for t in trades]
+    low, high = day_bootstrap(trades)
+    exits = Counter(t.exit_reason for t in trades)
+    return {"n": len(trades), "days": len({t.entry for t in trades}), "mean": statistics.fmean(nets),
+            "median": statistics.median(nets), "win": sum(x > 0 for x in nets) / len(nets),
+            "excess": statistics.fmean(t.excess for t in trades), "cost": statistics.fmean(t.cost for t in trades),
+            "gross": statistics.fmean(t.gross for t in trades), "low": low, "high": high,
+            "exits": {k: exits[k] / len(trades) for k in ("stop", "target", "time", "last_close")}}
+
+
+def pct(x: float) -> str:
+    return "—" if x != x else f"{x * 100:+.2f} %"
+
+
+def report(result: StudyResult, rules: list[Rule], primary: str, holdout_from: dt.date) -> str:
+    periods = (("all", lambda t: True), (f"before {holdout_from}", lambda t: t.entry < holdout_from),
+               (f"from {holdout_from} (holdout)", lambda t: t.entry >= holdout_from))
+    lines = [f"# Lab: event studies of the firm's trade ({dt.date.today()})", "",
+             f"Data: Alpaca daily bars (raw, SIP), {result.first} to {result.last}, {result.counts['symbols']} symbols "
+             f"with bars, active and delisted (D56); {result.counts['universe_days']:,} universe days.",
+             "Universe per day: close >= $1, 20-session average volume >= 200,000, 20-session average dollar volume <= "
+             "$100 million (a stand-in for small caps). Entry at the next session's open; exits and costs as in "
+             "config/measurement.yaml (assumed costs). Returns are net of costs; 'vs SPY' subtracts SPY's return over "
+             "the same holding period. Intervals: 95 %, bootstrap over entry days.", "",
+             "Counts per setup: " + "; ".join(
+                 f"{s}: traded {result.counts[f'{s}:traded']}, no entry {result.counts[f'{s}:no_entry']}, split "
+                 f"excluded {result.counts[f'{s}:split_excluded']}, too recent {result.counts[f'{s}:incomplete']}"
+                 for s in SETUPS), ""]
+    head = ("| Setup | Rule | Period | Trades | Days | Mean net | 95 % interval | Median | Win rate | vs SPY | Avg cost | "
+            "Stop / target / time / last close |")
+    lines += ["## Results", "", head, "|" + "---|" * 12]
+    for s in SETUPS:
+        for rule in rules:
+            for label, keep in periods:
+                sel = [t for t in result.trades if t.setup == s and t.rule == rule.name and keep(t)]
+                m = summary(sel)
+                if not m["n"]:
+                    continue
+                e = m["exits"]
+                lines.append(f"| {s} | {rule.name}{' (primary)' if rule.name == primary else ''} | {label} | {m['n']} | "
+                             f"{m['days']} | {pct(m['mean'])} | {pct(m['low'])} to {pct(m['high'])} | "
+                             f"{pct(m['median'])} | {m['win'] * 100:.0f} % | {pct(m['excess'])} | {pct(m['cost'])} | "
+                             f"{e['stop'] * 100:.0f} / {e['target'] * 100:.0f} / {e['time'] * 100:.0f} / "
+                             f"{e['last_close'] * 100:.0f} % |")
+    lines += ["", f"## The primary rule by entry price ({primary}, all periods)", "",
+              "| Setup | Price | Trades | Mean net | 95 % interval | Win rate | Avg cost |", "|---|---|---|---|---|---|---|"]
+    for s in SETUPS:
+        lower = 0.0
+        for upper, label in PRICE_BUCKETS:
+            sel = [t for t in result.trades if t.setup == s and t.rule == primary and lower <= t.entry_open < upper]
+            lower = upper
+            m = summary(sel)
+            if m["n"]:
+                lines.append(f"| {s} | {label} | {m['n']} | {pct(m['mean'])} | {pct(m['low'])} to {pct(m['high'])} | "
+                             f"{m['win'] * 100:.0f} % | {pct(m['cost'])} |")
+    lines += ["", "Read with care: the costs are assumptions, daily bars cannot order a day's high and low (both levels "
+              "in one bar count as the stop), and the universe is a price-and-volume stand-in without market caps or "
+              "news. Four setups are reported, all fixed before the data was read; none was chosen after the fact.", ""]
+    return "\n".join(lines)
+
+
+def write_trades(path: Path, trades: list[LabTrade]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(LabTrade.__dataclass_fields__.keys())
+        for t in trades:
+            w.writerow([t.setup, t.symbol, t.signal, t.entry, t.rule, f"{t.entry_open:.4f}", t.exit_at, t.exit_reason,
+                        f"{t.gross:.6f}", f"{t.cost:.6f}", f"{t.net:.6f}", f"{t.spy:.6f}", f"{t.excess:.6f}"])
