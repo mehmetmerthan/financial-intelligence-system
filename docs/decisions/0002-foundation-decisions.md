@@ -130,7 +130,8 @@ could make its screens broad and weaken the baseline; the CEO's prompt explains 
 target definitions and filter or signal codes out of the prompts.
 
 **D43. The universe is enforced on every screen (owner decision 2026-10-10).** US-listed stocks only, without funds or
-shell companies, with a market cap of $50M–$2B, a price over $1 and an average volume over 200,000 shares.
+shell companies, with a market cap of $50M–$2B, a price over $1 ($5 since D57) and an average volume over
+200,000 shares.
 `config/finviz_rules.yaml` holds the mandatory filters `cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200` and
 `ind_stocksonlyspac` (free catalog options; Finviz renamed it `industry_stocksexshell` on 2026-10-21, D48) and the
 row bound `market_cap >= 50,000,000` (since 2026-10-26, D49, also `prev_close >= 1`: the $1 floor on the last close;
@@ -368,4 +369,25 @@ widens D47 by one request.
   - *Meaning:* buying small caps that moved on volume at the next open loses money on average after costs. The firm's
     agents must pick the minority that keeps going, and their picks are judged against these base rates (about −2 %
     per trade), not against zero. A higher price floor removes the worst bucket; that is an owner decision (D43
-    set the $1 floor).
+    set the $1 floor; the owner raised it to $5 the same day, D57).
+
+**D57. The price floor is $5 (owner decision 2026-11-05).** Revises the $1 floor of D43 and D49.
+- *The change:* in `config/finviz_rules.yaml` the mandatory filter `sh_price_o5` (Price Over $5) replaces
+  `sh_price_o1`, and the row bound on the last close is `prev_close >= 5`; `config/mandate.yaml` says "a share price
+  over $5 (also at the last close)". The prompts still name "a price under $1" among the red flags. It cannot occur
+  inside the universe, and leaving them unchanged avoids new prompt versions.
+- *Cohort:* the mandate and the screen rules are what the agents see, so this starts a new cohort, key
+  `fe14bfd982c713cb`. It replaces `78a0443ad95724e5`, which no production run used, and the first scheduled run
+  (2026-11-05, 15:05 Istanbul) opens it.
+- *The Lab follows the firm:* `lab study` reads the floor from the last-close bound of the rules file (`--min-price`
+  sets another one). Reports are named `study-<date>-floor<price>.md`.
+- *Base rates at $5 (2026-11-05,* `data/reports/lab/study-2026-11-05-floor5.md`*):*
+  - **Primary rule, mean net per trade:** gainers on 3 × volume −0.51 % (4,405 trades; 95 % interval −1.00 to
+    0.00 %); gap-ups −0.86 %; losers −0.86 % (interval −1.38 to −0.36 %); the baseline sample −0.23 % (27,714
+    trades; −0.46 to −0.04 %).
+  - **Costs:** the assumed cost is about 0.5 % a round trip, so the movers are about flat before costs.
+  - **Holdout:** the holdout agrees (gainers −0.65 %).
+  - **Smaller universe:** the floor removes a quarter of the universe days and more than half of the movers' events.
+- *Reason:* below $5 was the worst bucket (gainers −3.0 % per trade after costs, about −1.4 % before them), with
+  about twice the assumed costs. The bar the agents must beat moves from about −2 % to about −0.5 % per trade for
+  movers, so whatever they add shows more clearly. The cost: fewer candidates per day.

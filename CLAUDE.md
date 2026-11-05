@@ -6,12 +6,13 @@ An AI-agent firm that looks for US small caps likely to move sharply on real cat
 2026-11-04 (D50): one repository, one branch (`main`); cohort c1 has ended (D48); the measurement freeze is lifted.
 Phase 2 (D51) is built: a $100 monthly LLM cap in code, prices no clock can lose, and the trade (open entry, exit rule,
 costs) as the primary measure. Since 2026-11-04 (D52) the daily run is scheduled (15:05 Istanbul) under the owner's
-standing go; its first run (2026-11-05) opens cohort `78a0443ad95724e5`. Phase 3 closed without a switch (D53); Phase
-4 built (`company ask`, D54); Phase 5 built in shadow mode (Risk department, step 8, D55); Phase 6 step 1 built (the Lab's event studies, D56).
+standing go; its first run (2026-11-05) opens cohort `fe14bfd982c713cb` (price floor $5 since D57). Phase 3 closed
+without a switch (D53); Phase 4 built (`company ask`, D54); Phase 5 built in shadow mode (Risk department, step 8,
+D55); Phase 6 step 1 built (the Lab's event studies, D56).
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D56).
+   versions/v0 → decisions/ (0002: D1–D57).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)

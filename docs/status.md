@@ -1,4 +1,4 @@
-# Status (2026-11-04)
+# Status (2026-11-05)
 
 Read this first in a new session, then `../CLAUDE.md`. It says where the project stands, how to run it, what is still
 open and what comes next. History (the old handoff, the v0 build log, the mapping log) is in `history/`.
@@ -30,12 +30,16 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 618 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 631 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
 - **The Lab (D56), first results 2026-11-05:** after costs, buying small caps the day after a +10 % move (or a
   +10 % gap, or a −10 % drop) on 3 × volume lost 1.8–2.3 % per trade under the primary rule (2024–2026, about 19,000
-  trades, holdout agrees); a random universe day −0.65 %; below $5 is the worst bucket (gainers −3 %). The agents must
-  beat these base rates, not zero. Details: `data/reports/lab/study-2026-11-05.md`, D56.
+  trades, holdout agrees); a random universe day −0.65 %; below $5 is the worst bucket (gainers −3 %). Inside the $5
+  floor (D57) the movers lose 0.5–0.9 % per trade and a random day 0.23 %; before costs the movers are about flat.
+  The agents must beat these base rates, not zero. Details: `data/reports/lab/study-2026-11-05-floor5.md` (the $1
+  run: `study-2026-11-05.md`), D56, D57.
+- **Universe (D43, D57):** US stocks without funds or shells, market cap $50M–$2B, price over $5 (also at the last
+  close), average volume over 200,000 shares (`config/finviz_rules.yaml`, `config/mandate.yaml`).
 - **Risk department (D55):** step 8, code only, shadow mode: SEC offerings and 8-K items 3.02 / 3.01, reverse splits,
   dollar volume for every candidate and baseline name; flags in the report, nothing reaches the CEO yet.
 
@@ -58,8 +62,10 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 
   SPY averaged −0.4 % over the 10-session windows. BETR (+132 %) and ENVX (+44 %) carry the CEO's 10-session mean.
   Five picks from two days, made by the old prompts, are no evidence either way.
-- **The next cohort** (key `78a0443ad95724e5`: screener prompt v3, analyst v5, CEO v4, the mandate's trade plan, the
-  D49 fixes) has not run live. The prompts differ from the rehearsed ones (analyst v4, CEO v3, key `e163fe40127eccee`)
+- **The next cohort** (key `fe14bfd982c713cb`: screener prompt v3, analyst v5, CEO v4, the mandate's trade plan, the
+  $5 price floor of D57, the D49 fixes) has not run live; the first scheduled run (2026-11-05) opens it. Key
+  `78a0443ad95724e5` (the same with the $1 floor, rehearsed below) never ran in production. The prompts differ from the
+  rehearsed ones (analyst v4, CEO v3, key `e163fe40127eccee`)
   only in the sentences about the entry and the measurement (D51). Rehearsal of the new prompts: `20261105-291152`
   (2026-11-04 at 15:18 New York, 8 candidates, every answer valid, $2.16, no pick: all 8 reported earnings after that
   day's close; 11 of 14 texts read, 1 bot check, 1 paywall). Earlier key: rehearsal `20261027-8d59b2` (15 candidates,
@@ -75,7 +81,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company run-daily --go` | The daily run (`--dry-run`: fake LLM, `data/dryrun.db`; `--force`: start outside the window) | Finviz, news sites, Alpaca, SEC, Anthropic |
 | `company measure --go` | Prices and measurement only; any time of day (Alpaca reads sessions settled 4 h after the close) | Finviz (07:00–09:30 only), Alpaca |
 | `company rehearsal --go [--max-candidates N]` | Real models on today's data, `data/dryrun.db`, never measured | all |
-| `company lab fetch --go` / `company lab study` | The Lab (D56, `lab.md`): Alpaca's asset list and daily bars into `data/lab.db`; event studies of the firm's trade, report in `data/reports/lab/` | Alpaca (fetch only) |
+| `company lab fetch --go` / `company lab study [--min-price USD]` | The Lab (D56, `lab.md`): Alpaca's asset list and daily bars into `data/lab.db`; event studies of the firm's trade, report in `data/reports/lab/` | Alpaca (fetch only) |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
@@ -105,7 +111,7 @@ rerun without the owner (issue k).
 
 ## 4. Known issues (open)
 
-- **(e)** The mandatory filters cannot be narrowed (Micro only, over $5, one industry); sector filters and signals work.
+- **(e)** The mandatory filters cannot be narrowed (Micro only, over $10, one industry); sector filters and signals work.
 - **(f)** The screener tends to use one sort for every screen; the prompt asks it to vary.
 - **(g)** Step 0 stores no start time, so reports show no duration for it (about 5 s).
 - **(j)** No CLI for a daily run's review file (the one-liner in §3).
@@ -135,6 +141,9 @@ lose, trade outcomes as the primary measure, the agents told the trade plan (new
 `verify-prices` removed. Then, under the owner's standing go (D52): Finviz's quote page of 2026-11-04 repaired (new
 industry link, analyst ratings in a new table, a health check that tolerates a few of Finviz's blanks); the monthly
 cap counts rehearsal spend; rehearsal `20261105-291152` of the new prompts; the scheduled task created.
+
+**Done on 2026-11-05:** the Lab (D56) built and run, with Alpaca's read-only asset list for delisted names; the
+price floor raised from $1 to $5 on the owner's go (D57, new cohort `fe14bfd982c713cb`), the Lab rerun at $5.
 
 **The plan** (approved 2026-11-04; the owner's standing go of D52 covers the phases one after another, each with tests;
 deleting data, trading, raising the budget and the other D52 exceptions still need the owner's go):

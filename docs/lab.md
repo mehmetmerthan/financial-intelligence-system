@@ -8,7 +8,7 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 
 ```
 .venv\Scripts\company.exe lab fetch --go [--start 2024-01-01] [--end YYYY-MM-DD]
-.venv\Scripts\company.exe lab study [--holdout-from 2025-07-01]
+.venv\Scripts\company.exe lab study [--holdout-from 2025-07-01] [--min-price USD]
 ```
 
 ## `lab fetch --go`
@@ -25,10 +25,12 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 
 ## `lab study` (offline)
 
-`lab study` writes `data/reports/lab/study-<date>.md` and every trade to `trades-<date>.csv`.
+`lab study` writes `data/reports/lab/study-<date>-floor<price>.md` and every trade to `trades-<date>-floor<price>.csv`
+(the first run, at $1, wrote `study-2026-11-05.md`).
 
 **Universe per day,** computed from the bars only:
-- close of at least $1;
+- close of at least the firm's price floor: the last-close bound of `config/finviz_rules.yaml`, $5 since D57
+  (`--min-price` sets another one; the first run used $1);
 - 20-session average volume of at least 200,000 shares (the screen rules);
 - 20-session average dollar volume of at most $100 million. This stands in for "small cap", because the market-cap
   history is not in the data.
@@ -57,8 +59,11 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 - average cost and how the trades exited;
 - a 95 % interval of the mean, from a bootstrap that resamples whole entry days.
 
-**First results** (2026-11-05): see D56 in `decisions/0002-foundation-decisions.md`. In short, every price-and-volume
-setup loses after costs, by about 2 % per trade under the primary rule, and the sub-$5 names lose most.
+**First results** (2026-11-05): see D56 and D57 in `decisions/0002-foundation-decisions.md`.
+- *At a $1 floor:* every price-and-volume setup loses after costs, by about 2 % per trade under the primary rule, and
+  the sub-$5 names lose most.
+- *At the firm's $5 floor:* the movers lose 0.5–0.9 % per trade and a random universe day 0.23 %. Before costs the
+  movers are about flat.
 
 **Limits:**
 - The costs are assumptions.

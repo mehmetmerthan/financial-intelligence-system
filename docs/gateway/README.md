@@ -159,13 +159,13 @@ problem, 2 invalid input. The `finviz` command lives in `.venv/Scripts`. If that
 - **Mandatory filters and row bounds.** `config/finviz_rules.yaml` holds the firm's universe (owner decision
   2026-10-10, [0002 D43](../decisions/0002-foundation-decisions.md)), applied to every `run_screen` and
   `run_preset_screen`:
-  - `required_filters` (`cap_smallunder`, `sh_price_o1`, `sh_avgvol_o200`, `industry_stocksexshell`: Finviz's name since
+  - `required_filters` (`cap_smallunder`, `sh_price_o5` (D57), `sh_avgvol_o200`, `industry_stocksexshell`: Finviz's name since
     2026-10-21 for `ind_stocksonlyspac`, D48) is validated at
     startup and appended to every screen. If a caller passes another option of the same filter, that is an error
     (even a narrower option: a known v0 limitation). A preset that contradicts the rules (`large_cap_gainers`) is
     refused and is not offered in the tool description or input schema (agents and MCP).
-  - `row_bounds` (`market_cap` >= 50,000,000; `prev_close` >= 1 since 2026-10-26, the $1 floor on the last close,
-    D49) covers what no single free option expresses: the column is added to every screen, and rows outside the bound
+  - `row_bounds` (`market_cap` >= 50,000,000; `prev_close` >= 5, the price floor on the last close: since 2026-10-26,
+    D49, at $5 since 2026-11-05, D57) covers what no single free option expresses: the column is added to every screen, and rows outside the bound
     or without a value are dropped before they are returned or logged.
   - `required_columns` (`news_time` since 2026-10-26, D49): columns every screen returns (the research step's
     candidate rule reads the age of each row's newest headline).
