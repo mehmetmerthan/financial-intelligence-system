@@ -237,8 +237,9 @@ def _predictions(decision: DecisionRow | None, picks: list[PredictionRow]) -> li
         return out + [f"Karar yok: {tr(decision.status)}. {cell(decision.no_pick_reason)}", ""]
     if not picks:
         return out + [f"Bugün tahmin yok. Gerekçe: {cell(decision.no_pick_reason)}", ""]
-    out += ["Tahminler yükseliş yönlüdür. Ölçüm kapanıştan kapanışadır: giriş, karar anından sonraki ilk normal "
-            "seansın kapanışı; çıkış, ondan 5 seans sonraki kapanış.", "",
+    out += ["Tahminler yükseliş yönlüdür. Ana ölçüt işlemdir (config/measurement.yaml): giriş, karar anından sonraki "
+            "ilk normal seansın açılışı; çıkış, zarar durdurma, hedef ya da süre sonundaki kapanış; tahmini maliyetler "
+            "düşülür. Kapanıştan kapanışa sonuçlar ikincil tablolardadır.", "",
             "| Sıra | Hisse | Kanaat (1–5) | Gerekçe |", "|---|---|---|---|"]
     out += [f"| {p.rank} | {p.ticker} | {p.conviction} | {cell(p.rationale_tr)} |" for p in picks]
     if decision.rejected_note.strip():

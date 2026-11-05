@@ -63,7 +63,7 @@ def test_calibration_run_claims_the_slot_freezes_parameters_and_writes_the_repor
     text = out.report.read_text(encoding="utf-8")
     for part in ("# Günlük rapor — 2026-10-05 seansı", "## Bugünün tahminleri", "## Adaylar ve değerlendirmeler",
                  "## Rastgele kıyas grubu", "## Harcama ve token", "## Kalibrasyon", "KOSS", "son 30 gün",
-                 "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "kapanıştan kapanışa",
+                 "**Zaman (bağlayıcı kısıt):** 15 aday", "**Tam günün en kötü durumu ile sigorta:**", "Ana ölçüt işlemdir",
                  "## Veri kalitesi", "Yüklenen quote sayfası: 3", "Paketler: anthropic 1.12.1",
                  "Maliyet sapması için en az 3 önceki çalıştırma gerekir",
                  "Seçilmeyen güçlü adaylar (CEO'nun notu, İngilizce): fake answer (dry run).",
