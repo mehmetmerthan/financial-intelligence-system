@@ -7,7 +7,7 @@
   company rehearsal --go [--max-candidates N]
   company ask "<request>" --go [--max-candidates N]
   company lab fetch --go [--start DATE] [--end DATE]
-  company lab study [--holdout-from DATE]
+  company lab study [--holdout-from DATE] [--min-price USD]
 
 The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
@@ -153,6 +153,8 @@ def parser() -> argparse.ArgumentParser:
     _go(lf)
     ls = lab_sub.add_parser("study", help="the event studies on data/lab.db (offline); report in data/reports/lab/")
     ls.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    ls.add_argument("--min-price", type=float,
+                    help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
     lab.set_defaults(func=cmd_lab)
     return p
 
@@ -169,7 +171,7 @@ def cmd_lab(args: argparse.Namespace) -> int:
         _logging(paths)
         code, lines = fetch_command(paths, day(args.start), day(args.end))
     else:
-        code, lines = study_command(paths, day(args.holdout_from))
+        code, lines = study_command(paths, day(args.holdout_from), args.min_price)
     for line in lines:
         print(line)
     return code

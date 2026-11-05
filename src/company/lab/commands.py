@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 from typing import Callable, Mapping
 
+import yaml
+
 from company.core.clock import NY
 from company.core.config import Paths, read_env_file
 from company.departments.audit.trades import TradeSettings
@@ -45,26 +47,40 @@ def fetch_command(paths: Paths, start: dt.date | None, end: dt.date | None, envi
     return (1 if out.chunks_failed else 0), lines
 
 
-def study_command(paths: Paths, holdout_from: dt.date | None) -> tuple[int, list[str]]:
-    """Offline: the event studies on data/lab.db; the report and the trades go to data/reports/lab/."""
+def firm_floor(paths: Paths) -> float:
+    """The firm's price floor: the last-close bound of config/finviz_rules.yaml (D43, D57)."""
+    cfg = yaml.safe_load((paths.root / "config" / "finviz_rules.yaml").read_text(encoding="utf-8")) or {}
+    floor = ((cfg.get("row_bounds") or {}).get("prev_close") or {}).get("min")
+    if not isinstance(floor, (int, float)) or floor <= 0:
+        raise ValueError(f"config/finviz_rules.yaml has no positive row bound prev_close.min (got {floor!r})")
+    return float(floor)
+
+
+def study_command(paths: Paths, holdout_from: dt.date | None,
+                  min_price: float | None = None) -> tuple[int, list[str]]:
+    """Offline: the event studies on data/lab.db; the report and the trades go to data/reports/lab/, named by the
+    day and the price floor (the firm's unless `min_price` is given)."""
     db = lab_db(paths)
     if not db.exists():
         return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
     settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
     rules = [r.rule() for r in settings.rules]
     holdout_from = holdout_from or DEFAULT_HOLDOUT
     conn = connect(db)
     try:
-        result = run_study(conn, rules, settings.costs)
+        result = run_study(conn, rules, settings.costs, min_price=floor)
     finally:
         conn.close()
     folder = paths.data_dir / "reports" / "lab"
     folder.mkdir(parents=True, exist_ok=True)
-    stamp = dt.date.today().isoformat()
+    stamp = f"{dt.date.today().isoformat()}-floor{floor:g}"
     path = folder / f"study-{stamp}.md"
     path.write_text(report(result, rules, settings.primary_rule, holdout_from), encoding="utf-8")
     trades = folder / f"trades-{stamp}.csv"
     write_trades(trades, result.trades)
-    return 0, [f"report: {path}", f"trades: {trades} ({len(result.trades)} rows)",
+    return 0, [f"price floor ${floor:g}", f"report: {path}", f"trades: {trades} ({len(result.trades)} rows)",
                f"sessions {result.first}..{result.last}, symbols {result.counts['symbols']}, universe days "
                f"{result.counts['universe_days']}"]

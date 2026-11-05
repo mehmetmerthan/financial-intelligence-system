@@ -3,9 +3,10 @@ config/measurement.yaml, the assumed costs) has done after simple price-and-volu
 agent looks at them. The results are the base rates the agents must beat.
 
 Per symbol and session t (a completed session whose previous session also has a bar):
-- universe on t, from the bars only: close >= $1, 20-session average volume >= 200,000 shares (the screen rules of
-  config/finviz_rules.yaml), 20-session average dollar volume <= $100 million (a stand-in for "small cap": the
-  market-cap history is not in the data);
+- universe on t, from the bars only: close >= the firm's price floor (`min_price`; `lab study` reads it from the
+  last-close bound of config/finviz_rules.yaml, $5 since D57), 20-session average volume >= 200,000 shares (the screen
+  rules), 20-session average dollar volume <= $100 million (a stand-in for "small cap": the market-cap history is not
+  in the data);
 - events: `gainer_rvol` (close +10 % or more over the previous close on 3 x the average volume or more), `gap_up_rvol`
   (open +10 % or more, 3 x volume), `loser_rvol` (close -10 % or less, 3 x volume), and `baseline`, a fixed 1-in-40
   sample of all universe days (the unconditional rate);
@@ -36,7 +37,7 @@ from company.departments.audit.trades import CostSettings, round_trip_cost
 from .data import BENCHMARK, bars_of, splits_by_symbol, symbols_with_bars
 
 LOOKBACK = 20
-MIN_PRICE, MIN_AVG_VOLUME, MAX_AVG_DOLLAR_VOLUME = 1.0, 200_000, 100e6
+MIN_PRICE, MIN_AVG_VOLUME, MAX_AVG_DOLLAR_VOLUME = 5.0, 200_000, 100e6      # MIN_PRICE: the firm's floor (D57)
 MOVE, RVOL = 0.10, 3.0
 BASELINE_EVERY = 40
 SETUPS = ("gainer_rvol", "gap_up_rvol", "loser_rvol", "baseline")
@@ -67,6 +68,7 @@ class StudyResult:
     counts: Counter = field(default_factory=Counter)
     first: dt.date | None = None
     last: dt.date | None = None
+    min_price: float = MIN_PRICE
 
 
 def sampled(symbol: str, day: dt.date) -> bool:
@@ -78,6 +80,7 @@ def sampled(symbol: str, day: dt.date) -> bool:
 def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: dict[dt.date, int],
               splits: list[dt.date], rules: list[Rule], costs: CostSettings, spy: dict[dt.date, tuple],
               out: StudyResult) -> None:
+    min_price = out.min_price
     days = [dt.date.fromisoformat(r[0]) for r in rows]
     pos = {d: k for k, d in enumerate(days)}
     longest = max(r.horizon for r in rules)
@@ -93,7 +96,7 @@ def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: di
         window = rows[i - LOOKBACK:i]
         avg_volume = sum(r[5] or 0 for r in window) / LOOKBACK
         avg_dollar = sum((r[4] or 0) * (r[5] or 0) for r in window) / LOOKBACK
-        if c < MIN_PRICE or avg_volume < MIN_AVG_VOLUME or avg_dollar > MAX_AVG_DOLLAR_VOLUME:
+        if c < min_price or avg_volume < MIN_AVG_VOLUME or avg_dollar > MAX_AVG_DOLLAR_VOLUME:
             continue
         out.counts["universe_days"] += 1
         rvol = v / avg_volume
@@ -142,8 +145,8 @@ def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: di
         out.counts.update(f"{s}:traded" for s in setups)
 
 
-def run_study(conn: Any, rules: list[Rule], costs: CostSettings) -> StudyResult:
-    out = StudyResult()
+def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: float = MIN_PRICE) -> StudyResult:
+    out = StudyResult(min_price=min_price)
     spy_rows = bars_of(conn, BENCHMARK)
     spy = {dt.date.fromisoformat(r[0]): (r[1], r[4]) for r in spy_rows if r[1] and r[4]}
     sessions = sorted(spy)
@@ -205,8 +208,8 @@ def report(result: StudyResult, rules: list[Rule], primary: str, holdout_from: d
     lines = [f"# Lab: event studies of the firm's trade ({dt.date.today()})", "",
              f"Data: Alpaca daily bars (raw, SIP), {result.first} to {result.last}, {result.counts['symbols']} symbols "
              f"with bars, active and delisted (D56); {result.counts['universe_days']:,} universe days.",
-             "Universe per day: close >= $1, 20-session average volume >= 200,000, 20-session average dollar volume <= "
-             "$100 million (a stand-in for small caps). Entry at the next session's open; exits and costs as in "
+             f"Universe per day: close >= ${result.min_price:g}, 20-session average volume >= 200,000, 20-session "
+             "average dollar volume <= $100 million (a stand-in for small caps). Entry at the next session's open; exits and costs as in "
              "config/measurement.yaml (assumed costs). Returns are net of costs; 'vs SPY' subtracts SPY's return over "
              "the same holding period. Intervals: 95 %, bootstrap over entry days.", "",
              "Counts per setup: " + "; ".join(

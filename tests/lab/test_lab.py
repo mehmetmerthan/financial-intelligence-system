@@ -7,8 +7,10 @@ import datetime as dt
 import pytest
 
 from company.departments.audit.trades import TradeSettings
+from company.core.config import Paths
+from company.lab.commands import firm_floor, study_command
 from company.lab.data import connect, eligible, fetch
-from company.lab.study import BASELINE_EVERY, day_bootstrap, report, run_study, sampled
+from company.lab.study import BASELINE_EVERY, MIN_PRICE, day_bootstrap, report, run_study, sampled
 from company.services.prices.alpaca import (ASSETS_PATH, AlpacaBars, AlpacaError, Asset, Bar, BarsResult,
                                              PricesConfig, Split, mock_transport)
 from company.services.web_log import WebLog
@@ -109,14 +111,14 @@ def test_the_fetch_stores_the_universe_and_resumes(tmp_path):
 
 
 # ----------------------------------------------------------------------------- the study
-def study(tmp_path, bars, splits=()):
+def study(tmp_path, bars, splits=(), min_price=MIN_PRICE):
     conn = connect(tmp_path / "lab.db")
     conn.executemany("INSERT INTO bars VALUES (?, ?, ?, ?, ?, ?, ?)",
                      [(b.ticker, b.session.isoformat(), b.open, b.high, b.low, b.close, b.volume) for b in bars])
     conn.executemany("INSERT INTO splits VALUES (?, ?, ?, ?, ?)",
                      [(s.ticker, s.ex_date.isoformat(), s.kind, s.old_rate, s.new_rate) for s in splits])
     try:
-        return run_study(conn, RULES, SETTINGS.costs)
+        return run_study(conn, RULES, SETTINGS.costs, min_price)
     finally:
         conn.close()
 
@@ -169,6 +171,25 @@ def test_the_baseline_is_a_fixed_sample_of_universe_days(tmp_path):
 def test_a_thin_or_sub_dollar_name_is_outside_the_universe(tmp_path):
     r = study(tmp_path, flat("SPY", 100.0) + flat("THIN", volume=100_000) + flat("PENY", price=0.8, volume=900_000))
     assert r.counts["universe_days"] == 0
+
+
+def test_the_universe_uses_the_firms_price_floor(tmp_path):
+    paths = Paths.default(root=ROOT, data_dir=tmp_path / "data")
+    assert firm_floor(paths) == MIN_PRICE == 5.0                                     # config/finviz_rules.yaml (D57)
+    bars = flat("SPY", 100.0) + flat("THRE", price=3.0, volume=900_000)
+    assert study(tmp_path / "a", bars).counts["universe_days"] == 0                   # $3: under the $5 floor
+    assert study(tmp_path / "b", bars, min_price=1.0).counts["universe_days"] == len(DAYS) - 20
+    conn = connect(tmp_path / "data" / "lab.db")                                      # data/lab.db for the command
+    conn.executemany("INSERT INTO bars VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     [(b.ticker, b.session.isoformat(), b.open, b.high, b.low, b.close, b.volume) for b in bars])
+    conn.commit()
+    conn.close()
+    code, lines = study_command(paths, None)
+    stamp = f"{dt.date.today()}-floor5"
+    assert code == 0 and lines[0] == "price floor $5" and f"study-{stamp}.md" in lines[1]
+    text = (tmp_path / "data" / "reports" / "lab" / f"study-{stamp}.md").read_text(encoding="utf-8")
+    assert "Universe per day: close >= $5," in text
+    assert study_command(paths, None, 1.0)[1][0] == "price floor $1" and study_command(paths, None, 0)[0] == 1
 
 
 def test_the_bootstrap_resamples_days_and_the_report_lists_every_setup(tmp_path):
