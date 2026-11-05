@@ -7,7 +7,7 @@ goal: >-
   delisted.
 universe: >-
   US-listed stocks only (no ETFs, funds or shell companies) with a market capitalisation between $50 million and $2
-  billion, a share price over $1 (also at the last close) and an average daily trading volume over 200,000 shares.
+  billion, a share price over $5 (also at the last close) and an average daily trading volume over 200,000 shares.
   Every screen applies these limits automatically.
 risk_profile: high
 horizon_sessions: 5

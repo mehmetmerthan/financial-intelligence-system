@@ -64,7 +64,10 @@ def test_the_page_rounds_and_writes_values_as_the_rendered_pages_show():
 
 
 def test_all_mapped_columns_convert_and_the_presets_run_again(tmp_path):
-    gw, _ = gateway(tmp_path, {"/screener/stocks": WIDE.read_text(encoding="utf-8")})
+    rules = tmp_path / "rules.yaml"            # columns, not the universe (test_universe_rules.py): no price floor
+    rules.write_text("required_filters: [cap_smallunder]\nrow_bounds: {market_cap: {min: 50000000}}\n",
+                     encoding="utf-8")
+    gw, _ = gateway(tmp_path, {"/screener/stocks": WIDE.read_text(encoding="utf-8")}, rules)
     ids = sorted(gw.catalog.page_columns)
     rows = {r["ticker"]: r for r in gw.run_screen(gw.build_screen(columns=ids).url).to_dict()["rows"]}
     assert len(ids) == 111 and len(rows) == 20

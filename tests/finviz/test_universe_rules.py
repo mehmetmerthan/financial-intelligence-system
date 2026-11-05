@@ -17,7 +17,7 @@ from company.services.finviz.rules import Rules
 from tests.support.finviz_site import QUOTE_FIXTURES, ROOT, Clock, FixtureSite, captured
 
 RULES = ROOT / "config" / "finviz_rules.yaml"
-UNIVERSE = ["cap_smallunder", "sh_price_o1", "sh_avgvol_o200", "industry_stocksexshell"]
+UNIVERSE = ["cap_smallunder", "sh_price_o5", "sh_avgvol_o200", "industry_stocksexshell"]
 CATALOG = Catalog(ROOT)
 
 
@@ -29,15 +29,15 @@ def real_gateway(tmp_path) -> FinvizGateway:
 
 def test_the_rules_file_holds_the_owners_universe():
     assert yaml.safe_load(RULES.read_text(encoding="utf-8")) == {
-        "required_filters": UNIVERSE, "row_bounds": {"market_cap": {"min": 50000000}, "prev_close": {"min": 1.0}},
+        "required_filters": UNIVERSE, "row_bounds": {"market_cap": {"min": 50000000}, "prev_close": {"min": 5.0}},
         "required_columns": ["news_time"]}
     rules = Rules(CATALOG, RULES)                                     # free catalog options only, else it raises
-    assert rules.required == UNIVERSE and rules.describe_bounds() == "market_cap >= 50,000,000, prev_close >= 1"
+    assert rules.required == UNIVERSE and rules.describe_bounds() == "market_cap >= 50,000,000, prev_close >= 5"
 
 
 def test_the_mandate_states_the_same_universe_in_plain_words():
     text = Mandate.load(ROOT / "config" / "mandate.yaml").text()
-    for words in ("between $50 million and $2 billion", "price over $1 (also at the last close)", "over 200,000 shares",
+    for words in ("between $50 million and $2 billion", "price over $5 (also at the last close)", "over 200,000 shares",
                   "no ETFs, funds or shell companies"):
         assert words in text, words
 
@@ -49,26 +49,26 @@ def test_every_screen_gets_the_mandatory_filters_and_the_market_cap_floor(tmp_pa
     url = r.meta.source_urls[0]
     assert r.meta.mandatory_filters_applied == UNIVERSE and all(code in url for code in UNIVERSE)
     assert url.endswith("c=1,65,6,81,135")                              # the bounds' and News Time are added
-    # KOSS ($36.5M) is under the floor and SPY has no market cap; MSFT stays only because the fixture site ignores
-    # cap_smallunder, which Finviz applies live
-    assert [row["ticker"] for row in r.rows] == ["MSFT", "TDUP"] and r.total == 4
-    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 2, 1)
-    assert any("2 of 4 loaded rows dropped (1 without a value)" in n for n in r.meta.notes)
+    # KOSS ($36.5M) is under the market-cap floor, TDUP closed under the $5 floor (D57) and SPY has no market cap;
+    # MSFT stays only because the fixture site ignores cap_smallunder, which Finviz applies live
+    assert [row["ticker"] for row in r.rows] == ["MSFT"] and r.total == 4
+    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 3, 1)
+    assert any("3 of 4 loaded rows dropped (1 without a value)" in n for n in r.meta.notes)
     log = json.loads((tmp_path / "data" / "screen_log.jsonl").read_text(encoding="utf-8").splitlines()[-1])
-    assert log["returned_tickers"] == ["MSFT", "TDUP"] and log["mandatory_filters_applied"] == UNIVERSE
+    assert log["returned_tickers"] == ["MSFT"] and log["mandatory_filters_applied"] == UNIVERSE
 
 
 def test_presets_run_inside_the_universe_and_one_preset_always_conflicts(tmp_path):
     gw = real_gateway(tmp_path)
     r = gw.run_preset_screen("top_gainers")
     assert r.meta.mandatory_filters_applied == UNIVERSE and all(c in r.meta.source_urls[0] for c in UNIVERSE)
-    assert {row.ticker for row in r.rows} == {"MSFT", "TDUP"}
-    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 2, 1)
+    assert {row.ticker for row in r.rows} == {"MSFT"}
+    assert (r.meta.rows_loaded, r.meta.rows_dropped, r.meta.rows_dropped_empty) == (4, 3, 1)
     with pytest.raises(ValidationError, match="mandatory filter cap_smallunder"):
         gw.run_preset_screen("large_cap_gainers")                      # its own cap_largeover is outside the universe
 
 
-@pytest.mark.parametrize("code", ["cap_micro", "sh_price_o5", "sh_avgvol_o500", "industry_biotechnology"])
+@pytest.mark.parametrize("code", ["cap_micro", "sh_price_o10", "sh_avgvol_o500", "industry_biotechnology"])
 def test_a_screen_cannot_change_a_mandatory_filter_even_to_narrow_it(tmp_path, code):
     with pytest.raises(ValidationError, match="mandatory"):
         real_gateway(tmp_path).build_screen(filters=[code])
@@ -76,10 +76,10 @@ def test_a_screen_cannot_change_a_mandatory_filter_even_to_narrow_it(tmp_path, c
 
 def test_tracked_tickers_and_the_health_check_are_not_limited_by_the_universe(tmp_path):
     gw = real_gateway(tmp_path)
-    bars = gw.price_bars(["KOSS", "SPY"])                              # under the floor / no market cap: still tracked
-    assert sorted(b.ticker for b in bars.rows) == ["KOSS", "SPY"] and not bars.missing_tickers
+    bars = gw.price_bars(["KOSS", "TDUP", "SPY"])                      # under a floor / no market cap: still tracked
+    assert sorted(b.ticker for b in bars.rows) == ["KOSS", "SPY", "TDUP"] and not bars.missing_tickers
     health = gw.health()                                               # its screen sets no conflicting filter
-    assert health["checked"]["screen_rows"] == 2, health["problems"]
+    assert health["checked"]["screen_rows"] == 1, health["problems"]
 
 
 def test_bounds_keep_rows_inside_and_drop_rows_without_a_value(tmp_path):
