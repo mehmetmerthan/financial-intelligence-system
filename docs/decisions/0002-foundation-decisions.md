@@ -463,3 +463,26 @@ widens D47 by one request.
 - *Meaning:* clean gaps still lose about 0.5 % per trade, so the veto removes the worst names and the agents still
   have to find the gaps that continue. Whether they can is what the live cohort and, with a budget, the replays
   measure.
+
+**D60. The Risk veto is on; a new cohort (2026-11-07).**
+- *Why:* the dilution study (D59) confirmed the veto on the firm's trade by a test fixed before the data was read. The
+  owner's path (2026-11-07) gives the agents what holds up, as a new cohort.
+- *What changes:*
+  - **Mode:** `config/risk.yaml` `mode: veto`; the rules and thresholds stay as set in D55.
+  - **Order:** step 8 (Risk) runs right after step 6 (the baseline) and before step 4, so the order is
+    0 → 1 → 2 → 3 → 6 → 8 → 4 → 5 → report.
+  - **Step 4:** it reads the run's `risk.assessed`. A candidate a veto rule matched is recorded `vetoed`, with the
+    flags in its note, and gets no analyst call and no page load. The CEO's input holds only assessed candidates, and
+    its validator accepts only those, so a vetoed name cannot be picked. Baseline names are only flagged; the random
+    group still stands for the screens' rows.
+  - **Fail open:** when the Risk step did not finish, nothing is vetoed in that run and the daily report says so. A
+    source that does not answer for one ticker leaves that ticker without its flags; it is named in the report.
+  - **Cohort key:** in veto mode it includes the mode and every rule of `config/risk.yaml`, so a later change to them
+    is a new cohort; shadow mode leaves the key as it was.
+  - **The daily report** shows "Risk kontrolü (veto modu)"; a vetoed candidate's status is "risk vetosu".
+- *The new cohort:* `210a1b1fd2287d4f`, from the next trading-day run (Monday 2026-11-09). Cohort `fe14bfd982c713cb`
+  ends after 2 runs and 7 picks (2026-11-05 and 11-06), which are still measured to their end. The shadow checks of
+  those 2 runs would have vetoed no pick (2 non-picked names, UMAC and WEST, for an 8-K item 3.02).
+- *Cost:* fewer assessments on days with vetoed candidates, a little less LLM spend. Vetoed names are not measured
+  live, because only assessed candidates are; the Lab is the veto's evidence.
+- *Not changed:* the prompts, the schemas, the mandate and the CEO's code.

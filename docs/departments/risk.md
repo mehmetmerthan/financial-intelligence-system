@@ -1,15 +1,15 @@
 # Risk department
 
-Risk is independent and code only (decision D55). It checks every candidate and every random-baseline ticker for the
-events that most often end a small-cap move: new shares for sale, a delisting notice, a recent reverse split and thin
-trading. Code: `src/company/departments/risk/`. Settings: `config/risk.yaml`.
+Risk is independent and code only (decisions D55, D59, D60). It checks every candidate and every random-baseline
+ticker for the events that most often end a small-cap move: new shares for sale, a delisting notice, a recent reverse
+split and thin trading. Code: `src/company/departments/risk/`. Settings: `config/risk.yaml`.
 
 | Step | Trigger → output | What happens |
 |---|---|---|
-| 8 Risk check (shadow) | `candidates.proposed` → `risk.assessed` | Flags per ticker from SEC filings, Alpaca's reverse splits and Alpaca's dollar volume |
+| 8 Risk check (veto) | `candidates.proposed` → `risk.assessed` | Flags per ticker from SEC filings, Alpaca's reverse splits and Alpaca's dollar volume |
 
-Step 8 runs after the CEO's decision: in shadow mode nothing it finds reaches the CEO, so it cannot delay or change a
-pick.
+Step 8 runs after step 6 (the baseline) and before step 4 (the assessments). In veto mode (D60) step 4 does not
+assess a candidate a veto rule matched, so the CEO never sees or picks it.
 
 ## Flags
 
@@ -21,15 +21,24 @@ pick.
 | `reverse_split` | Alpaca corporate actions | ex-date in the last 90 days or announced | ex-date in the last 365 days |
 | `thin_liquidity` | Alpaca daily bars: average close × volume of the last 20 sessions | below $300,000 | below $1,000,000 |
 
-The thresholds are rules of thumb for US small caps, not measured values; the measurement below is how they get tested.
+The thresholds are rules of thumb for US small caps, set before any data was read (D55). The Lab tested them on
+2024–2026 (D59, `company lab dilution`, `docs/lab.md`): gaps of 5 % or more that a veto rule matched lost 2.45 % per
+trade after costs, clean gaps 0.48 %, in both periods; the veto raises the average gap trade by about 0.17 %.
 
-## Shadow mode, and how the veto gets switched on
+## Veto mode (D60) and shadow mode
 
-`mode: shadow` (the only mode built): the flags go to the board (`risk.assessed`, one `RiskCheck` per ticker with its
-flags, `would_veto`, the sources that answered and the ones that did not) and to the daily report's section "Risk
-kontrolü (gölge mod)". Nothing is removed. Candidates and baseline names are measured as trades either way, so the
-names a veto would have removed can be compared with the rest. The veto is switched on only when that comparison
-shows it helps; it then goes into the CEO's input and validator, which is a new cohort (D35).
+- **`mode: veto`** (since 2026-11-07):
+  - the flags go to the board (`risk.assessed`: one `RiskCheck` per ticker with its flags, `would_veto`, the sources
+    that answered and the ones that did not);
+  - step 4 reads that message and records a vetoed candidate as `vetoed`, with no analyst call, so the CEO's input
+    and validator never hold it;
+  - baseline names are only flagged;
+  - the mode and the rules are in the cohort key, so changing them is a new cohort (D35);
+  - the daily report's section is "Risk kontrolü (veto modu)".
+- **`mode: shadow`:** the same checks with nothing removed (the report says "gölge mod").
+- **When the step does not finish** (an error, no source), nothing is vetoed in that run and the report says so. A
+  source that does not answer for one ticker leaves that ticker without its flags; the report names it.
+- **Measurement:** vetoed candidates are not assessed, so they are not measured live. The Lab is the veto's evidence.
 
 ## Data and requests
 

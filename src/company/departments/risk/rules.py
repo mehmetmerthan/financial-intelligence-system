@@ -46,7 +46,7 @@ class LiquidityRule(_Strict):
 
 
 class RiskSettings(_Strict):
-    mode: Literal["shadow"]                  # "veto" needs the CEO's validator and a new cohort (not built)
+    mode: Literal["shadow", "veto"]          # veto (D60): a vetoed candidate is not assessed, so never picked
     lookback_days: int = Field(ge=1, le=365)
     offering: OfferingRule
     unregistered_sale: ItemRule

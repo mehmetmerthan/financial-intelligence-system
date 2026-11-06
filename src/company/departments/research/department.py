@@ -4,7 +4,8 @@ Step 3 runs the screener specialist's tool loop; the accepted attempt's screens 
 Step 4 prepares each candidate's data in code (quote, news, ratings, insider: one page load), has the news reader
 fetch the full text of the recent news (D46: the article pages behind the headlines, read by code), adds the memory
 brief, stores the exact input and asks the news analyst in one call. Candidates are independent; a failed one does
-not stop the step.
+not stop the step. A candidate the Risk step (step 8, run before step 4) vetoed is recorded `vetoed` and not assessed,
+so the CEO never sees it (D60).
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from sqlalchemy import func, select
 from company.core.agent import to_json_text
 from company.core.clock import NY
 from company.core.contracts import (AssessmentCompleted, AssessmentsCompleted, CandidateInfo, CandidatesProposed,
-                                    ScreenInfo)
+                                    RiskAssessed, ScreenInfo)
 from company.core.department import Department, RunContext
 from company.core.message import Message
 from company.llm.providers.base import ToolSpec, canonical_json
@@ -159,7 +160,8 @@ class Research(Department):
         plan = ctx.plan
         agent = ctx.service("agents")["news_analyst"]
         done = {m.subject: m.parsed() for m in ctx.board.messages(ctx.run_id, "assessment.completed")}
-        lists: dict[str, list[str]] = {"assessed": [], "failed": [], "late": [], "budget_skipped": []}
+        vetoed = risk_vetoes(ctx)
+        lists: dict[str, list[str]] = {"assessed": [], "failed": [], "late": [], "budget_skipped": [], "vetoed": []}
         quality = DataQuality()
         coverage: list[dict[str, Any]] = []
         stop: str | None = None
@@ -170,6 +172,9 @@ class Research(Department):
             for n, c in enumerate(proposed.candidates):
                 if c.ticker in done:                                      # resume: never assess twice
                     result = done[c.ticker]
+                elif c.ticker.upper() in vetoed:                          # D60: no assessment, so no pick
+                    result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="vetoed",
+                                                                   note=vetoed[c.ticker.upper()]))
                 elif quality.layout_change:
                     result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="failed",
                                                                    note=f"not started: {quality.layout_change}"))
@@ -180,7 +185,8 @@ class Research(Department):
                     result = self._record(ctx, AssessmentCompleted(ticker=c.ticker, status="late",
                                                                    note="analyst_cutoff passed"))
                 else:
-                    later = sum(1 for x in proposed.candidates[n + 1:] if x.ticker not in done)
+                    later = sum(1 for x in proposed.candidates[n + 1:]
+                                if x.ticker not in done and x.ticker.upper() not in vetoed)
                     result = self._assess_one(ctx, agent, c, quality, later, coverage)
                     if result.status in ("late", "budget_skipped"):
                         stop = result.status
@@ -354,6 +360,20 @@ class Usable:
 
 NEWS_AGE = re.compile(r"(\d+)\s*(min|mins|minute|minutes|hour|hours|hr|hrs|day|days)", re.I)
 NEWS_DAY = re.compile(r"([A-Z][a-z]{2})-(\d{1,2})")
+
+
+def risk_vetoes(ctx: RunContext) -> dict[str, str]:
+    """D60: the candidates this run's Risk step (step 8, before step 4) vetoed -> why. Empty in shadow mode and when
+    the step did not finish (no veto is applied then; the report shows the step's status)."""
+    message = ctx.board.latest(ctx.run_id, "risk.assessed")
+    if message is None:
+        return {}
+    risk: RiskAssessed = message.parsed()
+    if risk.mode != "veto" or risk.status != "done":
+        return {}
+    return {c.ticker.upper(): ("vetoed by the Risk rules: " + "; ".join(
+        f"{f.code}: {f.detail}" for f in c.flags if f.severity == "veto"))[:500]
+        for c in risk.checks if c.role == "candidate" and c.would_veto}
 
 
 def headline_fresh(news_time: Any, now: dt.datetime, days: int) -> bool:

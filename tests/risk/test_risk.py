@@ -1,4 +1,4 @@
-"""Risk department (D55), offline: the rules, the step on fake SEC and Alpaca sources, the report section and
+"""Risk department (D55, D60), offline: the rules, the step on fake SEC and Alpaca sources, the report section and
 EDGAR's recent-filings list. Filings, splits and bars are test values (not captured data)."""
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from tests.support.finviz_site import ROOT
 
 D = dt.date.fromisoformat
 SETTINGS = RiskSettings.load(ROOT / "config" / "risk.yaml")
+SHADOW = SETTINGS.model_copy(update={"mode": "shadow"})
 TODAY = D("2026-10-05")                      # World's clock: Monday 2026-10-05, 08:00 New York
 
 
@@ -70,7 +71,8 @@ def test_the_settings_refuse_inconsistent_rules():
     with pytest.raises(ValidationError, match="longer than lookback_days"):
         RiskSettings.model_validate({**raw, "lookback_days": 20})
     with pytest.raises(ValidationError):
-        RiskSettings.model_validate({**raw, "mode": "veto"})                   # not built: a new cohort
+        RiskSettings.model_validate({**raw, "mode": "off"})                    # shadow or veto only
+    assert SETTINGS.mode == "veto"                                              # D60
 
 
 # ----------------------------------------------------------------------------- the step
@@ -103,10 +105,11 @@ class FakeBars:
         return out
 
 
-def run_step(tmp_path, edgar, fake_bars, status="done", candidates=("AAA", "BBB", "CCC", "EEE"), baseline=("DDD",)):
+def run_step(tmp_path, edgar, fake_bars, status="done", candidates=("AAA", "BBB", "CCC", "EEE"), baseline=("DDD",),
+             settings=SETTINGS):
     w = World(tmp_path)
     w.board.register(Audit())
-    w.board.register(Risk(SETTINGS))
+    w.board.register(Risk(settings))
     w.ctx.services.update({"edgar": edgar, "bars": fake_bars})
     with w.ctx.transaction("research") as tx:
         tx.publish(CandidatesProposed(status=status, candidates=[CandidateInfo(ticker=t, reason="test", screen_id=1)
@@ -119,15 +122,20 @@ def run_step(tmp_path, edgar, fake_bars, status="done", candidates=("AAA", "BBB"
     return msg.parsed()
 
 
-def test_the_step_flags_candidates_and_baseline_and_names_missing_sources(tmp_path):
+def sources():
     edgar = FakeEdgar({"AAA": [filing("424B5", "2026-10-01")], "BBB": [filing("S-3", "2026-09-20")],
                        "CCC": [filing("8-K", "2026-09-25", ["3.02"])], "DDD": [filing("8-K", "2026-08-01", ["3.01"])]},
                       unknown={"EEE"})
     fb = FakeBars(splits=[Split("BBB", "reverse_split", D("2026-08-01"), 1, 10)],
                   rows=bars("AAA", 2.0, 100_000) + bars("BBB", 10.0, 1_000_000) + bars("CCC", 5.0, 150_000)
                   + bars("DDD", 20.0, 500_000) + bars("EEE", 3.0, 1_000_000))
+    return edgar, fb
+
+
+def test_the_step_flags_candidates_and_baseline_and_names_missing_sources(tmp_path):
+    edgar, fb = sources()
     out = run_step(tmp_path, edgar, fb)
-    assert out.status == "done" and out.mode == "shadow" and out.sec_requests == 5 and out.alpaca_requests == 2
+    assert out.status == "done" and out.mode == "veto" and out.sec_requests == 5 and out.alpaca_requests == 2
     checks = {c.ticker: c for c in out.checks}
     assert {t: c.role for t, c in checks.items()} == {"AAA": "candidate", "BBB": "candidate", "CCC": "candidate",
                                                       "DDD": "baseline", "EEE": "candidate"}
@@ -138,9 +146,12 @@ def test_the_step_flags_candidates_and_baseline_and_names_missing_sources(tmp_pa
                                                             "EEE": False}
     assert checks["EEE"].missing == ["sec: EEE is not in EDGAR's ticker list"] and "sec" not in checks["EEE"].checked
     assert checks["AAA"].checked == ["alpaca_splits", "alpaca_bars", "sec"]
-    assert out.note == ("5 tickers checked (4 candidates); 4 flagged, 3 a veto would remove (shadow mode: none removed); "
-                        "1 with a source missing")
+    assert out.note == "5 tickers checked (4 candidates); 4 flagged, 3 candidates vetoed (not assessed); " \
+                       "1 with a source missing"
     assert edgar.asked[0][1:] == (D("2026-07-07"), TODAY)                       # 90 days back
+    shadow = run_step(tmp_path / "shadow", *sources(), settings=SHADOW)
+    assert shadow.mode == "shadow" and [c.would_veto for c in shadow.checks] == [c.would_veto for c in out.checks]
+    assert "3 a veto would remove (shadow mode: none removed)" in shadow.note
 
 
 def test_a_failed_source_is_named_never_read_as_no_risk(tmp_path):
@@ -177,3 +188,31 @@ def test_the_report_section_lists_flags_and_gaps():
     assert "| DDD | kıyas | hayır | — | sec: off |" in text and "| FFF |" not in text
     assert "Kontrol edilen hisse 3; bayraklı 1; veto olurdu 1; SEC isteği 3, Alpaca isteği 2." in text
     assert _risk(None) == [] and "atlandı" in "\n".join(_risk({"status": "skipped", "note": "no source"}))
+
+
+def test_the_report_section_in_veto_mode_counts_vetoed_candidates_only():
+    payload = {"status": "done", "mode": "veto", "checks": [
+        {"ticker": "AAA", "role": "candidate", "would_veto": True, "missing": [],
+         "flags": [{"code": "unregistered_sale", "severity": "veto", "detail": "8-K item 3.02 filed 2026-09-25"}]},
+        {"ticker": "DDD", "role": "baseline", "would_veto": True, "missing": [],
+         "flags": [{"code": "reverse_split", "severity": "veto", "detail": "reverse split 10:1"}]}],
+        "sec_requests": 2, "alpaca_requests": 2}
+    text = "\n".join(_risk(payload))
+    assert "## Risk kontrolü (veto modu)" in text and "| Hisse | Grup | Veto | Bayraklar | Eksik kaynak |" in text
+    assert "adaylar değerlendirilmedi" in text and "veto edilen aday 1;" in text      # the baseline name only flagged
+    failed = "\n".join(_risk({"status": "failed", "mode": "veto", "note": "boom"}))
+    assert "Bu çalışmada veto uygulanmadı." in failed
+
+
+def test_in_veto_mode_the_rules_are_in_the_cohort_key(tmp_path, monkeypatch):
+    """D60: the veto decides which candidates the agents see, so its mode and rules are in the cohort key; shadow mode
+    leaves the key as it was."""
+    from company.departments.risk import rules
+    from tests.e2e.test_daily_run import company
+    c = company(tmp_path)
+    key, parts = c.cohort(c.specs(False), False)
+    assert parts["risk"]["mode"] == "veto" and parts["risk"]["offering"]["veto_days"] == 10
+    monkeypatch.setattr(rules.RiskSettings, "load", classmethod(lambda cls, path: SHADOW))
+    shadow_key, shadow_parts = c.cohort(c.specs(False), False)
+    assert "risk" not in shadow_parts and shadow_key != key
+    c.db.dispose()

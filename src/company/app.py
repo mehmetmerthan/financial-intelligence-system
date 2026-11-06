@@ -197,6 +197,11 @@ class Company:
                     "memory": self.config.memory.model_dump()}
         if self.news_settings is not None:              # D46: how the full texts are chosen and cleaned
             key_json["news"] = self.news_settings.cohort_part()
+        if "risk" in self.config.departments:           # D60: in veto mode the rules decide what the agents see
+            from company.departments.risk.rules import RiskSettings
+            risk = RiskSettings.load(self.paths.root / "config" / "risk.yaml")
+            if risk.mode == "veto":
+                key_json["risk"] = risk.model_dump(mode="json")
         return _sha(canonical_json(key_json))[:16], key_json
 
     def budget_shared(self) -> tuple[Path, ...]:
@@ -273,7 +278,7 @@ def default_departments(paths: Paths, config: CompanyConfig) -> list[Department]
     from company.departments.executive.department import Executive
     from company.departments.research.department import Research
     out: list[Department] = [Audit(), Research(), Executive()]
-    if "risk" in config.departments:                       # D55: code only, shadow mode
+    if "risk" in config.departments:                       # D55: code only; veto mode since D60
         from company.departments.risk.department import Risk
         from company.departments.risk.rules import RiskSettings
         out.append(Risk(RiskSettings.load(paths.root / "config" / "risk.yaml")))

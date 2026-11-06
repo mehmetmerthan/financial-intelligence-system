@@ -1,11 +1,13 @@
-# Risk department (decision D55; docs/departments/risk.md). Read by src/company/departments/risk/.
+# Risk department (decisions D55, D59, D60; docs/departments/risk.md). Read by src/company/departments/risk/.
 #
-# Shadow mode: every candidate and every random-baseline ticker is checked, the flags go into the board and the daily
-# report, and nothing reaches the CEO or vetoes a pick. Both groups are measured as trades, so the scorecard can show
-# whether the names a veto would have removed did worse, before the veto is switched on (that will be a new cohort).
-# The thresholds are rules of thumb for US small caps, not measured values.
+# Every candidate and every random-baseline ticker is checked; the flags go into the board and the daily report.
+# Veto mode (D60): step 8 runs before the assessments, and a candidate a veto rule matches is not assessed, so the CEO
+# never sees or picks it; baseline names are only flagged. `shadow` flags without removing anything.
+# The thresholds are rules of thumb for US small caps, set before any data was read (D55). The Lab tested them on
+# 2024-2026 (D59, `company lab dilution`): gaps the veto rules match lost 2.45 % per trade, clean gaps 0.48 %.
+# In veto mode this file is in the cohort key: any change here starts a new cohort (D35).
 
-mode: shadow
+mode: veto
 lookback_days: 90                    # SEC filings read back from the run's New York date
 
 offering:                            # registration statements and prospectuses: new shares for sale

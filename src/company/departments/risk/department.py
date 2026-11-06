@@ -1,4 +1,4 @@
-"""Risk department (D55; docs/departments/risk.md): step 8, code only, shadow mode.
+"""Risk department (D55, D60; docs/departments/risk.md): step 8, code only, before the assessments.
 
 On `candidates.proposed` it checks every candidate and every random-baseline ticker:
 - SEC filings of the last `lookback_days` (offerings, 8-K items 3.02 and 3.01): one request per ticker, through the
@@ -6,8 +6,9 @@ On `candidates.proposed` it checks every candidate and every random-baseline tic
 - reverse splits (one Alpaca corporate-actions request);
 - the average dollar volume of the last sessions (one Alpaca bars request).
 
-It publishes `risk.assessed` with every flag and whether a veto rule matched. In shadow mode nothing reaches the CEO;
-the daily report shows the flags, and the measured trades of flagged and unflagged names say whether a veto would help.
+It publishes `risk.assessed` with every flag and whether a veto rule matched. In veto mode (D60, `config/risk.yaml`)
+step 4 does not assess a vetoed candidate, so the CEO never sees or picks it; baseline names are only flagged. In
+shadow mode nothing is removed. The daily report shows the flags either way.
 A source that does not answer is named per ticker (`missing`); the step fails only on an error of its own.
 """
 from __future__ import annotations
@@ -113,9 +114,11 @@ class Risk(Department):
             c.would_veto = any(f.severity == "veto" for f in c.flags)
         flagged = sum(bool(c.flags) for c in checks.values())
         vetoes = sum(c.would_veto for c in checks.values())
+        vetoed = sum(c.would_veto for c in checks.values() if c.role == "candidate")
         gaps = sum(bool(c.missing) for c in checks.values())
         note = (f"{len(checks)} tickers checked ({sum(r == 'candidate' for r in roles.values())} candidates); "
-                f"{flagged} flagged, {vetoes} a veto would remove (shadow mode: none removed)"
+                + (f"{flagged} flagged, {vetoed} candidates vetoed (not assessed)" if self.s.mode == "veto" else
+                   f"{flagged} flagged, {vetoes} a veto would remove (shadow mode: none removed)")
                 + (f"; {gaps} with a source missing" if gaps else ""))
         with ctx.transaction(self.name) as tx:
             tx.publish(RiskAssessed(status="done", note=note, mode=self.s.mode, checks=list(checks.values()),

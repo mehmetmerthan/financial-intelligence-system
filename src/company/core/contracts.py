@@ -202,7 +202,7 @@ class RiskCheck(Contract):
     ticker: str
     role: Literal["candidate", "baseline"]
     flags: list[RiskFlag] = []
-    would_veto: bool = False                 # a flag of severity veto (shadow mode: nothing is vetoed)
+    would_veto: bool = False                 # a flag of severity veto (veto mode, D60: a candidate is not assessed)
     checked: list[str] = []                  # the sources that answered: sec, alpaca_splits, alpaca_bars
     missing: list[str] = []                  # the sources that did not, with the reason
 
@@ -222,7 +222,7 @@ class BaselineDrawn(StepResult):
     universe_size: int = 0
 
 
-AssessmentStatus = Literal["assessed", "failed", "refused", "truncated", "late", "budget_skipped"]
+AssessmentStatus = Literal["assessed", "failed", "refused", "truncated", "late", "budget_skipped", "vetoed"]
 
 
 @message_type("assessment.completed")
@@ -240,6 +240,7 @@ class AssessmentsCompleted(StepResult):
     failed: list[str] = []                   # failed, refused or truncated (see each assessment.completed)
     late: list[str] = []
     budget_skipped: list[str] = []
+    vetoed: list[str] = []                   # the Risk veto (D60): not assessed, so never picked
     quote_pages: int = 0                     # candidates whose data loaded
     news_table_missing: list[str] = []       # quote pages without a news table (owner decision 2026-10-09)
     parse_warnings: dict[str, list[str]] = {}   # ticker -> snapshot cells kept as raw text

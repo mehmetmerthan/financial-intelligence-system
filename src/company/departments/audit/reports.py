@@ -26,12 +26,12 @@ GROUPS = ("ceo", "candidates", "baseline")
 FAR_FUTURE = dt.datetime(9999, 1, 1, tzinfo=dt.timezone.utc)
 SCHEDULED_ISTANBUL = dt.time(15, 5)                     # Task Scheduler time (docs/how-to/schedule-daily-run.md)
 STEP_NAMES = {0: "Ön kontrol", 1: "Fiyat yakalama", 2: "Sonuç ölçümü", 3: "Tarama ve adaylar", 6: "Rastgele kıyas grubu",
-              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor", 8: "Risk kontrolü (gölge)"}
+              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor", 8: "Risk kontrolü"}
 STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "geç kalındı", "blocked": "engellendi",
              "budget_reached": "bütçe doldu", "pending": "bekliyor", "running": "yarım kaldı",
              "completed": "tamamlandı", "completed_with_issues": "sorunlarla tamamlandı",
              "preflight_failed": "ön kontrolde durdu", "assessed": "değerlendirildi", "refused": "model reddetti",
-             "truncated": "çıktı kesildi", "budget_skipped": "bütçe nedeniyle atlandı", "proposed": "önerildi",
+             "truncated": "çıktı kesildi", "budget_skipped": "bütçe nedeniyle atlandı", "vetoed": "risk vetosu", "proposed": "önerildi",
              "made": "karar verildi", "insufficient_input": "yetersiz girdi (3'ten az değerlendirme)",
              "measured": "ölçüldü", "missing_data": "veri eksik", "ticker_missing": "hisse bulunamadı",
              "no_entry": "giriş yok"}
@@ -223,7 +223,7 @@ def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
                                                                          .items())) or "—"),
            "- Not: v0 işlem yapmaz; bu rapor yalnızca tahminleri ve ölçümleri gösterir.", "", "## Adımlar", "",
            "| Adım | Durum | Not |", "|---|---|---|"]
-    for sid in (0, 1, 2, 3, 6, 4, 5, 8):
+    for sid in (0, 1, 2, 3, 6, 8, 4, 5):
         r = steps.get(sid)
         out.append(f"| {sid} {STEP_NAMES[sid]} | {tr(r.status) if r else 'çalışmadı'} | {cell(r.note) if r else ''} |")
     return out + [""]
@@ -286,18 +286,22 @@ FLAG_TR = {"offering": "hisse satışı (SEC kaydı)", "unregistered_sale": "öz
 
 
 def _risk(p: dict | None) -> list[str]:
-    """D55: the Risk department's flags per checked ticker (shadow mode: nothing reached the CEO)."""
+    """D55, D60: the Risk department's flags per checked ticker; in veto mode a vetoed candidate was not assessed."""
     if not p:
         return []
-    out = ["## Risk kontrolü (gölge mod)", ""]
+    veto = p.get("mode") == "veto"
+    out = ["## Risk kontrolü (veto modu)" if veto else "## Risk kontrolü (gölge mod)", ""]
     if p.get("status") != "done":
-        return out + [f"Risk kontrolü: {tr(p.get('status') or '')} — {p.get('note') or ''}", ""]
+        return out + [f"Risk kontrolü: {tr(p.get('status') or '')} — {p.get('note') or ''}"
+                      + (" Bu çalışmada veto uygulanmadı." if veto else ""), ""]
     checks = p.get("checks") or []
-    out += ["Gölge mod: bayraklar CEO'ya gitmez, hiçbir seçim veto edilmez. Bayraklı ve bayraksız hisselerin ölçülen "
-            "işlemleri, vetonun işe yarayıp yaramayacağını gösterecek.", ""]
+    out += [("Veto modu (D60): veto kuralına takılan adaylar değerlendirilmedi, CEO onları görmedi ve seçemedi. "
+             "Kıyas grubundaki hisseler yalnızca işaretlenir." if veto else
+             "Gölge mod: bayraklar CEO'ya gitmez, hiçbir seçim veto edilmez."), ""]
     shown = [c for c in checks if c.get("flags") or c.get("missing")]
     if shown:
-        out += ["| Hisse | Grup | Veto olurdu | Bayraklar | Eksik kaynak |", "|---|---|---|---|---|"]
+        out += [f"| Hisse | Grup | {'Veto' if veto else 'Veto olurdu'} | Bayraklar | Eksik kaynak |",
+                "|---|---|---|---|---|"]
         for c in shown:
             flags = "; ".join(f"{FLAG_TR.get(f['code'], f['code'])} ({'veto' if f['severity'] == 'veto' else 'uyarı'}): "
                               f"{f['detail']}" for f in c.get("flags") or []) or "—"
@@ -305,8 +309,9 @@ def _risk(p: dict | None) -> list[str]:
                        f"{'evet' if c.get('would_veto') else 'hayır'} | {cell(flags)} | "
                        f"{cell('; '.join(c.get('missing') or [])) or '—'} |")
         out.append("")
-    out.append(f"Kontrol edilen hisse {len(checks)}; bayraklı {sum(bool(c.get('flags')) for c in checks)}; veto "
-               f"olurdu {sum(bool(c.get('would_veto')) for c in checks)}; SEC isteği {p.get('sec_requests', 0)}, "
+    vetoes = sum(bool(c.get('would_veto')) for c in checks if not veto or c.get("role") == "candidate")
+    out.append(f"Kontrol edilen hisse {len(checks)}; bayraklı {sum(bool(c.get('flags')) for c in checks)}; "
+               f"{'veto edilen aday' if veto else 'veto olurdu'} {vetoes}; SEC isteği {p.get('sec_requests', 0)}, "
                f"Alpaca isteği {p.get('alpaca_requests', 0)}.")
     return out + [""]
 

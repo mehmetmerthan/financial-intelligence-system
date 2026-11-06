@@ -37,6 +37,18 @@ def synthetic_closes(first: dt.date, sessions: int) -> dict[tuple[str, dt.date],
     return out
 
 
+def shadow_risk() -> list:
+    """The default departments with the Risk step in shadow mode: the synthetic bars trade about $1,000-500,000 a day,
+    so in veto mode (D60) the thin-liquidity rule would remove KOSS and TDUP."""
+    from company.departments.audit.department import Audit
+    from company.departments.executive.department import Executive
+    from company.departments.research.department import Research
+    from company.departments.risk.department import Risk
+    from company.departments.risk.rules import RiskSettings
+    shadow = RiskSettings.load(ROOT / "config" / "risk.yaml").model_copy(update={"mode": "shadow"})
+    return [Audit(), Research(), Executive(), Risk(shadow)]
+
+
 def company(tmp_path, scripts=None, at=MONDAY, prices=None):
     clock = FakeClock(at)
     finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
@@ -139,7 +151,7 @@ def test_news_texts_and_alpaca_open_and_close_through_a_full_day_and_eleven_morn
     fake = FakeAlpaca(synthetic_bars(dt.date(2026, 10, 2), 14, {("MSFT", dt.date(2026, 10, 6)): 1.01}))
     c = Company.build(ROOT, data_dir=tmp_path / "data", clock=clock, finviz=finviz,
                       provider=FakeProvider(dict(DRY_RUN_SCRIPTS)), env_file=False, environ={},
-                      bars=alpaca_client(fake, clock.now))
+                      bars=alpaca_client(fake, clock.now), departments=shadow_risk())   # the thin names stay in
     c.services["prices"] = ScriptedPrices(finviz_closes)
     out = daily(c, calibration=True)
     assert out.exit_code == EXIT_OK, out.lines
@@ -219,3 +231,34 @@ def test_a_late_morning_after_the_screens_still_draws_the_baseline(tmp_path):
     assert steps[3] == "done" and steps[6] == "done" and steps[4] == "late" and steps[5] == "skipped"
     assert [r for r in c.provider.requests if r.agent == "ceo"] == []
     assert Board(c.db).latest(out.run_id, "decision.made").parsed().decision == "insufficient_input"
+
+
+def test_the_risk_veto_keeps_vetoed_candidates_from_the_analyst_and_the_ceo(tmp_path):
+    """D60 end to end, offline: step 8 runs before step 4; a candidate a veto rule matches (here KOSS and TDUP, about
+    $3,000 and $1,000 traded on Friday: thin liquidity) is recorded `vetoed`, gets no analyst call and cannot be
+    picked; the report shows the veto."""
+    from tests.support.alpaca import FakeAlpaca, alpaca_client
+
+    clock = FakeClock(MONDAY)
+    finviz = FinvizGateway(ROOT, data_dir=tmp_path / "finviz", rules_path=fixture_rules(tmp_path),
+                           transport=mock_transport(FixtureSite()), clock=clock.time, sleep=clock.sleep)
+    c = Company.build(ROOT, data_dir=tmp_path / "data", clock=clock, finviz=finviz,
+                      provider=FakeProvider(dict(DRY_RUN_SCRIPTS)), env_file=False, environ={},
+                      bars=alpaca_client(FakeAlpaca(synthetic_bars(dt.date(2026, 10, 2), 3)), clock.now))
+    c.services["prices"] = ScriptedPrices(synthetic_closes(dt.date(2026, 10, 5), 1))
+    out = daily(c, calibration=True)
+    board = Board(c.db)
+    results = {m.subject: m.parsed() for m in board.messages(out.run_id, "assessment.completed")}
+    assert {t: r.status for t, r in results.items()} == {"KOSS": "vetoed", "MSFT": "assessed", "TDUP": "vetoed"}
+    assert results["KOSS"].note.startswith("vetoed by the Risk rules: thin_liquidity: average dollar volume $")
+    summary = board.latest(out.run_id, "assessments.completed").parsed()
+    assert (summary.assessed, summary.vetoed) == (["MSFT"], ["KOSS", "TDUP"])
+    assert len([r for r in c.provider.requests if r.agent == "news_analyst"]) == 1
+    with c.db.session() as s:
+        steps = Runs.steps(s, out.run_id)
+        assert steps[8].status == "done" and steps[8].started_at <= steps[4].started_at
+        assert [a.ticker for a in s.scalars(select(AssessmentRow))] == ["MSFT"]
+    assert board.latest(out.run_id, "decision.made").parsed().decision == "insufficient_input"
+    report = out.report.read_text(encoding="utf-8")
+    assert "## Risk kontrolü (veto modu)" in report and "veto edilen aday 2;" in report
+    assert "| KOSS |" in report and "risk vetosu" in report

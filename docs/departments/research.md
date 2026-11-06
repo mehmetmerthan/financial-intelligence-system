@@ -56,8 +56,9 @@ hard rules are exact (count, tickers, screen references); word and item limits a
 - **The exact input is stored** with the assessment (`assessments.input_blob`) and the complete rendered request with
   the call (`llm_calls.request_blobs`), so it can be replayed with another model (D38).
 - **Per candidate:** `assessed`, `failed` (data error, invalid output after one repair), `refused`, `truncated`,
-  `late` (after the cutoff) or `budget_skipped`. A failure never stops the other candidates; after a cutoff or the
-  budget limit no new candidate starts. A rerun never assesses a candidate twice.
+  `late` (after the cutoff), `budget_skipped` or `vetoed` (D60: the Risk step, run just before, matched a veto rule;
+  no analyst call and no page load, so the CEO never sees it). A failure never stops the other candidates; after a
+  cutoff or the budget limit no new candidate starts. A rerun never assesses a candidate twice.
 - **Budget:** the CEO's worst case is held back, so the analysts cannot use up the CEO's share.
 - **What the analyst judges (v3):** whether the market has priced the news correctly: the required `pricing_case`
   is `under_reaction`, `over_reaction`, `fully_priced` or `no_catalyst` (no identifiable news), explained in one line
