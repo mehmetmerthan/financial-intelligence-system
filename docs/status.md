@@ -1,4 +1,4 @@
-# Status (2026-11-05)
+# Status (2026-11-06)
 
 Read this first in a new session, then `../CLAUDE.md`. It says where the project stands, how to run it, what is still
 open and what comes next. History (the old handoff, the v0 build log, the mapping log) is in `history/`.
@@ -30,7 +30,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 631 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 638 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
 - **The Lab (D56), first results 2026-11-05:** after costs, buying small caps the day after a +10 % move (or a
   +10 % gap, or a −10 % drop) on 3 × volume lost 1.8–2.3 % per trade under the primary rule (2024–2026, about 19,000
@@ -38,6 +38,12 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   floor (D57) the movers lose 0.5–0.9 % per trade and a random day 0.23 %; before costs the movers are about flat.
   The agents must beat these base rates, not zero. Details: `data/reports/lab/study-2026-11-05-floor5.md` (the $1
   run: `study-2026-11-05.md`), D56, D57.
+- **Exit rules and the firm's own trade (D58, 2026-11-06):**
+  - **The trade:** a gap of 5 % or more bought at that day's open loses 0.7 % per trade under the primary rule (10 %
+    gaps: −1.2 % on the holdout). The random open loses 0.26 %.
+  - **The exit rule stays:** none of a fixed grid of 14 exit rules beats the primary rule on the holdout.
+  - **Gaps fade** in the days after the open, and the 10 % stop cuts that tail.
+  - Details: `data/reports/lab/exits-2026-11-06-floor5.md`.
 - **Universe (D43, D57):** US stocks without funds or shells, market cap $50M–$2B, price over $5 (also at the last
   close), average volume over 200,000 shares (`config/finviz_rules.yaml`, `config/mandate.yaml`).
 - **Risk department (D55):** step 8, code only, shadow mode: SEC offerings and 8-K items 3.02 / 3.01, reverse splits,
@@ -82,6 +88,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company measure --go` | Prices and measurement only; any time of day (Alpaca reads sessions settled 4 h after the close) | Finviz (07:00–09:30 only), Alpaca |
 | `company rehearsal --go [--max-candidates N]` | Real models on today's data, `data/dryrun.db`, never measured | all |
 | `company lab fetch --go` / `company lab study [--min-price USD]` | The Lab (D56, `lab.md`): Alpaca's asset list and daily bars into `data/lab.db`; event studies of the firm's trade, report in `data/reports/lab/` | Alpaca (fetch only) |
+| `company lab exits [--holdout-from DATE] [--min-price USD]` | The exit-rule study (D58, `lab.md`): gaps bought at their own open under a fixed grid of exit rules, each against the primary rule | none |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
@@ -131,6 +138,9 @@ rerun without the owner (issue k).
 - **(u)** The memory brief the analyst reads still shows close-to-close outcomes (changing it is a new cohort).
 - **(v)** The Lab's survivorship coverage is partial: Alpaca's asset list holds only part of the delisted names (190
   symbols stop trading inside 2024–2026), so its base rates are, if anything, too kind.
+- **(w)** At about $5.2 per daily run, the $100 monthly cap fits a month of about 19 trading days. In longer months
+  (December 2026: 22) the last days run without LLM steps: the preflight stops them once a minimal day no longer fits
+  (`app.py`). Raising the cap is the owner's decision; a cheaper analyst first pass or fewer candidates is a new cohort.
 
 ## 5. Next steps
 
@@ -145,6 +155,13 @@ cap counts rehearsal spend; rehearsal `20261105-291152` of the new prompts; the 
 **Done on 2026-11-05:** the Lab (D56) built and run, with Alpaca's read-only asset list for delisted names; the
 price floor raised from $1 to $5 on the owner's go (D57, new cohort `fe14bfd982c713cb`), the Lab rerun at $5.
 
+**Done on 2026-11-06:**
+- **Second scheduled run** (`20261106-4e4410`, 15:05–15:20 Istanbul): 4 picks (ETON, LASR, PANL, TSSI), $5.23.
+- **The exit-rule study (D58):** the exit rule stays. The firm's own trade, the gap bought at its open, is the agents'
+  bar.
+- **Finviz health warning:** the warning about empty `insider_own` / `insider_trans` concerns MSFT's page. The
+  candidates' quote pages carry both values.
+
 **The plan** (approved 2026-11-04; the owner's standing go of D52 covers the phases one after another, each with tests;
 deleting data, trading, raising the budget and the other D52 exceptions still need the owner's go):
 
@@ -154,7 +171,7 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
 | 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. Left: the veto in the CEO's input and validator once the measured trades show it helps (a new cohort); promotion signals |
-| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade. Left: news- and filing-driven setups, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
+| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade; the exit-rule study (D58: the primary rule stays). Left: earnings gaps (EDGAR 8-K 2.02), news- and filing-driven setups, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
 | later | Alpaca paper trading with a risk engine and a realism ledger, only after positive expectancy after costs |
 

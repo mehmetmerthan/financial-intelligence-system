@@ -391,3 +391,35 @@ widens D47 by one request.
 - *Reason:* below $5 was the worst bucket (gainers −3.0 % per trade after costs, about −1.4 % before them), with
   about twice the assumed costs. The bar the agents must beat moves from about −2 % to about −0.5 % per trade for
   movers, so whatever they add shows more clearly. The cost: fewer candidates per day.
+
+**D58. The exit rule stays; the firm's base rate is the gap bought at its own open (2026-11-06).**
+- *Question:* BKSY, a pick of the first day of cohort `fe14bfd982c713cb`, hit the −10 % stop inside its entry session
+  and closed above its entry. Would another exit (a stop checked on closes only, a wider stop, no stop, a shorter or
+  longer hold) suit the firm's trade better?
+- *The study:* `company lab exits` (`src/company/lab/exit_grid.py`, report `data/reports/lab/exits-<date>-floor<price>.md`).
+  - **Setups:** the firm buys a pre-market mover at the open of the same session, so the setups are bought at the
+    open of their signal session: `gap_up_open5` and `gap_up_open10` (the open 5 % / 10 % or more over the previous
+    close) and `baseline_open`. Their universe and costs use only what was known before that open.
+  - **Rules:** a grid of 14 exit rules fixed before the data was read. Each is compared with the primary rule on the
+    same trades; the best one before the holdout (2025-07-01) is checked on the holdout.
+  - **Audit:** `Rule.stop_on_close` was added to Audit's exits; it is off by default, so production is unchanged.
+- *Results (2026-11-06,* `data/reports/lab/exits-2026-11-06-floor5.md`*; 2024-01 to 2026-11; 11,805, 3,089 and
+  27,785 trades):*
+  - **The firm's trade under its primary rule:** gaps of 5 % or more lose 0.73 % per trade after costs (95 % interval
+    −1.20 to −0.31 %; holdout −0.89 %). Gaps of 10 % or more lose 0.67 % (holdout −1.16 %), and the random open loses
+    0.26 %. The assumed costs are about 0.5 %, so before costs the gaps lose about 0.2 %.
+  - **No rule beats the primary rule on the holdout for the gaps.**
+    - The best rule before the holdout (15 % stop, 30 % target, 10 sessions) adds +0.14 % on the holdout for 5 % gaps
+      (interval −0.45 to +0.79 %) and −0.05 % for 10 % gaps.
+    - The 10 % stop checked on closes, with the 20 % target, adds +0.06 % and +0.42 %. Both intervals include zero.
+  - **Gaps fade.** Held without a stop, 10 % gaps lose 1.1 % by the entry session's close, 2.2 % after 5 sessions and
+    3.6 % after 10. The 10 % stop cuts that tail. Selling a name that later recovers, as BKSY did, is the price of it.
+  - **The random open:** its two 10-session rules beat the primary rule on the holdout (+0.27 % and +0.29 %, intervals
+    just above zero). Random small caps drift up a little over longer holds. That is not the firm's trade, and 2 of
+    39 holdout comparisons is about what chance gives.
+- *Decision:* the primary rule `stop10_target20_5` and the mandate's trade plan stay; no new cohort.
+- *Meaning:*
+  - **The bar for the agents' picks** is the gap bought at its open: about −0.7 % per trade (−1.2 % on the holdout for
+    10 % gaps), rather than the next-day setups of D56 and D57.
+  - **Where an edge must come from:** choosing which gaps continue. The exit cannot make the setup pay.
+  - **Next:** the earnings gaps alone (from EDGAR 8-K item 2.02 dates), then the agents' replays.

@@ -9,6 +9,7 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 ```
 .venv\Scripts\company.exe lab fetch --go [--start 2024-01-01] [--end YYYY-MM-DD]
 .venv\Scripts\company.exe lab study [--holdout-from 2025-07-01] [--min-price USD]
+.venv\Scripts\company.exe lab exits [--holdout-from 2025-07-01] [--min-price USD]
 ```
 
 ## `lab fetch --go`
@@ -70,3 +71,41 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 - Daily bars cannot order a day's high and low, so both levels in one bar count as the stop.
 - There is no news and no market cap in the data.
 - Symbols reused by a later company share one series.
+
+## `lab exits` (offline): which exit rule suits the firm's trade (D58)
+
+`lab exits` writes `data/reports/lab/exits-<date>-floor<price>.md`. It writes no trades file: there are about 600,000.
+Code: `src/company/lab/exit_grid.py`.
+
+**The trade is the firm's own.** The firm decides before the open and buys at that session's open, so these setups
+are bought at the open of their signal session (`OPEN_SETUPS` in `study.py`):
+
+| Setup | Signal at session t's open |
+|---|---|
+| `gap_up_open5` | open at least +5 % over the previous close |
+| `gap_up_open10` | open at least +10 % over the previous close (the agents' picks open 10–20 % up after earnings) |
+| `baseline_open` | the same fixed 1-in-40 sample of universe days, bought at their open |
+
+**What is known before the open:**
+- the universe uses the previous close against the floor and the 20-session averages;
+- the cost uses the previous session's dollar volume;
+- a split inside the window still excludes the event.
+
+**The rules:** 14, fixed before the data was read (`GRID`):
+- hold 0 (the entry session's close), 1, 3, 5 or 10 sessions;
+- the primary rule;
+- 10, 15 and 20 % stops, with and without the 20 % target;
+- the 10 % stop checked on closes only (`Rule.stop_on_close`: the trade leaves at the close of the first session
+  that closes at or below it);
+- the 10-session rule of `config/measurement.yaml`.
+
+**The comparison:**
+- every rule against the primary rule on the same trades: the mean of the per-trade differences, with a 95 % interval
+  from a bootstrap over entry days;
+- before and from the holdout day;
+- the best rule before the holdout, checked on the holdout. Only a holdout interval above zero would support a change.
+
+**First results** (2026-11-06, D58):
+- *The firm's trade:* gaps bought at their open lose about 0.7 % per trade under the primary rule.
+- *The exit rule:* no rule beats the primary rule on the holdout.
+- *Gaps fade:* the losses grow with the holding time when there is no stop.
