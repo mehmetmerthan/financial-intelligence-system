@@ -139,7 +139,7 @@ def world(tmp_path):
     gap8 = [(5.4, 5.5, 5.3, 5.4)] + [(5.4, 5.4, 5.4, 5.4)] * 24     # +8 %
     spy = [bar("SPY", d, 100 + 0.1 * i, 100 + 0.1 * i, 100 + 0.1 * i, 100 + 0.1 * i, 1e8) for i, d in enumerate(DAYS)]
     bars = (spy + mover("ERNU", up) + mover("ERNB", down) + mover("NOEA", gap8) + mover("GONE", gap8)
-            + mover("INTR", gap8) + mover("LATE", gap8) + mover("FRGN", gap8))
+            + mover("INTR", gap8) + mover("LATE", gap8) + mover("FRGN", gap8) + mover("TODO", gap8))
     s = DAYS[SIGNAL]
     filings = [release("ERNU", 1, at(DAYS[SIGNAL - 1], 16, 10), DAYS[SIGNAL - 1], "e1"), tenq("ERNU", 1),
                release("ERNB", 2, at(s, 7, 0), s, "e2"), tenq("ERNB", 2), tenq("NOEA", 3),
@@ -172,6 +172,8 @@ def test_earnings_reactions_and_their_controls_are_bought_at_the_open(tmp_path):
     assert of(r, "NOEA", "gap_up5_no_earn") and of(r, "GONE", "gap_up5_unlisted")
     assert not [t for t in r.trades if t.symbol in ("INTR", "LATE") and t.setup != "baseline_open"]   # near a release
     assert not [t for t in r.trades if t.symbol == "FRGN" and t.setup != "baseline_open"]   # no 10-Q: no control
+    assert coverage["symbols_not_fetched"] == 1                                     # TODO: not fetched yet
+    assert not [t for t in r.trades if t.symbol == "TODO" and t.setup != "baseline_open"]   # not counted as unlisted
 
 
 def test_the_report_and_the_commands(tmp_path):

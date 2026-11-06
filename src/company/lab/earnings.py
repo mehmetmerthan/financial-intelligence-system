@@ -28,7 +28,7 @@ from typing import Any, Callable
 from company.departments.audit.exits import Rule
 from company.departments.audit.trades import CostSettings
 
-from .data import BENCHMARK
+from .data import BENCHMARK, symbols_with_bars
 from .exit_grid import bootstrap, interval, mean
 from .filings import NOT_LISTED, prepare
 from .study import EARNINGS_SETUPS, Features, LabTrade, StudyResult, SymbolEarnings, pct, run_study, summary
@@ -105,6 +105,11 @@ def run_earnings_study(conn: Any, rules: list[Rule], costs: CostSettings, min_pr
     earnings = load_earnings(conn, sessions, since, coverage)
     if not earnings:
         raise ValueError("data/lab.db has no SEC filings yet: run `company lab filings --go` first")
+    unknown = SymbolEarnings(listed=True)            # not fetched (yet, or failed): in no earnings setup or control
+    for symbol in symbols_with_bars(conn):
+        if symbol != BENCHMARK and symbol not in earnings:
+            earnings[symbol] = unknown
+            coverage["symbols_not_fetched"] += 1
     return run_study(conn, rules, costs, min_price=min_price, setups=SETUPS, earnings=earnings), coverage
 
 
@@ -141,7 +146,9 @@ def earnings_report(result: StudyResult, coverage: Counter, rules: list[Rule], p
              f"Data: Alpaca daily bars (raw, SIP), {result.first} to {result.last}, {c['symbols']} symbols with bars "
              f"(D56); SEC EDGAR filings since {since}: {coverage['symbols_listed']} symbols in EDGAR's current ticker "
              f"list ({coverage['symbols_us_filers']} US filers with 10-Q / 10-K), {coverage['symbols_not_listed']} "
-             "not in it (delisted or renamed: their releases are unknown).",
+             "not in it (delisted or renamed: their releases are unknown)"
+             + (f", {coverage['symbols_not_fetched']} not fetched (in no earnings setup or control: rerun "
+                "`company lab filings --go`)." if coverage["symbols_not_fetched"] else "."),
              f"Releases (8-K item 2.02): {coverage['releases']}; with a reaction session: "
              f"{coverage['release:before_open']} before the open, {coverage['release:after_close']} after the close; "
              f"left out: {coverage['release:during_session']} accepted during a session, "

@@ -13,8 +13,8 @@
   company lab earnings [--holdout-from DATE] [--min-price USD]
 
 The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch, lab filings) refuse
-without --go, before
-any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
+without --go, before any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for
+that run.
 
 Exit codes: 0 done (or not a trading day), 2 refused (no --go, outside the start window, or another run holds the
 lock), 1 any failure, late step, block or budget stop. Every run also logs to logs/company.log.

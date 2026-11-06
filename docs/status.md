@@ -89,6 +89,8 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company rehearsal --go [--max-candidates N]` | Real models on today's data, `data/dryrun.db`, never measured | all |
 | `company lab fetch --go` / `company lab study [--min-price USD]` | The Lab (D56, `lab.md`): Alpaca's asset list and daily bars into `data/lab.db`; event studies of the firm's trade, report in `data/reports/lab/` | Alpaca (fetch only) |
 | `company lab exits [--holdout-from DATE] [--min-price USD]` | The exit-rule study (D58, `lab.md`): gaps bought at their own open under a fixed grid of exit rules, each against the primary rule | none |
+| `company lab filings --go [--since DATE]` | The Lab's SEC filings (`lab.md`): every symbol's 8-K (items, acceptance time), 10-Q / 10-K and offering filings into `data/lab.db`; resumable | SEC EDGAR |
+| `company lab earnings [--holdout-from DATE] [--min-price USD]` | The earnings study (`lab.md`): earnings reactions bought at their open, with controls and conditions known at the open | none |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |

@@ -10,6 +10,8 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 .venv\Scripts\company.exe lab fetch --go [--start 2024-01-01] [--end YYYY-MM-DD]
 .venv\Scripts\company.exe lab study [--holdout-from 2025-07-01] [--min-price USD]
 .venv\Scripts\company.exe lab exits [--holdout-from 2025-07-01] [--min-price USD]
+.venv\Scripts\company.exe lab filings --go [--since 2023-12-01]
+.venv\Scripts\company.exe lab earnings [--holdout-from 2025-07-01] [--min-price USD]
 ```
 
 ## `lab fetch --go`
@@ -109,3 +111,58 @@ are bought at the open of their signal session (`OPEN_SETUPS` in `study.py`):
 - *The firm's trade:* gaps bought at their open lose about 0.7 % per trade under the primary rule.
 - *The exit rule:* no rule beats the primary rule on the holdout.
 - *Gaps fade:* the losses grow with the holding time when there is no stop.
+
+## `lab filings --go`: the symbols' SEC filings
+
+`lab filings` is live, but talks to SEC EDGAR only, through `services/news/edgar.py`. It needs the contact address in
+`.env` (`SEC_CONTACT_EMAIL`), keeps to 2 requests a second and logs every request in `logs/web_requests.log`.
+Code: `src/company/lab/filings.py`. It stores, in `data/lab.db`:
+- **`filings`:** per symbol with bars, every 8-K (with its item numbers and EDGAR's acceptance time, in New York time),
+  10-Q, 10-K, S-1, S-3, F-1, F-3 and 424B filing since `--since`, amendments included. The submissions JSON gives the
+  recent filings, and its older pages are read while they reach back past `--since`.
+- **`filings_fetched`:** per symbol, when it was done, its CIK, or that EDGAR's current ticker list does not hold it
+  (delisted or renamed symbols: their filings cannot be found by ticker).
+
+It is resumable: done symbols are skipped, failed ones retried, and share classes of one CIK are fetched once. A 403
+or 429 from the SEC stops it (exit 1).
+
+## `lab earnings` (offline): earnings reactions bought at their open
+
+`lab earnings` writes `data/reports/lab/earnings-<date>-floor<price>.md`. Code: `src/company/lab/earnings.py`. It
+measures the pool the firm's screens draw from: stocks reacting to an earnings release (Finviz's "earnings yesterday
+after the close" and "today before the open").
+
+**The release and its session:**
+- a release is an 8-K (not an amendment) with item 2.02, "Results of Operations";
+- its acceptance time dates it, and the 8-K's report date must be the same day, otherwise it is left out (filed late);
+- accepted before 09:30 on a session day: the reaction session is that day (`before_open`). Accepted after 16:00 or on
+  a day without a session: the next session (`after_close`). Accepted between 09:30 and 16:00: left out, because the
+  reaction began before any open;
+- every exclusion is counted in the report.
+
+**Setups** (`study.EARNINGS_SETUPS`), fixed before the data was read, all bought at the reaction session's open with the
+pre-open universe and costs of `lab exits`:
+
+| Setup | Event |
+|---|---|
+| `earn_all` | every reaction session |
+| `earn_gap_up5` / `earn_gap_up10` | a reaction opening 5 % / 10 % or more above the previous close |
+| `earn_gap_down5` | a reaction opening 5 % or more below it |
+| `gap_up5_no_earn` | a gap up of 5 % or more of a US filer (it files 10-Q / 10-K) at least 3 sessions from any release |
+| `gap_up5_unlisted` | a gap up of 5 % or more of a symbol EDGAR no longer lists (its releases are unknown) |
+| `baseline_open` | the fixed sample of universe days |
+
+**Conditions** for `earn_gap_up5` and `earn_gap_down5`, also fixed before the data was read, all known at the open:
+- the gap's size;
+- the return over the 20 sessions before (the "depressed base" the agents cite);
+- SPY above or below its 50-session average;
+- the entry price;
+- the release's timing.
+
+Each cell is shown before and from the holdout day. With about 30 cells, one in 20 can look good by chance, so only a
+cell above zero in both periods with a holdout interval above zero counts as confirmed.
+
+**Limits:**
+- the 8-K's acceptance can trail the press release;
+- delisted names have no releases here (see `gap_up5_unlisted`);
+- the costs are assumptions.
