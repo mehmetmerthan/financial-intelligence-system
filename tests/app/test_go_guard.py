@@ -29,6 +29,8 @@ LIVE = [
     ["ask", "biotech under $10", "--max-candidates", "3"],
     ["lab", "fetch"],
     ["lab", "fetch", "--start", "2024-01-01"],
+    ["lab", "filings"],
+    ["lab", "filings", "--since", "2023-12-01"],
 ]
 
 
@@ -64,7 +66,7 @@ def test_a_live_command_without_go_refuses_and_touches_nothing(argv, tripwires, 
     assert cli.main(argv) == 2
     assert tripwires == []
     err = capsys.readouterr().err
-    name = "lab fetch" if argv[0] == "lab" else argv[0]
+    name = f"lab {argv[1]}" if argv[0] == "lab" else argv[0]
     assert f"company {name} can make live requests" in err and "--go" in err and "nothing was done" in err
 
 

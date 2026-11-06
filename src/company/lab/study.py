@@ -46,6 +46,12 @@ SETUPS = ("gainer_rvol", "gap_up_rvol", "loser_rvol", "baseline")
 # of days, bought at their open (exit_grid.py, the Lab's exit-rule study).
 OPEN_SETUPS = ("gap_up_open5", "gap_up_open10", "baseline_open")
 OPEN_GAP_SMALL, OPEN_GAP_LARGE = 0.05, 0.10
+# Also bought at the signal session's open, with the symbol's SEC filings (earnings.py, the earnings study): the session
+# that first opens after an earnings release (8-K item 2.02), with any gap, a gap up of 5 % / 10 % or more, or a gap down
+# of 5 % or more; gaps of 5 % or more of US filers away from any release (`gap_up5_no_earn`) and of symbols not in
+# EDGAR's current ticker list (`gap_up5_unlisted`: delisted or renamed, their releases unknown).
+EARNINGS_SETUPS = ("earn_all", "earn_gap_up5", "earn_gap_up10", "earn_gap_down5", "gap_up5_no_earn", "gap_up5_unlisted")
+SPY_TREND = 50                  # sessions of SPY's average for the market condition
 PRICE_BUCKETS = ((5.0, "< $5"), (20.0, "$5-20"), (float("inf"), ">= $20"))
 BOOTSTRAP = 1000
 
@@ -67,6 +73,24 @@ class LabTrade:
     excess: float
 
 
+@dataclass(frozen=True)
+class SymbolEarnings:
+    """One symbol's earnings releases, from its SEC filings (earnings.py)."""
+    listed: bool                              # in EDGAR's current ticker list, its filings fetched
+    us_filer: bool = False                    # it files 10-Q / 10-K (a foreign filer's results come in 6-K)
+    reactions: dict = field(default_factory=dict)   # session -> "before_open" | "after_close": the first open after
+    near: frozenset = frozenset()             # sessions within 2 of any release, also the excluded ones
+
+
+@dataclass(frozen=True)
+class Features:
+    """What was known at an earnings-study event's open, for the conditions of the report."""
+    gap: float                                # open / previous close - 1
+    prior: float | None                       # previous close / the close 20 sessions before the signal session - 1
+    spy_up: bool | None                       # SPY's previous close above its 50-session average
+    timing: str | None                        # the release: before_open | after_close; None away from any
+
+
 @dataclass
 class StudyResult:
     trades: list[LabTrade] = field(default_factory=list)
@@ -74,6 +98,8 @@ class StudyResult:
     first: dt.date | None = None
     last: dt.date | None = None
     min_price: float = MIN_PRICE
+    features: dict = field(default_factory=dict)     # (symbol, signal) -> Features (the earnings study only)
+    spy_up: dict = field(default_factory=dict)       # signal session -> SPY's trend before its open
 
 
 def sampled(symbol: str, day: dt.date) -> bool:
@@ -84,13 +110,14 @@ def sampled(symbol: str, day: dt.date) -> bool:
 
 def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: dict[dt.date, int],
               splits: list[dt.date], rules: list[Rule], costs: CostSettings, spy: dict[dt.date, tuple],
-              out: StudyResult, setups: tuple[str, ...] = SETUPS) -> None:
+              out: StudyResult, setups: tuple[str, ...] = SETUPS, earn: SymbolEarnings | None = None) -> None:
     """The events of one symbol. Close setups (SETUPS) are known after session t's close and bought at the next open;
-    open setups (OPEN_SETUPS) are known at session t's open and bought at that open, so their universe and costs use
-    only what was known before it: the previous close against the floor, the previous session's dollar volume."""
+    open setups (OPEN_SETUPS, EARNINGS_SETUPS) are known at session t's open and bought at that open, so their universe
+    and costs use only what was known before it: the previous close against the floor, the previous session's dollar
+    volume. The earnings setups need the symbol's filings (`earn`)."""
     min_price = out.min_price
     close_setups = [s for s in setups if s in SETUPS]
-    open_setups = [s for s in setups if s in OPEN_SETUPS]
+    open_setups = [s for s in setups if s in OPEN_SETUPS + EARNINGS_SETUPS]
     days = [dt.date.fromisoformat(r[0]) for r in rows]
     pos = {d: k for k, d in enumerate(days)}
     for i in range(LOOKBACK, len(rows)):
@@ -123,8 +150,21 @@ def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: di
             gap = o / pc - 1
             hits = {"gap_up_open5": gap >= OPEN_GAP_SMALL, "gap_up_open10": gap >= OPEN_GAP_LARGE,
                     "baseline_open": sampled(symbol, d)}
-            found = [s for s in open_setups if hits[s]]
+            timing = None
+            if earn is not None:
+                timing = earn.reactions.get(d)
+                hits.update({"earn_all": timing is not None,
+                             "earn_gap_up5": timing is not None and gap >= OPEN_GAP_SMALL,
+                             "earn_gap_up10": timing is not None and gap >= OPEN_GAP_LARGE,
+                             "earn_gap_down5": timing is not None and gap <= -OPEN_GAP_SMALL,
+                             "gap_up5_no_earn": earn.us_filer and d not in earn.near and gap >= OPEN_GAP_SMALL,
+                             "gap_up5_unlisted": not earn.listed and gap >= OPEN_GAP_SMALL})
+            found = [s for s in open_setups if hits.get(s)]
             if found:
+                if earn is not None:
+                    before = rows[i - LOOKBACK][4]
+                    out.features[(symbol, d)] = Features(gap, pc / before - 1 if before else None, out.spy_up.get(d),
+                                                         timing)
                 trade(symbol, d, found, si, pc * (pv or 0) or None, rows, days, pos, sessions, days[i - LOOKBACK],
                       splits, rules, costs, spy, out)
 
@@ -175,10 +215,14 @@ def trade(symbol: str, signal: dt.date, setups: list[str], entry_si: int, dollar
 
 
 def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: float = MIN_PRICE,
-              setups: tuple[str, ...] = SETUPS) -> StudyResult:
-    unknown = [s for s in setups if s not in SETUPS + OPEN_SETUPS]
+              setups: tuple[str, ...] = SETUPS, earnings: dict[str, SymbolEarnings] | None = None) -> StudyResult:
+    """`earnings`: every symbol's releases (earnings.py), needed by EARNINGS_SETUPS; a symbol it lacks counts as not
+    listed."""
+    unknown = [s for s in setups if s not in SETUPS + OPEN_SETUPS + EARNINGS_SETUPS]
     if unknown:
         raise ValueError(f"unknown setups {unknown}")
+    if earnings is None and any(s in EARNINGS_SETUPS for s in setups):
+        raise ValueError("the earnings setups need the symbols' filings (earnings.py)")
     out = StudyResult(min_price=min_price)
     spy_rows = bars_of(conn, BENCHMARK)
     spy = {dt.date.fromisoformat(r[0]): (r[1], r[4]) for r in spy_rows if r[1] and r[4]}
@@ -187,13 +231,17 @@ def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: floa
         raise ValueError(f"the Lab has {len(sessions)} SPY sessions; fetch the bars first (company lab fetch --go)")
     out.first, out.last = sessions[0], sessions[-1]
     index = {d: i for i, d in enumerate(sessions)}
+    closes = [spy[d][1] for d in sessions]
+    out.spy_up = {sessions[k]: closes[k - 1] > sum(closes[k - SPY_TREND:k]) / SPY_TREND
+                  for k in range(SPY_TREND, len(sessions))}
+    unlisted = SymbolEarnings(listed=False)
     splits = splits_by_symbol(conn)
     for symbol in symbols_with_bars(conn):
         if symbol == BENCHMARK:
             continue
         out.counts["symbols"] += 1
         events_of(symbol, bars_of(conn, symbol), sessions, index, splits.get(symbol, []), rules, costs, spy, out,
-                  setups)
+                  setups, None if earnings is None else earnings.get(symbol, unlisted))
     return out
 
 

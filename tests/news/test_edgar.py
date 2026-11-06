@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import datetime as dt
 
+import pytest
+
 from company.services.news import NewsSettings
-from company.services.news.edgar import (Edgar, Exhibit, add_business_days, business_days_apart, mock_transport,
-                                         release_match, unwrap)
+from company.services.news.edgar import (Edgar, EdgarError, Exhibit, add_business_days, business_days_apart,
+                                         mock_transport, release_match, unwrap)
 from company.services.news.extract import extract_html
 from company.services.news.select import tokens
 from company.services.web_log import WebLog
@@ -216,3 +218,36 @@ def test_the_recent_filings_list_with_8k_items_for_the_risk_department(tmp_path)
     assert not missing.found and missing.note == "ZZZ is not in EDGAR's ticker list" and missing.requests == 0
     off, off_calls = edgar(tmp_path / "off", email=None)
     assert "no contact email" in off.filings("OPK", D("2026-07-18"), D("2026-10-16")).note and off_calls == []
+
+
+def test_the_full_history_follows_older_pages_and_gives_new_york_acceptance_times(tmp_path):
+    """The Lab's filings: the recent list, then an older page whose filings reach back past `since` (a page that ends
+    before it is not read); EDGAR's acceptance times are UTC (ETON's after-close 8-K of 2026-11-05: 21:13 UTC)."""
+    recent = {"form": ["8-K", "10-Q"], "filingDate": ["2026-11-05", "2026-08-10"],
+              "accessionNumber": ["0001-26-000300", "0001-26-000200"], "items": ["2.02,9.01", ""],
+              "acceptanceDateTime": ["2026-11-05T21:13:25.000Z", "2026-08-10T12:01:00.000Z"],
+              "reportDate": ["2026-11-05", "2026-06-30"], "primaryDocument": ["e-8k.htm", "e-10q.htm"]}
+    older = {"form": ["8-K", "8-K"], "filingDate": ["2024-03-01", "2023-11-02"],
+             "accessionNumber": ["0001-24-000100", "0001-23-000100"], "items": ["2.02", "2.02"],
+             "acceptanceDateTime": ["2024-03-01T11:45:00.000Z", "2023-11-02T21:00:00.000Z"],
+             "reportDate": ["2024-03-01", "2023-11-02"]}
+    subs = {"filings": {"recent": recent, "files": [
+        {"name": "CIK0001710340-submissions-001.json", "filingFrom": "2023-01-01", "filingTo": "2024-12-31"},
+        {"name": "CIK0001710340-submissions-002.json", "filingFrom": "2015-01-01", "filingTo": "2022-12-31"}]}}
+    e, calls = edgar(tmp_path, responses={"CIK0001710340.json": subs, "submissions-001.json": older,
+                                          "company_tickers.json": {"0": {"cik_str": 1710340, "ticker": "ETON",
+                                                                         "title": "Eton Pharmaceuticals, Inc."}}})
+    rows, used = e.history(1710340, D("2024-01-01"))
+    assert used == 2 and [c[0].rsplit("/", 1)[1] for c in calls] == ["CIK0001710340.json",
+                                                                       "CIK0001710340-submissions-001.json"]
+    assert [(f.form, f.filed) for f in rows] == [("8-K", D("2026-11-05")), ("10-Q", D("2026-08-10")),
+                                                 ("8-K", D("2024-03-01"))]                 # 2023-11-02: before since
+    eton = rows[0]
+    assert eton.accepted.isoformat() == "2026-11-05T16:13:25-05:00" and eton.report_date == D("2026-11-05")
+    assert rows[2].accepted.isoformat() == "2024-03-01T06:45:00-05:00" and eton.items == ("2.02", "9.01")
+    tickers, used = e.ticker_map()
+    assert tickers["ETON"] == (1710340, "Eton Pharmaceuticals, Inc.") and used == 1
+    assert e.ticker_map()[1] == 0                                                           # cached for the day
+    off, _ = edgar(tmp_path / "off", email=None)
+    with pytest.raises(EdgarError, match="no contact email"):
+        off.history(1710340, D("2024-01-01"))

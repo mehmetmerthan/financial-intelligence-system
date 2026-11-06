@@ -27,6 +27,7 @@ from typing import Any, Callable, Mapping, Optional
 import httpx
 from bs4 import BeautifulSoup
 
+from company.core.clock import NY
 from company.services.web_log import WebLog
 
 from .select import tokens
@@ -183,6 +184,36 @@ class Filing:
     accession: str
     items: tuple[str, ...]            # 8-K item numbers ("3.02"), empty for other forms
     url: str                          # the primary document (or the filing's folder)
+    accepted: dt.datetime | None = None    # EDGAR's acceptance time (given in UTC), in New York time
+    report_date: dt.date | None = None     # the date of the event reported (8-K), or the period's end
+
+
+def accepted_at(value: str) -> dt.datetime | None:
+    """EDGAR's acceptanceDateTime ("2026-11-05T21:13:25.000Z", UTC: ETON's after-close 8-K was accepted at 16:13
+    New York time, live check 2026-11-07) in New York time; None when absent or malformed."""
+    if not value:
+        return None
+    try:
+        when = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return (when if when.tzinfo else when.replace(tzinfo=dt.timezone.utc)).astimezone(NY)
+
+
+def filing_rows(block: Mapping[str, Any], cik: int, base_url: str) -> list[Filing]:
+    """The filings of one columnar block of EDGAR's submissions JSON (its `recent` list, or an older page), in the
+    block's order (newest first). Columns the block lacks count as empty."""
+    out = []
+    for form, day, acc, items, doc, accepted, report in zip_longest(
+            block.get("form", []), block.get("filingDate", []), block.get("accessionNumber", []),
+            block.get("items", []), block.get("primaryDocument", []), block.get("acceptanceDateTime", []),
+            block.get("reportDate", []), fillvalue=""):
+        folder = f"{base_url}/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
+        out.append(Filing(form=form, filed=dt.date.fromisoformat(day), accession=acc,
+                          items=tuple(i.strip() for i in (items or "").split(",") if i.strip()),
+                          url=f"{folder}/{doc}" if doc else folder, accepted=accepted_at(accepted),
+                          report_date=dt.date.fromisoformat(report) if report else None))
+    return out
 
 
 @dataclass
@@ -282,38 +313,61 @@ class Edgar:
             subs = self._json(f"{self.s.data_url}/submissions/CIK{cik:010d}.json")
             out.requests += 1
             recent = subs.get("filings", {}).get("recent", {})
-            for form, day, acc, items, doc in zip_longest(recent.get("form", []), recent.get("filingDate", []),
-                                                          recent.get("accessionNumber", []), recent.get("items", []),
-                                                          recent.get("primaryDocument", []), fillvalue=""):
-                filed = dt.date.fromisoformat(day)
-                if not since <= filed <= until:
-                    continue
-                folder = f"{self.s.base_url}/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
-                out.filings.append(Filing(form=form, filed=filed, accession=acc,
-                                          items=tuple(i.strip() for i in (items or "").split(",") if i.strip()),
-                                          url=f"{folder}/{doc}" if doc else folder))
+            out.filings = [f for f in filing_rows(recent, cik, self.s.base_url) if since <= f.filed <= until]
         except (EdgarError, ValueError) as e:
             out.note = f"{type(e).__name__}: {e}"[:300]
         return out
+
+    def ticker_map(self) -> tuple[dict[str, tuple[int, str]], int]:
+        """-> ({ticker: (CIK, company name)} of EDGAR's current ticker list, requests made); cached for the day. The
+        list holds today's tickers only: a delisted symbol is not in it (the Lab counts those)."""
+        data, used = self._ticker_data()
+        out: dict[str, tuple[int, str]] = {}
+        for row in data.values():
+            out.setdefault(str(row.get("ticker", "")).upper(), (int(row["cik_str"]), str(row.get("title") or "")))
+        return out, used
+
+    def history(self, cik: int, since: dt.date) -> tuple[list[Filing], int]:
+        """Every filing of `cik` filed on or after `since` (the Lab's filings): the recent list, then each older page
+        EDGAR names whose filings reach back past `since`. -> (filings newest first, requests). Raises EdgarError (a
+        refusal also stops this client: `refused`)."""
+        if not self.enabled:
+            raise EdgarError(f"SEC EDGAR is off: no contact email (.env {self.s.contact_email_env})")
+        if self.refused:
+            raise EdgarError(f"SEC EDGAR stopped after a refusal ({self.refused})")
+        subs = self._json(f"{self.s.data_url}/submissions/CIK{cik:010d}.json")
+        used = 1
+        blocks = [subs.get("filings", {}).get("recent", {})]
+        for page in subs.get("filings", {}).get("files", []) or []:
+            if str(page.get("filingTo") or "9999") >= since.isoformat() and page.get("name"):
+                blocks.append(self._json(f"{self.s.data_url}/submissions/{page['name']}"))
+                used += 1
+        try:
+            rows = [f for b in blocks for f in filing_rows(b, cik, self.s.base_url) if f.filed >= since]
+        except ValueError as e:
+            raise EdgarError(f"unreadable submissions of CIK {cik}: {e}") from None
+        seen: set[str] = set()
+        return [f for f in rows if not (f.accession in seen or seen.add(f.accession))], used
 
     def close(self) -> None:
         self._client.close()
 
     # ------------------------------------------------------------------ internals
-    def _cik(self, ticker: str) -> tuple[Optional[int], str, int]:
-        """-> (CIK or None, company name, requests made). The ticker map is cached for the day in `cache_dir`."""
+    def _ticker_data(self) -> tuple[Any, int]:
+        """EDGAR's ticker list, cached for the day in `cache_dir`. -> (data, requests made)."""
         path = self.cache_dir / "company_tickers.json"
-        used = 0
-        data: Any = None
         if path.exists():
             rec = json.loads(path.read_text(encoding="utf-8"))
             if rec.get("day") == self._today().isoformat():
-                data = rec["data"]
-        if data is None:
-            data = self._json(f"{self.s.base_url}/files/company_tickers.json")
-            used = 1
-            self.cache_dir.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"day": self._today().isoformat(), "data": data}), encoding="utf-8")
+                return rec["data"], 0
+        data = self._json(f"{self.s.base_url}/files/company_tickers.json")
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"day": self._today().isoformat(), "data": data}), encoding="utf-8")
+        return data, 1
+
+    def _cik(self, ticker: str) -> tuple[Optional[int], str, int]:
+        """-> (CIK or None, company name, requests made). The ticker map is cached for the day in `cache_dir`."""
+        data, used = self._ticker_data()
         for row in data.values():
             if str(row.get("ticker", "")).upper() == ticker.upper():
                 return int(row["cik_str"]), str(row.get("title") or ""), used

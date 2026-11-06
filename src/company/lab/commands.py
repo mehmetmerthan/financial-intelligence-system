@@ -1,4 +1,5 @@
-"""`company lab fetch --go`, `company lab study` (D56) and `company lab exits`."""
+"""`company lab fetch --go`, `company lab study` (D56), `company lab exits` (D58), `company lab filings --go` and
+`company lab earnings`."""
 from __future__ import annotations
 
 import datetime as dt
@@ -11,15 +12,20 @@ import yaml
 from company.core.clock import NY
 from company.core.config import Paths, read_env_file
 from company.departments.audit.trades import TradeSettings
+from company.services.news.edgar import Edgar
+from company.services.news.settings import NewsSettings
 from company.services.prices.alpaca import AlpacaBars, PricesConfig
 from company.services.web_log import WebLog
 
 from .data import connect, fetch
+from .earnings import earnings_report, run_earnings_study
 from .exit_grid import check_primary, exit_report, run_exit_study
+from .filings import fetch_filings
 from .study import report, run_study, write_trades
 
 DEFAULT_START = dt.date(2024, 1, 1)
 DEFAULT_HOLDOUT = dt.date(2025, 7, 1)
+FILINGS_SINCE = dt.date(2023, 12, 1)    # a month before the first bars: the first sessions' releases are known
 
 
 def lab_db(paths: Paths) -> Path:
@@ -111,3 +117,58 @@ def exits_command(paths: Paths, holdout_from: dt.date | None,
     return 0, [f"price floor ${floor:g}", f"report: {path}", f"trades {len(result.trades)} (not written: too many)",
                f"sessions {result.first}..{result.last}, symbols {result.counts['symbols']}, universe days "
                f"{result.counts['open_universe_days']}"]
+
+
+def filings_command(paths: Paths, since: dt.date | None = None, environ: Mapping[str, str] | None = None,
+                    edgar: Edgar | None = None, progress: Callable[[str], None] = print) -> tuple[int, list[str]]:
+    """Live (SEC EDGAR only): the filings of every symbol with bars into data/lab.db (filings.py); resumable."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if edgar is None:
+        read_env_file(paths.env_file)
+        news = NewsSettings.load(paths.root / "config" / "news.yaml")
+        edgar = Edgar.from_env(news.sec, environ if environ is not None else os.environ,
+                               paths.data_dir / Path(news.paths.edgar_cache).name,
+                               WebLog(paths.logs_dir / Path(news.paths.web_log).name))
+    if not edgar.enabled:
+        edgar.close()
+        return 1, ["SEC EDGAR is off: the contact address is not in .env (SEC_CONTACT_EMAIL); nothing was done"]
+    since = since or FILINGS_SINCE
+    conn = connect(db)
+    try:
+        out = fetch_filings(conn, edgar, since, progress=progress)
+    finally:
+        conn.close()
+        edgar.close()
+    lines = [f"lab filings since {since} into {db}", *out.lines()]
+    return (1 if out.failed or out.refused else 0), lines
+
+
+def earnings_command(paths: Paths, holdout_from: dt.date | None,
+                     min_price: float | None = None) -> tuple[int, list[str]]:
+    """Offline: the earnings study on data/lab.db (earnings.py); the report goes to data/reports/lab/earnings-*.md."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    rules = [r.rule() for r in settings.rules]
+    holdout_from = holdout_from or DEFAULT_HOLDOUT
+    conn = connect(db)
+    try:
+        result, coverage = run_earnings_study(conn, rules, settings.costs, floor, FILINGS_SINCE)
+    except ValueError as e:
+        return 1, [str(e)]
+    finally:
+        conn.close()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"earnings-{dt.date.today().isoformat()}-floor{floor:g}.md"
+    path.write_text(earnings_report(result, coverage, rules, settings.primary_rule, holdout_from, FILINGS_SINCE),
+                    encoding="utf-8")
+    return 0, [f"price floor ${floor:g}", f"report: {path}",
+               f"releases {coverage['releases']}, symbols listed {coverage['symbols_listed']}, not listed "
+               f"{coverage['symbols_not_listed']}; trades {len(result.trades)}"]
