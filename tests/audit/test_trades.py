@@ -54,6 +54,19 @@ def test_a_time_only_rule_never_exits_early():
     assert first_exit(10, [day("2026-10-05", 10, 20, 1, 5)], Rule("t", 5)) is None
 
 
+def test_a_stop_on_closes_ignores_lows_and_opens_below_it_and_sells_at_the_close():
+    rule = Rule("c", 5, stop_pct=10, target_pct=20, stop_on_close=True)
+    wick = [day("2026-10-05", 10, 10.4, 8.5, 9.6), day("2026-10-06", 8.8, 9.9, 8.6, 9.5)]   # traded / opened below 9
+    assert first_exit(10, wick, rule) is None
+    assert first_exit(10, wick, Rule("i", 5, stop_pct=10)).reason == "stop"            # the intraday stop would sell
+    out = first_exit(10, wick + [day("2026-10-07", 9.4, 9.5, 8.7, 8.8)], rule)
+    assert (out.session, out.price, out.reason) == (D("2026-10-07"), 8.8, "stop")
+    both = first_exit(10, [day("2026-10-05", 10, 12.5, 8.5, 8.6)], rule)                 # the target came before the close
+    assert (both.price, both.reason) == (pytest.approx(12.0), "target")
+    gap = first_exit(10, [day("2026-10-05", 10, 10.2, 9.5, 9.8), day("2026-10-06", 14, 15, 13, 14.5)], rule)
+    assert (gap.price, gap.reason) == (14, "target")
+
+
 # ---------------------------------------------------------------------------------------------- settings, costs
 def test_costs_take_the_bucket_of_the_price_and_of_the_dollar_volume():
     assert bucket_pct(COSTS.spread_by_price, 7.5) == 0.30 and bucket_pct(COSTS.spread_by_price, 50) == 0.08

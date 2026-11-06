@@ -41,11 +41,16 @@ MIN_PRICE, MIN_AVG_VOLUME, MAX_AVG_DOLLAR_VOLUME = 5.0, 200_000, 100e6      # MI
 MOVE, RVOL = 0.10, 3.0
 BASELINE_EVERY = 40
 SETUPS = ("gainer_rvol", "gap_up_rvol", "loser_rvol", "baseline")
+# Bought at the open of the signal session (the firm's own trade: a pre-market gap bought at that day's open):
+# `gap_up_open5` / `gap_up_open10` open 5 % / 10 % or more over the previous close; `baseline_open` the same fixed sample
+# of days, bought at their open (exit_grid.py, the Lab's exit-rule study).
+OPEN_SETUPS = ("gap_up_open5", "gap_up_open10", "baseline_open")
+OPEN_GAP_SMALL, OPEN_GAP_LARGE = 0.05, 0.10
 PRICE_BUCKETS = ((5.0, "< $5"), (20.0, "$5-20"), (float("inf"), ">= $20"))
 BOOTSTRAP = 1000
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)                   # about a million in the exit-rule study
 class LabTrade:
     setup: str
     symbol: str
@@ -79,73 +84,101 @@ def sampled(symbol: str, day: dt.date) -> bool:
 
 def events_of(symbol: str, rows: list[tuple], sessions: list[dt.date], index: dict[dt.date, int],
               splits: list[dt.date], rules: list[Rule], costs: CostSettings, spy: dict[dt.date, tuple],
-              out: StudyResult) -> None:
+              out: StudyResult, setups: tuple[str, ...] = SETUPS) -> None:
+    """The events of one symbol. Close setups (SETUPS) are known after session t's close and bought at the next open;
+    open setups (OPEN_SETUPS) are known at session t's open and bought at that open, so their universe and costs use
+    only what was known before it: the previous close against the floor, the previous session's dollar volume."""
     min_price = out.min_price
+    close_setups = [s for s in setups if s in SETUPS]
+    open_setups = [s for s in setups if s in OPEN_SETUPS]
     days = [dt.date.fromisoformat(r[0]) for r in rows]
     pos = {d: k for k, d in enumerate(days)}
-    longest = max(r.horizon for r in rules)
     for i in range(LOOKBACK, len(rows)):
         d = days[i]
         si = index.get(d)
         if si is None or si == 0 or days[i - 1] != sessions[si - 1]:
             continue
         _, o, _h, _l, c, v = rows[i]
-        pc = rows[i - 1][4]
+        pc, pv = rows[i - 1][4], rows[i - 1][5]
         if not (o and c and pc and v is not None):
             continue
         window = rows[i - LOOKBACK:i]
         avg_volume = sum(r[5] or 0 for r in window) / LOOKBACK
         avg_dollar = sum((r[4] or 0) * (r[5] or 0) for r in window) / LOOKBACK
-        if c < min_price or avg_volume < MIN_AVG_VOLUME or avg_dollar > MAX_AVG_DOLLAR_VOLUME:
+        if avg_volume < MIN_AVG_VOLUME or avg_dollar > MAX_AVG_DOLLAR_VOLUME:
             continue
-        out.counts["universe_days"] += 1
-        rvol = v / avg_volume
-        setups = [name for name, hit in (("gainer_rvol", rvol >= RVOL and c / pc - 1 >= MOVE),
-                                         ("gap_up_rvol", rvol >= RVOL and o / pc - 1 >= MOVE),
-                                         ("loser_rvol", rvol >= RVOL and c / pc - 1 <= -MOVE),
-                                         ("baseline", sampled(symbol, d))) if hit]
-        if not setups:
-            continue
-        if si + 1 + longest >= len(sessions):
-            out.counts.update(f"{s}:incomplete" for s in setups)
-            continue
-        entry = sessions[si + 1]
-        last_exit = sessions[si + 1 + longest]
-        if any(days[i - LOOKBACK] < x <= last_exit for x in splits):
-            out.counts.update(f"{s}:split_excluded" for s in setups)
-            continue
-        k = pos.get(entry)
-        if k is None or not rows[k][1]:
-            out.counts.update(f"{s}:no_entry" for s in setups)
-            continue
-        entry_open = rows[k][1]
-        cost = round_trip_cost(entry_open, c * v, costs)
-        for rule in rules:
-            time_exit = sessions[si + 1 + rule.horizon]
-            path: list[DayBar] = []
-            for j in range(k, len(rows)):
-                if days[j] > time_exit:
-                    break
-                _, oj, hj, lj, cj, _vj = rows[j]
-                path.append(DayBar(days[j], entry_open if j == k else oj, hj, lj, cj))
-            ex: Exit | None = first_exit(entry_open, path, rule)
-            if ex is None:
-                last = path[-1]
-                ex = Exit(last.session, last.close, "time" if last.session == time_exit else "last_close")
-            spy_in, spy_out = spy.get(entry), spy.get(ex.session)
-            if spy_in is None or spy_out is None:
-                out.counts["spy_missing"] += 1
-                continue
-            gross = ex.price / entry_open - 1
-            net = gross - cost
-            spy_ret = spy_out[1] / spy_in[0] - 1
-            for s in setups:
-                out.trades.append(LabTrade(s, symbol, d, entry, rule.name, entry_open, ex.session, ex.reason, gross,
-                                           cost, net, spy_ret, net - spy_ret))
-        out.counts.update(f"{s}:traded" for s in setups)
+        if close_setups and c >= min_price:
+            out.counts["universe_days"] += 1
+            rvol = v / avg_volume
+            hits = {"gainer_rvol": rvol >= RVOL and c / pc - 1 >= MOVE,
+                    "gap_up_rvol": rvol >= RVOL and o / pc - 1 >= MOVE,
+                    "loser_rvol": rvol >= RVOL and c / pc - 1 <= -MOVE,
+                    "baseline": sampled(symbol, d)}
+            found = [s for s in close_setups if hits[s]]
+            if found:
+                trade(symbol, d, found, si + 1, c * v, rows, days, pos, sessions, days[i - LOOKBACK], splits, rules,
+                      costs, spy, out)
+        if open_setups and pc >= min_price:
+            out.counts["open_universe_days"] += 1
+            gap = o / pc - 1
+            hits = {"gap_up_open5": gap >= OPEN_GAP_SMALL, "gap_up_open10": gap >= OPEN_GAP_LARGE,
+                    "baseline_open": sampled(symbol, d)}
+            found = [s for s in open_setups if hits[s]]
+            if found:
+                trade(symbol, d, found, si, pc * (pv or 0) or None, rows, days, pos, sessions, days[i - LOOKBACK],
+                      splits, rules, costs, spy, out)
 
 
-def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: float = MIN_PRICE) -> StudyResult:
+def trade(symbol: str, signal: dt.date, setups: list[str], entry_si: int, dollar_volume: float | None,
+          rows: list[tuple], days: list[dt.date], pos: dict[dt.date, int], sessions: list[dt.date],
+          window_start: dt.date, splits: list[dt.date], rules: list[Rule], costs: CostSettings,
+          spy: dict[dt.date, tuple], out: StudyResult) -> None:
+    """Every rule's trade from the open of session `entry_si`, or the count of why there is none."""
+    longest = max(r.horizon for r in rules)
+    if entry_si + longest >= len(sessions):
+        out.counts.update(f"{s}:incomplete" for s in setups)
+        return
+    entry = sessions[entry_si]
+    last_exit = sessions[entry_si + longest]
+    if any(window_start < x <= last_exit for x in splits):
+        out.counts.update(f"{s}:split_excluded" for s in setups)
+        return
+    k = pos.get(entry)
+    if k is None or not rows[k][1]:
+        out.counts.update(f"{s}:no_entry" for s in setups)
+        return
+    entry_open = rows[k][1]
+    cost = round_trip_cost(entry_open, dollar_volume, costs)
+    for rule in rules:
+        time_exit = sessions[entry_si + rule.horizon]
+        path: list[DayBar] = []
+        for j in range(k, len(rows)):
+            if days[j] > time_exit:
+                break
+            _, oj, hj, lj, cj, _vj = rows[j]
+            path.append(DayBar(days[j], entry_open if j == k else oj, hj, lj, cj))
+        ex: Exit | None = first_exit(entry_open, path, rule)
+        if ex is None:
+            last = path[-1]
+            ex = Exit(last.session, last.close, "time" if last.session == time_exit else "last_close")
+        spy_in, spy_out = spy.get(entry), spy.get(ex.session)
+        if spy_in is None or spy_out is None:
+            out.counts["spy_missing"] += 1
+            continue
+        gross = ex.price / entry_open - 1
+        net = gross - cost
+        spy_ret = spy_out[1] / spy_in[0] - 1
+        for s in setups:
+            out.trades.append(LabTrade(s, symbol, signal, entry, rule.name, entry_open, ex.session, ex.reason, gross,
+                                       cost, net, spy_ret, net - spy_ret))
+    out.counts.update(f"{s}:traded" for s in setups)
+
+
+def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: float = MIN_PRICE,
+              setups: tuple[str, ...] = SETUPS) -> StudyResult:
+    unknown = [s for s in setups if s not in SETUPS + OPEN_SETUPS]
+    if unknown:
+        raise ValueError(f"unknown setups {unknown}")
     out = StudyResult(min_price=min_price)
     spy_rows = bars_of(conn, BENCHMARK)
     spy = {dt.date.fromisoformat(r[0]): (r[1], r[4]) for r in spy_rows if r[1] and r[4]}
@@ -159,7 +192,8 @@ def run_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: floa
         if symbol == BENCHMARK:
             continue
         out.counts["symbols"] += 1
-        events_of(symbol, bars_of(conn, symbol), sessions, index, splits.get(symbol, []), rules, costs, spy, out)
+        events_of(symbol, bars_of(conn, symbol), sessions, index, splits.get(symbol, []), rules, costs, spy, out,
+                  setups)
     return out
 
 

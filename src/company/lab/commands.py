@@ -1,4 +1,4 @@
-"""`company lab fetch --go` and `company lab study` (D56)."""
+"""`company lab fetch --go`, `company lab study` (D56) and `company lab exits`."""
 from __future__ import annotations
 
 import datetime as dt
@@ -15,6 +15,7 @@ from company.services.prices.alpaca import AlpacaBars, PricesConfig
 from company.services.web_log import WebLog
 
 from .data import connect, fetch
+from .exit_grid import check_primary, exit_report, run_exit_study
 from .study import report, run_study, write_trades
 
 DEFAULT_START = dt.date(2024, 1, 1)
@@ -84,3 +85,29 @@ def study_command(paths: Paths, holdout_from: dt.date | None,
     return 0, [f"price floor ${floor:g}", f"report: {path}", f"trades: {trades} ({len(result.trades)} rows)",
                f"sessions {result.first}..{result.last}, symbols {result.counts['symbols']}, universe days "
                f"{result.counts['universe_days']}"]
+
+
+def exits_command(paths: Paths, holdout_from: dt.date | None,
+                  min_price: float | None = None) -> tuple[int, list[str]]:
+    """Offline: the exit-rule study on data/lab.db (exit_grid.py); the report goes to data/reports/lab/exits-*.md."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    check_primary(next(r.rule() for r in settings.rules if r.name == settings.primary_rule))
+    holdout_from = holdout_from or DEFAULT_HOLDOUT
+    conn = connect(db)
+    try:
+        result = run_exit_study(conn, settings.costs, floor)
+    finally:
+        conn.close()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"exits-{dt.date.today().isoformat()}-floor{floor:g}.md"
+    path.write_text(exit_report(result, holdout_from), encoding="utf-8")
+    return 0, [f"price floor ${floor:g}", f"report: {path}", f"trades {len(result.trades)} (not written: too many)",
+               f"sessions {result.first}..{result.last}, symbols {result.counts['symbols']}, universe days "
+               f"{result.counts['open_universe_days']}"]

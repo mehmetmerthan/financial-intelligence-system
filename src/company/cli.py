@@ -8,6 +8,7 @@
   company ask "<request>" --go [--max-candidates N]
   company lab fetch --go [--start DATE] [--end DATE]
   company lab study [--holdout-from DATE] [--min-price USD]
+  company lab exits [--holdout-from DATE] [--min-price USD]
 
 The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch) refuse without --go, before
 any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for that run.
@@ -155,6 +156,11 @@ def parser() -> argparse.ArgumentParser:
     ls.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
     ls.add_argument("--min-price", type=float,
                     help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
+    le = lab_sub.add_parser("exits", help="the exit-rule study on data/lab.db: gaps bought at their open under a fixed "
+                                          "grid of exit rules (offline); report in data/reports/lab/")
+    le.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    le.add_argument("--min-price", type=float,
+                    help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
     lab.set_defaults(func=cmd_lab)
     return p
 
@@ -165,11 +171,13 @@ def cmd_lab(args: argparse.Namespace) -> int:
         args.command = "lab fetch"
         if _refused_without_go(args, "Alpaca market-data requests and its asset list"):
             return 2
-    from company.lab.commands import fetch_command, study_command
+    from company.lab.commands import exits_command, fetch_command, study_command
     paths = Paths.default()
     if args.lab_command == "fetch":
         _logging(paths)
         code, lines = fetch_command(paths, day(args.start), day(args.end))
+    elif args.lab_command == "exits":
+        code, lines = exits_command(paths, day(args.holdout_from), args.min_price)
     else:
         code, lines = study_command(paths, day(args.holdout_from), args.min_price)
     for line in lines:
