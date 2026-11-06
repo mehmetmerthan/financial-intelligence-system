@@ -1,4 +1,4 @@
-# Status (2026-11-06)
+# Status (2026-11-07)
 
 Read this first in a new session, then `../CLAUDE.md`. It says where the project stands, how to run it, what is still
 open and what comes next. History (the old handoff, the v0 build log, the mapping log) is in `history/`.
@@ -30,7 +30,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 638 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 650 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
 - **The Lab (D56), first results 2026-11-05:** after costs, buying small caps the day after a +10 % move (or a
   +10 % gap, or a −10 % drop) on 3 × volume lost 1.8–2.3 % per trade under the primary rule (2024–2026, about 19,000
@@ -44,6 +44,12 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   - **The exit rule stays:** none of a fixed grid of 14 exit rules beats the primary rule on the holdout.
   - **Gaps fade** in the days after the open, and the 10 % stop cuts that tail.
   - Details: `data/reports/lab/exits-2026-11-06-floor5.md`.
+- **Earnings and dilution (D59, 2026-11-07)**, from 456,545 SEC filings of 5,345 symbols:
+  - **Earnings gaps** bought at their open break even at best (−0.06 % per trade, −0.61 % on the holdout); gaps
+    without earnings lose 1.19 %. No condition holds up, so no playbook.
+  - **The Risk veto works on the firm's trade:** vetoed gaps lose 2.45 % per trade and clean ones 0.48 %, in both
+    periods; the veto removes 8–10 % of the gaps and raises the average trade by 0.17 %.
+  - Details: `data/reports/lab/earnings-2026-11-07-floor5.md`, `dilution-2026-11-07-floor5.md`.
 - **Universe (D43, D57):** US stocks without funds or shells, market cap $50M–$2B, price over $5 (also at the last
   close), average volume over 200,000 shares (`config/finviz_rules.yaml`, `config/mandate.yaml`).
 - **Risk department (D55):** step 8, code only, shadow mode: SEC offerings and 8-K items 3.02 / 3.01, reverse splits,
@@ -91,6 +97,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company lab exits [--holdout-from DATE] [--min-price USD]` | The exit-rule study (D58, `lab.md`): gaps bought at their own open under a fixed grid of exit rules, each against the primary rule | none |
 | `company lab filings --go [--since DATE]` | The Lab's SEC filings (`lab.md`): every symbol's 8-K (items, acceptance time), 10-Q / 10-K and offering filings into `data/lab.db`; resumable | SEC EDGAR |
 | `company lab earnings [--holdout-from DATE] [--min-price USD]` | The earnings study (`lab.md`): earnings reactions bought at their open, with controls and conditions known at the open | none |
+| `company lab dilution [--holdout-from DATE] [--min-price USD]` | The Risk veto's study (`lab.md`): the firm's trade split by the Risk rules' flags at its open | none |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
@@ -164,6 +171,11 @@ price floor raised from $1 to $5 on the owner's go (D57, new cohort `fe14bfd982c
 - **Finviz health warning:** the warning about empty `insider_own` / `insider_trans` concerns MSFT's page. The
   candidates' quote pages carry both values.
 
+**Done on 2026-11-07:**
+- **The Lab's SEC filings:** `company lab filings --go` (SEC only, 5,405 requests, none refused): 456,545 filings.
+- **The earnings study and the dilution study (D59):** no edge in earnings gaps, so no playbook; the Risk veto
+  confirmed on the firm's trade.
+
 **The plan** (approved 2026-11-04; the owner's standing go of D52 covers the phases one after another, each with tests;
 deleting data, trading, raising the budget and the other D52 exceptions still need the owner's go):
 
@@ -172,8 +184,8 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
-| 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. Left: the veto in the CEO's input and validator once the measured trades show it helps (a new cohort); promotion signals |
-| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade; the exit-rule study (D58: the primary rule stays). Left: earnings gaps (EDGAR 8-K 2.02), news- and filing-driven setups, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
+| 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. The Lab confirms the veto on the firm's trade (D59). Left: the veto itself (D60, a new cohort); promotion signals |
+| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade; the exit-rule study (D58: the primary rule stays); SEC filings, the earnings and dilution studies (D59: no edge in earnings gaps, the Risk veto confirmed). Left: news-driven setups, insider buying, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
 | later | Alpaca paper trading with a risk engine and a realism ledger, only after positive expectancy after costs |
 

@@ -12,6 +12,7 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 .venv\Scripts\company.exe lab exits [--holdout-from 2025-07-01] [--min-price USD]
 .venv\Scripts\company.exe lab filings --go [--since 2023-12-01]
 .venv\Scripts\company.exe lab earnings [--holdout-from 2025-07-01] [--min-price USD]
+.venv\Scripts\company.exe lab dilution [--holdout-from 2025-07-01] [--min-price USD]
 ```
 
 ## `lab fetch --go`
@@ -166,3 +167,36 @@ cell above zero in both periods with a holdout interval above zero counts as con
 - the 8-K's acceptance can trail the press release;
 - delisted names have no releases here (see `gap_up5_unlisted`);
 - the costs are assumptions.
+
+**First results** (2026-11-07, D59; 42,884 releases, 13,405 reactions in the universe):
+- *Earnings gaps break even at best:* gaps up of 5 % or more −0.06 % per trade, −0.61 % on the holdout.
+- *Gaps without earnings are worse:* −1.19 % per trade, in both periods.
+- *No condition is confirmed:* one of 26 cells is above zero in both periods, about what chance gives.
+
+## `lab dilution` (offline): would the Risk veto have helped?
+
+`lab dilution` writes `data/reports/lab/dilution-<date>-floor<price>.md`. Code: `src/company/lab/dilution.py`. It
+splits the firm's trade (the open setups of `lab exits`) by what the Risk department (D55) would have said at the
+open.
+
+**The flags:**
+- the Risk department's own rule functions (`departments/risk/rules.py`) with `config/risk.yaml` as it is;
+- applied to the symbol's filings accepted before 09:30 New York on the signal day, and to its reverse splits with
+  an ex-date on or before that day;
+- each trade falls in one group: `veto`, `warn` (warnings only), `clean`, or `unknown` (the symbol is not in EDGAR's
+  ticker list, so its filings are unknown).
+
+**Not tested:**
+- thin liquidity (the universe's floors leave almost no name under $1 million a day);
+- reverse splits announced for a later ex-date (the data has no announcement dates);
+- the warning forms S-3ASR / F-3ASR (`lab filings` does not keep them).
+
+**The test** was fixed before the data was read. The veto is confirmed when the veto group's mean is below the clean
+group's both before and from the holdout day, with the holdout interval of the difference below zero. The intervals
+resample whole entry days, and the report also shows how much the veto changes the average trade.
+
+**First results** (2026-11-07, D59; gaps of 5 % or more):
+- *The groups:* vetoed names lose 2.45 % per trade, names with warnings only 1.24 %, clean names 0.48 %.
+- *The test passes:* vetoed minus clean is −2.34 % before and −1.64 % on the holdout (interval −2.68 to −0.48 %).
+- *What the veto does:* it removes 8–10 % of the gaps and raises the average trade by +0.17 % in both periods.
+- *Decision:* the veto goes on (D60).

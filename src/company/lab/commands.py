@@ -1,5 +1,5 @@
 """`company lab fetch --go`, `company lab study` (D56), `company lab exits` (D58), `company lab filings --go` and
-`company lab earnings`."""
+`company lab earnings`, `company lab dilution`."""
 from __future__ import annotations
 
 import datetime as dt
@@ -12,12 +12,14 @@ import yaml
 from company.core.clock import NY
 from company.core.config import Paths, read_env_file
 from company.departments.audit.trades import TradeSettings
+from company.departments.risk.rules import RiskSettings
 from company.services.news.edgar import Edgar
 from company.services.news.settings import NewsSettings
 from company.services.prices.alpaca import AlpacaBars, PricesConfig
 from company.services.web_log import WebLog
 
 from .data import connect, fetch
+from .dilution import dilution_report, run_dilution_study
 from .earnings import earnings_report, run_earnings_study
 from .exit_grid import check_primary, exit_report, run_exit_study
 from .filings import fetch_filings
@@ -172,3 +174,34 @@ def earnings_command(paths: Paths, holdout_from: dt.date | None,
     return 0, [f"price floor ${floor:g}", f"report: {path}",
                f"releases {coverage['releases']}, symbols listed {coverage['symbols_listed']}, not listed "
                f"{coverage['symbols_not_listed']}; trades {len(result.trades)}"]
+
+
+def dilution_command(paths: Paths, holdout_from: dt.date | None,
+                     min_price: float | None = None) -> tuple[int, list[str]]:
+    """Offline: the Risk veto's study on data/lab.db (dilution.py); the report goes to data/reports/lab/dilution-*.md."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    risk = RiskSettings.load(paths.root / "config" / "risk.yaml")
+    rules = [r.rule() for r in settings.rules if r.name == settings.primary_rule]
+    holdout_from = holdout_from or DEFAULT_HOLDOUT
+    conn = connect(db)
+    try:
+        result = run_dilution_study(conn, rules, settings.costs, floor, risk, FILINGS_SINCE)
+    except ValueError as e:
+        return 1, [str(e)]
+    finally:
+        conn.close()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"dilution-{dt.date.today().isoformat()}-floor{floor:g}.md"
+    path.write_text(dilution_report(result, risk, settings.primary_rule, holdout_from, FILINGS_SINCE),
+                    encoding="utf-8")
+    cov = result.coverage
+    return 0, [f"price floor ${floor:g}", f"report: {path}",
+               "events: " + ", ".join(f"{g} {cov[f'events:{g}']}" for g in ("veto", "warn", "clean", "unknown"))
+               + f"; trades {len(result.study.trades)}"]

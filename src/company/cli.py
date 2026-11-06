@@ -11,6 +11,7 @@
   company lab exits [--holdout-from DATE] [--min-price USD]
   company lab filings --go [--since DATE]
   company lab earnings [--holdout-from DATE] [--min-price USD]
+  company lab dilution [--holdout-from DATE] [--min-price USD]
 
 The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch, lab filings) refuse
 without --go, before any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for
@@ -173,6 +174,11 @@ def parser() -> argparse.ArgumentParser:
     ln.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
     ln.add_argument("--min-price", type=float,
                     help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
+    ld = lab_sub.add_parser("dilution", help="the Risk veto's study on data/lab.db: the firm's trade split by the "
+                                             "Risk rules' flags at its open (offline); report in data/reports/lab/")
+    ld.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    ld.add_argument("--min-price", type=float,
+                    help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
     lab.set_defaults(func=cmd_lab)
     return p
 
@@ -187,8 +193,8 @@ def cmd_lab(args: argparse.Namespace) -> int:
         args.command = "lab filings"
         if _refused_without_go(args, "SEC EDGAR requests"):
             return 2
-    from company.lab.commands import (earnings_command, exits_command, fetch_command, filings_command,
-                                      study_command)
+    from company.lab.commands import (dilution_command, earnings_command, exits_command, fetch_command,
+                                      filings_command, study_command)
     paths = Paths.default()
     if args.lab_command == "fetch":
         _logging(paths)
@@ -198,6 +204,8 @@ def cmd_lab(args: argparse.Namespace) -> int:
         code, lines = filings_command(paths, day(args.since))
     elif args.lab_command == "earnings":
         code, lines = earnings_command(paths, day(args.holdout_from), args.min_price)
+    elif args.lab_command == "dilution":
+        code, lines = dilution_command(paths, day(args.holdout_from), args.min_price)
     elif args.lab_command == "exits":
         code, lines = exits_command(paths, day(args.holdout_from), args.min_price)
     else:

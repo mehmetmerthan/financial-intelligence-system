@@ -423,3 +423,43 @@ widens D47 by one request.
     10 % gaps), rather than the next-day setups of D56 and D57.
   - **Where an edge must come from:** choosing which gaps continue. The exit cannot make the setup pay.
   - **Next:** the earnings gaps alone (from EDGAR 8-K item 2.02 dates), then the agents' replays.
+
+**D59. Earnings gaps hold no edge; the Risk veto does (2026-11-07).**
+- *Question:* step 1 of the owner's path (2026-11-07, "follow the path you suggested"): which earnings reactions
+  continue, and does anything about them hold up on a later period? Then, from the same SEC filings: would the Risk
+  department's veto (D55, shadow mode) have helped the firm's trade?
+- *Data:* `company lab filings --go` (live, SEC EDGAR only, 5,405 requests, none refused or failed): 456,545 filings of
+  5,345 symbols since 2023-12-01; 163 symbols are not in EDGAR's current ticker list (delisted or renamed).
+- *The earnings study* (`company lab earnings`, `src/company/lab/earnings.py`, report
+  `data/reports/lab/earnings-2026-11-07-floor5.md`): 42,884 releases (8-K item 2.02), 36,475 with a reaction session;
+  13,405 of them in the universe, bought at the reaction session's open under the primary rule, after costs.
+  - **Earnings gaps break even at best:** a gap up of 5 % or more −0.06 % per trade (before 2025-07-01 +0.45 %, holdout
+    −0.61 %, interval −1.17 to −0.07 %); 10 % or more −0.35 % (holdout −1.08 %); gaps down −0.37 %; every reaction
+    −0.24 %.
+  - **Gaps without earnings are worse:** gaps up of 5 % or more of US filers away from any release −1.19 % (before
+    −1.29 %, holdout −1.09 %, both intervals below zero). The difference to earnings gaps, computed after the report
+    and not one of its fixed tests, is +1.73 % before (+0.50 to +3.18 %) and +0.55 % on the holdout (−0.44 to +1.60 %):
+    not confirmed.
+  - **No condition is confirmed.** One of 26 cells is above zero in both periods (an earnings gap after a 20-session
+    rise of 15 % or more: +0.78 % and +0.25 %, holdout interval −1.54 to +1.87 %, 336 trades), about what chance gives.
+- *The dilution study* (`company lab dilution`, `src/company/lab/dilution.py`, report
+  `data/reports/lab/dilution-2026-11-07-floor5.md`): the Risk department's own rule functions with `config/risk.yaml`
+  unchanged, applied at each gap's open to the filings accepted before 09:30 and the reverse splits before that day.
+  The test was fixed before the data was read.
+  - **The firm's trade by Risk group** (gaps of 5 % or more): veto −2.45 % per trade (1,061 trades; before −2.57 %,
+    holdout −2.36 %), warnings only −1.24 % (947), clean −0.48 % (9,811).
+  - **The test passes:** vetoed minus clean −2.34 % before (−3.48 to −1.05 %) and −1.64 % on the holdout (−2.68 to
+    −0.48 %). The veto removes 8–10 % of the gap trades and raises the average trade by +0.17 % in both periods
+    (intervals +0.07 to +0.27 % and +0.05 to +0.27 %).
+  - **By flag:** a reverse split within 90 days −3.62 % (198 trades), an 8-K item 3.02 within 30 days −2.98 % (539),
+    an offering filed within 10 days −1.97 % (486). An offering form filed 11–30 days before (a warning) does as badly,
+    −1.96 % (903); the thresholds stay as they are, because moving them after seeing this would fit the data.
+  - **Elsewhere:** 10 % gaps point the same way (−2.70 % and −1.55 %, holdout interval including zero); on random days
+    the flags hardly matter (−0.49 % and −0.13 %). The flags mark the gaps that fail.
+- *Decision:*
+  - **No playbook from the earnings study:** nothing about earnings gaps holds up, so the agents' prompts stay.
+  - **The Risk veto goes on** (D60): a vetoed candidate is no longer assessed or picked. It is a new cohort, made in
+    its own commit.
+- *Meaning:* clean gaps still lose about 0.5 % per trade, so the veto removes the worst names and the agents still
+  have to find the gaps that continue. Whether they can is what the live cohort and, with a budget, the replays
+  measure.
