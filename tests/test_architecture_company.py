@@ -115,7 +115,8 @@ def test_alpaca_is_market_data_only():
                   if TRADING_HOST.search(line)]
     assert host_lines == [("config/prices.yaml".replace("/", os.sep), "assets_base_url: https://paper-api.alpaca.markets")]
     code = (SRC / "services" / "prices" / "alpaca.py").read_text(encoding="utf-8")
-    assert re.findall(r'"(/v\d[^"]*)"', code) == ["/v2/assets", "/v2/stocks/bars", "/v1/corporate-actions"]
+    assert re.findall(r'"(/v\d[^"]*)"', code) == ["/v2/assets", "/v1beta1/news", "/v2/stocks/bars",
+                                                   "/v1/corporate-actions"]               # D62: news, market data
     assert code.count("self._assets_client") == 3            # created, used once (GET /v2/assets), closed
 
 

@@ -76,3 +76,26 @@ def test_without_keys_there_is_no_client():
     assert AlpacaBars.from_env(s, {s.key_id_env: "x"}) is None
     assert AlpacaBars.from_env(s, {s.key_id_env: "x", s.secret_env: "y"}) is not None
     assert (s.key_id_env, s.secret_env) == ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY")
+
+
+def news_item(i, symbols, created, headline="Example Corp announces a contract"):
+    return {"id": i, "headline": headline, "author": "Test", "created_at": created, "updated_at": created,
+            "summary": "", "content": "", "images": [], "symbols": symbols, "source": "benzinga",
+            "url": f"https://example.com/{i}"}
+
+
+def test_news_pages_dedupe_and_keep_the_creation_time(tmp_path):
+    """D62: GET /v1beta1/news on the market-data host; items tagged with several asked symbols come once."""
+    fake = FakeAlpaca(news=[news_item(1, ["OPK"], "2026-10-15T12:05:00Z"), news_item(2, ["OPK", "SPY"], "2026-10-15T13:00:00Z"),
+                            news_item(3, ["MSFT"], "2026-10-15T13:00:00Z"), news_item(4, ["OPK"], "2026-10-09T13:00:00Z")],
+                      page_size=1)
+    start, end = dt.datetime(2026, 10, 15, 0, 0, tzinfo=NY), dt.datetime(2026, 10, 15, 9, 30, tzinfo=NY)
+    items, requests, errors = alpaca_client(fake, NOW, WebLog(tmp_path / "web.log")).news(["opk", "SPY"], start, end)
+    assert [i.id for i in items] == [1, 2] and requests == 2 and errors == []
+    assert items[1].symbols == ("OPK", "SPY") and items[0].created_at == dt.datetime(2026, 10, 15, 12, 5,
+                                                                                   tzinfo=dt.timezone.utc)
+    path, params = fake.requests[0]
+    assert path == "/v1beta1/news" and params["symbols"] == "OPK,SPY" and params["include_content"] == "true"
+    assert params["start"] == "2026-10-15T04:00:00Z" and params["end"] == "2026-10-15T13:30:00Z"
+    failed = alpaca_client(FakeAlpaca(fail_symbols={"OPK"}), NOW).news(["OPK"], start, end)
+    assert failed[0] == [] and failed[2][0].startswith("news OPK: AlpacaError")

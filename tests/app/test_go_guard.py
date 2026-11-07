@@ -32,6 +32,10 @@ LIVE = [
     ["lab", "filings"],
     ["lab", "filings", "--since", "2023-12-01"],
     ["lab", "form4"],
+    ["lab", "news"],
+    ["lab", "news", "--since", "2026-07-01"],
+    ["lab", "replay"],
+    ["lab", "replay", "--per-day", "2", "--cap-usd", "5"],
 ]
 
 

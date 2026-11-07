@@ -432,7 +432,8 @@ class InsiderResult:
 
 
 def run_insider_study(conn: Any, rules: list[Rule], costs: CostSettings, min_price: float,
-                      since: dt.date) -> InsiderResult:
+                      since: dt.date, ciks: dict[str, int | None] | None = None) -> InsiderResult:
+    """`ciks`: symbol -> CIK when the database has no filings of its own (another period's Lab database)."""
     prepare(conn)
     prepare_filings(conn)
     done = [q for (q,) in conn.execute("SELECT quarter FROM insider_quarters ORDER BY quarter")]
@@ -440,7 +441,7 @@ def run_insider_study(conn: Any, rules: list[Rule], costs: CostSettings, min_pri
     if cover is None:
         raise ValueError("data/lab.db has no insider data sets yet: run `company lab form4 --go` first")
     fetched = {s: cik for s, cik in conn.execute("SELECT symbol, cik FROM filings_fetched WHERE since = ?",
-                                                 (since.isoformat(),))}
+                                                 (since.isoformat(),))} or dict(ciks or {})
     if not fetched:
         raise ValueError("data/lab.db has no SEC filings yet (the symbols' CIKs): run `company lab filings --go` first")
     sessions = sorted(dt.date.fromisoformat(r[0]) for r in conn.execute(
@@ -655,10 +656,13 @@ def long_hold_section(result: InsiderResult, holdout_from: dt.date) -> list[str]
              "Time exits only, entry and costs as above; the difference to `baseline_open` from the same resampled "
              "days. Not a test: chosen after the results were seen, and overlapping trades share the market's moves, "
              "so the intervals are too narrow.", "",
-             "| Setup | Rule | Period | Trades | Mean net | Minus baseline_open | 95 % interval |", "|" + "---|" * 7]
+             "The last column resamples whole calendar months of entries instead of days, the fairer interval for "
+             "overlapping 60-session trades (the out-of-sample test of D62).", "",
+             "| Setup | Rule | Period | Trades | Mean net | Minus baseline_open | 95 % interval | 95 % interval, months |",
+             "|" + "---|" * 8]
     for s in INSIDER_SETUPS:
         for r in LONG_HOLDS:
-            for label, keep in ((f"before {holdout_from}", lambda t: t.entry < holdout_from),
+            for label, keep in (("all", lambda t: True), (f"before {holdout_from}", lambda t: t.entry < holdout_from),
                                 (f"from {holdout_from} (holdout)", lambda t: t.entry >= holdout_from)):
                 sel = [t for t in by[(s, r.name)] if keep(t)]
                 if not sel:
@@ -666,6 +670,7 @@ def long_hold_section(result: InsiderResult, holdout_from: dt.date) -> list[str]
                 items = [(t.entry, "setup", t.net) for t in sel] + [
                     (t.entry, "base", t.net) for t in by[("baseline_open", r.name)] if keep(t)]
                 d = contrast(items, {"setup"}, {"base"})
+                m = contrast([((day.year, day.month), g, x) for day, g, x in items], {"setup"}, {"base"})
                 lines.append(f"| {s} | {r.name} | {label} | {len(sel)} | {pct(mean([t.net for t in sel]))} | "
-                             f"{pct(d[0])} | {interval(d[1], d[2])} |")
+                             f"{pct(d[0])} | {interval(d[1], d[2])} | {interval(m[1], m[2])} |")
     return lines + [""]

@@ -15,6 +15,10 @@ log (source alpaca).
 The asset list (D56, owner go 2026-11-05): one read-only request, GET /v2/assets on the host `assets_base_url` (the
 paper-trading host the keys belong to), for the Lab's survivorship-safe universe (active and delisted symbols). No other
 path on that host is used: no orders, positions or account (tests/test_architecture_company.py).
+
+News (D62): GET /v1beta1/news on the market-data host, the headlines (Benzinga and others) with their creation time,
+symbols and, where Alpaca has one, a summary or content, for the Lab's news studies and agent replays. D53 found the
+content too thin to replace the analyst's full texts; the headlines and their times are what the Lab uses.
 """
 from __future__ import annotations
 
@@ -36,6 +40,8 @@ SOURCE = "alpaca.sip.daily_bar"          # the label of every value taken from A
 SPLITS_SOURCE = "alpaca.corporate_actions"
 SIP_DELAY = dt.timedelta(minutes=16)     # Basic plan: SIP data must end at least 15 minutes ago
 ASSETS_PATH = "/v2/assets"               # D56: the only path ever requested on the trading host (read-only list)
+NEWS_PATH = "/v1beta1/news"              # D62: news headlines on the market-data host
+NEWS_PAGE = 50                           # the documented maximum per page
 
 
 class _Strict(BaseModel):
@@ -107,6 +113,20 @@ class Asset:
     status: str                          # active | inactive (delisted or renamed)
     asset_class: str
     tradable: bool
+
+
+@dataclass(frozen=True)
+class NewsItem:
+    id: int
+    headline: str
+    created_at: dt.datetime              # when Alpaca's source published it (UTC as given, kept with its offset)
+    updated_at: Optional[dt.datetime]
+    symbols: tuple[str, ...]
+    source: str
+    author: str
+    summary: str
+    content: str
+    url: str
 
 
 @dataclass
@@ -197,6 +217,28 @@ class AlpacaBars:
             except (AlpacaError, KeyError, ValueError, TypeError) as e:
                 errors.append(f"splits {','.join(chunk)}: {type(e).__name__}: {e}")
         return found, counter.requests, errors
+
+    def news(self, tickers: Iterable[str], start: dt.datetime, end: dt.datetime,
+             include_content: bool = True) -> tuple[list[NewsItem], int, list[str]]:
+        """Every news item tagged with one of `tickers` and created in start..end (aware datetimes), oldest first ->
+        (items, requests, errors). A chunk whose request fails is named in the errors; its items are missing."""
+        tickers = sorted({t.upper() for t in tickers})
+        counter = BarsResult()
+        items: dict[int, NewsItem] = {}
+        errors: list[str] = []
+        for i in range(0, len(tickers), self.s.symbols_per_request):
+            chunk = tickers[i:i + self.s.symbols_per_request]
+            params: dict[str, Any] = {"symbols": ",".join(chunk), "start": _rfc(start), "end": _rfc(end),
+                                      "limit": NEWS_PAGE, "sort": "asc",
+                                      "include_content": "true" if include_content else "false"}
+            try:
+                for page in self._pages(NEWS_PATH, params, counter):
+                    for r in page.get("news") or []:
+                        item = _news(r)
+                        items[item.id] = item
+            except (AlpacaError, KeyError, ValueError, TypeError) as e:
+                errors.append(f"news {','.join(chunk)}: {type(e).__name__}: {e}")
+        return sorted(items.values(), key=lambda n: (n.created_at, n.id)), counter.requests, errors
 
     def assets(self, status: str) -> tuple[list[Asset], int]:
         """Every US equity with this status (active | inactive) from the read-only asset list (D56) -> (assets,
@@ -310,3 +352,21 @@ def _message(r: httpx.Response) -> str:
         return str(body.get("message") or body)[:200]
     except ValueError:
         return r.text[:200]
+
+
+def _when(value: Any) -> Optional[dt.datetime]:
+    if not value:
+        return None
+    t = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+
+
+def _news(r: dict) -> NewsItem:
+    created = _when(r.get("created_at"))
+    if created is None:
+        raise ValueError(f"news item {r.get('id')} has no created_at")
+    return NewsItem(id=int(r["id"]), headline=str(r.get("headline") or ""), created_at=created,
+                    updated_at=_when(r.get("updated_at")),
+                    symbols=tuple(str(s).upper() for s in r.get("symbols") or []), source=str(r.get("source") or ""),
+                    author=str(r.get("author") or ""), summary=str(r.get("summary") or ""),
+                    content=str(r.get("content") or ""), url=str(r.get("url") or ""))

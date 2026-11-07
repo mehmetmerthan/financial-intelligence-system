@@ -1,4 +1,4 @@
-"""A fake Alpaca market-data API for offline tests (D47): daily bars, splits, paging, failures."""
+"""A fake Alpaca market-data API for offline tests (D47): daily bars, splits, news (D62), paging, failures."""
 from __future__ import annotations
 
 import datetime as dt
@@ -20,12 +20,14 @@ def bar_stamp(d: dt.date) -> str:
 
 class FakeAlpaca:
     """bars: {(ticker, date): (open, close) or (open, high, low, close[, volume])};
-    splits: [(ticker, kind, ex_date, new_rate, old_rate)]."""
+    splits: [(ticker, kind, ex_date, new_rate, old_rate)]; news: Alpaca's news items as dicts (test values)."""
 
     def __init__(self, bars: dict[tuple[str, dt.date], tuple[float, float]] | None = None,
                  splits: list[tuple[str, str, dt.date, float, float]] | None = None, page_size: int | None = None,
-                 statuses: list[int] | None = None, fail_symbols: set[str] | None = None) -> None:
+                 statuses: list[int] | None = None, fail_symbols: set[str] | None = None,
+                 news: list[dict[str, Any]] | None = None) -> None:
         self.bars = dict(bars or {})
+        self.news = list(news or [])
         self.splits = list(splits or [])
         self.page_size = page_size
         self.statuses = list(statuses or [])        # forced statuses for the next requests (e.g. [429])
@@ -45,12 +47,24 @@ class FakeAlpaca:
             return 500, {"message": "boom"}, None
         if path == "/v2/stocks/bars":
             return self._bars(params, symbols)
+        if path == "/v1beta1/news":
+            return self._news(params, set(symbols))
         if path == "/v1/corporate-actions":
             fwd = [self._split(s) for s in self.splits if s[0] in symbols and s[1] == "forward_split"]
             rev = [self._split(s) for s in self.splits if s[0] in symbols and s[1] == "reverse_split"]
             return 200, {"corporate_actions": {"forward_splits": fwd, "reverse_splits": rev},
                          "next_page_token": None}, None
         return 404, {"message": "not found"}, None
+
+    def _news(self, params: dict[str, str], symbols: set[str]) -> tuple[int, Any, None]:
+        when = lambda v: dt.datetime.fromisoformat(v.replace("Z", "+00:00"))       # noqa: E731
+        lo, hi = when(params["start"]), when(params["end"])
+        rows = sorted((n for n in self.news if set(n["symbols"]) & symbols and lo <= when(n["created_at"]) <= hi),
+                      key=lambda n: (n["created_at"], n["id"]))
+        offset = int(params.get("page_token") or 0)
+        size = min(self.page_size or 50, int(params.get("limit") or 10))
+        nxt = str(offset + size) if offset + size < len(rows) else None
+        return 200, {"news": rows[offset:offset + size], "next_page_token": nxt}, None
 
     @staticmethod
     def _split(s: tuple) -> dict[str, Any]:

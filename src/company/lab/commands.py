@@ -1,11 +1,13 @@
 """`company lab fetch --go`, `company lab study` (D56), `company lab exits` (D58), `company lab filings --go` and
-`company lab earnings`, `company lab dilution` (D59), `company lab form4 --go` and `company lab insiders`."""
+`company lab earnings`, `company lab dilution` (D59), `company lab form4 --go` and `company lab insiders` (D61),
+`company lab news --go`, `company lab catalysts`, `company lab replay --go` and `company lab replay-report` (D62)."""
 from __future__ import annotations
 
 import datetime as dt
 import os
+import re
 from pathlib import Path
-from typing import Callable, Mapping
+from typing import Any, Callable, Mapping
 
 import yaml
 
@@ -23,7 +25,11 @@ from .dilution import dilution_report, run_dilution_study
 from .earnings import earnings_report, run_earnings_study
 from .exit_grid import check_primary, exit_report, run_exit_study
 from .filings import fetch_filings
-from .insiders import LONG_HOLDS, fetch_form4, insider_report, long_hold_section, run_insider_study
+from .insiders import FIRST_QUARTER, LONG_HOLDS, fetch_form4, insider_report, long_hold_section, run_insider_study
+from .catalysts import catalyst_report, run_catalyst_study
+from .news import fetch_news, gap_days
+from .replay import (CAP_USD, PER_DAY, THREADS, ReplaySummary, fetch_exhibits, load_replay, replay_report, run_analysts,
+                     run_ceo, select_events)
 from .study import report, run_study, write_trades
 
 DEFAULT_START = dt.date(2024, 1, 1)
@@ -32,29 +38,44 @@ FILINGS_SINCE = dt.date(2023, 12, 1)    # a month before the first bars: the fir
 FORM4_FOLDER = ("lab", "form345")       # under data/: SEC's quarterly insider data sets as downloaded
 
 
-def lab_db(paths: Paths) -> Path:
-    return paths.data_dir / "lab.db"
+LAB_DB = "lab.db"
+QUARTER = re.compile(r"20\d\dq[1-4]")
+DB_NAME = re.compile(r"lab[\w-]*\.db")      # another Lab database under data/ (`--db`, e.g. an earlier period)
+
+
+def lab_db(paths: Paths, name: str = LAB_DB) -> Path:
+    if not DB_NAME.fullmatch(name):
+        raise ValueError(f"--db must name a Lab database file like lab-2020.db, not {name!r}")
+    return paths.data_dir / name
+
+
+def alpaca_client(paths: Paths, environ: Mapping[str, str] | None) -> AlpacaBars | None:
+    read_env_file(paths.env_file)
+    settings = PricesConfig.load(paths.root / "config" / "prices.yaml").alpaca
+    return AlpacaBars.from_env(settings, environ if environ is not None else os.environ,
+                               web_log=WebLog(paths.logs_dir / "web_requests.log"))
+
+
+NO_ALPACA = "the Alpaca keys are not in .env (APCA_API_KEY_ID, APCA_API_SECRET_KEY); nothing was done"
 
 
 def fetch_command(paths: Paths, start: dt.date | None, end: dt.date | None, environ: Mapping[str, str] | None = None,
-                  client: AlpacaBars | None = None, progress: Callable[[str], None] = print) -> tuple[int, list[str]]:
+                  client: AlpacaBars | None = None, progress: Callable[[str], None] = print,
+                  db: str = LAB_DB) -> tuple[int, list[str]]:
     """Live (Alpaca only): the asset list and the daily bars and splits of the universe into data/lab.db."""
     if client is None:
-        read_env_file(paths.env_file)
-        settings = PricesConfig.load(paths.root / "config" / "prices.yaml").alpaca
-        client = AlpacaBars.from_env(settings, environ if environ is not None else os.environ,
-                                     web_log=WebLog(paths.logs_dir / "web_requests.log"))
+        client = alpaca_client(paths, environ)
         if client is None:
-            return 1, ["the Alpaca keys are not in .env (APCA_API_KEY_ID, APCA_API_SECRET_KEY); nothing was done"]
+            return 1, [NO_ALPACA]
     start = start or DEFAULT_START
     end = end or dt.datetime.now(NY).date() - dt.timedelta(days=1)
-    conn = connect(lab_db(paths))
+    conn = connect(lab_db(paths, db))
     try:
         out = fetch(conn, client, start, end, progress=progress)
     finally:
         conn.close()
         client.close()
-    lines = [f"lab fetch {start}..{end} into {lab_db(paths)}", *out.lines()]
+    lines = [f"lab fetch {start}..{end} into {lab_db(paths, db)}", *out.lines()]
     return (1 if out.chunks_failed else 0), lines
 
 
@@ -214,10 +235,13 @@ def dilution_command(paths: Paths, holdout_from: dt.date | None,
 
 
 def form4_command(paths: Paths, environ: Mapping[str, str] | None = None, edgar: Edgar | None = None,
-                  today: dt.date | None = None, progress: Callable[[str], None] = print) -> tuple[int, list[str]]:
+                  today: dt.date | None = None, progress: Callable[[str], None] = print, db_name: str = LAB_DB,
+                  first_quarter: str = FIRST_QUARTER) -> tuple[int, list[str]]:
     """Live (SEC only): the quarterly insider data sets into data/lab/form345/ and their purchases into data/lab.db
     (insiders.py); resumable."""
-    db = lab_db(paths)
+    if not QUARTER.fullmatch(first_quarter):
+        return 1, [f"--first-quarter must look like 2019q4 (got {first_quarter!r})"]
+    db = lab_db(paths, db_name)
     if not db.exists():
         return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
     if edgar is None:
@@ -228,7 +252,8 @@ def form4_command(paths: Paths, environ: Mapping[str, str] | None = None, edgar:
     folder = paths.data_dir.joinpath(*FORM4_FOLDER)
     conn = connect(db)
     try:
-        out = fetch_form4(conn, edgar, folder, today or dt.datetime.now(NY).date(), progress=progress)
+        out = fetch_form4(conn, edgar, folder, today or dt.datetime.now(NY).date(), first=first_quarter,
+                          progress=progress)
     finally:
         conn.close()
         edgar.close()
@@ -237,9 +262,74 @@ def form4_command(paths: Paths, environ: Mapping[str, str] | None = None, edgar:
 
 
 def insiders_command(paths: Paths, holdout_from: dt.date | None,
-                     min_price: float | None = None) -> tuple[int, list[str]]:
-    """Offline: the insider study on data/lab.db (insiders.py); the report goes to data/reports/lab/insiders-*.md."""
-    db = lab_db(paths)
+                     min_price: float | None = None, db_name: str = LAB_DB) -> tuple[int, list[str]]:
+    """Offline: the insider study on data/lab.db (insiders.py); the report goes to data/reports/lab/insiders-*.md.
+    With another Lab database (`db_name`), the symbols' CIKs come from data/lab.db when that database has none."""
+    db = lab_db(paths, db_name)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    rules = [r.rule() for r in settings.rules]
+    holdout_from = holdout_from or DEFAULT_HOLDOUT
+    conn = connect(db)
+    ciks = None
+    if db_name != LAB_DB and lab_db(paths).exists():
+        main = connect(lab_db(paths))
+        try:
+            ciks = {s: c for s, c in main.execute("SELECT symbol, cik FROM filings_fetched WHERE since = ?",
+                                                  (FILINGS_SINCE.isoformat(),))}
+        finally:
+            main.close()
+    try:
+        result = run_insider_study(conn, rules, settings.costs, floor, FILINGS_SINCE, ciks)
+        long = run_insider_study(conn, list(LONG_HOLDS), settings.costs, floor, FILINGS_SINCE, ciks)
+    except ValueError as e:
+        return 1, [str(e)]
+    finally:
+        conn.close()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = "" if db_name == LAB_DB else f"{Path(db_name).stem}-"
+    path = folder / f"insiders-{stem}{dt.date.today().isoformat()}-floor{floor:g}.md"
+    text = insider_report(result, rules, settings.primary_rule, holdout_from)
+    path.write_text(text + "\n".join(long_hold_section(long, holdout_from)), encoding="utf-8")
+    c = result.study.counts
+    return 0, [f"price floor ${floor:g}", f"report: {path}",
+               f"covered {result.cover[0]}..{result.cover[1]}; buys {result.coverage['buys']}; trades: "
+               + ", ".join(f"{s} {c[f'{s}:traded']}" for s in ("ins_buy", "ins_buy_100k", "ins_cluster3"))]
+
+
+def news_command(paths: Paths, since: dt.date | None = None, environ: Mapping[str, str] | None = None,
+                 client: Any = None, progress: Callable[[str], None] = print,
+                 db_name: str = LAB_DB) -> tuple[int, list[str]]:
+    """Live (Alpaca only): the news of every gap session's stocks into data/lab.db (news.py, D62); resumable."""
+    db = lab_db(paths, db_name)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    rule = next(r.rule() for r in settings.rules if r.name == settings.primary_rule)
+    conn = connect(db)
+    try:
+        days = gap_days(conn, rule, settings.costs, firm_floor(paths))
+        if client is None:
+            client = alpaca_client(paths, environ)
+            if client is None:
+                return 1, [NO_ALPACA]
+        out = fetch_news(conn, client, days, since, progress=progress)
+    finally:
+        conn.close()
+        if client is not None:
+            client.close()
+    return (1 if out.failed else 0), [f"lab news into {db}", *out.lines()]
+
+
+def catalysts_command(paths: Paths, holdout_from: dt.date | None,
+                      min_price: float | None = None, db_name: str = LAB_DB) -> tuple[int, list[str]]:
+    """Offline: the catalyst study on data/lab.db (catalysts.py); the report goes to data/reports/lab/catalysts-*.md."""
+    db = lab_db(paths, db_name)
     if not db.exists():
         return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
     if min_price is not None and min_price <= 0:
@@ -250,18 +340,129 @@ def insiders_command(paths: Paths, holdout_from: dt.date | None,
     holdout_from = holdout_from or DEFAULT_HOLDOUT
     conn = connect(db)
     try:
-        result = run_insider_study(conn, rules, settings.costs, floor, FILINGS_SINCE)
-        long = run_insider_study(conn, list(LONG_HOLDS), settings.costs, floor, FILINGS_SINCE)
+        result = run_catalyst_study(conn, rules, settings.costs, floor)
     except ValueError as e:
         return 1, [str(e)]
     finally:
         conn.close()
     folder = paths.data_dir / "reports" / "lab"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"insiders-{dt.date.today().isoformat()}-floor{floor:g}.md"
-    text = insider_report(result, rules, settings.primary_rule, holdout_from)
-    path.write_text(text + "\n".join(long_hold_section(long, holdout_from)), encoding="utf-8")
-    c = result.study.counts
+    stem = "" if db_name == LAB_DB else f"{Path(db_name).stem}-"
+    path = folder / f"catalysts-{stem}{dt.date.today().isoformat()}-floor{floor:g}.md"
+    path.write_text(catalyst_report(result, rules, settings.primary_rule, holdout_from), encoding="utf-8")
+    cov = result.coverage
     return 0, [f"price floor ${floor:g}", f"report: {path}",
-               f"covered {result.cover[0]}..{result.cover[1]}; buys {result.coverage['buys']}; trades: "
-               + ", ".join(f"{s} {c[f'{s}:traded']}" for s in ("ins_buy", "ins_buy_100k", "ins_cluster3"))]
+               "gaps: " + ", ".join(f"{g} {cov[f'gaps:{g}']}" for g in ("fresh", "stale", "none", "unknown"))]
+
+
+class _NoNews:
+    """The replay builds no news reader (no browser): the agents get the Lab's inputs."""
+    edgar = None
+
+    def close(self) -> None:
+        pass
+
+
+REPLAY_FOLDER = ("lab", "replay")      # under data/: the replay's own company database (its LLM ledger)
+
+
+def replay_company(paths: Paths, cap_usd: float, provider: Any = None) -> Any:
+    """A company built only for its agents and LLM gateway, on its own database, with `cap_usd` as its daily fuse and
+    monthly cap (the production cap is not touched: the daily runs' guard never reads this database)."""
+    from company.app import Company
+    company = Company.build(paths.root, data_dir=paths.data_dir.joinpath(*REPLAY_FOLDER), news=_NoNews(),
+                            departments=[], finviz=False, bars=False, provider=provider,
+                            env_file=paths.env_file if provider is None else False)
+    budget = company.settings.budget.model_copy(update={"daily_fuse_usd": cap_usd, "monthly_cap_usd": cap_usd})
+    company.settings = company.settings.model_copy(update={"budget": budget})
+    return company
+
+
+def replay_spend(company: Any) -> dict[str, float]:
+    import sqlite3
+    path = company.db.sqlite_path
+    conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    try:
+        return {a: float(c or 0) for a, c in conn.execute("SELECT agent, SUM(cost_usd) FROM llm_calls GROUP BY agent")}
+    finally:
+        conn.close()
+
+
+def replay_command(paths: Paths, per_day: int = PER_DAY, cap_usd: float = CAP_USD, threads: int = THREADS,
+                   environ: Mapping[str, str] | None = None, edgar: Any = None, provider: Any = None,
+                   progress: Callable[[str], None] = print) -> tuple[int, list[str]]:
+    """Live (SEC EDGAR, Anthropic): the analyst and the CEO replayed on the window's gaps (replay.py, D62); resumable;
+    the report goes to data/reports/lab/replay-*.md."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    rules = [r.rule() for r in settings.rules]
+    primary = next(r for r in rules if r.name == settings.primary_rule)
+    floor = firm_floor(paths)
+    conn = connect(db)
+    company = None
+    try:
+        gaps = run_study(conn, [primary], settings.costs, min_price=floor, setups=("gap_up_open5",))
+        events = select_events(gaps.trades, per_day=per_day)
+        edgar = edgar or sec_client(paths, environ)
+        try:
+            ex = fetch_exhibits(conn, edgar, events) if edgar.enabled else None
+        finally:
+            edgar.close()
+        if ex is not None and ex.refused:
+            return 1, [f"SEC refused ({ex.refused}); nothing was replayed"]
+        progress(f"events {len(events)}; press releases: {ex.stored if ex else 0} stored, "
+                 f"{ex.without_exhibit if ex else 0} without EX-99, {ex.failed if ex else 0} failed")
+        company = replay_company(paths, cap_usd, provider)
+        gateway = company.llm_gateway(False)
+        agents = company.agents(company.specs(False), gateway)
+        mandate = company.mandate.text()
+        out: ReplaySummary = run_analysts(conn, agents["news_analyst"], mandate, events, threads, progress)
+        if not out.budget_stop:
+            run_ceo(conn, agents["ceo"], mandate, sorted({d for d, _ in events}), out, threads)
+        spend = replay_spend(company)
+        result = load_replay(conn, rules, settings.costs, floor, settings.primary_rule)
+    finally:
+        conn.close()
+        if company is not None:
+            company.db.engine.dispose()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"replay-{dt.date.today().isoformat()}.md"
+    path.write_text(replay_report(result, rules, settings.primary_rule, spend), encoding="utf-8")
+    lines = [f"report: {path}",
+             f"events {out.events}: {out.assessed} assessed now, {out.skipped} done before, {out.failed} failed, "
+             f"{out.no_input} without input; CEO sessions {out.days}: {out.decided} decided, {out.picks} picks",
+             f"spend (the replay's ledger): " + ", ".join(f"{a} ${c:.2f}" for a, c in sorted(spend.items())),
+             *(["stopped: the replay's cap was reached"] if out.budget_stop else []),
+             *(f"error: {e}" for e in out.errors[:20])]
+    return (1 if out.failed or out.budget_stop or (ex is not None and ex.failed) else 0), lines
+
+
+def replay_report_command(paths: Paths) -> tuple[int, list[str]]:
+    """Offline: the replay's report again from data/lab.db and the replay's ledger."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    settings = TradeSettings.load(paths.root / "config" / "measurement.yaml")
+    rules = [r.rule() for r in settings.rules]
+    conn = connect(db)
+    try:
+        result = load_replay(conn, rules, settings.costs, firm_floor(paths), settings.primary_rule)
+    finally:
+        conn.close()
+    ledger = paths.data_dir.joinpath(*REPLAY_FOLDER) / "company.db"
+    spend: dict[str, float] = {}
+    if ledger.exists():
+        import sqlite3
+        c = sqlite3.connect(f"file:{ledger.as_posix()}?mode=ro", uri=True)
+        try:
+            spend = {a: float(x or 0) for a, x in c.execute("SELECT agent, SUM(cost_usd) FROM llm_calls GROUP BY agent")}
+        finally:
+            c.close()
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"replay-{dt.date.today().isoformat()}.md"
+    path.write_text(replay_report(result, rules, settings.primary_rule, spend), encoding="utf-8")
+    return 0, [f"report: {path}"]

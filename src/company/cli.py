@@ -14,6 +14,10 @@
   company lab dilution [--holdout-from DATE] [--min-price USD]
   company lab form4 --go
   company lab insiders [--holdout-from DATE] [--min-price USD]
+  company lab news --go [--since DATE]
+  company lab catalysts [--holdout-from DATE] [--min-price USD]
+  company lab replay --go [--per-day N] [--cap-usd USD] [--threads N]
+  company lab replay-report
 
 The commands that can make live requests (run-daily, measure, rehearsal, ask, lab fetch, lab filings) refuse
 without --go, before any network call, database write or lock (docs/decisions/0002 D41). --go is the owner's go for
@@ -157,6 +161,8 @@ def parser() -> argparse.ArgumentParser:
                                           "(Alpaca only; resumable)")
     lf.add_argument("--start", help="first session (default 2024-01-01)")
     lf.add_argument("--end", help="last session (default: yesterday, New York)")
+    lf.add_argument("--db", default="lab.db", help="the Lab database under data/ (default lab.db; e.g. lab-2020.db "
+                                                   "for an earlier period)")
     _go(lf)
     ls = lab_sub.add_parser("study", help="the event studies on data/lab.db (offline); report in data/reports/lab/")
     ls.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
@@ -183,12 +189,33 @@ def parser() -> argparse.ArgumentParser:
                     help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
     l4 = lab_sub.add_parser("form4", help="SEC's quarterly insider data sets (Forms 3, 4, 5) into data/lab/form345/ "
                                           "and their purchases into data/lab.db (SEC only; resumable)")
+    l4.add_argument("--db", default="lab.db", help="the Lab database under data/ (default lab.db)")
+    l4.add_argument("--first-quarter", default="2023q4", help="the first quarter (default 2023q4)")
     _go(l4)
     li = lab_sub.add_parser("insiders", help="the insider study on data/lab.db: the firm's trade after directors' and "
                                              "officers' purchases (offline); report in data/reports/lab/")
     li.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
     li.add_argument("--min-price", type=float,
                     help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
+    li.add_argument("--db", default="lab.db", help="the Lab database under data/ (default lab.db)")
+    lw = lab_sub.add_parser("news", help="Alpaca's news headlines of every gap session's stocks into data/lab.db "
+                                          "(Alpaca only; resumable)")
+    lw.add_argument("--since", help="first session (default: every gap session in data/lab.db)")
+    lw.add_argument("--db", default="lab.db", help="the Lab database under data/ (default lab.db)")
+    _go(lw)
+    lc = lab_sub.add_parser("catalysts", help="the catalyst study on data/lab.db: gaps with and without fresh news, by "
+                                              "kind of news (offline); report in data/reports/lab/")
+    lc.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    lc.add_argument("--min-price", type=float,
+                    help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
+    lc.add_argument("--db", default="lab.db", help="the Lab database under data/ (default lab.db)")
+    lr = lab_sub.add_parser("replay", help="the news analyst and the CEO replayed on gaps after the models' training "
+                                           "data (SEC and Anthropic; costs API money in its own ledger; resumable)")
+    lr.add_argument("--per-day", type=int, default=8, help="gaps per session (default 8)")
+    lr.add_argument("--cap-usd", type=float, default=300.0, help="the replay's spending cap (default 300)")
+    lr.add_argument("--threads", type=int, default=6, help="calls in parallel (default 6)")
+    _go(lr)
+    lab_sub.add_parser("replay-report", help="the replay's report again (offline)")
     lab.set_defaults(func=cmd_lab)
     return p
 
@@ -199,24 +226,43 @@ def cmd_lab(args: argparse.Namespace) -> int:
         args.command = "lab fetch"
         if _refused_without_go(args, "Alpaca market-data requests and its asset list"):
             return 2
+    if args.lab_command == "news":
+        args.command = "lab news"
+        if _refused_without_go(args, "Alpaca market-data requests (news)"):
+            return 2
+    if args.lab_command == "replay":
+        args.command = "lab replay"
+        if _refused_without_go(args, "SEC EDGAR requests and Anthropic calls (API money)"):
+            return 2
     if args.lab_command in ("filings", "form4"):
         args.command = f"lab {args.lab_command}"
         if _refused_without_go(args, "SEC EDGAR requests"):
             return 2
     from company.lab.commands import (dilution_command, earnings_command, exits_command, fetch_command,
-                                      filings_command, form4_command, insiders_command, study_command)
+                                      filings_command, form4_command, insiders_command, news_command,
+                                      catalysts_command, replay_command, replay_report_command, study_command)
     paths = Paths.default()
     if args.lab_command == "fetch":
         _logging(paths)
-        code, lines = fetch_command(paths, day(args.start), day(args.end))
+        code, lines = fetch_command(paths, day(args.start), day(args.end), db=args.db)
     elif args.lab_command == "filings":
         _logging(paths)
         code, lines = filings_command(paths, day(args.since))
     elif args.lab_command == "form4":
         _logging(paths)
-        code, lines = form4_command(paths)
+        code, lines = form4_command(paths, db_name=args.db, first_quarter=args.first_quarter)
+    elif args.lab_command == "news":
+        _logging(paths)
+        code, lines = news_command(paths, day(args.since), db_name=args.db)
+    elif args.lab_command == "catalysts":
+        code, lines = catalysts_command(paths, day(args.holdout_from), args.min_price, db_name=args.db)
+    elif args.lab_command == "replay":
+        _logging(paths)
+        code, lines = replay_command(paths, args.per_day, args.cap_usd, args.threads)
+    elif args.lab_command == "replay-report":
+        code, lines = replay_report_command(paths)
     elif args.lab_command == "insiders":
-        code, lines = insiders_command(paths, day(args.holdout_from), args.min_price)
+        code, lines = insiders_command(paths, day(args.holdout_from), args.min_price, db_name=args.db)
     elif args.lab_command == "earnings":
         code, lines = earnings_command(paths, day(args.holdout_from), args.min_price)
     elif args.lab_command == "dilution":

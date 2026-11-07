@@ -284,22 +284,29 @@ class Edgar:
                 if out.requests + 2 > budget:
                     out.note = f"request budget of {budget} reached"
                     break
-                folder = f"{self.s.base_url}/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
-                index = self._json(f"{folder}/index.json")
-                out.requests += 1
-                names = [i.get("name", "") for i in index.get("directory", {}).get("item", [])]
-                ex = [n for n in names if EXHIBIT_NAME.search(n) and n.lower().endswith((".htm", ".html", ".txt"))]
-                if not ex:
-                    continue
-                url = f"{folder}/{sorted(ex)[0]}"
-                html = unwrap(self._text(url))
-                out.requests += 1
-                out.exhibits.append(Exhibit(url=url, html=html, filed=filed, form=form, requests=out.requests))
+                found, used = self.exhibit(cik, acc, filed, form)
+                out.requests += used
+                if found is not None:
+                    out.exhibits.append(Exhibit(url=found.url, html=found.html, filed=filed, form=form,
+                                                requests=out.requests))
             if not filings:
                 out.note = f"no {'/'.join(self.s.forms)} filed {since}..{until}"
         except EdgarError as e:
             out.note = str(e)[:300]
         return out
+
+    def exhibit(self, cik: int, accession: str, filed: dt.date, form: str) -> tuple[Optional[Exhibit], int]:
+        """The EX-99 exhibit (a press release) of one filing: its index, then the first EX-99 document inside EDGAR's
+        wrapper -> (the exhibit or None when the filing has none, requests). Raises EdgarError."""
+        folder = f"{self.s.base_url}/Archives/edgar/data/{cik}/{accession.replace('-', '')}"
+        index = self._json(f"{folder}/index.json")
+        names = [i.get("name", "") for i in index.get("directory", {}).get("item", [])]
+        ex = [n for n in names if EXHIBIT_NAME.search(n) and n.lower().endswith((".htm", ".html", ".txt"))]
+        if not ex:
+            return None, 1
+        url = f"{folder}/{sorted(ex)[0]}"
+        html = unwrap(self._text(url))
+        return Exhibit(url=url, html=html, filed=filed, form=form, requests=2), 2
 
     def filings(self, ticker: str, since: dt.date, until: dt.date) -> FilingList:
         """Every filing in the company's recent-filings list filed since..until, newest first, with the 8-K item
