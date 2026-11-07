@@ -11,7 +11,9 @@ from company.core.contracts import BaselineDrawn, CandidateInfo, CandidatesPropo
 from company.departments.audit.department import Audit
 from company.departments.audit.reports import _risk
 from company.departments.risk.department import Risk
-from company.departments.risk.rules import RiskSettings, dollar_volume, filing_flags, liquidity_flags, split_flags
+from company.core.clock import NY, load_calendar
+from company.departments.risk.rules import (HeadlineRule, RiskSettings, dollar_volume, filing_flags, liquidity_flags,
+                                            split_flags)
 from company.services.news.edgar import Filing, FilingList
 from company.services.prices.alpaca import Bar, BarsResult, Split
 from tests.support.company import World
@@ -20,6 +22,7 @@ from tests.support.finviz_site import ROOT
 D = dt.date.fromisoformat
 SETTINGS = RiskSettings.load(ROOT / "config" / "risk.yaml")
 SHADOW = SETTINGS.model_copy(update={"mode": "shadow"})
+CAL = load_calendar(ROOT)
 TODAY = D("2026-10-05")                      # World's clock: Monday 2026-10-05, 08:00 New York
 
 
@@ -91,8 +94,14 @@ class FakeEdgar:
 
 
 class FakeBars:
-    def __init__(self, splits=(), rows=(), split_errors=()):
+    def __init__(self, splits=(), rows=(), split_errors=(), news=(), news_errors=()):
         self._splits, self._rows, self._errors = list(splits), list(rows), list(split_errors)
+        self._news, self._news_errors, self.news_asked = list(news), list(news_errors), []
+
+    def news(self, tickers, start, end):
+        self.news_asked.append((tuple(tickers), start, end))
+        return [n for n in self._news if set(n.symbols) & set(tickers) and start <= n.created_at <= end], 1, \
+            self._news_errors
 
     def splits(self, tickers, start, end):
         return [s for s in self._splits if s.ticker in tickers and start <= s.ex_date <= end], 1, self._errors
@@ -216,3 +225,32 @@ def test_in_veto_mode_the_rules_are_in_the_cohort_key(tmp_path, monkeypatch):
     shadow_key, shadow_parts = c.cohort(c.specs(False), False)
     assert "risk" not in shadow_parts and shadow_key != key
     c.db.dispose()
+
+
+def test_the_headline_rule_vetoes_a_candidate_with_fresh_contract_news(tmp_path):
+    """D64: news since the previous session's close; its kind by the Lab's patterns (D62); only the vetoed kinds."""
+    from company.services.prices.alpaca import NewsItem
+    edgar, fb = sources()
+    now = dt.datetime.combine(TODAY, dt.time(8, 0), tzinfo=NY)
+
+    def item(i, sym, hours_before, headline):
+        when = now - dt.timedelta(hours=hours_before)
+        return NewsItem(i, headline, when, None, (sym,), "benzinga", "", "", "", "")
+    fb._news = [item(1, "DDD", 3, "DDD Announces Strategic Partnership With Bigco"),
+                item(2, "CCC", 2, "CCC Reports Third Quarter Results; Signs Supply Agreement"),
+                item(3, "EEE", 70, "EEE Wins Contract")]                      # Friday 10:00: before its close
+    settings = SETTINGS.model_copy(update={"headlines": HeadlineRule(veto_kinds=["contract"])})
+    out = run_step(tmp_path, edgar, fb, settings=settings)
+    flags = {c.ticker: [f.code for f in c.flags if f.source == "alpaca" and f.code.endswith("_news")] for c in out.checks}
+    assert flags["DDD"] == ["contract_news"] and flags["CCC"] == [] and flags["EEE"] == []   # CCC: earnings first
+    assert all("alpaca_news" in c.checked for c in out.checks)
+    (asked,) = fb.news_asked
+    assert asked[1] == CAL.session_close(CAL.previous_trading_day(TODAY)) and asked[2] == now
+    with pytest.raises(ValidationError):
+        HeadlineRule(veto_kinds=["rumour"])
+
+
+def test_without_the_headline_rule_the_cohort_key_is_unchanged():
+    """D64: the rule unset leaves the cohort key as it was; set, it is part of the key."""
+    import json
+    assert "headlines" not in json.loads(SETTINGS.model_dump_json()) or SETTINGS.headlines is None

@@ -22,6 +22,7 @@ from company.core.contracts import BaselineDrawn, CandidatesProposed, RiskAssess
 from company.core.department import Department, RunContext
 from company.core.message import Message
 
+from .headlines import headline_flags
 from .rules import RiskSettings, dollar_volume, filing_flags, liquidity_flags, split_flags
 
 log = logging.getLogger("company.risk")
@@ -98,6 +99,16 @@ class Risk(Department):
                     c.flags += liquidity_flags(average, n, self.s)
                 else:
                     c.missing.append("alpaca_bars: no bar in the last sessions")
+            if self.s.headlines is not None:         # D64: the kind of the fresh news since the previous close
+                start, end = ctx.calendar.session_close(last), ctx.now()
+                items, used, news_errors = bars.news(tickers, start, end)
+                alpaca_requests += used
+                for t, c in checks.items():
+                    if news_errors:
+                        c.missing.append(f"alpaca_news: {'; '.join(news_errors)[:200]}")
+                        continue
+                    c.checked.append("alpaca_news")
+                    c.flags += headline_flags(items, t, start, end, self.s.headlines.veto_kinds)
         sec_requests = 0
         for t, c in checks.items():
             if not sec_on:

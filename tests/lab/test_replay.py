@@ -187,3 +187,15 @@ def test_the_replay_company_has_its_own_cap(tmp_path):
         assert c.db.sqlite_path.parent == tmp_path / "data" / "lab" / "replay"
     finally:
         c.db.engine.dispose()
+
+
+def test_a_test_needs_enough_trades():
+    """One lucky trade passes no test (the replay of 2026-11-07 had one up 4-5 rating)."""
+    from company.lab.replay import MIN_DAYS, MIN_TRADES, verdict
+    from company.lab.study import LabTrade
+    d = dt.date(2026, 7, 1)
+    one = [LabTrade("gap_up_open5", "AAA", d, d, "r", 5.0, d, "time", 0.1, 0.0, 0.1, 0.0, 0.1)]
+    pool = one + [LabTrade("gap_up_open5", f"B{k}", d + dt.timedelta(days=k), d + dt.timedelta(days=k), "r", 5.0, d,
+                           "time", -0.1, 0.0, -0.1, 0.0, -0.1) for k in range(1, 40)]
+    v = verdict(one, pool)
+    assert not v["enough"] and not v["adds_value"] and not v["profitable"] and (MIN_TRADES, MIN_DAYS) == (30, 10)

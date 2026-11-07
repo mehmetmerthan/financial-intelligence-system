@@ -45,6 +45,19 @@ class LiquidityRule(_Strict):
     veto_below_usd: float = Field(ge=0)
 
 
+class HeadlineRule(_Strict):
+    """D64: a candidate whose fresh news (since the previous session's close) is of a vetoed kind is vetoed."""
+    veto_kinds: list[str]
+
+    @model_validator(mode="after")
+    def _known_kinds(self) -> "HeadlineRule":
+        from .headlines import KIND_NAMES
+        unknown = sorted(set(self.veto_kinds) - set(KIND_NAMES))
+        if unknown:
+            raise ValueError(f"headlines.veto_kinds: unknown kinds {unknown} (known: {list(KIND_NAMES)})")
+        return self
+
+
 class RiskSettings(_Strict):
     mode: Literal["shadow", "veto"]          # veto (D60): a vetoed candidate is not assessed, so never picked
     lookback_days: int = Field(ge=1, le=365)
@@ -53,6 +66,7 @@ class RiskSettings(_Strict):
     delisting_notice: ItemRule
     reverse_split: SplitRule
     liquidity: LiquidityRule
+    headlines: HeadlineRule | None = None    # D64: the kinds of fresh news a candidate is vetoed for (Alpaca news)
 
     @model_validator(mode="after")
     def _windows_fit_the_lookback(self) -> "RiskSettings":

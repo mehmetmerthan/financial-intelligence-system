@@ -207,7 +207,10 @@ class Company:
             from company.departments.risk.rules import RiskSettings
             risk = RiskSettings.load(self.paths.root / "config" / "risk.yaml")
             if risk.mode == "veto":
-                key_json["risk"] = risk.model_dump(mode="json")
+                part = risk.model_dump(mode="json")
+                if part.get("headlines") is None:      # D64: unset, the key stays as it was before the rule existed
+                    part.pop("headlines", None)
+                key_json["risk"] = part
         return _sha(canonical_json(key_json))[:16], key_json
 
     def budget_shared(self) -> tuple[Path, ...]:

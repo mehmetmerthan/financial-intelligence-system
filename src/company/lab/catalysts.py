@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import bisect
 import datetime as dt
-import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -27,6 +26,7 @@ from typing import Any, Callable
 from company.core.clock import NY
 from company.departments.audit.exits import Rule
 from company.departments.audit.trades import CostSettings
+from company.departments.risk.headlines import KIND_NAMES, KINDS, kind_of     # noqa: F401  (the patterns, D62)
 
 from .data import BENCHMARK, symbols_with_bars
 from .dilution import contrast
@@ -37,27 +37,6 @@ from .study import Features, LabTrade, StudyResult, SymbolEarnings, pct, run_stu
 SETUPS = ("gap_up_open5", "baseline_open")
 GROUPS = ("fresh", "stale", "none", "unknown")
 CLOSE = dt.time(16, 0)
-KINDS: tuple[tuple[str, re.Pattern], ...] = tuple((k, re.compile(p, re.I)) for k, p in (
-    ("offering", r"\b(offering|private placement|registered direct|at-the-market|prices? .{0,40}(shares|units|notes)|"
-                 r"warrants?)\b"),
-    ("deal", r"\b(acquires?|acquisition|acquired|merger|merge|buyout|take[- ]private|tender offer|"
-             r"definitive agreement)\b"),
-    ("fda_clinical", r"\b(fda|approval|approved|approves|clearance|clinical|trial|phase (1|2|3|i|ii|iii)|topline|"
-                     r"pivotal|endpoint)\b"),
-    ("earnings", r"\b(earnings|results|quarter|q[1-4]|fiscal|revenue|eps|guidance|outlook)\b"),
-    ("analyst", r"\b(upgrades?|upgraded|initiates?|initiated|price target|raises? (its )?(price )?target|"
-                r"outperform|overweight|buy rating)\b"),
-    ("contract", r"\b(contract|awarded|award|orders?|partnership|partners|collaboration|agreement|licens\w*)\b"),
-))
-KIND_NAMES = tuple(k for k, _ in KINDS) + ("other",)
-
-
-def kind_of(headlines: list[str]) -> str:
-    for name, pattern in KINDS:
-        if any(pattern.search(h) for h in headlines):
-            return name
-    return "other"
-
 
 @dataclass(frozen=True)
 class GapNews:

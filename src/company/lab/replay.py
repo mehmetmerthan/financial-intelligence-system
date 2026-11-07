@@ -69,6 +69,7 @@ NEWS_LIST, TEXTS, TEXT_CHARS, TOTAL_CHARS = 20, 6, 12_000, 48_000        # the a
 INSIDER_DAYS = 90
 RELEASE_FORMS = ("8-K", "6-K")
 MIN_ASSESSMENTS = 3
+MIN_TRADES, MIN_DAYS = 30, 10          # a test needs at least this many trades on this many sessions
 SCHEMA = (
     "CREATE TABLE IF NOT EXISTS replay_exhibits (accession TEXT PRIMARY KEY, symbol TEXT, url TEXT, title TEXT, "
     "text TEXT, status TEXT, note TEXT)",
@@ -495,9 +496,10 @@ def verdict(sel: list[LabTrade], pool: list[LabTrade]) -> dict[str, Any]:
     items = [(t.entry, "sel", t.net) for t in sel] + [(t.entry, "pool", t.net) for t in pool]
     diff = contrast(items, {"sel"}, {"pool"})
     lo, hi = bootstrap([(t.entry, t.net) for t in sel])
-    return {"n": len(sel), "mean": mean([t.net for t in sel]), "low": lo, "high": hi, "diff": diff,
-            "adds_value": diff[0] > 0 and diff[1] > 0, "profitable": mean([t.net for t in sel]) > 0 and lo > 0,
-            "keys": keys}
+    enough = len(sel) >= MIN_TRADES and len({t.entry for t in sel}) >= MIN_DAYS     # a handful proves nothing
+    return {"n": len(sel), "mean": mean([t.net for t in sel]), "low": lo, "high": hi, "diff": diff, "enough": enough,
+            "adds_value": enough and diff[0] > 0 and diff[1] > 0,
+            "profitable": enough and mean([t.net for t in sel]) > 0 and lo > 0, "keys": keys}
 
 
 def replay_report(result: ReplayResult, rules: list[Rule], primary: str, spend: dict[str, float]) -> str:
@@ -561,7 +563,9 @@ def replay_report(result: ReplayResult, rules: list[Rule], primary: str, spend: 
               "- The CEO's picks are profitable after costs (mean above zero, interval above zero): "
               + ("yes" if vc and vc["profitable"] else "no") + ".",
               "- The analyst's up 4-5 add value: " + ("yes" if va and va["adds_value"] else "no")
-              + "; profitable: " + ("yes" if va and va["profitable"] else "no") + ".", "",
+              + "; profitable: " + ("yes" if va and va["profitable"] else "no")
+              + ("" if va and va["enough"] else f" (too few trades to test: {va['n'] if va else 0}; at least "
+                 f"{MIN_TRADES} on {MIN_DAYS} sessions)") + ".", "",
               "Read with care: the input is thinner than live (no Finviz page: fundamentals, float, short interest, "
               "ratings and most news sources are missing), the price before the open is taken as the session's "
               "first trade, the costs are assumptions, and about 80 sessions leave wide intervals.", ""]
