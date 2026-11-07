@@ -20,10 +20,17 @@ assess a candidate a veto rule matched, so the CEO never sees or picks it.
 | `delisting_notice` | SEC: 8-K item 3.01 | — | filed in the last 90 days |
 | `reverse_split` | Alpaca corporate actions | ex-date in the last 90 days or announced | ex-date in the last 365 days |
 | `thin_liquidity` | Alpaca daily bars: average close × volume of the last 20 sessions | below $300,000 | below $1,000,000 |
+| `contract_news` | Alpaca news since the previous session's close, its kind by the Lab's fixed patterns (D64) | the fresh news is of the kind `contract` | — |
 
 The thresholds are rules of thumb for US small caps, set before any data was read (D55). The Lab tested them on
 2024–2026 (D59, `company lab dilution`, `docs/lab.md`): gaps of 5 % or more that a veto rule matched lost 2.45 % per
 trade after costs, clean gaps 0.48 %, in both periods; the veto raises the average gap trade by about 0.17 %.
+
+The headline rule (D64, `headlines.py`) applies the Lab's patterns. A gap's fresh news is of the first kind that
+matches, in the order offering, deal, FDA or clinical, earnings, analyst, contract, so a release with results and an
+agreement is earnings, not contract. Contract news lost 2.25 % per trade more than the other fresh gaps on 2024-2026
+and 1.80 % more on 2020-2023, out of sample (D62). `headlines.veto_kinds` in `config/risk.yaml` names the vetoed
+kinds; without it the rule is off and the cohort key leaves it out.
 
 ## Veto mode (D60) and shadow mode
 

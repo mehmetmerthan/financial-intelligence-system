@@ -521,3 +521,111 @@ widens D47 by one request.
 - *Meaning:* of the event studies so far (price and volume, exit rules, earnings, dilution, insider buying), only the
   dilution veto, a signal of what to avoid, held up. A positive edge must come from the agents' reading of the news,
   which the live cohort measures.
+
+**D62. News-driven gaps hold no edge; the agents replayed on gaps they cannot know; the insider lead holds out of
+sample (2026-11-07).**
+- *Question:* the owner's go of 2026-11-07 ("don't worry about the budget ... if you can verify it against historical
+  data, please do"). It asks three things:
+  - Do gaps with fresh news, or any kind of news, pay on the firm's trade?
+  - Do the firm's own agents pick better than the gaps they choose from, on sessions their models cannot know?
+  - Does D61's 60-session insider lead hold on years no test had read?
+- *Data* (live; every request logged):
+  - **News:** `company lab news --go` (Alpaca's market-data host only; the news path is new in
+    `services/prices/alpaca.py` and the architecture test lists it). It fetched 30,088 items of the gap stocks of all
+    685 gap sessions of 2024-2026 (997 requests) and 44,646 items for 2020-2024 (1,582 requests), none failed,
+    almost all from Benzinga.
+  - **An earlier period** in its own database, `data/lab-2020.db` (`--db`), so the studies so far are untouched:
+    - `lab fetch --go` brought 4.7 million bars of 2020-01 to 2024-03 (1,136 Alpaca requests);
+    - `lab form4 --go --first-quarter 2019q4` added 16 new SEC downloads.
+  - **The replay's press releases:** `Edgar.exhibit` fetched one filing's EX-99 (149 releases); the news reader's
+    lookup now uses it, unchanged.
+- *The catalyst study* (`company lab catalysts`, `src/company/lab/catalysts.py`; groups, kinds and tests fixed before
+  the data was read):
+  - **Fresh news does not lift the gaps:**
+    - gaps with news after the previous close lost 0.01 % per trade before 2025-07-01 and 0.88 % on the holdout;
+    - gaps without news in 7 days lost 0.95 % and 0.71 %;
+    - fresh minus none: +0.93 % and −0.17 %, not confirmed. On 2020-2023 fresh gaps lost 0.42 %, those without news
+      0.18 %.
+  - **No kind of news pays:** every kind is below zero on the holdout.
+  - **Contract news loses** (seen on 2024-2026 after the tests were read, then tested out of sample). Fresh gaps
+    whose news is of the kind `contract` (contracts, awards, orders, partnerships, collaborations, agreements,
+    licences) did worse than the other fresh gaps:
+    - −2.25 % per trade on 2024-2026 (−3.83 to −0.48 %);
+    - −1.80 % on 2020-2023 (−3.28 to −0.31 %), the out-of-sample test passed (D64).
+    `deal` lost on 2024-2026 but not on 2020-2023 (+0.90 %): not an avoid rule.
+- *The replay* (`company lab replay --go`, `src/company/lab/replay.py`, report `data/reports/lab/replay-2026-11-07.md`;
+  the tests were fixed before any call):
+  - **The setup:**
+    - sessions 2026-07-01 to 2026-10-27, after the models' training data (asked, Fable 5.1 and Opus 5.5 named no
+      event of July-October 2026);
+    - up to 8 gaps per session in a fixed pseudo-random order, 567 events;
+    - the news analyst (prompt v5) and the CEO (prompt v4) with the live models and validators;
+    - inputs only from what was known before each open: the bars, Alpaca's headlines, SEC press releases and Form 4
+      purchases. There were no fundamentals, ratings or Finviz pages, so the input was thinner than live.
+  - **Calls and spend:** 565 assessments (2 failed the quote check) and 79 CEO sessions with 86 picks. They cost
+    $91.18 in the replay's own ledger (`data/lab/replay/company.db`), which the production cap does not read. A first
+    attempt stopped after 5 calls ($0.86): parallel calls collided on the shared request blob, and `Blobs.put` now
+    inserts with ON CONFLICT DO NOTHING.
+  - **The results under the primary rule:**
+    - the replayed gaps lost 2.68 % per trade (527 trades);
+    - the analyst's `up` ratings lost 2.59 % (+0.08 % against all gaps);
+    - the CEO's picks lost 2.06 % (78 trades), +0.62 % against all gaps (−1.49 to +2.72 %);
+    - neither test passes. Only one rating was up with confidence 4-5, and a test now needs 30 trades on 10 sessions.
+  - **Exploratory** (chosen after the tests): held 5 sessions without stop or target, the CEO's picks lost 1.01 %
+    against all gaps' 5.33 %, +4.33 % (+1.41 to +7.29 %), and the analyst's `up` +2.97 %. The agents avoid many of
+    the gaps that crash. The 10 % stop cuts those crashes for every gap, so under the firm's rule the advantage is
+    gone, and the picks still lose.
+  - **By kind of news:** the analyst rated 72 % of earnings gaps and 81 % of analyst-action gaps up, kinds that lose
+    on average, and 5 of 13 contract gaps.
+- *The insider lead out of sample* (`company lab insiders --db lab-2020.db`; D61's section 6 rule; the month-resampled
+  interval was added before the data was read). On 2020-2023, held 60 sessions, against a random open of the same
+  universe:
+  - any buy: +3.01 % (months resampled: +0.14 to +5.45 %);
+  - $100,000 or more: +3.33 % (+0.06 to +6.54 %);
+  - 3 or more buyers in 30 days: +6.81 % (+0.91 to +11.90 %).
+  By year the edge was +0.8, −0.2, +3.0, +3.1, +1.1, +1.5, +2.6 % (2020-2026): positive in six of seven years. The
+  return itself follows the market: in 2021 the buys lost 3.1 % while random opens lost 2.9 %. At 5 and 20 sessions
+  there is nothing, as on 2024-2026.
+- *Decision:*
+  - **No playbook from the news study;** the contract veto goes into the Risk rules (D64).
+  - **The agents stay as they are and are measured live.** The replay found no edge in their picks under the firm's
+    rule, and a hint that they avoid crashes.
+  - **The insider book is built (D63),** a code-only paper book; nothing is traded.
+
+**D63. The insider book: paper positions in insider buys, held 60 sessions (2026-11-07).**
+- *Why:* the only signal with a positive edge in two independent periods (D61, D62). It is a relative edge of about
+  1.5-3 % per 60 sessions over a random small cap, not the firm's 5-session catalyst trade. The firm records and
+  measures; it does not trade.
+- *What:*
+  - **Step 9** (Research, code only), triggered by step 1 so that the screener does not gate it:
+    - one Finviz page load of the latest insider buys (`/insidertrading?tc=1`, `FinvizGateway.insider_buys`, a
+      library call, not an agent's tool). A live probe on 2026-11-07 parsed 200 buys filed 11-03 to 11-06;
+    - the open-market purchases by directors or officers (`core/insider_book.py` `is_insider`) filed since the
+      previous session's date, traded at most 30 days before filing;
+    - in the Lab's pre-open universe: the firm's $5 floor, a 200,000 20-session average volume and at most $100
+      million a day, from Alpaca's bars;
+    - each becomes a position entered at the session's open, one per ticker, with a 5-session cooldown;
+    - without Alpaca keys the step is skipped; `ask` and rehearsals do not run it.
+  - **Step 2** (Audit, `departments/audit/insider_book.py`) measures the positions as the Lab did:
+    - the entry open and the close 60 sessions later;
+    - splits on the entry basis, and a delisted name at its last close;
+    - the Audit's assumed round-trip cost.
+    A failure there is logged and noted; it never stops the measurement of the firm's picks.
+  - **Storage and report:** schema 7, table `insider_signals` (created after a backup); the daily report's section
+    "İçeriden alım defteri"; `config/insider_book.yaml` (`enabled: false` turns it off).
+- *Not in the cohort key:* no agent sees it. The Lab's 10b5-1 exclusion is not applied, because Finviz's page does not
+  show the flag (about 5 % of the Lab's purchase filings).
+- *The yardstick:* the Lab's 60-session numbers. The weekly scorecard does not show the book yet.
+
+**D64. The Risk department vetoes candidates with fresh contract news; a new cohort (2026-11-07).**
+- *Evidence:* D62. Fresh gaps of the kind `contract` lost 2.25 % per trade more than the other fresh gaps on 2024-2026
+  and 1.80 % more out of sample on 2020-2023, both intervals below zero. The analyst rated 5 of 13 such gaps up in the
+  replay.
+- *What:*
+  - `config/risk.yaml` `headlines: {veto_kinds: [contract]}`;
+  - step 8 reads the candidates' Alpaca news since the previous session's close (one request);
+  - the kind comes from the Lab's fixed patterns, now in `departments/risk/headlines.py`, shared with
+    `lab/catalysts.py`;
+  - a contract kind is a veto flag `contract_news`.
+- *Cohort:* the rule is part of the cohort key: **`78b34c716db21b1c`**, from Monday 2026-11-09's run. It replaces
+  `210a1b1fd2287d4f`, which had no run. Unset, the key leaves the field out, so the earlier keys are unchanged.

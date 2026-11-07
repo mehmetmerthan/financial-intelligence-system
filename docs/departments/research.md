@@ -1,12 +1,14 @@
 # Research department
 
 Research finds and judges candidates. In v0 it has two agents: the **screener specialist** (discovery desk) and the
-**news analyst** (specialist pool). Code: `src/company/departments/research/`. Spec: [v0 §5.1–5.2](../versions/v0.md).
+**news analyst** (specialist pool), and one code-only step, the insider book's scan (D63). Code:
+`src/company/departments/research/`. Spec: [v0 §5.1–5.2](../versions/v0.md).
 
 | Step | Trigger → output | What happens |
 |---|---|---|
 | 3 Screen | `outcomes.measured` → `candidates.proposed` | The screener specialist builds and runs 1–3 screens with the screener toolset, then proposes up to `max_candidates` tickers with a one-sentence reason each |
 | 4 Assess | `candidates.proposed` → `assessment.completed` (one per candidate), then `assessments.completed` | Code prepares each candidate's data; the news analyst writes one fixed-format assessment |
+| 9 Scan insiders (D63) | `prices.captured` → `insiders.scanned` | Code only: one Finviz page of the latest insider buys; the new buys of directors and officers in the Lab's universe become the insider book's paper positions (`insider_scan.py`) |
 
 **Rule:** research never imports another department ([0002 D19](../decisions/0002-foundation-decisions.md)); it reads
 and publishes typed messages on the board. Its messages and the domain rows behind them are written in one
@@ -121,3 +123,19 @@ news reader `news_items` and `news_articles`.
 `tests/departments/test_agent_configs.py`, `tests/departments/test_memory.py`,
 `tests/departments/test_news_in_research.py`; the news reader in `tests/news/` (selection, extraction, browser, EDGAR,
 reader) and `tests/finviz/test_news_article.py`.
+
+## Step 9: the insider book's scan (D63)
+
+`insider_scan.py`, code only; no agent sees it. It runs before the screens, triggered by step 1, so a screener failure
+does not stop it. The steps:
+- one Finviz page load of the latest insider buys (`/insidertrading?tc=1`, 200 rows, `FinvizGateway.insider_buys`);
+- keep the rows with transaction `Buy` by a director or an officer (`core/insider_book.py`; a pure 10 % owner is left
+  out), filed on or after the previous session's date and before the target session, traded at most 30 days before
+  filing;
+- check the Lab's pre-open universe from Alpaca's bars: the firm's $5 floor, a 200,000 20-session average volume and
+  at most $100 million average dollar volume;
+- record one paper position per ticker in `insider_signals`, entered at the target session's open; a ticker with a
+  position in the last 5 sessions gets none.
+
+The Audit measures the positions (step 2, 60 sessions). Without Alpaca keys the step is skipped; `ask` and rehearsals
+do not run it. `config/insider_book.yaml` `enabled: false` turns it off.

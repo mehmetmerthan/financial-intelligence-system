@@ -9,20 +9,21 @@ costs) as the primary measure. Since 2026-11-04 (D52) the daily run is scheduled
 standing go; its first run (2026-11-05) opens cohort `fe14bfd982c713cb` (price floor $5 since D57). Phase 3 closed
 without a switch (D53); Phase 4 built (`company ask`, D54); Phase 5 built (Risk department, step 8,
 D55); Phase 6 step 1 built (the Lab's event studies, D56; the exit rule stays, D58; no edge in earnings gaps, the Risk
-veto confirmed, D59; no edge in insider buying, D61). Since D60 (2026-11-07) the Risk veto is on: cohort
-`210a1b1fd2287d4f` from 2026-11-09.
+veto confirmed, D59; no edge in insider buying at 5 sessions, D61; news gaps and the agents' replay, D62). The insider
+book (D63) keeps code-only paper positions in insider buys held 60 sessions. The Risk veto (D60) and its contract-news
+rule (D64) are on: cohort `78b34c716db21b1c` from 2026-11-09.
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D61).
+   versions/v0 → decisions/ (0002: D1–D64).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)
 - Departments never import each other (typed messages on the board only); only LLM provider adapters import SDKs.
 - HTTP clients only in the allowlisted modules: `services/finviz/fetcher.py`, `llm/providers/*`,
   `services/news/browser.py` (the only module that drives a browser), `services/news/edgar.py`,
-  `services/prices/alpaca.py` (D32). Alpaca is market data only, plus its read-only asset list (GET `/v2/assets`,
-  D56): no other trading endpoint and no trading client (a test checks it).
+  `services/prices/alpaca.py` (D32). Alpaca is market data only (bars, splits, news since D62), plus its read-only
+  asset list (GET `/v2/assets`, D56): no other trading endpoint and no trading client (a test checks it).
 - Agent configs point to existing prompts, schemas, model profiles and tools; every department has a docs page.
 - Tests run offline (fake LLM, recorded fixtures, a fake browser from `tests/conftest.py`); live tests are opt-in
   (`-m live`, at most 10 page loads).

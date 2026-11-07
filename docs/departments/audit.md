@@ -6,7 +6,7 @@ writes the reports. Code: `src/company/departments/audit/`. Spec: [v0 §6](../ve
 | Step | Trigger → output | What happens |
 |---|---|---|
 | 1 Capture prices | `run.started` → `prices.captured` | Bars of the last completed session for every tracked ticker and SPY |
-| 2 Measure outcomes | `prices.captured` → `outcomes.measured` | Close-to-close, open-based and trade outcomes whose bars are in |
+| 2 Measure outcomes | `prices.captured` → `outcomes.measured` | Close-to-close, open-based and trade outcomes whose bars are in; the insider book's positions (D63) |
 | 6 Random baseline | `candidates.proposed` → `baseline.drawn` | `baseline_size` tickers drawn uniformly from the accepted screens' rows |
 
 Step 6 runs right after step 3, so the baseline exists whenever screens do and shares the picks' entry session
@@ -103,3 +103,17 @@ Finviz block is the exception: the runtime stops the run.
 `tests/audit/test_price_bars.py`, `tests/audit/test_measure.py`, `tests/audit/test_alpaca_measures.py`,
 `tests/audit/test_trades.py`,
 `tests/prices/test_alpaca.py`, `tests/app/test_daily.py`, `tests/e2e/test_daily_run.py`.
+
+## The insider book's measurement (D63, `insider_book.py`)
+
+Step 2 also updates every open position of the insider book (recorded by Research's step 9) from Alpaca's bars and
+splits:
+- the entry open, then the close of the session 60 sessions after the entry session;
+- marked to the latest close until then;
+- splits put later prices on the entry's basis;
+- a stock without a bar for 5 settled sessions leaves at its last close, so delisted names stay in;
+- no bar on the entry session (5 sessions settled) is `no_entry`;
+- the cost is the round trip of `config/measurement.yaml`, at the entry open and the previous session's dollar volume.
+
+A failure is logged and written into step 2's note; it never stops the measurement of the firm's picks. The daily
+report's section "İçeriden alım defteri" lists the day's positions and the book's state.

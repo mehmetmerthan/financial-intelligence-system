@@ -11,16 +11,17 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 - **Finviz gateway** (`src/company/services/finviz/`): the only door to free Finviz (library, `finviz` CLI, MCP
   server), with request spacing, cache, daily cap and circuit breaker. Reads the screener page Finviz introduced on
   2026-10-21 (D48).
-- **The daily pipeline** (`company run-daily`), steps 0 → 1 → 2 → 3 → 6 → 8 → 4 → 5 → report:
+- **The daily pipeline** (`company run-daily`), steps 0 → 1 → 2 → 9 → 3 → 6 → 8 → 4 → 5 → report:
 
 | Step | What | Who | Code |
 |---|---|---|---|
 | 0 | Preflight: key, prompt-hash drift, daily fuse and monthly cap, Finviz breaker and health (2 loads), Chrome, backup | app | `app.py` `_preflight` |
 | 1 | Prices: Finviz Prev Close (07:00–09:30 New York) and Alpaca daily bars (open, high, low, volume, missing closes, cross-check) | audit | `departments/audit/department.py`, `bars.py` |
-| 2 | Measure outcomes: trade outcomes (primary), close-to-close, open-based | audit | `departments/audit/trades.py`, `exits.py`, `measure.py` |
+| 2 | Measure outcomes: trade outcomes (primary), close-to-close, open-based; the insider book's positions (D63) | audit | `departments/audit/trades.py`, `exits.py`, `measure.py`, `insider_book.py` |
+| 9 | The insider book (D63, code only): one Finviz page of the latest insider buys; directors' and officers' new purchases in the Lab's universe become paper positions held 60 sessions | research | `departments/research/insider_scan.py` |
 | 3 | Screens and up to 15 candidates (screener specialist, Opus 5.5; the candidate rule fills short lists) | research | `departments/research/` |
 | 6 | Random baseline (5 tickers from the screens' rows) | audit | `departments/audit/department.py` |
-| 8 | Risk check of every candidate and baseline name; the veto (D60) | risk | `departments/risk/` |
+| 8 | Risk check of every candidate and baseline name; the veto (D60), with contract news (D64) | risk | `departments/risk/` |
 | 4 | One assessment per candidate the veto did not remove, from code-prepared inputs and full news texts (news analyst, Fable 5.1) | research | `departments/research/`, `services/news/` |
 | 5 | 0–5 long picks (CEO, Fable 5.1) | executive | `departments/executive/` |
 | report | Turkish daily report and review file | audit | `departments/audit/reports.py`, `review.py` |
@@ -31,7 +32,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   (`config/measurement.yaml`; two more rules are shown next to it). Close-to-close and open-based measures at 1, 3, 5
   and 10 sessions are kept as secondary tables; a bootstrap scorecard per cohort.
 - **Budget (D51):** a $100 monthly cap on LLM spend in code (`config/llm.yaml`), next to the $60 daily fuse.
-- **Tests:** 666 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
+- **Tests:** 693 offline tests (`.venv/Scripts/python -m pytest`) and four mapping checks.
 - **Requests (D54):** `company ask "<request>" --go` runs the firm on the owner's words, measured like a daily run.
 - **The Lab (D56), first results 2026-11-05:** after costs, buying small caps the day after a +10 % move (or a
   +10 % gap, or a −10 % drop) on 3 × volume lost 1.8–2.3 % per trade under the primary rule (2024–2026, about 19,000
@@ -60,11 +61,26 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   - **A lead, not a rule:** held 60 sessions, buys beat a random open by about 1.6–1.8 % (exploratory, outside the
     mandate's 5-session trade).
   - Details: `data/reports/lab/insiders-2026-11-07-floor5.md`.
+- **News, the agents' replay and an out-of-sample period (D62, 2026-11-07):**
+  - **News does not lift gaps:** gaps with fresh news lose about as much as the others; no kind of news pays.
+    Contract or partnership news loses 2.25 % per trade more than other news gaps on 2024-2026 and 1.80 % more out of
+    sample on 2020-2023, so the Risk department now vetoes it (D64).
+  - **The agents replayed** on 567 gaps of July-October 2026, after their models' training data ($91.18):
+    - the CEO's picks lost 2.06 % per trade, +0.62 % against all gaps (not significant), with all gaps at −2.68 %;
+    - without the 10 % stop the picks beat all gaps by 4.3 % (exploratory): they avoid many crashes, but they do not
+      make money.
+  - **Insider buys held 60 sessions, out of sample:** +3.0 % against a random open on 2020-2023, in six of seven
+    years 2020-2026. They are the insider book (D63).
+  - Details: `data/reports/lab/catalysts-*.md`, `replay-2026-11-07.md`, `insiders-lab-2020-2026-11-07-floor5.md`.
 - **Universe (D43, D57):** US stocks without funds or shells, market cap $50M–$2B, price over $5 (also at the last
   close), average volume over 200,000 shares (`config/finviz_rules.yaml`, `config/mandate.yaml`).
 - **Risk department (D55, D60):** step 8, code only, before the assessments: SEC offerings and 8-K items 3.02 / 3.01,
   reverse splits and dollar volume for every candidate and baseline name. Since 2026-11-07 its veto is on: a vetoed
-  candidate is not assessed, so the CEO never sees or picks it (the Lab's evidence: D59).
+  candidate is not assessed, so the CEO never sees or picks it (the Lab's evidence: D59). Since D64 a candidate with
+  fresh contract news is vetoed too.
+- **The insider book (D63):** step 9 records paper positions in the new insider buys of directors and officers each
+  morning; step 2 measures them over 60 sessions; the daily report's section "İçeriden alım defteri". Nothing is
+  traded. It is the only signal so far with an edge in two independent periods.
 
 ## 2. Where it stands
 
@@ -85,9 +101,10 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 
   SPY averaged −0.4 % over the 10-session windows. BETR (+132 %) and ENVX (+44 %) carry the CEO's 10-session mean.
   Five picks from two days, made by the old prompts, are no evidence either way.
-- **The current cohort is `210a1b1fd2287d4f` (D60):** cohort `fe14bfd982c713cb` with the Risk veto on. Its first run
-  is the scheduled run of Monday 2026-11-09. Cohort `fe14bfd982c713cb` ran on 2026-11-05 and 11-06 (7 picks, still
-  measured to their end); the shadow checks of both runs would have vetoed no pick.
+- **The current cohort is `78b34c716db21b1c` (D64):** cohort `fe14bfd982c713cb` with the Risk veto (D60) and its
+  contract-news rule on. Its first run is the scheduled run of Monday 2026-11-09. Key `210a1b1fd2287d4f` (the veto
+  without the news rule) never ran. Cohort `fe14bfd982c713cb` ran on 2026-11-05 and 11-06 (7 picks, still measured to
+  their end); the shadow checks of both runs would have vetoed no pick.
 - **Cohort `fe14bfd982c713cb`** (screener prompt v3, analyst v5, CEO v4, the mandate's trade plan, the $5 price
   floor of D57, the D49 fixes); the first scheduled run (2026-11-05) opened it. Key
   `78a0443ad95724e5` (the same with the $1 floor, rehearsed below) never ran in production. The prompts differ from the
@@ -113,7 +130,11 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
 | `company lab earnings [--holdout-from DATE] [--min-price USD]` | The earnings study (`lab.md`): earnings reactions bought at their open, with controls and conditions known at the open | none |
 | `company lab dilution [--holdout-from DATE] [--min-price USD]` | The Risk veto's study (`lab.md`): the firm's trade split by the Risk rules' flags at its open | none |
 | `company lab form4 --go` | SEC's quarterly insider data sets (`lab.md`) into `data/lab/form345/`, their Form 4 purchases into `data/lab.db`; resumable | SEC |
-| `company lab insiders [--holdout-from DATE] [--min-price USD]` | The insider study (`lab.md`, D61): the firm's trade after directors' and officers' purchases, and gaps with and without a recent buy | none |
+| `company lab insiders [--holdout-from DATE] [--min-price USD] [--db NAME]` | The insider study (`lab.md`, D61): the firm's trade after directors' and officers' purchases, and gaps with and without a recent buy | none |
+| `company lab news --go [--since DATE] [--db NAME]` | The gap stocks' Alpaca news of the 7 days before each gap session's open (`lab.md`, D62); resumable | Alpaca |
+| `company lab catalysts [--holdout-from DATE] [--min-price USD] [--db NAME]` | The catalyst study (`lab.md`, D62): gaps with fresh, stale or no news, by kind of news | none |
+| `company lab replay --go [--per-day N] [--cap-usd USD] [--threads N]` / `lab replay-report` | The analyst and the CEO replayed on gaps after their training data (`lab.md`, D62); its own ledger and cap | SEC, Anthropic |
+| `--db lab-2020.db` | Another Lab database for an earlier period (2020-2024, D62), with `lab fetch`, `form4`, `news`, `insiders`, `catalysts` | — |
 | `company ask "<request>" --go [--max-candidates N]` | The firm on your request (D54, `how-to/ask-the-firm.md`): production database, measured, outside the daily scorecard; refused 06:30–09:30 New York on trading days | all |
 | `company report daily [DATE]` / `report weekly` | Rewrite a report from the database | none |
 | `company status [--dry-run]` | Runs, spend (this month against the cap), open measurements, cohort, gateway, Alpaca and SEC configuration | none |
@@ -195,6 +216,12 @@ price floor raised from $1 to $5 on the owner's go (D57, new cohort `fe14bfd982c
   Monday's run.
 - **The insider study (D61):** `company lab form4 --go` (SEC only, 16 requests, none refused), then `company lab
   insiders`: no edge at the firm's horizon, so nothing changes for the agents.
+- **On the owner's go for budget and historical tests (D62-D64):**
+  - live: Alpaca news (2,579 requests); 2020-2024 bars (1,136); SEC data sets (16) and press releases (409
+    requests); one Finviz page (the insider page probe); the replay's Anthropic calls ($92.04 with a first attempt);
+  - the catalyst study and the replay: no edge, and contract news goes into the Risk veto, as a new cohort
+    `78b34c716db21b1c`;
+  - the insider lead holds out of sample: the insider book is built (step 9, schema 7).
 
 **The plan** (approved 2026-11-04; the owner's standing go of D52 covers the phases one after another, each with tests;
 deleting data, trading, raising the budget and the other D52 exceptions still need the owner's go):
@@ -204,8 +231,8 @@ deleting data, trading, raising the budget and the other D52 exceptions still ne
 | 2 Measurement and budget | **Done (D51, D52)**: the monthly cap, Alpaca filling every price at any time, the trade (open entry, stop / target / time exits, costs, no survivorship bias) as the primary measure, the agents told the trade plan, the scheduled daily scan |
 | 3 News by API | **Closed (D53)**: the coverage probe showed Alpaca's news content is a short AI summary (fiscal.ai) or empty (Benzinga); 6 of 18 headlines matched, none with a full text. The browser reader and its fallbacks stay |
 | 4 Requests | **Built (D54)**: `company ask "<request>" --go`, every agent reads the request, the mandate's limits stay, the answer is measured. Left: an MCP tool and an "asks" section in the weekly scorecard |
-| 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. The Lab confirmed the veto (D59); **the veto is on (D60)**: vetoed candidates are not assessed. Left: promotion signals |
-| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade; the exit-rule study (D58: the primary rule stays); SEC filings, the earnings and dilution studies (D59: no edge in earnings gaps, the Risk veto confirmed); the insider study (D61: no edge at the firm's horizon). Left: news-driven setups, the agents' added value on post-cutoff windows, `config/playbook.yaml` |
+| 5 Risk department | **Built in shadow mode (D55)**: dilution (S-1 / S-3 / F-1 / F-3 / 424B, 8-K 3.02), delisting notices (8-K 3.01), reverse splits, dollar volume. The Lab confirmed the veto (D59); **the veto is on (D60)**: vetoed candidates are not assessed; contract news vetoed too (D64). Left: promotion signals |
+| 6 Lab | **Step 1 built (D56)**: the universe with delisted symbols (Alpaca's read-only asset list), daily bars, four price-and-volume setups measured as the firm's trade; the exit-rule study (D58: the primary rule stays); SEC filings, the earnings and dilution studies (D59: no edge in earnings gaps, the Risk veto confirmed); the insider study (D61: no edge at the firm's horizon); news gaps, the agents' replay and the 2020-2023 period (D62: no edge; contract news vetoed; insider buys held 60 sessions confirmed, the insider book D63). Left: the insider book's weekly scorecard, a second replay window on sessions after the models' training data |
 | 7 Discovery and the CEO | Playbook scanners next to the LLM screener; one bounded CEO follow-up round; horizons 1/3/5/10 |
 | later | Alpaca paper trading with a risk engine and a realism ledger, only after positive expectancy after costs |
 

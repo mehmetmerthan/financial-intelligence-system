@@ -14,7 +14,11 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 .venv\Scripts\company.exe lab earnings [--holdout-from 2025-07-01] [--min-price USD]
 .venv\Scripts\company.exe lab dilution [--holdout-from 2025-07-01] [--min-price USD]
 .venv\Scripts\company.exe lab form4 --go
-.venv\Scripts\company.exe lab insiders [--holdout-from 2025-07-01] [--min-price USD]
+.venv\Scripts\company.exe lab insiders [--holdout-from 2025-07-01] [--min-price USD] [--db lab-2020.db]
+.venv\Scripts\company.exe lab news --go [--since DATE] [--db lab-2020.db]
+.venv\Scripts\company.exe lab catalysts [--holdout-from 2025-07-01] [--min-price USD] [--db lab-2020.db]
+.venv\Scripts\company.exe lab replay --go [--per-day 8] [--cap-usd 300] [--threads 6]
+.venv\Scripts\company.exe lab replay-report
 ```
 
 ## `lab fetch --go`
@@ -245,3 +249,73 @@ Each is bought at its open as the firm trades, at most once per symbol in 5 sess
 - *Exploratory* (section 6, chosen after the tests): held 60 sessions, buys beat a random open by about 1.6–1.8 %, a
   lead for a slower trade outside the mandate.
 - *Decision:* nothing changes for the agents.
+- *Out of sample* (D62, `--db lab-2020.db`): held 60 sessions, buys beat a random open by 3.01 % on 2020-2023, in six
+  of seven years 2020-2026. That is the base of the insider book (D63).
+
+## `lab news --go`: the gap stocks' headlines (D62)
+
+`lab news --go` is live and calls Alpaca's market-data host only (GET `/v1beta1/news`). For every session with gaps
+of 5 % or more at the open in the pre-open universe, it stores the news items tagged with those stocks from the 7
+days before the open: the headline, the creation time, the source, Alpaca's summary or content (often empty, D53),
+the URL and every tagged symbol. It is resumable by session; a failed request leaves its session for the next run.
+Code: `src/company/lab/news.py`.
+
+## `lab catalysts` (offline): gaps with and without news (D62)
+
+`lab catalysts` writes `data/reports/lab/catalysts-<date>-floor<price>.md`. Code: `src/company/lab/catalysts.py`.
+
+**The groups,** from the items known at the open:
+- `fresh`: at least one item created between the previous session's 16:00 close and the 09:30 open;
+- `stale`: none fresh, at least one in the 7 days before;
+- `none`: no item in the 7 days;
+- `unknown`: the session's news was not fetched.
+
+**The kind of news** of a fresh gap is the first match, in this order, of fixed headline patterns: `offering`,
+`deal`, `fda_clinical`, `earnings`, `analyst`, `contract`; else `other`.
+
+**The tests,** fixed before the data was read:
+- the news filter: fresh minus none above zero in both periods, with a holdout interval above zero;
+- each kind: its gaps' mean net above zero in both periods, with a holdout interval above zero.
+
+## `lab replay --go`: the agents on past gaps they cannot know (D62)
+
+`lab replay --go` is live: SEC EDGAR for the press releases and Anthropic for the calls. It costs API money, which
+goes into its own ledger, `data/lab/replay/company.db`, and stops at `--cap-usd` (default $300). The production
+database and its monthly cap are not touched. `lab replay-report` writes the report again offline. Code:
+`src/company/lab/replay.py`.
+
+- **The window:** sessions from 2026-07-01 to 2026-10-27, after the models' training data. Opus 5.5's ends in June
+  2026; asked on 2026-11-07, Fable 5.1 and Opus 5.5 named no event of July to October 2026.
+- **The candidates:** up to 8 gaps of 5 % or more per session, in a fixed pseudo-random order.
+- **The agents:** the news analyst (prompt v5) and the CEO (prompt v4), with the live models, settings and
+  validators.
+- **The analyst's input** has the live structure, built from what was known before the open:
+  - the quote from the daily bars;
+  - Alpaca's headlines of the 7 days before;
+  - the 8-K / 6-K press releases (EX-99) accepted in those days;
+  - the full texts within the live limits;
+  - directors' and officers' purchases of the 90 days before.
+  Fundamentals, float, short interest, ratings and Finviz's other news sources are missing, and the input says so.
+- **The tests,** fixed before any call:
+  - the CEO's picks minus all replayed gaps above zero, with the interval above zero (the agents add value);
+  - the picks' mean net above zero, with the interval above zero (profitable after costs);
+  - the same two for the analyst's `up` ratings with confidence 4–5.
+
+**First results** (2026-11-07, D62):
+- *The catalyst study:* fresh news does not lift the gaps (fresh −0.01 % per trade before 2025-07-01, −0.88 % on the
+  holdout; no news −0.95 % and −0.71 %), and no kind of news pays. Contract news loses against the other fresh gaps
+  (−2.25 % on 2024-2026, −1.80 % out of sample on 2020-2023): the Risk veto of D64.
+- *The replay:* 565 assessments and 79 CEO sessions ($91.18 in the replay's ledger). The replayed gaps lost 2.68 % per
+  trade, the CEO's picks 2.06 % (+0.62 % against all gaps, interval −1.49 to +2.72 %): no test passes. Held 5
+  sessions without stop or target, the picks did 4.33 % better than all gaps (exploratory): the agents avoid many
+  crashes, which the 10 % stop also cuts.
+
+## An earlier period: `--db lab-2020.db` (D62)
+
+`lab fetch`, `lab form4`, `lab news`, `lab insiders` and `lab catalysts` take `--db` for another Lab database under
+`data/`. `data/lab-2020.db` holds 2020-01 to 2024-03 (4.7 million bars, the insider data sets from 2019q4, the gap
+stocks' news). It was built to test leads from 2024-2026 on years no test had read; the symbols' CIKs come from
+`data/lab.db`. Results (D62):
+- *Insider buys held 60 sessions* beat a random open by 3.01 % (months resampled: +0.14 to +5.45 %), the base of the
+  insider book (D63);
+- *contract news* lost 1.80 % per trade against the other fresh gaps (−3.28 to −0.31 %).
