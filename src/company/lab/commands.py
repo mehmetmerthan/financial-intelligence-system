@@ -31,6 +31,8 @@ from .news import fetch_news, gap_days
 from .replay import (CAP_USD, PER_DAY, THREADS, ReplaySummary, fetch_exhibits, load_replay, replay_report, run_analysts,
                      run_ceo, select_events)
 from .study import report, run_study, write_trades
+from .swing import (easy_to_borrow, has_table, replay_directions, run_etfs, run_small_caps, store_swing_data,
+                    swing_report)
 
 DEFAULT_START = dt.date(2024, 1, 1)
 DEFAULT_HOLDOUT = dt.date(2025, 7, 1)
@@ -466,3 +468,68 @@ def replay_report_command(paths: Paths) -> tuple[int, list[str]]:
     path = folder / f"replay-{dt.date.today().isoformat()}.md"
     path.write_text(replay_report(result, rules, settings.primary_rule, spend), encoding="utf-8")
     return 0, [f"report: {path}"]
+
+
+EARLY_DB = "lab-2020.db"                 # the short-term strategies' first period, 2020-2023 (D62, D65)
+
+
+def swing_data_command(paths: Paths, environ: Mapping[str, str] | None = None,
+                       client: Any = None) -> tuple[int, list[str]]:
+    """Live (Alpaca only, D65): today's asset list with its lending flags and SPY's, QQQ's and IWM's daily bars since
+    2019 into data/lab.db (swing.py)."""
+    db = lab_db(paths)
+    if not db.exists():
+        return 1, [f"{db} does not exist: run `company lab fetch --go` first"]
+    if client is None:
+        client = alpaca_client(paths, environ)
+        if client is None:
+            return 1, [NO_ALPACA]
+    end = dt.datetime.now(NY).date() - dt.timedelta(days=1)
+    conn = connect(db)
+    try:
+        lines, requests, errors = store_swing_data(conn, client, end)
+    finally:
+        conn.close()
+        client.close()
+    return (1 if errors else 0), [f"lab swing-data into {db}", *lines, f"Alpaca requests {requests}",
+                                  *(f"error: {e}" for e in errors[:20])]
+
+
+def swing_command(paths: Paths, holdout_from: dt.date | None = None,
+                  min_price: float | None = None) -> tuple[int, list[str]]:
+    """Offline (D65): the short-term strategies on data/lab-2020.db (2020-2023) and data/lab.db (2024 onwards); the
+    report goes to data/reports/lab/swing-<date>-floor<price>.md. Exit 0 also when no strategy passes."""
+    late_db, early_db = lab_db(paths), lab_db(paths, EARLY_DB)
+    for db in (late_db, early_db):
+        if not db.exists():
+            return 1, [f"{db} does not exist: run `company lab fetch --go` (with `--db {db.name}`) first"]
+    if min_price is not None and min_price <= 0:
+        return 1, [f"--min-price must be above 0 (got {min_price})"]
+    floor = min_price if min_price is not None else firm_floor(paths)
+    costs = TradeSettings.load(paths.root / "config" / "measurement.yaml").costs
+    holdout_from = holdout_from or DEFAULT_HOLDOUT
+    conn = connect(early_db)
+    try:
+        early = run_small_caps(conn, costs, floor)
+    finally:
+        conn.close()
+    conn = connect(late_db)
+    try:
+        late = run_small_caps(conn, costs, floor)
+        etf = run_etfs(conn, costs) if has_table(conn, "etf_bars") else None
+        etb = easy_to_borrow(conn)
+        replay = replay_directions(conn)
+    finally:
+        conn.close()
+    text, verdicts = swing_report(early, late, etf, holdout_from, floor, etb, replay)
+    folder = paths.data_dir / "reports" / "lab"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"swing-{dt.date.today().isoformat()}-floor{floor:g}.md"
+    path.write_text(text, encoding="utf-8")
+    lines = [f"price floor ${floor:g}", f"report: {path}"]
+    if etf is None:
+        lines.append("the ETF strategy was not run: no etf_bars (run `company lab swing-data --go`)")
+    lines += [f"{v.strategy}: {'PASSED' if v.passed else 'not passed'} (2020-2023 mean "
+              f"{v.a.get('mean', float('nan')) * 100:+.2f} %, 2024 onwards {v.b.get('mean', float('nan')) * 100:+.2f} %, "
+              f"years above 0: {v.positive_years})" for v in verdicts]
+    return 0, lines

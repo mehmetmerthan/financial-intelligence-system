@@ -319,3 +319,21 @@ stocks' news). It was built to test leads from 2024-2026 on years no test had re
 - *Insider buys held 60 sessions* beat a random open by 3.01 % (months resampled: +0.14 to +5.45 %), the base of the
   insider book (D63);
 - *contract news* lost 1.80 % per trade against the other fresh gaps (−3.28 to −0.31 %).
+
+## `lab swing` (offline) and `lab swing-data --go`: short-term strategies (D65)
+
+`lab swing` writes `data/reports/lab/swing-<date>-floor<price>.md`. Code: `src/company/lab/swing.py`, whose
+docstring holds the setups, rules, costs and pass test, fixed before the data was read. It reads `data/lab-2020.db`
+for 2020-2023 and `data/lab.db` for 2024 onwards:
+- **fade** (short): small caps opening 10 % or more up, sold short at that open; a 20 % buy stop or 5 sessions, and
+  an assumed borrow of 20 % a year;
+- **pullback** (long): small caps above their 100-session average with a 2-session RSI below 10, bought at the next
+  open, sold at the first close above the 5-session average (at most 5 sessions);
+- **etf_dip** (long): the same on SPY, QQQ and IWM above their 200-session average (at most 10 sessions).
+
+`lab swing-data --go` (Alpaca only, 3 requests) stores today's asset list with its lending flags (`borrow`) and the
+three ETFs' daily bars since 2019 (`etf_bars`) in `data/lab.db`.
+
+**First results** (2026-11-07, D65): none passes. The fade loses 0.20 % and 0.36 % per trade after costs and borrow
+(before costs the gaps fade by 0.5 to 1.6 %), and more in the names Alpaca lends today. The pullback loses 0.15 % and
+0.21 % (before costs +0.3 %). The ETF dips made +0.42 % per trade on 2024 onwards but +0.02 % on 2020-2023.

@@ -36,6 +36,7 @@ LIVE = [
     ["lab", "news", "--since", "2026-07-01"],
     ["lab", "replay"],
     ["lab", "replay", "--per-day", "2", "--cap-usd", "5"],
+    ["lab", "swing-data"],
 ]
 
 

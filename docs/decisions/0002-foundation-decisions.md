@@ -629,3 +629,30 @@ sample (2026-11-07).**
   - a contract kind is a veto flag `contract_news`.
 - *Cohort:* the rule is part of the cohort key: **`78b34c716db21b1c`**, from Monday 2026-11-09's run. It replaces
   `210a1b1fd2287d4f`, which had no run. Unset, the key leaves the field out, so the earlier keys are unchanged.
+
+**D65. Short-term strategies on 2020-2026: none passes (2026-11-07).**
+- *Question:* the owner's brief of 2026-11-07: trades of one day to a week, a system that makes money, tested on
+  history first; strategy and technology open.
+- *The test* (`company lab swing`, `src/company/lab/swing.py`; setups, rules, costs and the pass test fixed in its
+  docstring before the data was read). Small caps are the Lab's universe with the $5 floor; 2020-2023 from
+  `data/lab-2020.db`, 2024 onwards from `data/lab.db`:
+  - **fade (short):** a small cap that opens 10 % or more above its previous close, sold short at that open;
+    primary rule: a 20 % buy stop, else bought back at the close 5 sessions later; a borrow of 20 % a year;
+  - **pullback (long):** a small cap above its 100-session average with a 2-session RSI below 10, bought at the next
+    open; primary rule: sold at the first close above its 5-session average, at most 5 sessions;
+  - **etf_dip (long):** the same signal on SPY, QQQ and IWM above their 200-session average, at most 10 sessions;
+  - **the pass test:** the mean net return per trade above 0 with the lower end of its 95 % interval above 0, both on
+    2020-2023 and on 2024 onwards; the holdout's mean above 0; 5 of the 7 years above 0.
+- *Data* (live, Alpaca only, `company lab swing-data --go`, 3 requests): today's asset list with its lending flags
+  (5,337 symbols easy to borrow) and the three ETFs' daily bars since 2019, in `data/lab.db`.
+- *Results* (`data/reports/lab/swing-2026-11-07-floor5.md`):
+  - **fade:** −0.20 % per trade on 2020-2023 and −0.36 % on 2024 onwards, 2 of 7 years above 0. Before costs the gaps
+    fade by 0.5 to 1.6 %; the costs (about 0.5 %), the borrow and the stop take it. In the names Alpaca lends today
+    the fade loses 0.90 % and 1.41 %: the gaps that fall most are the ones that cannot be borrowed.
+  - **pullback:** −0.15 % and −0.21 %, 1 of 7 years above 0; before costs +0.31 % and +0.25 %, against 0.45 % of
+    costs.
+  - **etf_dip:** +0.02 % on 2020-2023 (80 trades) and +0.42 % on 2024 onwards (+0.11 to +0.69 %), 5 of 7 years above
+    0: not passed (the first period). The assumed cost (0.26 %) is far above an ETF's real spread; before costs
+    +0.28 % and +0.68 %.
+- *Decision:* no short-term strategy from daily price patterns; the daily run is unchanged. Not yet tested: intraday
+  data (minute bars) of the gaps' first hours, the one short-term area daily bars cannot show.

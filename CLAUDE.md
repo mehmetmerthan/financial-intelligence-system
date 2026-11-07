@@ -11,11 +11,12 @@ without a switch (D53); Phase 4 built (`company ask`, D54); Phase 5 built (Risk 
 D55); Phase 6 step 1 built (the Lab's event studies, D56; the exit rule stays, D58; no edge in earnings gaps, the Risk
 veto confirmed, D59; no edge in insider buying at 5 sessions, D61; news gaps and the agents' replay, D62). The insider
 book (D63) keeps code-only paper positions in insider buys held 60 sessions. The Risk veto (D60) and its contract-news
-rule (D64) are on: cohort `78b34c716db21b1c` from 2026-11-09.
+rule (D64) are on: cohort `78b34c716db21b1c` from 2026-11-09. No short-term strategy from daily bars passed the
+Lab's test on 2020-2026 (D65).
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D64).
+   versions/v0 → decisions/ (0002: D1–D65).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)

@@ -113,6 +113,8 @@ class Asset:
     status: str                          # active | inactive (delisted or renamed)
     asset_class: str
     tradable: bool
+    shortable: bool = False              # Alpaca lends it for short sales today (D65)
+    easy_to_borrow: bool = False         # on Alpaca's easy-to-borrow list today (D65)
 
 
 @dataclass(frozen=True)
@@ -252,7 +254,8 @@ class AlpacaBars:
             raise AlpacaError(f"the asset list is not a list: {type(rows).__name__}")
         return [Asset(symbol=str(r.get("symbol", "")).upper(), name=str(r.get("name") or ""),
                       exchange=str(r.get("exchange") or ""), status=str(r.get("status") or ""),
-                      asset_class=str(r.get("class") or ""), tradable=bool(r.get("tradable")))
+                      asset_class=str(r.get("class") or ""), tradable=bool(r.get("tradable")),
+                      shortable=bool(r.get("shortable")), easy_to_borrow=bool(r.get("easy_to_borrow")))
                 for r in rows], counter.requests
 
     def close(self) -> None:

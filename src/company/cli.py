@@ -216,6 +216,14 @@ def parser() -> argparse.ArgumentParser:
     lr.add_argument("--threads", type=int, default=6, help="calls in parallel (default 6)")
     _go(lr)
     lab_sub.add_parser("replay-report", help="the replay's report again (offline)")
+    lsd = lab_sub.add_parser("swing-data", help="Alpaca's asset list with its lending flags and SPY's, QQQ's and "
+                                                "IWM's daily bars since 2019 into data/lab.db (Alpaca only, D65)")
+    _go(lsd)
+    lsw = lab_sub.add_parser("swing", help="the short-term strategies on data/lab-2020.db and data/lab.db (offline, "
+                                           "D65); report in data/reports/lab/")
+    lsw.add_argument("--holdout-from", help="first entry day of the holdout period (default 2025-07-01)")
+    lsw.add_argument("--min-price", type=float,
+                     help="the universe's price floor in USD (default: the firm's, config/finviz_rules.yaml)")
     lab.set_defaults(func=cmd_lab)
     return p
 
@@ -230,6 +238,10 @@ def cmd_lab(args: argparse.Namespace) -> int:
         args.command = "lab news"
         if _refused_without_go(args, "Alpaca market-data requests (news)"):
             return 2
+    if args.lab_command == "swing-data":
+        args.command = "lab swing-data"
+        if _refused_without_go(args, "Alpaca market-data requests and its asset list"):
+            return 2
     if args.lab_command == "replay":
         args.command = "lab replay"
         if _refused_without_go(args, "SEC EDGAR requests and Anthropic calls (API money)"):
@@ -240,7 +252,8 @@ def cmd_lab(args: argparse.Namespace) -> int:
             return 2
     from company.lab.commands import (dilution_command, earnings_command, exits_command, fetch_command,
                                       filings_command, form4_command, insiders_command, news_command,
-                                      catalysts_command, replay_command, replay_report_command, study_command)
+                                      catalysts_command, replay_command, replay_report_command, study_command,
+                                      swing_command, swing_data_command)
     paths = Paths.default()
     if args.lab_command == "fetch":
         _logging(paths)
@@ -261,6 +274,11 @@ def cmd_lab(args: argparse.Namespace) -> int:
         code, lines = replay_command(paths, args.per_day, args.cap_usd, args.threads)
     elif args.lab_command == "replay-report":
         code, lines = replay_report_command(paths)
+    elif args.lab_command == "swing-data":
+        _logging(paths)
+        code, lines = swing_data_command(paths)
+    elif args.lab_command == "swing":
+        code, lines = swing_command(paths, day(args.holdout_from), args.min_price)
     elif args.lab_command == "insiders":
         code, lines = insiders_command(paths, day(args.holdout_from), args.min_price, db_name=args.db)
     elif args.lab_command == "earnings":
