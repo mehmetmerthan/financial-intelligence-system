@@ -296,6 +296,41 @@ class TradeOutcomeRow(Base):
     __table_args__ = (UniqueConstraint("subject_type", "subject_id", "ticker", "rule"),)
 
 
+class InsiderSignalRow(Base):
+    """The insider book (schema 7, D63): one paper position per ticker and entry session, recorded by step 9 before
+    the open from Finviz's insider page, measured by step 2: bought at the entry session's open, sold at the close of
+    the `horizon`-th session after it, minus the assumed round-trip cost. Prices on the entry session's basis
+    (splits adjusted)."""
+    __tablename__ = "insider_signals"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    ticker: Mapped[str] = mapped_column(String(16))
+    entry_session: Mapped[dt.date] = mapped_column(Date)
+    exit_session: Mapped[dt.date] = mapped_column(Date)       # the planned time exit
+    horizon: Mapped[int] = mapped_column(Integer)
+    filed_at: Mapped[dt.datetime]                              # the newest Form 4 filing among the buys
+    buys: Mapped[int] = mapped_column(Integer)                 # purchase rows
+    buyers: Mapped[int] = mapped_column(Integer)               # distinct insiders
+    officer: Mapped[bool] = mapped_column(Boolean, default=False)
+    value: Mapped[float] = mapped_column(Float)                # USD, the rows' sum
+    owners: Mapped[list[Any]] = mapped_column(default=list)    # [{name, relationship, trade_date, value, filed}]
+    prev_close: Mapped[Optional[float]] = mapped_column(Float)
+    avg_volume: Mapped[Optional[float]] = mapped_column(Float)
+    avg_dollar_volume: Mapped[Optional[float]] = mapped_column(Float)
+    prev_dollar_volume: Mapped[Optional[float]] = mapped_column(Float)   # the session before entry (the cost bucket)
+    created_at: Mapped[dt.datetime]
+    status: Mapped[str] = mapped_column(String(16), default="open")     # open | closed | no_entry
+    entry_open: Mapped[Optional[float]] = mapped_column(Float)
+    last_session: Mapped[Optional[dt.date]] = mapped_column(Date)       # the latest close measured
+    last_close: Mapped[Optional[float]] = mapped_column(Float)          # on the entry basis
+    exit_reason: Mapped[str] = mapped_column(String(16), default="")    # time | last_close (no bars since)
+    gross_ret: Mapped[Optional[float]] = mapped_column(Float)           # to the exit, or to the last close while open
+    cost: Mapped[Optional[float]] = mapped_column(Float)
+    ret: Mapped[Optional[float]] = mapped_column(Float)                 # net of the cost
+    measured_at: Mapped[Optional[dt.datetime]]
+    __table_args__ = (UniqueConstraint("ticker", "entry_session"),)
+
+
 class CorporateActionRow(Base):
     """Stock splits from Alpaca's corporate actions (D47). A split whose ex-date falls after an outcome's entry
     session and on or before its exit flags the close-to-close outcome and adjusts the open-based one."""

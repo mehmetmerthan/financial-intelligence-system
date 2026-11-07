@@ -160,6 +160,9 @@ class OutcomesMeasured(StepResult):
     trade_pending: int = 0
     trade_no_entry: int = 0
     trade_missing_data: int = 0
+    book_open: int = 0                       # the insider book (D63): positions still open after this pass
+    book_closed: int = 0                     # closed in this pass
+    book_no_entry: int = 0
 
 
 class ScreenInfo(Contract):
@@ -213,6 +216,15 @@ class RiskAssessed(StepResult):
     checks: list[RiskCheck] = []
     sec_requests: int = 0
     alpaca_requests: int = 0
+
+
+@message_type("insiders.scanned")
+class InsidersScanned(StepResult):
+    """Step 9 (D63): the insider book's new positions of this run."""
+    tickers: list[str] = []
+    page_rows: int = 0                       # rows on Finviz's insider page (buys only)
+    new_buys: int = 0                        # buys by directors or officers filed since the previous session
+    out_of_universe: list[str] = []          # "TICKER reason"
 
 
 @message_type("baseline.drawn")

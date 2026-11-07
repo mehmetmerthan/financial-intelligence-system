@@ -1,0 +1,11 @@
+# The insider book (D63, src/company/core/insider_book.py): paper positions in the small caps whose directors or
+# officers bought shares on the open market, from Finviz's insider page (one page load per run, step 9), held
+# `horizon_sessions` and measured by the Audit (step 2) as the Lab measured them (D61, D62). Code only: no agent sees
+# it, so it is not in the cohort key. Nothing is traded. `enabled: false` switches the book off (step 9 is skipped).
+enabled: true
+horizon_sessions: 60            # the Lab's tested hold: entry at the open, exit at the 60th session's close after it
+cooldown_sessions: 5            # a ticker gets a new position only 5 sessions after its last one (the Lab's rule)
+stale_days: 30                  # a purchase traded more than 30 days before its Form 4 was filed is left out
+lookback_sessions: 20           # the pre-open universe of the Lab (the price floor is config/finviz_rules.yaml's)
+min_avg_volume: 200000
+max_avg_dollar_volume: 100000000

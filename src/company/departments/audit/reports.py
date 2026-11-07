@@ -17,7 +17,7 @@ from company.core.clock import NY
 from company.llm.budget import BudgetGuard, full_day_worst_case
 from company.llm.pricing import Price, estimate_tokens, worst_case_usd
 from company.services.database.engine import Database
-from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, LlmCallRow,
+from company.services.database.tables import (AssessmentRow, BaselineRow, CandidateRow, DecisionRow, InsiderSignalRow, LlmCallRow,
                                               MessageRow, NewsItemRow, OpenOutcomeRow, OutcomeRow, PredictionRow,
                                               PriceCaptureRow, RunRow, RunStepRow, ScreenRow, TradeOutcomeRow)
 
@@ -26,7 +26,7 @@ GROUPS = ("ceo", "candidates", "baseline")
 FAR_FUTURE = dt.datetime(9999, 1, 1, tzinfo=dt.timezone.utc)
 SCHEDULED_ISTANBUL = dt.time(15, 5)                     # Task Scheduler time (docs/how-to/schedule-daily-run.md)
 STEP_NAMES = {0: "Ön kontrol", 1: "Fiyat yakalama", 2: "Sonuç ölçümü", 3: "Tarama ve adaylar", 6: "Rastgele kıyas grubu",
-              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor", 8: "Risk kontrolü"}
+              4: "Değerlendirmeler", 5: "CEO kararı", 7: "Rapor", 8: "Risk kontrolü", 9: "İçeriden alımlar"}
 STATUS_TR = {"done": "tamam", "failed": "hata", "skipped": "atlandı", "late": "geç kalındı", "blocked": "engellendi",
              "budget_reached": "bütçe doldu", "pending": "bekliyor", "running": "yarım kaldı",
              "completed": "tamamlandı", "completed_with_issues": "sorunlarla tamamlandı",
@@ -135,6 +135,10 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
                                 .order_by(TradeOutcomeRow.subject_type, TradeOutcomeRow.ticker, TradeOutcomeRow.rule)))
         risk_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                               MessageRow.type == "risk.assessed")).first()
+        book_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
+                                                              MessageRow.type == "insiders.scanned")).first()
+        book = list(s.scalars(select(InsiderSignalRow).order_by(InsiderSignalRow.entry_session,
+                                                                InsiderSignalRow.ticker)))
         price_msg = s.scalars(select(MessageRow.payload).where(MessageRow.run_id == run_id,
                                                                MessageRow.type == "prices.captured")).first()
         calls = list(s.scalars(select(LlmCallRow).where(LlmCallRow.run_id == run_id).order_by(LlmCallRow.id)))
@@ -153,6 +157,7 @@ def daily_report(db: Database, run_id: str, calendar: Any, prices: dict[str, Pri
         lines += _news(quality)
         lines += _baseline(baseline)
         lines += _risk(risk_msg)
+        lines += _insider_book(book_msg, book, run_id)
         lines += _measurements(measured, captures, (price_msg or {}).get("alpaca"), opened, traded,
                                skipped=(price_msg or {}).get("status") == "skipped")
         lines += _problems(run, steps, cands, calls, drift, decision)
@@ -223,7 +228,7 @@ def _header(run: RunRow, steps: dict[int, RunStepRow]) -> list[str]:
                                                                          .items())) or "—"),
            "- Not: v0 işlem yapmaz; bu rapor yalnızca tahminleri ve ölçümleri gösterir.", "", "## Adımlar", "",
            "| Adım | Durum | Not |", "|---|---|---|"]
-    for sid in (0, 1, 2, 3, 6, 8, 4, 5):
+    for sid in (0, 1, 2, 9, 3, 6, 8, 4, 5):
         r = steps.get(sid)
         out.append(f"| {sid} {STEP_NAMES[sid]} | {tr(r.status) if r else 'çalışmadı'} | {cell(r.note) if r else ''} |")
     return out + [""]
@@ -283,6 +288,37 @@ def _baseline(b: BaselineRow | None) -> list[str]:
 FLAG_TR = {"offering": "hisse satışı (SEC kaydı)", "unregistered_sale": "özel satış (8-K 3.02)",
            "delisting_notice": "borsa kotu uyarısı (8-K 3.01)", "reverse_split": "ters bölünme",
            "thin_liquidity": "düşük işlem hacmi"}
+
+
+def _insider_book(p: dict | None, rows: list[Any], run_id: str) -> list[str]:
+    """D63: the insider book, paper positions held 60 sessions (code only, no agent)."""
+    if not p:
+        return []
+    out = ["## İçeriden alım defteri (D63)", "",
+           "Şirket yöneticilerinin ve yönetim kurulu üyelerinin açık piyasadan hisse aldığı küçük şirketler (Finviz "
+           "içeriden alım sayfası, Form 4). Pozisyon seansın açılışında alınmış sayılır ve 60 seans tutulur; işlem "
+           "yapılmaz, yalnızca ölçülür. Lab'da (D61, D62) bu alımlar 60 seansta rastgele bir hisseden 2024-2026'da "
+           "yaklaşık %1,6-1,8, 2020-2023'te %3,0 daha iyi sonuç verdi.", ""]
+    if p.get("status") != "done":
+        return out + [f"Bu çalışmada: {tr(p.get('status') or '')} — {p.get('note') or ''}", ""]
+    new = [r for r in rows if r.run_id == run_id]
+    out.append(f"Bu çalışmada {len(new)} yeni pozisyon; {p.get('new_buys', 0)} yeni alım, sayfada "
+               f"{p.get('page_rows', 0)} satır. {p.get('note') or ''}")
+    if new:
+        out += ["", "| Hisse | Alım (USD) | Alıcı | Yönetici | Unvanlar | Önceki kapanış |", "|---|---|---|---|---|---|"]
+        for r in new:
+            titles = ", ".join(sorted({str(o.get("relationship") or "") for o in r.owners}))[:80]
+            out.append(f"| {r.ticker} | {r.value:,.0f} | {r.buyers} | {'evet' if r.officer else 'hayır'} | "
+                       f"{cell(titles)} | {usd(r.prev_close)} |")
+    open_rows = [r for r in rows if r.status == "open"]
+    closed = [r for r in rows if r.status == "closed" and r.ret is not None]
+    marked = [r.ret for r in open_rows if r.ret is not None]
+    out += ["", f"Defter: {len(open_rows)} açık pozisyon"
+            + (f" (ortalama şimdiye kadar {pct(sum(marked) / len(marked))}, maliyet dahil)" if marked else "")
+            + f"; {len(closed)} kapanmış"
+            + (f", ortalama net {pct(sum(r.ret for r in closed) / len(closed))}" if closed else "")
+            + f"; {sum(r.status == 'no_entry' for r in rows)} işlem görmedi.", ""]
+    return out
 
 
 def _risk(p: dict | None) -> list[str]:

@@ -28,6 +28,7 @@ from company.services.database.tables import BaselineRow, PriceBarRow, PriceCapt
 from company.services.finviz.errors import BlockedError, CapExceededError
 
 from .bars import capture_alpaca
+from .insider_book import measure_book
 from .measure import Backfill, capture_targets, measure, measure_open
 from .trades import measure_trades
 
@@ -131,7 +132,18 @@ class Audit(Department):
             opens = measure_open(tx.session, ctx.calendar, ctx.now(), horizons, backfill) if backfill else {}
             settings = ctx.services.get("trades")
             trades = measure_trades(tx.session, ctx.calendar, ctx.now(), settings) if backfill and settings else {}
+            book, note = {}, ""
+            if backfill and settings:
+                try:                                 # the book never stops the measurement of the firm's picks
+                    book = measure_book(tx.session, ctx.calendar, ctx.now(), ctx.services["bars"], settings.costs)
+                except Exception as e:               # logged and in the step's note (the daily report shows it)
+                    log.exception("run %s: the insider book's measurement failed", ctx.run_id)
+                    note = f"insider book not measured: {type(e).__name__}: {e}"[:500]
+                if book.get("errors"):
+                    note = "insider book: " + "; ".join(book["errors"])[:500]
             tx.publish(OutcomesMeasured(status="done", **counts, open_measured=opens.get("measured", 0),
+                                        book_open=book.get("open", 0), book_closed=book.get("closed", 0),
+                                        book_no_entry=book.get("no_entry", 0), note=note,
                                         open_pending=opens.get("pending", 0),
                                         open_missing_data=opens.get("missing_data", 0) + opens.get("ticker_missing", 0),
                                         trade_measured=trades.get("measured", 0), trade_pending=trades.get("pending", 0),

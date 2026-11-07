@@ -33,6 +33,7 @@ from company.services.finviz.normalize import MONTHS, latest_year
 from company.services.finviz.tool_specs import tool_definitions
 from company.services.news import Article, InputLimits, ItemOutcome, NewsPack
 
+from .insider_scan import scan as scan_insiders
 from .schemas import assessment_validator, candidate_list_validator, input_articles, input_headlines
 from .tools import ScreenerTools
 
@@ -67,11 +68,13 @@ class DataQuality:
 
 class Research(Department):
     name = "research"
-    subscribes_to = ("outcomes.measured", "candidates.proposed")
-    publishes = ("candidates.proposed", "assessment.completed", "assessments.completed")
+    subscribes_to = ("outcomes.measured", "candidates.proposed", "prices.captured")
+    publishes = ("candidates.proposed", "assessment.completed", "assessments.completed", "insiders.scanned")
 
     def handle(self, message: Message, ctx: RunContext) -> None:
-        if message.type == "outcomes.measured":
+        if message.type == "prices.captured":           # step 9, the insider book (D63): code only
+            scan_insiders(ctx, ctx.service("insider_book"), ctx.services.get("insider_floor"), self.name)
+        elif message.type == "outcomes.measured":
             self.screen(ctx)
         elif message.type == "candidates.proposed":
             self.assess(message.parsed(), ctx)

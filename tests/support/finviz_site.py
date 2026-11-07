@@ -100,6 +100,7 @@ class FixtureSite:
         self.calls: list[str] = []
         self.quote_override: dict[str, str] = {}
         self.article_status: dict[str, int] = {}        # path -> forced status (e.g. 403 for a block)
+        self.insider_page: str | None = None              # /insidertrading override (default: the fixture)
 
     def __call__(self, url: str):
         self.calls.append(url)
@@ -112,6 +113,11 @@ class FixtureSite:
             if t in QUOTE_FIXTURES:
                 return 200, html(QUOTE_FIXTURES[t][0]), None
             return 404, "not found", None
+        if u.path == "/insidertrading":           # the insider book's page (D63): the captured "Latest" page
+            if self.insider_page is not None:
+                return 200, self.insider_page, None
+            return 200, (ROOT / "fixtures" / "finviz" / "insider.latest" / "insidertrading__2026-10-05.html").read_text(
+                encoding="utf-8"), None
         if u.path in ("/screener", "/screener/stocks", "/screener/etf"):   # the old page's layout (table)
             ids = [int(x) for x in q["c"].split(",")]
             tickers = q["t"].split(",") if "t" in q else None

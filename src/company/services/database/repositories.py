@@ -7,6 +7,7 @@ import hashlib
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.orm import Session
 
 from .tables import BlobRow, RunRow, RunStepRow
@@ -21,10 +22,17 @@ def sha256_text(text: str) -> str:
 class Blobs:
     @staticmethod
     def put(s: Session, text: str) -> str:
+        """Store `text` once under its hash. The insert ignores a row another writer stored meanwhile (the same
+        content, since the key is its hash), so parallel callers (the Lab's replay, D62) never collide."""
         h = sha256_text(text)
         if s.get(BlobRow, h) is None:
-            s.add(BlobRow(sha256=h, text=text))
-            s.flush()
+            name = s.get_bind().dialect.name
+            if name in ("sqlite", "postgresql"):
+                insert = (sqlite if name == "sqlite" else postgresql).insert
+                s.execute(insert(BlobRow).values(sha256=h, text=text).on_conflict_do_nothing(index_elements=["sha256"]))
+            else:
+                s.add(BlobRow(sha256=h, text=text))
+                s.flush()
         return h
 
     @staticmethod

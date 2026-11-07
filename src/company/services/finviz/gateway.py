@@ -22,6 +22,7 @@ from .models import (AnalystRatingsResult, BuildScreenResult, DescribeFilterResu
                      PresetScreenResult, PriceBarsResult, QuoteResult, Result, ScreenResult, TrackPricesResult)
 from .normalize import Context, MarketCalendar, convert, expand_cell, news_datetimes, normalize_record
 from .parsers.article import parse_article_page
+from .parsers.insider import INSIDER_MARKET, parse_insider_page
 from .parsers.quote import HEADER, INSIDER, NEWS, PROFILE, RATINGS, STOCK, WHY, parse_quote_page
 from .parsers.screener import parse_screener_page
 from .rules import Rules, save_debug_page
@@ -31,6 +32,8 @@ from .screener_tools import ScreenerTools, normalize_tickers
 QUOTE_PARSER = "quote_page.v3"        # cache entries are keyed by parser id + URL (v3: news_table_missing)
 SCREENER_PARSER = "screener_page.v1"
 ARTICLE_PARSER = "news_article.v1"    # Finviz-hosted article pages (D46)
+INSIDER_PARSER = "insider_page.v1"    # the insider page, buys only (the insider book, D63)
+INSIDER_BUYS_PATH = "/insidertrading?tc=1"
 ROWS_PER_PAGE = 20                    # catalog/screener/views.json rows_per_page_free
 TICKERS_PER_REQUEST = 20
 PRICE_BAR_COLUMNS = (1, 86, 87, 88, 65, 81, 66, 67)   # ticker, open, high, low, price, prev close, change, volume
@@ -319,6 +322,25 @@ class FinvizGateway:
                              kind="article")
         return {"url": r.url, "fetched_at": r.fetched_at.isoformat(), "from_cache": r.from_cache,
                 "requests_used": r.requests_used, **r.data}
+
+    # ================================================================== the insider page (library only, D63)
+    def insider_buys(self) -> dict:
+        """The latest insider purchases across all tickers (`/insidertrading?tc=1`, 200 rows, newest first): one page
+        load, logged, capped and cached like every Finviz load. Not a capability: the insider book (D63) calls it in
+        code, so no agent's tools change. -> {url, fetched_at, from_cache, requests_used, rows: [normalized]}."""
+        def parse(text: str, final_url: str, fetched_at: dt.datetime) -> dict:
+            try:
+                return parse_insider_page(text, self.catalog)
+            except ParseError as e:
+                raise self._debug(e, text, final_url, "insider_buys") from None
+
+        r = self.fetcher.get(INSIDER_BUYS_PATH, parse, INSIDER_PARSER, self.config.ttl.get("insider", 1800),
+                             note="insider_buys")
+        ctx = self._ctx(r)
+        vt = self._value_types(INSIDER_MARKET)
+        rows = [normalize_record(x, INSIDER_MARKET, vt, {}, ctx) for x in r.data["rows"]]
+        return {"url": r.url, "fetched_at": r.fetched_at.astimezone(self.fetcher.tz).isoformat(),
+                "from_cache": r.from_cache, "requests_used": r.requests_used, "rows": rows}
 
     # ================================================================== dispatch and health
     def call(self, capability: str, arguments: dict | None = None, caller: str | None = None) -> Result:

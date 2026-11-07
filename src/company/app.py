@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import filelock
+import yaml
 from sqlalchemy import func, select
 
 from company.core.agent import Agent, AgentConfig, Prompt, agent_config_path
@@ -154,8 +155,13 @@ class Company:
         if bars is None:                   # D47: Alpaca's daily bars, only when its keys are in .env
             bars = AlpacaBars.from_env(prices_config.alpaca, env, web_log=web_log)
         prefix = "rehearsal:" if rehearsal else "dryrun:" if dry_run else ""
+        from company.core.insider_book import InsiderBookSettings     # D63, code only (not in the cohort key)
+        insider_book = InsiderBookSettings.load(paths.root / "config" / "insider_book.yaml")
+        rules_cfg = yaml.safe_load((paths.root / "config" / "finviz_rules.yaml").read_text(encoding="utf-8")) or {}
+        insider_floor = ((rules_cfg.get("row_bounds") or {}).get("prev_close") or {}).get("min")   # the firm's floor
         services = {"caller_prefix": prefix + "research.screen", "news": news, "bars": bars,
-                    "prices_config": prices_config, "trades": trades,
+                    "prices_config": prices_config, "trades": trades, "insider_book": insider_book,
+                    "insider_floor": insider_floor,
                     "edgar": edgar}                # shared with the Risk department (D55): one refusal stops both
         return cls(paths, config, settings, mandate, db, clk, load_calendar(paths.root), finviz,
                    provider, departments, services, rehearsal, news_settings)
@@ -730,7 +736,8 @@ def _adhoc(company: Company, kind: str, max_candidates: int, note: str, out_dir:
             tx.publish(OutcomesMeasured(status="skipped", note=f"{kind}: no outcome measurement"))
             Runs.set_step(tx.session, run_id, 1, "skipped", now, f"{kind}: no price capture")
             Runs.set_step(tx.session, run_id, 2, "skipped", now, f"{kind}: no outcome measurement")
-        statuses = Runtime([st for st in company.config.steps if st.id not in (1, 2)]).run(ctx, llm_stop=llm_stop)
+        # no price capture or measurement (steps 1, 2) and no insider book (step 9, D63: the daily run keeps it)
+        statuses = Runtime([st for st in company.config.steps if st.id not in (1, 2, 9)]).run(ctx, llm_stop=llm_stop)
         out = _finish(company, ctx, statuses, reports_dir=out_dir, report_name=name.format(run_id=run_id))
     review = write_review(company.db, out_dir, run_id)
     out.lines.insert(1, "  API key check (zero cost): " + "; ".join(access))

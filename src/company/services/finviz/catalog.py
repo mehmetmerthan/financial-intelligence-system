@@ -16,6 +16,8 @@ ROOT_MARKER = Path("catalog") / "capabilities.json"
 V0_SECTIONS = ("quote.overview.header", "quote.overview.snapshot", "quote.etf.snapshot", "quote.overview.profile",
                "quote.overview.news", "quote.overview.why_moving", "quote.overview.analyst_ratings",
                "quote.overview.insider_trading")
+# Sections read by code only, never through an agent's tool (the insider book's page, D63)
+LIBRARY_SECTIONS = ("insider.latest",)
 COLUMN_REF = "screener.custom_column"
 
 
@@ -77,7 +79,8 @@ class Catalog:
         self.etf_only_columns: set[int] = set(page.get("etf_only") or [])     # not on the stocks page since 2026-10-21
         self.column_by_key: dict[str, dict] = {c["key"]: c for c in self.columns.values()}
         self.url_spec: dict = self._json("catalog/screener/url.json")
-        self.sections: dict[str, dict] = {sid: self._json(f"catalog/sections/{sid}.json") for sid in V0_SECTIONS}
+        self.sections: dict[str, dict] = {sid: self._json(f"catalog/sections/{sid}.json")
+                                          for sid in V0_SECTIONS + LIBRARY_SECTIONS}
 
     def _json(self, rel: str) -> Any:
         return json.loads((self.root / rel).read_text(encoding="utf-8"))

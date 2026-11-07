@@ -138,7 +138,7 @@ def test_a_version_2_database_gains_the_pricing_case_column_and_keeps_its_rows(t
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 6
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 7
         assert c.execute("SELECT ticker, pricing_case FROM assessments").fetchall() == [("KOSS", "")]
 
 
@@ -218,10 +218,10 @@ def test_a_version_5_database_gains_the_trade_outcomes_table_after_a_backup(tmp_
     d.create_schema()
     d.dispose()
     with sqlite3.connect(path) as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 6
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 7
         assert c.execute("SELECT ticker, added_by_code FROM candidates").fetchall() == [("ITG", 1)]
         assert c.execute("SELECT COUNT(*) FROM trade_outcomes").fetchone()[0] == 0
-    (backup,) = (tmp_path / "backups").glob("v5-before-schema-6-*.db")
+    (backup,) = (tmp_path / "backups").glob(f"v5-before-schema-{SCHEMA_VERSION}-*.db")
     with sqlite3.connect(backup) as c:
         assert c.execute("PRAGMA user_version").fetchone()[0] == 5
 
@@ -234,3 +234,44 @@ def test_version_1_is_still_refused(tmp_path):
     with pytest.raises(RuntimeError, match=f"schema version 1, this code expects {SCHEMA_VERSION}"):
         d.create_schema()
     d.dispose()
+
+
+def test_parallel_writers_store_a_blob_once_without_colliding(tmp_path):
+    """D62: the Lab's replay calls the gateway from several threads; the same request head is stored once."""
+    import concurrent.futures as cf
+
+    from company.services.database.engine import Database
+    from company.services.database.repositories import Blobs
+    db = Database.for_file(tmp_path / "x.db")
+    db.create_schema()
+
+    def one(i):
+        with db.session() as s:
+            h = Blobs.put(s, "the same request head")
+            Blobs.put(s, f"message {i}")
+            s.commit()
+            return h
+
+    with cf.ThreadPoolExecutor(8) as pool:
+        hashes = set(pool.map(one, range(64)))
+    with db.session() as s:
+        assert len(hashes) == 1 and Blobs.get(s, hashes.pop()) == "the same request head"
+    db.engine.dispose()
+
+
+def test_a_version_6_database_gains_the_insider_book_table_after_a_backup(tmp_path):
+    """Schema 7 (2026-11-07, D63): the insider book's table, new and empty; the file is backed up first."""
+    path = tmp_path / "v6.db"
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        c.execute("DROP TABLE insider_signals")
+        c.execute("PRAGMA user_version = 6")
+    d = Database.for_file(path)
+    d.create_schema()
+    d.dispose()
+    with sqlite3.connect(path) as c:
+        assert c.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 7
+        assert c.execute("SELECT COUNT(*) FROM insider_signals").fetchone()[0] == 0
+    assert len(list((tmp_path / "backups").glob("v6-before-schema-7-*.db"))) == 1

@@ -34,7 +34,7 @@ import concurrent.futures as cf
 import datetime as dt
 import hashlib
 import json
-import re
+import logging
 import sqlite3
 import threading
 from collections import Counter, defaultdict
@@ -50,6 +50,7 @@ from company.departments.audit.trades import CostSettings
 from company.departments.executive.schemas import prediction_set_validator
 from company.departments.research.department import Research
 from company.departments.research.schemas import assessment_validator, input_articles, input_headlines
+from company.llm.gateway import StructuredOutcome
 from company.services.news.edgar import EdgarError, title_lines
 from company.services.news.extract import cap_text, trim_boilerplate
 
@@ -59,6 +60,7 @@ from .exit_grid import bootstrap, interval, mean
 from .news import WINDOW_DAYS, load_headlines, open_at
 from .study import LabTrade, StudyResult, pct, run_study, summary
 
+log = logging.getLogger(__name__)
 START, END = dt.date(2026, 7, 1), dt.date(2026, 10, 27)
 PER_DAY = 8
 CAP_USD = 300.0
@@ -365,8 +367,12 @@ def run_analysts(conn: sqlite3.Connection, analyst: Any, mandate: str, events: l
             return day, symbol, snap, None
         data = snap["data"]
         validator = assessment_validator(symbol, input_headlines(data), input_articles(data))
-        return day, symbol, snap, analyst.run(Research._analyst_task(snap, ""), mandate=mandate,
-                                              validators=[validator], subject=f"replay {symbol} {day}")
+        try:
+            return day, symbol, snap, analyst.run(Research._analyst_task(snap, ""), mandate=mandate,
+                                                  validators=[validator], subject=f"replay {symbol} {day}")
+        except Exception as e:                     # recorded as this event's failure and retried by the next run
+            log.exception("replay %s %s: the analyst call failed", symbol, day)
+            return day, symbol, snap, StructuredOutcome(status="failed", errors=[f"{type(e).__name__}: {e}"[:300]])
 
     with cf.ThreadPoolExecutor(max_workers=threads) as pool:
         for n, (day, symbol, snap, res) in enumerate(pool.map(one, jobs), start=1):
@@ -424,8 +430,12 @@ def run_ceo(conn: sqlite3.Connection, ceo: Any, mandate: str, days: list[dt.date
 
     def one(job: tuple) -> tuple:
         day, task, directions = job
-        return day, ceo.run(task, mandate=mandate, validators=[prediction_set_validator(directions)],
-                            subject=f"replay ceo {day}")
+        try:
+            return day, ceo.run(task, mandate=mandate, validators=[prediction_set_validator(directions)],
+                                subject=f"replay ceo {day}")
+        except Exception as e:                     # recorded as this session's failure and retried by the next run
+            log.exception("replay CEO %s: the call failed", day)
+            return day, StructuredOutcome(status="failed", errors=[f"{type(e).__name__}: {e}"[:300]])
 
     with cf.ThreadPoolExecutor(max_workers=threads) as pool:
         for day, res in pool.map(one, jobs):

@@ -12,6 +12,7 @@ run:
 steps:
   - {id: 1, name: capture_prices, department: audit, trigger: run.started, emits: prices.captured}
   - {id: 2, name: measure_outcomes, department: audit, trigger: prices.captured, emits: outcomes.measured}
+  - {id: 9, name: scan_insiders, department: research, trigger: prices.captured, emits: insiders.scanned}   # D63: the insider book, code only
   - {id: 3, name: screen, department: research, trigger: outcomes.measured, emits: candidates.proposed, gate: analyst_cutoff, llm: true}
   - {id: 6, name: draw_baseline, department: audit, trigger: candidates.proposed, emits: baseline.drawn}
   - {id: 8, name: assess_risk, department: risk, trigger: candidates.proposed, emits: risk.assessed}   # D55, D60: before step 4, which skips vetoed candidates
