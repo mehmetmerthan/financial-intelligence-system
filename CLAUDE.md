@@ -9,12 +9,12 @@ costs) as the primary measure. Since 2026-11-04 (D52) the daily run is scheduled
 standing go; its first run (2026-11-05) opens cohort `fe14bfd982c713cb` (price floor $5 since D57). Phase 3 closed
 without a switch (D53); Phase 4 built (`company ask`, D54); Phase 5 built (Risk department, step 8,
 D55); Phase 6 step 1 built (the Lab's event studies, D56; the exit rule stays, D58; no edge in earnings gaps, the Risk
-veto confirmed, D59). Since D60 (2026-11-07) the Risk veto is on: cohort `210a1b1fd2287d4f` from
-2026-11-09.
+veto confirmed, D59; no edge in insider buying, D61). Since D60 (2026-11-07) the Risk veto is on: cohort
+`210a1b1fd2287d4f` from 2026-11-09.
 
 ## Start of every session
 1. Read docs/status.md, then this file. For depth: docs/00-vision → 01-architecture → 02-glossary → 03-roadmap →
-   versions/v0 → decisions/ (0002: D1–D60).
+   versions/v0 → decisions/ (0002: D1–D61).
 2. Mapping page loads: `.venv/Scripts/python scripts/mapping/reqlog.py --status`.
 
 ## Architecture rules (docs/01-architecture.md §7, enforced by tests; reasons in docs/decisions/0002)

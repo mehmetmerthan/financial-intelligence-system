@@ -251,3 +251,21 @@ def test_the_full_history_follows_older_pages_and_gives_new_york_acceptance_time
     off, _ = edgar(tmp_path / "off", email=None)
     with pytest.raises(EdgarError, match="no contact email"):
         off.history(1710340, D("2024-01-01"))
+
+
+def test_a_published_file_is_downloaded_and_a_missing_one_carries_its_status(tmp_path):
+    """The Lab's insider data sets: one request per file under base_url/files/; a 404 is an EdgarError with its
+    status (the fetch reads it as "not published yet"), not a refusal."""
+    e, calls = edgar(tmp_path, responses={"2024q1_form345.zip": "zip bytes"})
+    path = "/files/structureddata/data/insider-transactions-data-sets/2024q1_form345.zip"
+    assert e.download(path) == b"zip bytes"
+    assert calls[0][0] == "https://www.sec.gov" + path and "owner@example.com" in calls[0][1]
+    with pytest.raises(EdgarError) as missing:
+        e.download("/files/structureddata/data/insider-transactions-data-sets/2026q3_form345.zip")
+    assert missing.value.status == 404 and not e.refused
+    with pytest.raises(ValueError):
+        e.download("/Archives/edgar/data/1/x.txt")                              # not a published-files path
+    off, off_calls = edgar(tmp_path / "off", email=None)
+    with pytest.raises(EdgarError):
+        off.download(path)
+    assert off_calls == [] and len(calls) == 2

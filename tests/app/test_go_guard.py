@@ -31,6 +31,7 @@ LIVE = [
     ["lab", "fetch", "--start", "2024-01-01"],
     ["lab", "filings"],
     ["lab", "filings", "--since", "2023-12-01"],
+    ["lab", "form4"],
 ]
 
 

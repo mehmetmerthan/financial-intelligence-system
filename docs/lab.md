@@ -13,6 +13,8 @@ CEO must beat. The Lab is not a department and never takes part in a run. Code: 
 .venv\Scripts\company.exe lab filings --go [--since 2023-12-01]
 .venv\Scripts\company.exe lab earnings [--holdout-from 2025-07-01] [--min-price USD]
 .venv\Scripts\company.exe lab dilution [--holdout-from 2025-07-01] [--min-price USD]
+.venv\Scripts\company.exe lab form4 --go
+.venv\Scripts\company.exe lab insiders [--holdout-from 2025-07-01] [--min-price USD]
 ```
 
 ## `lab fetch --go`
@@ -200,3 +202,46 @@ resample whole entry days, and the report also shows how much the veto changes t
 - *The test passes:* vetoed minus clean is −2.34 % before and −1.64 % on the holdout (interval −2.68 to −0.48 %).
 - *What the veto does:* it removes 8–10 % of the gaps and raises the average trade by +0.17 % in both periods.
 - *Decision:* the veto goes on (D60).
+
+## `lab form4 --go` and `lab insiders` (offline): the firm's trade after insiders bought (D61)
+
+`lab form4 --go` is live and calls the SEC only. It downloads SEC's quarterly Insider Transactions Data Sets (the
+XML part of every Form 3, 4 and 5 as tab-separated tables, about 8–14 MB a quarter) from 2023q4 into
+`data/lab/form345/`. It stores their Form 4 purchases and the purchases' owners in `data/lab.db`.
+- *Resumable:* a stored quarter is skipped, and a downloaded file is parsed again without a request.
+- *The latest quarter not yet published* (HTTP 404) is noted, not a failure.
+- *SEC's two folders:* SEC lists 2026q2 onward under `/files/datastandardsinnovation/` and the older quarters under
+  `/files/structureddata/`; the fetch tries both.
+- *A refusal* (HTTP 403 / 429) stops the fetch, exit 1.
+
+`lab insiders` writes `data/reports/lab/insiders-<date>-floor<price>.md`. Code: `src/company/lab/insiders.py`.
+
+**A buy:**
+- a Form 4 (not an amendment) with an open-market purchase (code P) by a director or an officer;
+- traded at most 30 days before the filing, and not under a Rule 10b5-1 plan;
+- its value is shares × price.
+
+**When it is known:** a buy is new on the first session after its filing date. A Form 4 counts as filed on the day it
+was submitted by 22:00, so one dated before a session was public at its open.
+
+**Which symbol:** by the issuer's CIK. Symbols not in EDGAR's ticker list are matched by the filing's trading symbol.
+
+**Setups:**
+- `ins_buy`: any buy;
+- `ins_buy_100k`: $100,000 or more;
+- `ins_cluster3`: 3 or more buyers in 30 days.
+
+Each is bought at its open as the firm trades, at most once per symbol in 5 sessions. The controls are
+`baseline_open` and `gap_up_open5`.
+
+**The tests,** fixed before the data was read:
+- an insider setup is confirmed when it is above zero in both periods with a holdout interval above zero;
+- the gap test: gaps with a buy in the 30 days before against those without.
+
+**First results** (2026-11-07, D61; 27,426 buys, 3,181 `ins_buy` trades):
+- *No insider setup is confirmed:* any buy −0.14 % per trade, $100,000 or more −0.07 %, 3 buyers +0.04 %. Each is a
+  little better than a random open, but no interval excludes zero.
+- *The gap test fails:* gaps after a recent buy did worse before the holdout and better on it.
+- *Exploratory* (section 6, chosen after the tests): held 60 sessions, buys beat a random open by about 1.6–1.8 %, a
+  lead for a slower trade outside the mandate.
+- *Decision:* nothing changes for the agents.

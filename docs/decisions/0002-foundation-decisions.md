@@ -486,3 +486,38 @@ widens D47 by one request.
 - *Cost:* fewer assessments on days with vetoed candidates, a little less LLM spend. Vetoed names are not measured
   live, because only assessed candidates are; the Lab is the veto's evidence.
 - *Not changed:* the prompts, the schemas, the mandate and the CEO's code.
+
+**D61. Insider buying holds no edge for the firm's trade (2026-11-07).**
+- *Question:* the owner's next step (2026-11-07, "apply the necessary update and test it"): has the firm's trade done
+  well after a company's directors or officers bought its stock, on its own or as a filter on the gaps?
+- *Data:* `company lab form4 --go` (live, SEC only; 16 requests with the probe, none refused). These are SEC's
+  quarterly Insider Transactions Data Sets for 2023q4 to 2026q3: 12 quarters, filings from 2023-10-01 to 2026-09-29.
+  - They hold 37,337 Form 4 filings with a purchase, and 27,426 buys after the module's rules (10b5-1 plans, 10 %
+    owners alone and purchases traded over 30 days before the filing are left out).
+  - SEC lists 2026q2 and 2026q3 under a new folder (`/files/datastandardsinnovation/`), so the fetch tries both.
+- *The study* (`company lab insiders`, `src/company/lab/insiders.py`, report
+  `data/reports/lab/insiders-2026-11-07-floor5.md`):
+  - **The trade:** bought at the open of the first session after the Form 4's filing date, the firm's trade.
+  - **Fixed before the data was read:** the definitions, the setups and the tests.
+  - **No insider setup is confirmed:**
+    - any buy: −0.14 % per trade (before −0.18 %, holdout −0.10 %, 3,181 trades);
+    - buys of $100,000 or more: −0.22 % before, +0.09 % on the holdout;
+    - 3 or more buyers in 30 days: −0.26 % before, +0.37 % on the holdout (interval −0.59 to +1.33 %).
+    Against a random open they do +0.03 to +0.59 % better, and every interval includes zero.
+  - **The gap test fails:** gaps of 5 % or more with a buy in the 30 days before lost 2.31 % per trade before (without
+    a buy: 0.44 %) and 0.25 % on the holdout (without: 0.86 %). The sign flips.
+  - **No condition of `ins_buy` is above zero in both periods.**
+  - **Exploratory, added after the tests were read** (the report's section 6):
+    - held 60 sessions, any buy beat a random open by +1.57 % before (+0.04 to +3.16 %) and +1.84 % on the holdout
+      (+0.03 to +3.58 %);
+    - held 20 sessions, the sign flips (−0.94 % and +1.98 %).
+    This is the slow insider effect the literature describes. It was chosen after the fact, and its intervals are too
+    narrow for overlapping trades, so it is a lead, not a rule.
+- *Decision:*
+  - **Nothing changes for the agents:** no new candidate source, no prompt change, and the cohort stays
+    `210a1b1fd2287d4f`. The analyst keeps seeing each candidate's latest 10 insider rows from Finviz, as before.
+  - **A three-month trade is outside the mandate**, which trades 5 sessions. Whether to test it on its own is the
+    owner's call; it would need quarters not yet seen (2026q4 is published in early 2027).
+- *Meaning:* of the event studies so far (price and volume, exit rules, earnings, dilution, insider buying), only the
+  dilution veto, a signal of what to avoid, held up. A positive edge must come from the agents' reading of the news,
+  which the live cohort measures.

@@ -11,6 +11,9 @@ Every request is appended to the web log (source edgar).
 EDGAR serves an exhibit inside its SGML filing wrapper (<DOCUMENT><TYPE>..<FILENAME>..<TEXT>document</TEXT>); only the
 document inside <TEXT> is kept (`unwrap`), since the generic extractor finds no text in the wrapped page (live check
 2026-10-27). An exhibit is a headline's text only when it is that release (`release_match`, owner 2026-10-27).
+
+The Lab also reads through this module: a company's full filing history (`history`, D59) and SEC's published data
+files under base_url/files/ (`download`: the quarterly insider data sets, D61).
 """
 from __future__ import annotations
 
@@ -48,7 +51,12 @@ BODY_LINE_CHARS = 300                   # a longer line is the release's first p
 
 
 class EdgarError(Exception):
-    """EDGAR failed or refused a request (recorded with the headline's outcome)."""
+    """EDGAR failed or refused a request (recorded with the headline's outcome); `status` is the HTTP status of a
+    reply other than 200, else None."""
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 def mock_transport(responder: Callable[[str, dict[str, str]], tuple[int, Any, Optional[dict]]]) -> Any:
@@ -349,6 +357,17 @@ class Edgar:
         seen: set[str] = set()
         return [f for f in rows if not (f.accession in seen or seen.add(f.accession))], used
 
+    def download(self, path: str) -> bytes:
+        """One file of SEC's published data under `base_url` + `path` (the Lab's quarterly insider data sets): one
+        request. Raises EdgarError (a refusal also stops this client: `refused`)."""
+        if not self.enabled:
+            raise EdgarError(f"SEC EDGAR is off: no contact email (.env {self.s.contact_email_env})")
+        if self.refused:
+            raise EdgarError(f"SEC EDGAR stopped after a refusal ({self.refused})")
+        if not path.startswith("/files/"):
+            raise ValueError(f"not a path of SEC's published files: {path!r}")
+        return self._get(f"{self.s.base_url}{path}").content
+
     def close(self) -> None:
         self._client.close()
 
@@ -388,9 +407,10 @@ class Edgar:
         self.log.write(url, r.status_code, "edgar", self._last - t0, "")
         if r.status_code in REFUSED:
             self.refused = f"HTTP {r.status_code} for {url}"
-            raise EdgarError(f"SEC refused the request ({self.refused}); no more EDGAR requests this run")
+            raise EdgarError(f"SEC refused the request ({self.refused}); no more EDGAR requests this run",
+                             r.status_code)
         if r.status_code != 200:
-            raise EdgarError(f"HTTP {r.status_code} for {url}")
+            raise EdgarError(f"HTTP {r.status_code} for {url}", r.status_code)
         return r
 
     def _json(self, url: str) -> Any:
