@@ -144,7 +144,7 @@ def sources():
 def test_the_step_flags_candidates_and_baseline_and_names_missing_sources(tmp_path):
     edgar, fb = sources()
     out = run_step(tmp_path, edgar, fb)
-    assert out.status == "done" and out.mode == "veto" and out.sec_requests == 5 and out.alpaca_requests == 2
+    assert out.status == "done" and out.mode == "veto" and out.sec_requests == 5 and out.alpaca_requests == 3   # D64: + news
     checks = {c.ticker: c for c in out.checks}
     assert {t: c.role for t, c in checks.items()} == {"AAA": "candidate", "BBB": "candidate", "CCC": "candidate",
                                                       "DDD": "baseline", "EEE": "candidate"}
@@ -154,7 +154,7 @@ def test_the_step_flags_candidates_and_baseline_and_names_missing_sources(tmp_pa
     assert {t: c.would_veto for t, c in checks.items()} == {"AAA": True, "BBB": True, "CCC": True, "DDD": False,
                                                             "EEE": False}
     assert checks["EEE"].missing == ["sec: EEE is not in EDGAR's ticker list"] and "sec" not in checks["EEE"].checked
-    assert checks["AAA"].checked == ["alpaca_splits", "alpaca_bars", "sec"]
+    assert checks["AAA"].checked == ["alpaca_splits", "alpaca_bars", "alpaca_news", "sec"]
     assert out.note == "5 tickers checked (4 candidates); 4 flagged, 3 candidates vetoed (not assessed); " \
                        "1 with a source missing"
     assert edgar.asked[0][1:] == (D("2026-07-07"), TODAY)                       # 90 days back
@@ -167,7 +167,7 @@ def test_a_failed_source_is_named_never_read_as_no_risk(tmp_path):
     out = run_step(tmp_path, FakeEdgar({"AAA": [filing("424B5", "2026-10-01")]}),
                    FakeBars(split_errors=["splits AAA: HTTP 500 after 3 attempts"]), candidates=("AAA",), baseline=())
     (c,) = out.checks
-    assert [f.code for f in c.flags] == ["offering"] and c.checked == ["sec"]
+    assert [f.code for f in c.flags] == ["offering"] and c.checked == ["alpaca_news", "sec"]
     assert c.missing == ["alpaca_splits: splits AAA: HTTP 500 after 3 attempts", "alpaca_bars: no bar in the last sessions"]
 
 
@@ -250,7 +250,16 @@ def test_the_headline_rule_vetoes_a_candidate_with_fresh_contract_news(tmp_path)
         HeadlineRule(veto_kinds=["rumour"])
 
 
-def test_without_the_headline_rule_the_cohort_key_is_unchanged():
-    """D64: the rule unset leaves the cohort key as it was; set, it is part of the key."""
-    import json
-    assert "headlines" not in json.loads(SETTINGS.model_dump_json()) or SETTINGS.headlines is None
+def test_the_headline_rule_is_in_the_cohort_key_only_when_set(tmp_path, monkeypatch):
+    """D64: config/risk.yaml vetoes contract news; without the rule the key leaves the field out, as before D64."""
+    from company.departments.risk import rules
+    from tests.e2e.test_daily_run import company
+    assert SETTINGS.headlines is not None and SETTINGS.headlines.veto_kinds == ["contract"]
+    c = company(tmp_path)
+    key, parts = c.cohort(c.specs(False), False)
+    assert parts["risk"]["headlines"] == {"veto_kinds": ["contract"]}
+    unset = SETTINGS.model_copy(update={"headlines": None})
+    monkeypatch.setattr(rules.RiskSettings, "load", classmethod(lambda cls, path: unset))
+    old_key, old_parts = c.cohort(c.specs(False), False)
+    assert "headlines" not in old_parts["risk"] and old_key != key
+    c.db.dispose()

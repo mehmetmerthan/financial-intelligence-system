@@ -5,6 +5,7 @@
 # never sees or picks it; baseline names are only flagged. `shadow` flags without removing anything.
 # The thresholds are rules of thumb for US small caps, set before any data was read (D55). The Lab tested them on
 # 2024-2026 (D59, `company lab dilution`): gaps the veto rules match lost 2.45 % per trade, clean gaps 0.48 %.
+# The headline rule (D64) comes from the Lab's catalyst study (D62), confirmed out of sample on 2020-2023.
 # In veto mode this file is in the cohort key: any change here starts a new cohort (D35).
 
 mode: veto
@@ -32,3 +33,9 @@ liquidity:                           # average dollar volume (close x volume) of
   sessions: 20
   warn_below_usd: 1000000
   veto_below_usd: 300000
+
+headlines:                           # D64: Alpaca's news of the candidate since the previous session's close, its
+  veto_kinds: [contract]             # kind by the Lab's fixed patterns (departments/risk/headlines.py). Contract,
+                                     # award, order, partnership, collaboration, agreement or licence news lost 2.25 %
+                                     # per trade more than the other news gaps on 2024-2026 and, out of sample, 1.80 %
+                                     # on 2020-2023 (D62); no other kind is vetoed
