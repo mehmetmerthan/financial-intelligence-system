@@ -1,4 +1,10 @@
-# Status (2026-11-07)
+# Status (2026-12-01)
+
+**The project is shelved (D66, 2026-12-01).** An independent audit confirmed that no version of the trading idea
+makes money after costs. It also corrected two claims made below: the insider lead is not a confirmed signal, and
+the agents' picks are an average stock. The scheduled daily run is disabled and no cohort runs. Sections 1 to 6
+describe the system as it stood on 2026-11-07 and are kept as the record; where they disagree with D66
+([decisions](decisions/0002-foundation-decisions.md)), D66 holds.
 
 Read this first in a new session, then `../CLAUDE.md`. It says where the project stands, how to run it, what is still
 open and what comes next. History (the old handoff, the v0 build log, the mapping log) is in `history/`.
@@ -86,7 +92,8 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   fresh contract news is vetoed too.
 - **The insider book (D63):** step 9 records paper positions in the new insider buys of directors and officers each
   morning; step 2 measures them over 60 sessions; the daily report's section "İçeriden alım defteri". Nothing is
-  traded. It is the only signal so far with an edge in two independent periods.
+  traded. It was built as the only signal with an edge in two independent periods; D66 withdraws that claim (against
+  the average stock of the same days the lead is +0.5 % and +0.9 %, and neither interval excludes zero).
 
 ## 2. Where it stands
 
@@ -121,7 +128,7 @@ open and what comes next. History (the old handoff, the v0 build log, the mappin
   $4.31, picks KALU, CNOB, INSE) and dry run `20261027-295b66`.
 - **The daily run is scheduled (D52):** Task Scheduler task `catalyst-capital company run-daily`, every day at 15:05
   Istanbul, `run-daily --go`, under the owner's standing go (`how-to/schedule-daily-run.md`); first run 2026-11-05. The
-  PC must be on and the owner logged on.
+  PC must be on and the owner logged on. **Disabled on 2026-12-01 (D66)**; its last run was that day's.
 
 ## 3. Running it
 

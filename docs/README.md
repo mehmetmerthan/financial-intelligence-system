@@ -14,7 +14,7 @@ Start with [`status.md`](status.md) (current state, how to run it, open issues, 
 | 3 | [02-glossary.md](02-glossary.md) | Company concepts ↔ code names, finance terms (with Turkish) |
 | 4 | [03-roadmap.md](03-roadmap.md) | Done, v0, what comes next, v0.5, v1, v2, v3 |
 | 5 | [versions/v0.md](versions/v0.md) | v0 specification (the prediction lab) |
-| 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) (D1-D50; D50: one repository, freeze lifted, budget, requests) |
+| 6 | [decisions/](decisions/) | Decision records: [0001 Finviz gateway](decisions/0001-finviz-gateway.md), [0002 foundation decisions](decisions/0002-foundation-decisions.md) (D1-D66; D50: one repository, freeze lifted, budget, requests; D66: the trading idea shelved after an independent audit) |
 
 ## The company (v0)
 

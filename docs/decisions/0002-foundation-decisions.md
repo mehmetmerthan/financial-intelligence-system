@@ -656,3 +656,44 @@ sample (2026-11-07).**
     +0.28 % and +0.68 %.
 - *Decision:* no short-term strategy from daily price patterns; the daily run is unchanged. Not yet tested: intraday
   data (minute bars) of the gaps' first hours, the one short-term area daily bars cannot show.
+
+**D66. The trading idea is shelved after an independent audit; the software stays (2026-12-01).**
+- *Why:* on 2026-11-30 the owner asked for an independent audit of the whole project and of the conclusion that it
+  does not make money. The audit was read-only. It rebuilt the Lab's event-study engine without the project's code
+  and got the same numbers: 11,805 gaps of 5 % at −0.73 % per trade (−0.19 % before costs), 3,089 gaps of 10 % at
+  −0.67 %, the random open at −0.26 %, the Risk veto (D59), the contract-news result (D62), the replay (D62) and the
+  short-term strategies (D65). Lab closes match Finviz's closes (74 of 77 within 0.05 %).
+- *Corrections to the record:*
+  - **The insider lead (D61-D63) is not a confirmed signal.** The Lab compared insider buys with a random open drawn
+    evenly over the whole period. Insiders buy after the market falls (485 buys in March 2020, when the whole
+    universe rose 23 % in the next 60 sessions), so most of the lead is the date, not the stock. Against the average
+    universe stock of the same days the 60-session lead is +0.5 % (−0.7 to +1.7 %) on 2020-2023 and +0.9 % (−0.2 to
+    +2.0 %) on 2024-2026, with negative medians. `lab/insiders.py` (`long_hold_section`) still makes the pooled
+    comparison.
+  - **The agents' picks are an average stock.** In the replay the picks lost 2.06 % per trade under the primary
+    rule; against the average universe stock of the same day they are −0.1 % at 5 sessions (−2.5 to +2.8 %). Among
+    names a broker can lend, `up` and `unclear` ratings did the same (−1.5 %).
+  - **The 10 % stop was tested on all gaps (D58), not on the picks.** On the 90 measured picks (78 replayed, 12
+    live) it costs about 1.8 % per trade (+0.1 to +3.7 %).
+  - **The one skill found is recognising a bad stock:** the 43 `down` ratings of the replay fell 26 % in 5 sessions;
+    only 6 of them were easy to borrow. The Risk veto holds too (vetoed gaps 1.5 % below clean gaps of the same
+    day).
+  - **The entry ignores what the agents wrote.** The decision is made at about 07:10 New York and the trade is
+    entered at the 09:30 open whatever happens between; the CEO's `invalidation` text is never checked.
+  - **The live evidence is small.** The LLM steps ran on 3 of the 15 trading days after 2026-11-09, because the
+    Anthropic credit was empty (the replay's $91.18 sits in its own ledger, outside the monthly cap); 12 picks were
+    measured.
+- *Defects found and not fixed:*
+  - `services/news/extract.py` (`trim_boilerplate`) drops the financial tables of a long release after an "About" or
+    "Forward-looking statements" heading (12 of 45 long releases lost 40 % or more of their text).
+  - A class-share symbol ("BRK-A") makes Alpaca reject a batch of 50 symbols; step 9 then records what is left and
+    reports `done` (2026-11-17: 1 position instead of about 15). The price capture has the same path.
+  - `services/news/select.py`: a headline published after the run's start is never read in full (not triggered yet).
+  - The tests pin the trade's mechanics; they do not pin the bootstrap intervals, the pass and confirm verdicts, the
+    holdout boundary or the weekly scorecard's comparison (a reviewer planted 74 bugs; the tests caught 38). No real
+    bug was found behind those gaps.
+- *Decision (owner, 2026-12-01):* the trading idea (catalyst small caps bought at the open and held a few sessions)
+  is shelved. The scheduled task `catalyst-capital company run-daily` is disabled, not deleted; no cohort runs and
+  the insider book records nothing more. The repository stays public as a finished experiment: the Finviz gateway
+  and its MCP server, the agent pipeline, the measurement code and the Lab. A stock-information product was
+  considered and not started: it would need licensed data and paying users, and neither is tested.
